@@ -22,7 +22,7 @@ export async function nailsInit(ctx) {
     const lib = sanitizeNailLib(all[ctx.personaKey]);
     if (!N) N = { sel: 2, view: 'flat', say: null, stage: null, busy: false, draft: null };
     N.lib = lib; N.all = all;
-    if (!N.draft) N.draft = lib.designs.find(d => d.id === lib.current) || defaultDesign();
+    if (!N.draft) { const cur = lib.designs.find(d => d.id === lib.current); N.draft = cur ? sanitizeDesign(cur) : defaultDesign(); } // 複製一份，不然邊改就改到收藏裡的原件
 }
 const saveLib = ctx => { N.all[ctx.personaKey] = N.lib; return ctx.db.set(NAILS_KEY, N.all); };
 

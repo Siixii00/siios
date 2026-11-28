@@ -47,7 +47,7 @@ const ITEM_FIELDS = [['hairpin', HAIRPINS], ['charm', CHARMS]];
 export const DEFAULT_LOOK = {
     skin: 1, eyes: 0, eyeColor: 1, brows: 0, mouth: 0, blush: 1, mark: 0, hair: 0, bangs: 0, hairColor: 1, hairTip: 0,
     top: 0, topColor: 1, topPattern: 0, bottom: 0, bottomColor: 6, shoes: 0, shoeColor: 5, socks: 0,
-    headgear: 0, gearColor: 0, neckwear: 0, bag: 0, hairpin: 0, charm: 0, nailColor: ''
+    headgear: 0, gearColor: 0, neckwear: 0, bag: 0, hairpin: 0, charm: 0, nailColor: '', lipColor: '', blushColor: ''
 };
 
 // 舊版（16×22 小人）的存檔：髮型 6 種、服裝 5 種、配件 5 種、表情 3 種，換成新版的選項
@@ -67,14 +67,14 @@ export function sanitizeLook(raw) {
         const n = Math.trunc(Number(src[key]));
         out[key] = Number.isFinite(n) && n >= 0 && n < list.length ? n : DEFAULT_LOOK[key];
     }
-    out.nailColor = /^#[0-9a-f]{6}$/i.test(src.nailColor) ? src.nailColor.toLowerCase() : '';
+    for (const k of ['nailColor', 'lipColor', 'blushColor']) out[k] = /^#[0-9a-f]{6}$/i.test(src[k]) ? src[k].toLowerCase() : ''; // 美甲、妝容會改這幾個顏色
     return out;
 }
 
 export const randomLook = (rng = Math.random) => ({
     ...Object.fromEntries(BASE_FIELDS.map(([key, list]) => [key, Math.floor(rng() * list.length)])),
     ...Object.fromEntries(ITEM_FIELDS.map(([key]) => [key, 0])), // 飾品是收到的，不隨機
-    nailColor: ''
+    nailColor: '', lipColor: '', blushColor: ''
 });
 
 export function hashStr(s) {
@@ -237,20 +237,21 @@ function frame(look, f) {
     ell(g, 16, 17, 11, 10, skin);
     for (let y = 18; y < 27; y++) for (let x = 0; x < W; x++) if (inEll(x, y, 16, 17, 11, 10) && !inEll(x, y, 15.4, 16.2, 10.2, 9.3)) g[y][x] = skinD;
     if (look.hair === 9) { rect(g, 3, 16, 2, 2, skin); rect(g, 27, 16, 2, 2, skin); put(g, 2, 15, skin); put(g, 29, 15, skin); }
-    if (look.blush === 1) { rect(g, 9, 23, 3, 1, mix(skin, '#f08a8a', 0.5)); rect(g, 20, 23, 3, 1, mix(skin, '#f08a8a', 0.5)); }
-    if (look.blush === 2) { rect(g, 9, 23, 3, 2, mix(skin, '#ee6a6a', 0.65)); rect(g, 20, 23, 3, 2, mix(skin, '#ee6a6a', 0.65)); }
+    const blushC = look.blushColor || '#f08a8a';
+    if (look.blush === 1 || (look.blush === 0 && look.blushColor)) { rect(g, 9, 23, 3, 1, mix(skin, blushC, 0.5)); rect(g, 20, 23, 3, 1, mix(skin, blushC, 0.5)); }
+    if (look.blush === 2) { rect(g, 9, 23, 3, 2, mix(skin, look.blushColor || '#ee6a6a', 0.65)); rect(g, 20, 23, 3, 2, mix(skin, look.blushColor || '#ee6a6a', 0.65)); }
     const eyeLegend = { k: INK, c: eyeC, d: mix(eyeC, '#000000', 0.4), w: '#ffffff' };
     for (const [x0, mirror] of [[9, true], [18, false]]) {
         EYE_BMP[look.eyes].forEach((row, j) => [...row].forEach((ch, i) => { const c = eyeLegend[mirror ? row[4 - i] : ch]; if (c) put(g, x0 + i, 18 + j, c); }));
         BROW_PTS[look.brows].forEach(([i, j]) => put(g, x0 + (mirror ? 4 - i : i), 16 + j, hd));
     }
     put(g, 16, 22, skinD);
-    const mc = '#a0544a';
+    const mc = look.lipColor || '#a0544a';
     if (look.mouth === 0) dots(g, [[14, 24], [15, 25], [16, 25], [17, 25], [18, 24]], mc);
     if (look.mouth === 1) rect(g, 15, 25, 3, 1, mc);
     if (look.mouth === 2) { rect(g, 15, 24, 3, 2, '#7a2f2f'); put(g, 16, 25, '#e58f8f'); }
     if (look.mouth === 3) dots(g, [[14, 25], [15, 24], [16, 25], [17, 24], [18, 25]], mc);
-    if (look.mouth === 4) rect(g, 15, 24, 2, 2, '#c06a6a');
+    if (look.mouth === 4) rect(g, 15, 24, 2, 2, look.lipColor || '#c06a6a');
     if (look.mark === 1) dots(g, [[8, 21], [10, 22], [12, 21], [19, 21], [21, 22], [23, 21]], '#b0805e');
     if (look.mark === 2) put(g, 21, 23, '#6b3b2a');
 
