@@ -1,6 +1,9 @@
 // 衣櫥的邏輯：能送哪些、角色怎麼挑、挑完怎麼說。純函式（不碰 DOM、不呼叫 API），方便測試。
 import { CATEGORIES } from './wardrobe-items.js';
-import { OUTFITS, OUTFIT_COLOR_NAMES, ACCESSORIES, hashStr, sanitizeLook } from './pixel.js';
+import {
+    TOPS, BOTTOMS, SHOES, SOCKS, PATTERNS, HEADGEAR, NECKWEAR, BAGS, HAIR_STYLES, BANGS, EYES, BROWS, MOUTHS, BLUSH, MARKS,
+    OUTFIT_COLOR_NAMES, SKIN_NAMES, HAIR_COLOR_NAMES, HAIR_TIP_NAMES, EYE_COLOR_NAMES, hashStr, sanitizeLook
+} from './pixel.js';
 
 export const categoryOf = key => CATEGORIES.find(c => c.key === key) || null;
 
@@ -39,10 +42,27 @@ export function wornNames(look) {
     return CATEGORIES.filter(c => l[c.key] > 0).map(c => `${c.name}「${c.items[l[c.key]].name}」`).join('、');
 }
 
-// 這身衣服的描述（給角色看、也用在畫面上）：「浴衣（藍鼠）、貓耳」
+// 這身衣服的文字描述（模型看不到小人的圖，只看得到這段字；畫面上也用它）：
+// 「藍鼠條紋 T 恤、墨黑短裙、生成白球鞋、白短襪、朱紅棒球帽」
 export function describeOutfit(look) {
+    const l = sanitizeLook(look), col = i => OUTFIT_COLOR_NAMES[i];
+    const dress = l.top === 2 || l.top === 6; // 浴衣、洋裝是一整件，沒有下身
+    return [
+        `${col(l.topColor)}${l.topPattern ? PATTERNS[l.topPattern] : ''}${TOPS[l.top]}`,
+        dress ? '' : `${col(l.bottomColor)}${BOTTOMS[l.bottom]}`,
+        `${col(l.shoeColor)}${SHOES[l.shoes]}${l.socks ? '、' + SOCKS[l.socks] : ''}`,
+        l.headgear ? `${col(l.gearColor)}${HEADGEAR[l.headgear]}` : '', l.neckwear ? NECKWEAR[l.neckwear] : '', l.bag ? BAGS[l.bag] : ''
+    ].filter(Boolean).join('、');
+}
+
+// 整個人的外貌與打扮（臉、髮、衣、飾）的文字描述
+export function describeLook(look) {
     const l = sanitizeLook(look);
-    return `${OUTFITS[l.outfit]}（${OUTFIT_COLOR_NAMES[l.outfitColor]}）${l.accessory > 0 ? '、' + ACCESSORIES[l.accessory] : ''}`;
+    return [
+        `${SKIN_NAMES[l.skin]}膚色，${EYE_COLOR_NAMES[l.eyeColor]}色${EYES[l.eyes]}、${BROWS[l.brows]}眉、${MOUTHS[l.mouth]}${l.blush ? '、' + BLUSH[l.blush] + '腮紅' : ''}${l.mark ? '、' + MARKS[l.mark] : ''}`,
+        `${HAIR_COLOR_NAMES[l.hairColor]}色${HAIR_STYLES[l.hair]}（${BANGS[l.bangs]}${l.hairTip ? '、髮尾挑染' + HAIR_TIP_NAMES[l.hairTip] : ''}）`,
+        describeOutfit(l)
+    ].join('；');
 }
 
 const stageGroup = id => (['stranger', 'friend', 'close'].includes(id) ? id : 'lover'); // 訂婚、已婚和交往中一樣親密

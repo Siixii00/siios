@@ -15,7 +15,7 @@ import {
     emptyRelation, applyAffection, finishDate, localSummary, clampDelta, clampAffection,
     moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
-import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS, HAIR_STYLES, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, ACCESSORIES, FACES } from './pixel.js';
+import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS } from './pixel.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
 import { CATEGORIES } from './wardrobe-items.js';
@@ -238,7 +238,7 @@ function viewHub() {
         <button class="dt-link" data-act="relation"><i class="fas fa-sliders-h"></i> 關係設定</button>
       </div>
       <div class="dt-me-card">
-        ${spriteHtml(lookOf(st.persona), { scale: 3 })}
+        ${spriteHtml(lookOf(st.persona), { scale: 1.25 })}
         <div class="dt-me-info"><b>${esc(st.persona?.name || '你')}</b><small class="dt-muted">${r.historyChatId ? '已帶入聊天室的最近對話' : '約會身分'}</small></div>
         <div class="dt-me-btns">
           <button class="dt-act-btn" data-act="look"><i class="fas fa-palette"></i> 捏小人</button>
@@ -246,7 +246,7 @@ function viewHub() {
         </div>
       </div>
       <button class="dt-card dt-wardrobe-card" data-act="wardrobe">
-        <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 2 })}${spriteHtml(partnerLook(c), { scale: 2, flip: true })}</div>
+        <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 0.9 })}${spriteHtml(partnerLook(c), { scale: 0.9, flip: true })}</div>
         <div class="dt-card-info"><h3>衣櫥・裝扮</h3><p>幫${esc(c.name)}挑衣服，也讓${esc(c.name)}替你挑美甲、髮飾和吊飾</p><small>已收到 ${Object.values(ownedOf(st.persona)).reduce((n, l) => n + l.length, 0)} 件</small></div>
       </button>
       <h3 class="dt-sub">紀念品 <small class="dt-muted">${(r.souvenirs || []).length}/${Object.keys(SOUVENIRS).length}</small></h3>
@@ -285,8 +285,8 @@ function viewScenes() {
 
 // ───── 地圖：點建築，小人走過去 ─────
 // 位置用「螢幕像素 = --s × 地圖像素」算，--s 在畫面出現後依寬度設定
-const ACTOR_SCALE = 'calc(var(--s) * 0.8)';
-const actorStyle = p => `left:calc(var(--s) * ${p.x * TILE + 1.6}px);top:calc(var(--s) * ${p.y * TILE - 1.6}px)`;
+const ACTOR_SCALE = 'calc(var(--s) * 0.5)'; // 小人 32×44，縮成一格寬，腳對齊格子底邊
+const actorStyle = p => `left:calc(var(--s) * ${p.x * TILE}px);top:calc(var(--s) * ${p.y * TILE - 6}px)`;
 
 function viewMap() {
     const c = st.character, r = relOf(c.id), slot = timeSlot(), stage = relationStage(r);
@@ -367,31 +367,30 @@ function arrive(container, go, spotId) {
 }
 
 // ───── 捏小人與匯入 ─────
-const LOOK_ROWS = [
-    ['skin', '膚色', SKINS], ['hair', '髮型', HAIR_STYLES], ['hairColor', '髮色', HAIR_COLORS],
-    ['outfit', '服裝', OUTFITS], ['outfitColor', '衣服顏色', OUTFIT_COLORS], ['accessory', '配件', ACCESSORIES], ['face', '表情', FACES]
-];
-const lookRows = (look, attr = 'opt') => LOOK_ROWS.map(([key, label, list]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
-      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-${attr}="${key}" data-i="${i}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`
+const lookTabs = (active, attr = 'ltab') => `<div class="dt-ltabs">${LOOK_GROUPS.map((g, i) => `<button class="dt-ltab${i === active ? ' on' : ''}" data-${attr}="${i}">${g.name}</button>`).join('')}</div>`;
+const lookRows = (look, attr = 'opt', tab = 0) => LOOK_GROUPS[tab].fields.map(([key, label, list, names]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
+      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-${attr}="${key}" data-i="${i}" style="background:${v}" aria-label="${names?.[i] || label + (i + 1)}" title="${names?.[i] || ''}"></button>`
       : `<button class="dt-act-btn${look[key] === i ? ' dt-pick' : ''}" data-${attr}="${key}" data-i="${i}">${esc(v)}</button>`).join('')}</div></div>`).join('');
-const lookBox = look => `<div class="dt-look-prev">${spriteHtml(look, { scale: 7 })}</div>${lookRows(look)}`;
+const lookBox = (look, tab = 0) => `<div class="dt-look-prev">${spriteHtml(look, { scale: 3.5 })}</div>${lookTabs(tab)}${lookRows(look, 'opt', tab)}`;
 
 function openLookEditor(container, go) {
-    let look = lookOf(st.persona);
+    let look = lookOf(st.persona), tab = 0;
     const sheet = openSheet(container, `
       <h3 class="dt-sub">捏${esc(st.persona?.name || '你')}的小人</h3>
       <div class="dt-lookbox"></div>
       <button class="dt-act-btn" data-rand><i class="fas fa-dice"></i> 隨機</button>
       <button class="dt-primary" data-save>完成</button>`);
     const box = sheet.querySelector('.dt-lookbox');
-    const paint = () => { box.innerHTML = lookBox(look); };
+    const paint = () => { box.innerHTML = lookBox(look, tab); };
     box.onclick = e => {
+        const t = e.target.closest('[data-ltab]');
+        if (t) { tab = Number(t.dataset.ltab); return paint(); }
         const b = e.target.closest('[data-opt]');
         if (!b) return;
         look = { ...look, [b.dataset.opt]: Number(b.dataset.i) };
         paint();
     };
-    sheet.querySelector('[data-rand]').onclick = () => { look = { ...randomLook(), nails: look.nails, hairpin: look.hairpin, charm: look.charm }; paint(); }; // 收到的飾品不會被隨機掉
+    sheet.querySelector('[data-rand]').onclick = () => { look = { ...randomLook(), hairpin: look.hairpin, charm: look.charm, nailColor: look.nailColor }; paint(); }; // 收到的飾品與美甲不會被隨機掉
     sheet.querySelector('[data-save]').onclick = async () => {
         await saveLook(st.persona, look);
         sheet.closest('.dt-overlay').remove();
@@ -447,11 +446,11 @@ const wardrobeBody = () => st.tab === 'me' ? meBody() : charBody();
 function charBody() {
     const c = st.character, saved = partnerLook(c), draft = sanitizeLook(st.draft || saved);
     const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
-    return `<div class="dt-wstage">${spriteHtml(draft, { scale: 6 })}
+    return `<div class="dt-wstage">${spriteHtml(draft, { scale: 3 })}
         <div class="dt-wline">${st.wLine
             ? `${renderNarration(st.wLine)}${st.wGain ? `<div class="dt-gain ${st.wGain > 0 ? 'dt-gain-up' : 'dt-gain-down'}">♥ ${st.wGain > 0 ? '+' : ''}${st.wGain}</div>` : ''}`
             : `<span class="dt-muted">替${esc(c.name)}挑一身衣服吧。現在是：${esc(describeOutfit(saved))}</span>`}</div></div>
-      <div class="dt-lookbox">${lookRows(draft, 'wopt')}</div>
+      <div class="dt-lookbox">${lookTabs(st.lookTab || 0, 'wltab')}${lookRows(draft, 'wopt', st.lookTab || 0)}</div>
       <button class="dt-primary" data-wear${dirty ? '' : ' disabled'}><i class="fas fa-tshirt"></i> 讓${esc(c.name)}穿上看看</button>
       <p class="dt-muted dt-center">每天第一次換裝，${esc(c.name)}的反應會影響好感度；每個人喜歡的顏色不一樣。</p>`;
 }
@@ -459,7 +458,7 @@ function charBody() {
 function meBody() {
     const c = st.character, persona = st.persona, r = relOf(c.id), look = lookOf(persona), owned = ownedOf(persona), aff = effAffection(r);
     const given = r.perk?.gift === dayKey();
-    return `<div class="dt-wstage">${spriteHtml(look, { scale: 6 })}
+    return `<div class="dt-wstage">${spriteHtml(look, { scale: 3 })}
         <div class="dt-wline"><b>${esc(persona?.name || '你')}</b><br><span class="dt-muted">好感度 ${aff}/100${wornNames(look) ? ' · ' + esc(wornNames(look)) : ''}</span></div></div>
       ${CATEGORIES.map(cat => {
           const eligible = eligibleItems(cat.key, owned, aff).length, next = nextLocked(cat.key, owned, aff);
@@ -481,9 +480,10 @@ function meBody() {
 }
 
 function wardrobeClick(container, e) {
-    const t = e.target.closest('[data-wopt],[data-equip],[data-pick],[data-wear]');
+    const t = e.target.closest('[data-wopt],[data-wltab],[data-equip],[data-pick],[data-wear]');
     if (!t || t.disabled) return;
-    if (t.dataset.wopt) { st.draft = { ...st.draft, [t.dataset.wopt]: Number(t.dataset.i) }; paintWardrobe(container); }
+    if (t.dataset.wltab) { st.lookTab = Number(t.dataset.wltab); paintWardrobe(container); }
+    else if (t.dataset.wopt) { st.draft = { ...st.draft, [t.dataset.wopt]: Number(t.dataset.i) }; paintWardrobe(container); }
     else if (t.dataset.equip) { const [key, i] = t.dataset.equip.split(':'); equipItem(container, key, Number(i)); }
     else if (t.dataset.pick) askPick(container, t.dataset.pick);
     else wearOnChar(container);
@@ -542,7 +542,7 @@ async function askPick(container, key) {
     hideWait(container);
     paintWardrobe(container);
     openSheet(container, `<div class="dt-center">
-        <div class="dt-reveal">${spriteHtml(look, { scale: 6 })}</div>
+        <div class="dt-reveal">${spriteHtml(look, { scale: 3 })}</div>
         <h3 class="dt-sub">${itemMark(cat, picked.item)} ${esc(picked.item.name)}</h3>
         <p class="dt-muted">${esc(picked.item.desc)}</p>
         <div class="dt-bubble dt-reveal-say">${renderNarration(line)}${res.applied ? `<div class="dt-gain dt-gain-up">♥ +${res.applied}</div>` : ''}</div>
@@ -563,7 +563,7 @@ async function wearOnChar(container) {
     let text = '', delta = null;
     const raw = await askAI(buildReactPrompt({ charName: c.name, userName: st.persona?.name, outfitText: describeOutfit(draft), stage, affection: aff }), '你覺得怎麼樣？');
     if (raw) ({ text, delta } = parseReply(raw));
-    if (!text) { const f = fallbackReaction(stage.id, c.name, draft.outfitColor === favoriteColor(c.id)); text = f.text; delta = f.delta; }
+    if (!text) { const f = fallbackReaction(stage.id, c.name, draft.topColor === favoriteColor(c.id)); text = f.text; delta = f.delta; }
     delta = Math.max(-2, Math.min(3, delta ?? 1));
     const rel = relOf(c.id), counts = rel.perk?.outfit !== dayKey();
     let gain = 0;
@@ -591,7 +591,7 @@ function headerHtml() {
         ? `已收藏 ${sv.icon} ${esc(sv.name)}`
         : `<span class="dt-pips">${Array.from({ length: MISSION_TARGET }, (_, i) => i < st.done.size ? '●' : '○').join('')}</span> 做 ${MISSION_TARGET} 件事帶走 ${sv.icon}${esc(sv.name)}`}</div>`;
     return `<div class="dt-head" data-slot="${esc(st.slot.id)}">
-      <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 1.4 })}${spriteHtml(partnerLook(c), { scale: 1.4, flip: true })}</div>
+      <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 1 })}${spriteHtml(partnerLook(c), { scale: 1, flip: true })}</div>
       <div class="dt-head-info">
         <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span>${st.mood ? `<span class="dt-chip dt-chip-mood">${moodEmoji(st.mood)} ${esc(st.mood)}</span>` : ''}</h3>
         ${affectionBar(r.affection)}

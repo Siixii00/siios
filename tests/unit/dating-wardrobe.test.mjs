@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NAILS, HAIRPINS, CHARMS, CATEGORIES } from '../../js/apps/dating/wardrobe-items.js';
-import { DEFAULT_LOOK, sanitizeLook, randomLook, lookFromSeed, spriteSvg, OUTFITS, OUTFIT_COLOR_NAMES, ACCESSORIES } from '../../js/apps/dating/pixel.js';
+import { HAIRPINS, CHARMS, CATEGORIES } from '../../js/apps/dating/wardrobe-items.js';
+import { DEFAULT_LOOK, sanitizeLook, randomLook, lookFromSeed, spriteSvg, TOPS, SHOES, HEADGEAR, OUTFIT_COLOR_NAMES } from '../../js/apps/dating/pixel.js';
 import {
-    sanitizeOwned, eligibleItems, nextLocked, wornNames, describeOutfit, buildPickPrompt, parsePick, fallbackPick, pickLine,
+    sanitizeOwned, eligibleItems, nextLocked, wornNames, describeOutfit, describeLook, buildPickPrompt, parsePick, fallbackPick, pickLine,
     favoriteColor, buildReactPrompt, fallbackReaction
 } from '../../js/apps/dating/wardrobe.js';
 import { buildDatePrompt, emptyRelation, SCENES, timeSlot, STAGES } from '../../js/apps/dating/dating-data.js';
@@ -19,50 +19,50 @@ test('飾品目錄：第 0 個是「沒有」，其餘有名稱、說明、好�
         cat.items.slice(1).forEach(item => {
             assert.ok(item.name && item.desc);
             assert.ok(Number.isInteger(item.min) && item.min >= 0 && item.min <= 100);
-            if (cat.key === 'nails') assert.match(item.color, HEX);
-            else {
-                assert.ok(item.icon && item.px.length > 0, `${item.name} 要有圖示與圖案`);
-                for (const [x, y, c] of item.px) { assert.ok(x >= 0 && x < 15 && y >= 0 && y < 21); assert.match(c, HEX); }
-            }
+            assert.ok(item.icon && item.px.length > 0, `${item.name} 要有圖示與圖案`);
+            for (const [x, y, c] of item.px) { assert.ok(x >= 0 && x < 15 && y >= 0 && y < 21); assert.match(c, HEX); }
         });
     }
 });
 
-test('小人：飾品畫得出來，換了飾品圖就不一樣；隨機與名字產生的外觀不帶飾品', () => {
+test('小人：飾品與美甲畫得出來，換了圖就不一樣；隨機與名字產生的外觀不帶飾品', () => {
     const base = spriteSvg(DEFAULT_LOOK);
-    assert.notEqual(base, spriteSvg({ ...DEFAULT_LOOK, nails: 3 }));
+    assert.notEqual(base, spriteSvg({ ...DEFAULT_LOOK, nailColor: '#e86a8a' }));
     assert.notEqual(base, spriteSvg({ ...DEFAULT_LOOK, hairpin: 2 }));
     assert.notEqual(base, spriteSvg({ ...DEFAULT_LOOK, charm: 4 }));
     for (let h = 0; h < HAIRPINS.length; h++) for (let c = 0; c < CHARMS.length; c++) {
-        const svg = spriteSvg({ ...DEFAULT_LOOK, nails: h % NAILS.length, hairpin: h, charm: c, outfit: (h + c) % OUTFITS.length });
+        const svg = spriteSvg({ ...DEFAULT_LOOK, hairpin: h, charm: c, top: (h + c) % TOPS.length, nailColor: '#8f2f3f' });
         assert.ok(svg.endsWith('</svg>') && !/undefined|NaN/.test(svg));
     }
-    assert.deepEqual(sanitizeLook({ nails: 99, hairpin: -1, charm: 2 }), { ...DEFAULT_LOOK, charm: 2 });
-    for (const look of [randomLook(), lookFromSeed('小夜')]) { const l = sanitizeLook(look); assert.deepEqual([l.nails, l.hairpin, l.charm], [0, 0, 0]); }
+    assert.deepEqual(sanitizeLook({ hairpin: -1, charm: 2 }), { ...DEFAULT_LOOK, charm: 2 });
+    for (const look of [randomLook(), lookFromSeed('小夜')]) { const l = sanitizeLook(look); assert.deepEqual([l.hairpin, l.charm, l.nailColor], [0, 0, '']); }
 });
 
 test('收到的東西：壞掉的值、重複、超出範圍、第 0 個都會被丟掉', () => {
-    assert.deepEqual(sanitizeOwned(undefined), { nails: [], hairpin: [], charm: [] });
-    assert.deepEqual(sanitizeOwned({ nails: [3, 1, 3, 0, 99, 'x', '2'], hairpin: 'abc' }), { nails: [1, 2, 3], hairpin: [], charm: [] });
+    assert.deepEqual(sanitizeOwned(undefined), { hairpin: [], charm: [] });
+    assert.deepEqual(sanitizeOwned({ hairpin: [3, 1, 3, 0, 99, 'x', '2'], charm: 'abc', nails: [1] }), { hairpin: [1, 2, 3], charm: [] });
 });
 
 test('能送哪些：好感度夠、還沒有；還差多少看下一件', () => {
-    const at0 = eligibleItems('nails', {}, 0).map(e => e.item.name);
-    assert.deepEqual(at0, ['裸粉', '奶茶']);
-    assert.ok(eligibleItems('nails', { nails: [1] }, 0).every(e => e.index !== 1));
-    assert.equal(eligibleItems('nails', {}, 100).length, NAILS.length - 1);
-    assert.equal(eligibleItems('nails', { nails: [1, 2, 3, 4, 5, 6, 7] }, 100).length, 0);
+    assert.deepEqual(eligibleItems('hairpin', {}, 10).map(e => e.item.name), ['星星髮夾', '蝴蝶結']);
+    assert.ok(eligibleItems('hairpin', { hairpin: [1] }, 10).every(e => e.index !== 1));
+    assert.equal(eligibleItems('hairpin', {}, 100).length, HAIRPINS.length - 1);
+    assert.equal(eligibleItems('hairpin', { hairpin: [1, 2, 3, 4, 5, 6, 7] }, 100).length, 0);
     assert.equal(eligibleItems('nope', {}, 100).length, 0);
-    assert.equal(nextLocked('nails', {}, 0).item.name, '薄荷綠');
-    assert.equal(nextLocked('nails', { nails: [3] }, 12).item.name, '櫻花粉');
-    assert.equal(nextLocked('nails', {}, 100), null);
+    assert.equal(nextLocked('hairpin', {}, 10).item.name, '小花髮圈');
+    assert.equal(nextLocked('hairpin', { hairpin: [3] }, 15).item.name, '貓咪髮夾');
+    assert.equal(nextLocked('hairpin', {}, 100), null);
 });
 
-test('描述：戴著的飾品、這身衣服', () => {
+test('描述：戴著的飾品、這身衣服、整個人的外貌（模型看不到圖，只看得到這些字）', () => {
     assert.equal(wornNames(DEFAULT_LOOK), '');
-    assert.equal(wornNames({ ...DEFAULT_LOOK, nails: 1, hairpin: 2 }), '美甲「裸粉」、髮飾「蝴蝶結」');
-    assert.equal(describeOutfit({ ...DEFAULT_LOOK, outfit: 2, outfitColor: 1, accessory: 2 }), `${OUTFITS[2]}（${OUTFIT_COLOR_NAMES[1]}）、${ACCESSORIES[2]}`);
-    assert.equal(describeOutfit({ ...DEFAULT_LOOK, accessory: 0 }).includes('、'), false);
+    assert.equal(wornNames({ ...DEFAULT_LOOK, hairpin: 2, charm: 1 }), '髮飾「蝴蝶結」、吊飾「小鈴鐺」');
+    const col = i => OUTFIT_COLOR_NAMES[i];
+    assert.equal(describeOutfit({ ...DEFAULT_LOOK, top: 2, topColor: 1, headgear: 3, gearColor: 7 }), `${col(1)}${TOPS[2]}、${col(5)}${SHOES[0]}、${col(7)}${HEADGEAR[3]}`);
+    assert.ok(describeOutfit({ ...DEFAULT_LOOK, top: 0, topPattern: 1 }).includes('條紋'));
+    assert.equal(describeOutfit({ ...DEFAULT_LOOK, top: 6 }).includes('長褲'), false, '洋裝沒有下身');
+    const text = describeLook({ ...DEFAULT_LOOK, hair: 5, hairColor: 6, hairTip: 2, eyes: 3, eyeColor: 2, blush: 2 });
+    for (const word of ['粉紫', '雙馬尾', '天藍', '貓眼', '藍色', '紅潤腮紅']) assert.ok(text.includes(word), word);
 });
 
 test('挑禮物：提示詞有清單與標籤；解析編號、名字、好感增減與台詞', () => {

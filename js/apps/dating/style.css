@@ -199,10 +199,10 @@
 .dt-sv-off { color: var(--dt-muted); font-size: 15px; border-style: dashed; background: transparent; }
 
 /* 像素小人與地圖 */
-.dt-sprite { display: inline-block; flex: none; width: calc(16px * var(--sp, 1)); height: calc(22px * var(--sp, 1)); background-size: calc(32px * var(--sp, 1)) calc(22px * var(--sp, 1)); background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.dt-sprite { display: inline-block; flex: none; width: calc(32px * var(--sp, 1)); height: calc(44px * var(--sp, 1)); background-size: calc(64px * var(--sp, 1)) calc(44px * var(--sp, 1)); background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
 .dt-sprite.flip { transform: scaleX(-1); }
 .walking .dt-sprite { animation: dt-step .4s steps(1) infinite; }
-@keyframes dt-step { 0% { background-position: 0 0; } 50% { background-position: calc(-16px * var(--sp, 1)) 0; } }
+@keyframes dt-step { 0% { background-position: 0 0; } 50% { background-position: calc(-32px * var(--sp, 1)) 0; } }
 .dt-duo { display: flex; align-items: flex-end; gap: 2px; flex: none; }
 
 .dt-me-card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 12px 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
@@ -254,3 +254,6 @@
 .dt-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .dt-wardrobe-card { margin-top: 12px; }
 .dt-wardrobe-card .dt-card-info p { white-space: normal; }
+.dt-ltabs { display: flex; gap: 4px; padding: 3px; background: var(--dt-soft); border-radius: 12px; }
+.dt-ltab { flex: 1; padding: 7px 4px; border: none; border-radius: 9px; background: transparent; color: var(--dt-muted); font-size: 13px; cursor: pointer; }
+.dt-ltab.on { background: var(--dt-card); color: var(--dt-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }

@@ -1,35 +1,58 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_LOOK, sanitizeLook, randomLook, lookFromSeed, spriteSvg, spriteUrl, spriteHtml, SKINS, HAIR_STYLES, OUTFITS, ACCESSORIES, FACES } from '../../js/apps/dating/pixel.js';
+import { DEFAULT_LOOK, sanitizeLook, randomLook, lookFromSeed, spriteSvg, spriteUrl, spriteHtml, LOOK_GROUPS } from '../../js/apps/dating/pixel.js';
 import { BUILDINGS, START, SIGN, COLS, ROWS, walkable, tileTarget, findPath, entranceOf, standNear, buildingAt } from '../../js/apps/dating/town.js';
 import { SCENES, partnerSpot, chatDigest, buildDatePrompt, timeSlot, emptyRelation, checkUnlock } from '../../js/apps/dating/dating-data.js';
 
 test('小人：壞掉的存檔會回到預設，超出範圍的欄位只重設那一格', () => {
     assert.deepEqual(sanitizeLook(undefined), DEFAULT_LOOK);
     assert.deepEqual(sanitizeLook('abc'), DEFAULT_LOOK);
-    const l = sanitizeLook({ skin: 99, hair: 2.9, hairColor: -1, outfit: '3', accessory: NaN, face: 1 });
-    assert.deepEqual(l, { ...DEFAULT_LOOK, hair: 2, outfit: 3, face: 1 });
+    const l = sanitizeLook({ skin: 99, hair: 2.9, hairColor: -1, top: '3', headgear: NaN, eyes: 1, nailColor: 'red' });
+    assert.deepEqual(l, { ...DEFAULT_LOOK, hair: 2, top: 3, eyes: 1 });
+    assert.equal(sanitizeLook({ nailColor: '#E86A8A' }).nailColor, '#e86a8a');
+});
+
+test('小人：舊版（16×22）的存檔會轉成新版的選項', () => {
+    const l = sanitizeLook({ skin: 2, hair: 3, hairColor: 4, outfit: 4, outfitColor: 2, accessory: 3, face: 1, nails: 2, hairpin: 1, charm: 0 });
+    assert.equal(l.skin, 2);
+    assert.equal(l.hair, 5, '舊的雙馬尾 → 新的雙馬尾');
+    assert.equal(l.top, 6, '舊的洋裝 → 新的洋裝');
+    assert.equal(l.topColor, 2);
+    assert.equal(l.eyes, 1);
+    assert.equal(l.headgear, 7, '舊的小花 → 新的小花');
+    assert.equal(l.hairpin, 1);
 });
 
 test('小人：兩格動畫、同樣的外觀畫出同樣的圖、不同外觀畫出不同的圖', () => {
     const a = spriteSvg(DEFAULT_LOOK);
-    assert.match(a, /^<svg [^>]*viewBox="0 0 32 22"/);
+    assert.match(a, /^<svg [^>]*viewBox="0 0 64 44"/);
     assert.equal(a, spriteSvg({ ...DEFAULT_LOOK }));
     assert.notEqual(a, spriteSvg({ ...DEFAULT_LOOK, hair: 2 }));
-    assert.notEqual(a, spriteSvg({ ...DEFAULT_LOOK, outfit: 4 }));
+    assert.notEqual(a, spriteSvg({ ...DEFAULT_LOOK, top: 4 }));
+    assert.notEqual(a, spriteSvg({ ...DEFAULT_LOOK, nailColor: '#e86a8a' }));
 });
 
-test('小人：每種髮型、服裝、配件、表情都畫得出來，顏色都是合法的色碼', () => {
-    let seed = 1;
-    const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    const combos = [];
-    for (let h = 0; h < HAIR_STYLES.length; h++) for (let o = 0; o < OUTFITS.length; o++) combos.push({ ...DEFAULT_LOOK, hair: h, outfit: o, accessory: (h + o) % ACCESSORIES.length, face: (h + o) % FACES.length, skin: (h + o) % SKINS.length });
-    for (let i = 0; i < 200; i++) combos.push(randomLook(rng));
-    for (const look of combos) {
+test('小人：每個部位的每個選項都畫得出來，顏色都是合法的色碼', () => {
+    const check = look => {
         const svg = spriteSvg(look);
         assert.ok(svg.endsWith('</svg>') && !/undefined|NaN/.test(svg));
         for (const [, c] of svg.matchAll(/fill="([^"]*)"/g)) assert.match(c, /^#[0-9a-f]{6}$/);
+    };
+    for (const g of LOOK_GROUPS) for (const [key, , list] of g.fields) for (let i = 0; i < list.length; i++) check({ ...DEFAULT_LOOK, [key]: i });
+    let seed = 1;
+    const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let i = 0; i < 200; i++) check(randomLook(rng));
+});
+
+test('小人：編輯器的欄位都有名稱與選項；顏色類有名稱', () => {
+    const keys = new Set();
+    for (const g of LOOK_GROUPS) for (const [key, label, list, names] of g.fields) {
+        assert.ok(label && list.length >= 2, key);
+        assert.ok(!keys.has(key), '欄位不重複');
+        keys.add(key);
+        if (list.some(v => v.startsWith('#'))) assert.equal(names.length, list.length, key + ' 的顏色要有名稱');
     }
+    assert.ok(keys.size >= 20);
 });
 
 test('小人：放進 style 的網址不含會切斷屬性的字元', () => {

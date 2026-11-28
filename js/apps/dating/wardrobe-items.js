@@ -1,19 +1,8 @@
-// 衣櫥的飾品目錄：美甲、髮飾、吊飾。每一類的第 0 個是「沒有」，之後只能往後加（存檔存的是第幾個）。
+// 衣櫥的飾品目錄：髮飾、吊飾（美甲有自己的設計器，見 nails.js）。每一類的第 0 個是「沒有」，之後只能往後加（存檔存的是第幾個）。
 // min：好感度達到才能由對方送你；px：畫在小人身上的像素 [x, y, 顏色]（小人是 16×22）。
 // 只放資料，不依賴任何東西。
 
 const Y = '#f7d36b', PK = '#e86a8a', RD = '#c04a6a', WH = '#fffaf0', GD = '#e0b84a', GR = '#7bb77e', BR = '#a8714a';
-
-export const NAILS = [
-    { name: '素指甲' },
-    { name: '裸粉', min: 0, color: '#f2b8b0', desc: '乾淨透亮的裸粉色，什麼場合都合適' },
-    { name: '奶茶', min: 0, color: '#c8a58a', desc: '溫柔的奶茶色，低調有質感' },
-    { name: '薄荷綠', min: 12, color: '#8fd1b5', desc: '清爽的薄荷色，像夏天的汽水' },
-    { name: '櫻花粉', min: 25, color: '#f7a8c4', desc: '帶一點珠光的櫻花粉' },
-    { name: '星空藍', min: 45, color: '#4a5a9a', desc: '深藍底灑著細碎的星星亮片' },
-    { name: '酒紅', min: 60, color: '#8f2f3f', desc: '成熟又帶點危險的酒紅色' },
-    { name: '金箔', min: 75, color: '#e6c15a', desc: '貼了金箔的華麗款，只想留給特別的人' }
-];
 
 export const HAIRPINS = [
     { name: '沒有髮飾' },
@@ -39,7 +28,6 @@ export const CHARMS = [
 ];
 
 export const CATEGORIES = [
-    { key: 'nails', name: '美甲', icon: '💅', items: NAILS },
     { key: 'hairpin', name: '髮飾', icon: '🎀', items: HAIRPINS },
     { key: 'charm', name: '吊飾', icon: '🔔', items: CHARMS }
 ];
