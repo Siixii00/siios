@@ -300,7 +300,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 export const gainedToday = (rel, now = new Date()) => (rel?.daily?.day === dayKey(now) ? rel.daily.gained || 0 : 0);
 
 // ───── 提示詞 ─────
-export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', mood = '', turns = 0, gift = null }) {
+export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null }) {
     const stage = stageIn || stageFor(affection);
     const lines = [
         '# 約會（虛擬見面）',
@@ -311,6 +311,8 @@ export function buildDatePrompt({ charName, userName, scene, slot, affection, st
         `關係：${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
         note ? `使用者對你們關係的補充說明：${String(note).slice(0, 300)}（以此為準，不要和它矛盾）` : '',
         mood ? `你目前的心情：${mood}。` : '',
+        wearing ? `對方身上戴著你送的：${wearing}。你可以自然地注意到、稱讚一句，不必每次都提。` : '',
+        charOutfit ? `你今天的打扮是對方幫你挑的：${charOutfit}。` : '',
         worldFacts ? `\n## 必須遵守的世界設定（世界書）\n以下是這個世界的事實，約會中不能違背；與上面的場景規則或你的臆測衝突時，以它為準（例如你們的關係、身分、稱呼、各自的背景）。\n${worldFacts}` : '',
         cardFacts ? `\n## 你的角色設定（重申）\n${cardFacts}\n這是你的本質：說話方式、價值觀與底線都要符合，不要因為場景輕鬆就偏離。` : '',
         chatHistory ? `\n## 你們最近在聊天室聊過的事（參考）\n以下是你和${userName || '對方'}最近的聊天內容。把它當成你記得的過往，自然地承接，不要逐字複述，也不要說明那是聊天紀錄。\n${chatHistory}` : '',
@@ -357,7 +359,7 @@ export function renderNarration(text) {
 }
 
 // ───── 關係紀錄（每個角色一筆，存在 SettingsDB 的 dating_relations）─────
-export const emptyRelation = () => ({ affection: 10, dates: 0, lastDate: null, daily: { day: '', gained: 0 }, history: [], stageFloor: null, note: '', autoChat: true, chat: null, hint: null, souvenirs: [], visits: {}, personaId: '', historyChatId: '' });
+export const emptyRelation = () => ({ affection: 10, dates: 0, lastDate: null, daily: { day: '', gained: 0 }, history: [], stageFloor: null, note: '', autoChat: true, chat: null, hint: null, souvenirs: [], visits: {}, personaId: '', historyChatId: '', look: null, perk: {} });
 
 // ───── 從世界書與角色設定讀關係 ─────
 // 有人把關係寫在世界書（因為角色設定常常不被好好遵守），所以也要讀。這是文字比對，不是理解：

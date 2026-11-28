@@ -234,3 +234,23 @@
 .dt-sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--dt-line); cursor: pointer; }
 .dt-sw.on { border-color: var(--dt-primary); box-shadow: 0 0 0 2px var(--dt-card), 0 0 0 4px var(--dt-primary); }
 .dt-act-btn.dt-pick { background: var(--dt-primary); color: #fff; }
+
+/* 衣櫥 */
+.dt-tabs { display: flex; gap: 6px; padding: 4px; background: var(--dt-soft); border-radius: 14px; }
+.dt-tab { flex: 1; padding: 9px 6px; border: none; border-radius: 11px; background: transparent; color: var(--dt-muted); font-size: 13px; cursor: pointer; }
+.dt-tab.on { background: var(--dt-card); color: var(--dt-text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+.dt-wbody { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.dt-wbody .dt-lookbox { padding: 12px 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
+.dt-wstage { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
+.dt-wline { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.65; color: var(--dt-body); }
+.dt-wsec { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
+.dt-wsec h4 { margin: 0; font-size: 14px; color: var(--dt-text); }
+.dt-item-off { opacity: 0.55; border: 1px dashed var(--dt-line); background: transparent; color: var(--dt-muted); cursor: default; }
+.dt-ask { align-self: flex-start; }
+.dt-ask:disabled { opacity: 0.5; cursor: not-allowed; }
+.dt-nail { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.2); }
+.dt-reveal { display: grid; place-items: center; padding: 14px; background: var(--dt-soft); border-radius: 12px; margin-bottom: 4px; }
+.dt-reveal-say { text-align: left; margin: 8px 0; }
+.dt-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.dt-wardrobe-card { margin-top: 12px; }
+.dt-wardrobe-card .dt-card-info p { white-space: normal; }

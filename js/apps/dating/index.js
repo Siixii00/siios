@@ -13,12 +13,16 @@ import {
     STAGES, relationStage, effAffection, checkUnlock, interactionUnlock, chatStatsFromMessages, applyChatEstimate, setRelationship, detectRelationHint, formatWorldFacts,
     timeSlot, SCENES, sceneById, customScene, INTERACTIONS, buildDatePrompt, parseReply, renderNarration, esc,
     emptyRelation, applyAffection, finishDate, localSummary, clampDelta, clampAffection,
-    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest
+    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
 import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS, HAIR_STYLES, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, ACCESSORIES, FACES } from './pixel.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
+import { CATEGORIES } from './wardrobe-items.js';
+import { categoryOf, sanitizeOwned, eligibleItems, nextLocked, wornNames, describeOutfit, buildPickPrompt, parsePick, fallbackPick, pickLine, favoriteColor, buildReactPrompt, fallbackReaction } from './wardrobe.js';
+
 const RELATIONS_KEY = 'dating_relations';
+const WARDROBE_KEY = 'dating_wardrobe'; // 收到的美甲、髮飾、吊飾：{ [使用者 id 或 'me']: { nails: [..], hairpin: [..], charm: [..] } }
 const LOOKS_KEY = 'dating_looks'; // 每個使用者身分一個小人：{ [使用者 id 或 'me']: look }
 const STEP_MS = 230; // 小人走一格的時間（要和 CSS 的 transition 一致）
 const SHORT_NAME = { stars: '看星星' }; // 建築屋頂放不下的長名字
@@ -27,7 +31,7 @@ const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, persona: null, digest: '', userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -45,12 +49,21 @@ async function saveRelation(id, rel) {
 // ───── 約會身分與小人 ─────
 let looks = {};
 let townPos = { ...START }; // 小人在地圖上的位置（離開再回來還在原地）
+let wardrobe = {};
 async function loadLooks() {
     const saved = await SettingsDB.get(LOOKS_KEY);
     looks = saved && typeof saved === 'object' ? saved : {};
+    const owned = await SettingsDB.get(WARDROBE_KEY);
+    wardrobe = owned && typeof owned === 'object' ? owned : {};
 }
 const lookOf = persona => sanitizeLook(looks[persona?.id || 'me']);
-const partnerLook = c => lookFromSeed(c.id || c.name);
+const ownedOf = persona => sanitizeOwned(wardrobe[persona?.id || 'me']);
+async function saveOwned(persona, owned) {
+    wardrobe[persona?.id || 'me'] = sanitizeOwned(owned);
+    await SettingsDB.set(WARDROBE_KEY, wardrobe);
+}
+// 對方的小人：你幫它挑過衣服就用你挑的，否則由名字決定
+const partnerLook = c => sanitizeLook(relOf(c.id).look || lookFromSeed(c.id || c.name));
 async function saveLook(persona, look) {
     looks[persona?.id || 'me'] = sanitizeLook(look);
     await SettingsDB.set(LOOKS_KEY, looks);
@@ -138,7 +151,7 @@ async function renderDating() {
         if (st.view === 'date') {
             if (st.turns > 0 && !(await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄好感度。', { title: '結束約會', confirmLabel: '結束' }))) return;
             await endDate(container, go);
-        } else if (st.view === 'scenes' || st.view === 'map') go('hub');
+        } else if (st.view === 'scenes' || st.view === 'map' || st.view === 'wardrobe') go('hub');
         else if (st.view === 'hub') { st.character = null; go('select'); }
         else if (st.view === 'summary') go('hub');
         else Router.back();
@@ -151,6 +164,7 @@ async function renderDating() {
         else if (st.view === 'hub') el.innerHTML = viewHub();
         else if (st.view === 'scenes') el.innerHTML = viewScenes();
         else if (st.view === 'map') el.innerHTML = viewMap();
+        else if (st.view === 'wardrobe') el.innerHTML = viewWardrobe();
         else if (st.view === 'date') el.innerHTML = viewDate();
         else if (st.view === 'summary') el.innerHTML = viewSummary();
         bind(container, characters, go);
@@ -231,6 +245,10 @@ function viewHub() {
           <button class="dt-act-btn" data-act="import"><i class="fas fa-file-import"></i> 匯入聊天室</button>
         </div>
       </div>
+      <button class="dt-card dt-wardrobe-card" data-act="wardrobe">
+        <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 2 })}${spriteHtml(partnerLook(c), { scale: 2, flip: true })}</div>
+        <div class="dt-card-info"><h3>衣櫥・裝扮</h3><p>幫${esc(c.name)}挑衣服，也讓${esc(c.name)}替你挑美甲、髮飾和吊飾</p><small>已收到 ${Object.values(ownedOf(st.persona)).reduce((n, l) => n + l.length, 0)} 件</small></div>
+      </button>
       <h3 class="dt-sub">紀念品 <small class="dt-muted">${(r.souvenirs || []).length}/${Object.keys(SOUVENIRS).length}</small></h3>
       <div class="dt-shelf">${SCENES.filter(s => SOUVENIRS[s.id]).map(s => (r.souvenirs || []).includes(s.id)
           ? `<span class="dt-sv" title="${esc(SOUVENIRS[s.id].name)}（${esc(s.name)}）">${SOUVENIRS[s.id].icon}</span>`
@@ -353,10 +371,10 @@ const LOOK_ROWS = [
     ['skin', '膚色', SKINS], ['hair', '髮型', HAIR_STYLES], ['hairColor', '髮色', HAIR_COLORS],
     ['outfit', '服裝', OUTFITS], ['outfitColor', '衣服顏色', OUTFIT_COLORS], ['accessory', '配件', ACCESSORIES], ['face', '表情', FACES]
 ];
-const lookBox = look => `<div class="dt-look-prev">${spriteHtml(look, { scale: 7 })}</div>
-  ${LOOK_ROWS.map(([key, label, list]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
-      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-opt="${key}" data-i="${i}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`
-      : `<button class="dt-act-btn${look[key] === i ? ' dt-pick' : ''}" data-opt="${key}" data-i="${i}">${esc(v)}</button>`).join('')}</div></div>`).join('')}`;
+const lookRows = (look, attr = 'opt') => LOOK_ROWS.map(([key, label, list]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
+      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-${attr}="${key}" data-i="${i}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`
+      : `<button class="dt-act-btn${look[key] === i ? ' dt-pick' : ''}" data-${attr}="${key}" data-i="${i}">${esc(v)}</button>`).join('')}</div></div>`).join('');
+const lookBox = look => `<div class="dt-look-prev">${spriteHtml(look, { scale: 7 })}</div>${lookRows(look)}`;
 
 function openLookEditor(container, go) {
     let look = lookOf(st.persona);
@@ -373,7 +391,7 @@ function openLookEditor(container, go) {
         look = { ...look, [b.dataset.opt]: Number(b.dataset.i) };
         paint();
     };
-    sheet.querySelector('[data-rand]').onclick = () => { look = randomLook(); paint(); };
+    sheet.querySelector('[data-rand]').onclick = () => { look = { ...randomLook(), nails: look.nails, hairpin: look.hairpin, charm: look.charm }; paint(); }; // 收到的飾品不會被隨機掉
     sheet.querySelector('[data-save]').onclick = async () => {
         await saveLook(st.persona, look);
         sheet.closest('.dt-overlay').remove();
@@ -405,6 +423,165 @@ async function openImportSheet(container, go) {
         createToast('匯入設定已儲存');
         go('hub');
     };
+}
+
+// ───── 衣櫥：幫角色挑衣服、角色幫你挑美甲／髮飾／吊飾 ─────
+const itemMark = (cat, item) => cat.key === 'nails' ? `<i class="dt-nail" style="background:${item.color}"></i>` : item.icon;
+const showWait = (container, text) => container.insertAdjacentHTML('beforeend', `<div class="dt-overlay dt-wait"><div class="dt-sheet dt-center">${esc(text)}</div></div>`);
+const hideWait = container => container.querySelector('.dt-wait')?.remove();
+const paintWardrobe = container => { const b = container.querySelector('.dt-wbody'); if (b) b.innerHTML = wardrobeBody(); };
+
+function viewWardrobe() {
+    const c = st.character;
+    return `<div class="dt-wrap">
+      <div class="dt-tabs">
+        <button class="dt-tab${st.tab === 'char' ? ' on' : ''}" data-tab="char">幫${esc(c.name)}挑衣服</button>
+        <button class="dt-tab${st.tab === 'me' ? ' on' : ''}" data-tab="me">${esc(st.persona?.name || '你')}的裝扮</button>
+      </div>
+      <div class="dt-wbody">${wardrobeBody()}</div>
+    </div>`;
+}
+
+const wardrobeBody = () => st.tab === 'me' ? meBody() : charBody();
+
+function charBody() {
+    const c = st.character, saved = partnerLook(c), draft = sanitizeLook(st.draft || saved);
+    const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+    return `<div class="dt-wstage">${spriteHtml(draft, { scale: 6 })}
+        <div class="dt-wline">${st.wLine
+            ? `${renderNarration(st.wLine)}${st.wGain ? `<div class="dt-gain ${st.wGain > 0 ? 'dt-gain-up' : 'dt-gain-down'}">♥ ${st.wGain > 0 ? '+' : ''}${st.wGain}</div>` : ''}`
+            : `<span class="dt-muted">替${esc(c.name)}挑一身衣服吧。現在是：${esc(describeOutfit(saved))}</span>`}</div></div>
+      <div class="dt-lookbox">${lookRows(draft, 'wopt')}</div>
+      <button class="dt-primary" data-wear${dirty ? '' : ' disabled'}><i class="fas fa-tshirt"></i> 讓${esc(c.name)}穿上看看</button>
+      <p class="dt-muted dt-center">每天第一次換裝，${esc(c.name)}的反應會影響好感度；每個人喜歡的顏色不一樣。</p>`;
+}
+
+function meBody() {
+    const c = st.character, persona = st.persona, r = relOf(c.id), look = lookOf(persona), owned = ownedOf(persona), aff = effAffection(r);
+    const given = r.perk?.gift === dayKey();
+    return `<div class="dt-wstage">${spriteHtml(look, { scale: 6 })}
+        <div class="dt-wline"><b>${esc(persona?.name || '你')}</b><br><span class="dt-muted">好感度 ${aff}/100${wornNames(look) ? ' · ' + esc(wornNames(look)) : ''}</span></div></div>
+      ${CATEGORIES.map(cat => {
+          const eligible = eligibleItems(cat.key, owned, aff).length, next = nextLocked(cat.key, owned, aff);
+          const hint = given ? `今天已經收過${c.name}的禮物了，明天再來吧`
+              : eligible ? `${c.name}會從你還沒有的${cat.name}裡替你挑一個`
+              : next ? `好感度到 ${next.item.min}，${c.name}就會送你新的${cat.name}` : `${cat.name}已經全部收齊了`;
+          return `<div class="dt-wsec">
+            <h4>${cat.icon} ${cat.name} <small class="dt-muted">${owned[cat.key].length}/${cat.items.length - 1}</small></h4>
+            <div class="dt-chips">
+              <button class="dt-act-btn${look[cat.key] === 0 ? ' dt-pick' : ''}" data-equip="${cat.key}:0">不戴</button>
+              ${cat.items.map((item, i) => i === 0 ? '' : owned[cat.key].includes(i)
+                  ? `<button class="dt-act-btn${look[cat.key] === i ? ' dt-pick' : ''}" data-equip="${cat.key}:${i}">${itemMark(cat, item)} ${esc(item.name)}</button>`
+                  : `<span class="dt-act-btn dt-item-off">${item.min <= aff ? '？' : `🔒 好感 ${item.min}`}</span>`).join('')}
+            </div>
+            <button class="dt-act-btn dt-ask" data-pick="${cat.key}"${given || !eligible ? ' disabled' : ''}><i class="fas fa-gift"></i> 請${esc(c.name)}幫我挑${cat.name}</button>
+            <div class="dt-lock-hint">${esc(hint)}</div>
+          </div>`;
+      }).join('')}`;
+}
+
+function wardrobeClick(container, e) {
+    const t = e.target.closest('[data-wopt],[data-equip],[data-pick],[data-wear]');
+    if (!t || t.disabled) return;
+    if (t.dataset.wopt) { st.draft = { ...st.draft, [t.dataset.wopt]: Number(t.dataset.i) }; paintWardrobe(container); }
+    else if (t.dataset.equip) { const [key, i] = t.dataset.equip.split(':'); equipItem(container, key, Number(i)); }
+    else if (t.dataset.pick) askPick(container, t.dataset.pick);
+    else wearOnChar(container);
+}
+
+async function equipItem(container, key, index) {
+    if (index !== 0 && !ownedOf(st.persona)[key].includes(index)) return; // 沒有收到的不能戴
+    await saveLook(st.persona, { ...lookOf(st.persona), [key]: index });
+    paintWardrobe(container);
+}
+
+// 有設定 AI 就問 AI；沒設定或失敗回傳空字串，由呼叫端用備用台詞
+async function askAI(task, userText) {
+    try {
+        const settings = await SettingsDB.getAll();
+        if (!settings.api_url || !settings.api_key) return '';
+        const ctx = await buildAppContext({ characterId: st.character.id, userId: st.persona?.id });
+        return await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, task].filter(Boolean).join('\n\n') }, { role: 'user', content: userText }], { temperature: 0.9, maxTokens: 400 });
+    } catch (e) {
+        console.warn('[Dating] 衣櫥的 AI 請求失敗，改用備用台詞：', e);
+        return '';
+    }
+}
+
+// 請角色從「好感度夠、你還沒有」的東西裡挑一個送你。一天一次；挑了就直接戴上
+async function askPick(container, key) {
+    if (st.busy) return;
+    const c = st.character, cat = categoryOf(key), persona = st.persona, rel = relOf(c.id), stage = relationStage(rel), aff = effAffection(rel);
+    if (rel.perk?.gift === dayKey()) return createToast(`今天已經收過${c.name}的禮物了，明天再來吧`, 'info');
+    const choices = eligibleItems(key, ownedOf(persona), aff);
+    if (!choices.length) return createToast('目前沒有可以送的了', 'info');
+    st.busy = true;
+    showWait(container, `${c.name}正在替你挑${cat.name}…`);
+    const look0 = lookOf(persona);
+    let picked = null, line = '', delta = 1;
+    const raw = await askAI(buildPickPrompt({ charName: c.name, userName: persona?.name, category: cat, choices, stage, affection: aff, userLook: [describeOutfit(look0), wornNames(look0)].filter(Boolean).join('；') }), '請挑吧。');
+    if (raw) ({ choice: picked, line, delta } = parsePick(raw, choices));
+    if (!picked) { picked = fallbackPick(c.id, choices, dayKey()); line = ''; delta = 1; } // AI 沒挑出有效的：台詞也不用它的（會和挑的東西對不上）
+    if (!line) line = pickLine(stage.id, c.name, picked.item.name);
+
+    const owned = ownedOf(persona);
+    owned[key] = [...owned[key], picked.index];
+    await saveOwned(persona, owned);
+    const look = { ...look0, [key]: picked.index };
+    await saveLook(persona, look);
+    const before = relOf(c.id);
+    const res = applyAffection({ ...before, perk: { ...(before.perk || {}), gift: dayKey() } }, delta);
+    await saveRelation(c.id, res.relation);
+    saveInteractionMemory({
+        characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating',
+        content: `${c.name}親自挑了${cat.name}「${picked.item.name}」送給${persona?.name || '對方'}（好感度 ${aff}）。${line.replace(/\n/g, ' ').slice(0, 60)}`,
+        metaContent: `挑了${cat.name}「${picked.item.name}」送給${persona?.name || '對方'}`, importance: 0.5
+    }).catch(() => {});
+
+    st.busy = false;
+    hideWait(container);
+    paintWardrobe(container);
+    openSheet(container, `<div class="dt-center">
+        <div class="dt-reveal">${spriteHtml(look, { scale: 6 })}</div>
+        <h3 class="dt-sub">${itemMark(cat, picked.item)} ${esc(picked.item.name)}</h3>
+        <p class="dt-muted">${esc(picked.item.desc)}</p>
+        <div class="dt-bubble dt-reveal-say">${renderNarration(line)}${res.applied ? `<div class="dt-gain dt-gain-up">♥ +${res.applied}</div>` : ''}</div>
+        ${res.capped ? '<p class="dt-muted">今天已經相處得很開心了，好感度明天再繼續累積吧。</p>' : ''}
+        <p class="dt-muted">已經替你戴上了，也可以到「${cat.name}」換掉。</p></div>`, '收下了');
+}
+
+// 把你挑的打扮穿在角色身上。服裝、顏色或配件換了，角色會有反應；每天第一次才影響好感度
+async function wearOnChar(container) {
+    if (st.busy) return;
+    const c = st.character, before = partnerLook(c), draft = sanitizeLook(st.draft || before);
+    if (JSON.stringify(before) === JSON.stringify(draft)) return;
+    await saveRelation(c.id, { ...relOf(c.id), look: draft });
+    if (describeOutfit(before) === describeOutfit(draft)) { st.wLine = ''; st.wGain = 0; createToast('外觀已更新'); return paintWardrobe(container); }
+    st.busy = true;
+    showWait(container, `${c.name}正在照鏡子…`);
+    const stage = relationStage(relOf(c.id)), aff = effAffection(relOf(c.id));
+    let text = '', delta = null;
+    const raw = await askAI(buildReactPrompt({ charName: c.name, userName: st.persona?.name, outfitText: describeOutfit(draft), stage, affection: aff }), '你覺得怎麼樣？');
+    if (raw) ({ text, delta } = parseReply(raw));
+    if (!text) { const f = fallbackReaction(stage.id, c.name, draft.outfitColor === favoriteColor(c.id)); text = f.text; delta = f.delta; }
+    delta = Math.max(-2, Math.min(3, delta ?? 1));
+    const rel = relOf(c.id), counts = rel.perk?.outfit !== dayKey();
+    let gain = 0;
+    if (counts) {
+        const res = applyAffection({ ...rel, perk: { ...(rel.perk || {}), outfit: dayKey() } }, delta);
+        await saveRelation(c.id, res.relation);
+        gain = res.applied;
+        saveInteractionMemory({
+            characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating',
+            content: `${st.persona?.name || '對方'}幫${c.name}挑了新的打扮：${describeOutfit(draft)}。${c.name}說：${text.replace(/\n/g, ' ').slice(0, 60)}`,
+            metaContent: `被幫忙挑了新的打扮：${describeOutfit(draft)}`, importance: 0.4
+        }).catch(() => {});
+    }
+    st.busy = false;
+    hideWait(container);
+    st.wLine = counts ? text : `${text}\n（今天已經讓${c.name}反應過了，好感度不再變動）`;
+    st.wGain = gain;
+    paintWardrobe(container);
 }
 
 function headerHtml() {
@@ -509,6 +686,10 @@ function bind(container, characters, go) {
     on('[data-act="to-map"]', () => go('map'));
     on('[data-act="look"]', () => openLookEditor(container, go));
     on('[data-act="import"]', () => openImportSheet(container, go));
+    on('[data-act="wardrobe"]', () => { st.tab = 'char'; st.draft = partnerLook(st.character); st.wLine = ''; go('wardrobe'); });
+    on('[data-tab]', el => { st.tab = el.dataset.tab; st.wLine = ''; go('wardrobe'); });
+    const wbody = container.querySelector('.dt-wbody');
+    if (wbody) wbody.onclick = e => wardrobeClick(container, e);
     on('[data-act="to-scenes"]', () => go('scenes'));
     on('[data-act="to-hub"]', () => go('hub'));
 
@@ -598,10 +779,10 @@ function askCustomScene(container, onPick) {
     };
 }
 
-function openSheet(container, html) {
+function openSheet(container, html, closeLabel = '取消') {
     container.querySelector('.dt-overlay')?.remove();
     const overlay = createElement('div', 'dt-overlay');
-    overlay.innerHTML = `<div class="dt-sheet">${html}<button class="dt-sheet-close" aria-label="關閉">取消</button></div>`;
+    overlay.innerHTML = `<div class="dt-sheet">${html}<button class="dt-sheet-close" aria-label="關閉">${closeLabel}</button></div>`;
     overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
     overlay.querySelector('.dt-sheet-close').onclick = () => overlay.remove();
     container.appendChild(overlay);
@@ -697,7 +878,7 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
         const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, wearing: wornNames(lookOf(st.persona)), charOutfit: relOf(c.id).look ? describeOutfit(partnerLook(c)) : '', mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
         ({ text, delta, mood } = parseReply(raw));
     } catch (e) {

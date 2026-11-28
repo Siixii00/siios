@@ -1,6 +1,8 @@
 // 約會的像素小人：用程式畫的 16×22 小人，髮型、髮色、膚色、服裝、配件、表情都能換。
 // 輸出成 SVG 精靈圖（兩格：站著、踏步），畫面用 background 顯示。純函式，不碰 DOM，方便測試。
 
+import { NAILS, HAIRPINS, CHARMS } from './wardrobe-items.js';
+
 export const W = 16, H = 22;
 
 export const SKINS = ['#fbe3d0', '#f3cfae', '#e0ae88', '#c58c63', '#8d5a3b'];
@@ -8,7 +10,8 @@ export const HAIR_COLORS = ['#2b2420', '#5a3b2a', '#a8714a', '#d9b36a', '#b4503f
 export const OUTFIT_COLORS = ['#b4503f', '#3f5a6e', '#5b7a52', '#d9a441', '#7a6a9a', '#e9e4da', '#2f2c2a', '#d98aa0'];
 export const HAIR_STYLES = ['短髮', '鮑伯', '長髮', '雙馬尾', '刺刺頭', '丸子頭'];
 export const OUTFITS = ['T 恤', '連帽衫', '浴衣', '制服', '洋裝'];
-export const ACCESSORIES = ['無', '眼鏡', '貓耳', '髮飾', '帽子'];
+export const OUTFIT_COLOR_NAMES = ['朱紅', '藍鼠', '松葉綠', '山吹黃', '藤紫', '生成白', '墨黑', '桃粉'];
+export const ACCESSORIES = ['無', '眼鏡', '貓耳', '小花', '帽子'];
 export const FACES = ['圓眼', '笑眼', '睏睏'];
 
 // 每個欄位存「第幾個選項」，不存顏色字串：存檔小、也不怕被塞奇怪的值
@@ -16,18 +19,23 @@ const FIELDS = [
     ['skin', SKINS], ['hair', HAIR_STYLES], ['hairColor', HAIR_COLORS],
     ['outfit', OUTFITS], ['outfitColor', OUTFIT_COLORS], ['accessory', ACCESSORIES], ['face', FACES]
 ];
-export const DEFAULT_LOOK = { skin: 1, hair: 0, hairColor: 1, outfit: 0, outfitColor: 1, accessory: 0, face: 0 };
+// 美甲、髮飾、吊飾是衣櫥裡收到的東西（見 wardrobe-items.js），不會被隨機、也不由名字決定
+const ITEM_FIELDS = [['nails', NAILS], ['hairpin', HAIRPINS], ['charm', CHARMS]];
+export const DEFAULT_LOOK = { skin: 1, hair: 0, hairColor: 1, outfit: 0, outfitColor: 1, accessory: 0, face: 0, nails: 0, hairpin: 0, charm: 0 };
 
 export function sanitizeLook(look) {
     const out = {};
-    for (const [key, list] of FIELDS) {
+    for (const [key, list] of [...FIELDS, ...ITEM_FIELDS]) {
         const n = Math.trunc(Number(look?.[key]));
         out[key] = Number.isFinite(n) && n >= 0 && n < list.length ? n : DEFAULT_LOOK[key];
     }
     return out;
 }
 
-export const randomLook = (rng = Math.random) => Object.fromEntries(FIELDS.map(([key, list]) => [key, Math.floor(rng() * list.length)]));
+export const randomLook = (rng = Math.random) => ({
+    ...Object.fromEntries(FIELDS.map(([key, list]) => [key, Math.floor(rng() * list.length)])),
+    ...Object.fromEntries(ITEM_FIELDS.map(([key]) => [key, 0])) // 飾品是收到的，不隨機
+});
 
 export function hashStr(s) {
     let h = 5381;
@@ -140,6 +148,11 @@ function frame(look, f) {
     }
     if (look.accessory === 3) { rect(g, 10, 5, 2, 2, '#e86a8a'); put(g, 10, 5, '#f7d36b'); } // 髮飾（小花）
     if (look.accessory === 4) { rect(g, 3, 2, 10, 3, oc); rect(g, 4, 5, 8, 1, od); } // 帽子
+
+    // 衣櫥的飾品：髮飾、吊飾（掛著一條細線）、美甲（浴衣的袖子蓋住手，就不畫）
+    HAIRPINS[look.hairpin]?.px?.forEach(([x, y, c]) => put(g, x, y, c));
+    if (CHARMS[look.charm]?.px) { put(g, 13, 15, '#c9c0b0'); put(g, 13, 16, '#c9c0b0'); CHARMS[look.charm].px.forEach(([x, y, c]) => put(g, x, y, c)); }
+    if (NAILS[look.nails]?.color && look.outfit !== 2) { put(g, 4, 18, NAILS[look.nails].color); put(g, 11, 18, NAILS[look.nails].color); }
 
     // 外框：輪廓外一圈（先複製再畫，不會一圈圈往外長）
     const edge = [];
