@@ -6,6 +6,8 @@ import { extractArray } from '../../core/json-extract.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { burst } from '../../core/motion.js';
+import { isAdult, minorSafetyPrompt } from '../../core/age-gate.js';
+import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT } from './account.js';
 
 let userTweets = [];
 let npcTweets = [];
@@ -14,6 +16,7 @@ let notifications = [];
 let pendingReactions = [];
 let activeTab = 'forYou';
 let reloadFeed = null; // 動態頁在畫面上時，發文／回覆後用它重畫列表
+let storedAccount = 'main'; // 使用者選的帳號（主帳／成年小帳），存在設定裡
 let fabMenuOpen = false;
 let notificationInterval = null;
 let selectedCharacterId = null;
@@ -21,6 +24,7 @@ let characters = [];
 const followingCache = new Map();
 
 const DEFAULT_AVATAR = 'linear-gradient(135deg, #2d89ef, #8ec5ff)';
+const ADULT_AVATAR = 'linear-gradient(135deg, #b5179e, #560bad)';
 
 const BLOCKED_KEYWORDS = [
     'racist', 'racism', 'sexist', 'sexism', 
@@ -386,6 +390,9 @@ async function generateRecommendedTweets(selectedCharacterId) {
         return [];
     }
     
+    // 小帳的動態是角色自己的私密推文，不混入公開新聞
+    if (currentAccount() === ADULT_ACCOUNT) return await generateAIOnlyTweets(character);
+
     const interestCategory = analyzeCharacterInterests(character.personality);
     console.log(`[Twitter] 角色 ${character.name} 興趣類別: ${interestCategory}`);
     
@@ -469,7 +476,7 @@ ${contentDesc}
     "content": "推文内容",
     "stats": { "reply": 數字, "retweet": 數字, "like": 數字 }
   }
-]`;
+]${promptExtra(true)}`;
 
     try {
         const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
@@ -516,7 +523,7 @@ async function generateAIOnlyTweets(character) {
     "content": "推文内容（140字以內）",
     "stats": { "reply": 數字, "retweet": 數字, "like": 數字 }
   }
-]`;
+]${promptExtra(true)}`;
 
     try {
         const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
@@ -545,13 +552,29 @@ async function generateAIOnlyTweets(character) {
     }
 }
 
+// 目前使用的帳號：成年才能用小帳（isAdult 每次即時計算，生日被改成未成年時會立刻回到主帳）
+const currentAccount = () => effectiveAccount(storedAccount, isAdult());
+const accountAvatar = () => (currentAccount() === ADULT_ACCOUNT ? ADULT_AVATAR : DEFAULT_AVATAR);
+
+async function loadAccount() {
+    storedAccount = (await SettingsDB.get('twitter_account')) || 'main';
+}
+
+// 給 AI 的帳號提示。動態生成是直接呼叫 API，不會經過 buildAppContext，要自己補上未成年保護提示；
+// 發文、回覆有經過 buildAppContext（已含保護提示），只需要補小帳的成人提示。
+function promptExtra(withMinorPrompt) {
+    const prompt = accountPrompt(currentAccount(), withMinorPrompt ? minorSafetyPrompt() : '');
+    return prompt ? '\n\n' + prompt : '';
+}
+
+// 推特的帳號資料都經過這兩個函式，小帳會自動換成另一組 key，和主帳完全分開
 async function getSetting(key, defaultValue) {
-    const value = await SettingsDB.get(key);
+    const value = await SettingsDB.get(scopedKey(key, currentAccount()));
     return value !== undefined ? value : defaultValue;
 }
 
 async function setSetting(key, value) {
-    await SettingsDB.set(key, value);
+    await SettingsDB.set(scopedKey(key, currentAccount()), value);
 }
 
 function formatTime(timestamp) {
@@ -585,6 +608,10 @@ async function getProfile() {
     const saved = await getSetting('twitter_profile', null);
     if (saved) return saved;
     
+    if (currentAccount() === ADULT_ACCOUNT) {
+        return { name: '小帳', handle: '@secret_account', bio: '', avatarGradient: ADULT_AVATAR };
+    }
+
     return {
         name: 'User',
         handle: '@user',
@@ -934,10 +961,12 @@ async function scheduleReactionsForTweet(tweet) {
 async function processPendingReactions() {
     const now = Date.now();
     const remaining = [];
+    const acct = currentAccount();
     
     for (const reaction of pendingReactions) {
         if (now >= reaction.scheduledTime) {
             await executeReaction(reaction);
+            if (currentAccount() !== acct) return; // 處理到一半切換了帳號：後面的互動屬於另一個帳號，不能寫進現在這個帳號
         } else {
             remaining.push(reaction);
         }
@@ -971,7 +1000,7 @@ async function generateTweetWithAI(characterId = null) {
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
                 messages: [
-                    { role: 'system', content: systemPrompt }
+                    { role: 'system', content: systemPrompt + promptExtra(false) }
                 ],
                 temperature: 0.9,
                 max_tokens: 150
@@ -1022,7 +1051,7 @@ async function generateReplyWithAI(tweet, characterId = null) {
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
                 messages: [
-                    { role: 'system', content: systemPrompt },
+                    { role: 'system', content: systemPrompt + promptExtra(false) },
                     { role: 'user', content: `推文內容: "${tweet.content}"\n作者: ${tweet.author}` }
                 ],
                 temperature: 0.8,
@@ -1077,7 +1106,9 @@ async function executeReaction(reaction) {
                 content: tweetContent,
                 author: tweetAuthor
             };
+            const acct = currentAccount();
             const replyContent = await generateReplyWithAI(tweet);
+            if (currentAccount() !== acct) break;
             
             if (replyContent) {
                 await addNotification({
@@ -1239,7 +1270,7 @@ function showComposeModal(replyTo = null, onDone = null) {
             <button class="primary-btn compose-submit" disabled>發布</button>
         </div>
         <div class="compose-body">
-            <div class="avatar" style="background: ${DEFAULT_AVATAR}"></div>
+            <div class="avatar" style="background: ${accountAvatar()}"></div>
             <textarea class="compose-textarea" placeholder="${replyTo ? '寫下你的回覆' : '有什麼新鮮事？'}" rows="4"></textarea>
         </div>
     `;
@@ -1292,7 +1323,9 @@ async function refreshFeed(main, pullIndicator) {
     console.log('[Twitter] 當前選中角色:', selectedCharacterId);
     
     try {
+        const acct = currentAccount();
         const tweets = await generateRecommendedTweets(selectedCharacterId);
+        if (currentAccount() !== acct) return; // 生成期間切換了帳號，這批推文不屬於現在的帳號
         console.log('[Twitter] 生成的推文數量:', tweets.length);
         console.log('[Twitter] 推文內容:', tweets);
         
@@ -1363,6 +1396,7 @@ async function refreshFeed(main, pullIndicator) {
 }
 
 async function renderTwitterHome() {
+    await loadAccount();
     userTweets = await getUserTweets();
     npcTweets = await getNpcTweets();
     bookmarks = await getBookmarks();
@@ -1372,6 +1406,7 @@ async function renderTwitterHome() {
     
     const container = createElement('div', 'twitter-app');
     
+    container.dataset.account = currentAccount();
     const pullIndicator = createElement('div', 'pull-indicator');
     pullIndicator.innerHTML = '<i class="fas fa-arrow-down"></i> 下拉刷新';
     container.appendChild(pullIndicator);
@@ -1540,8 +1575,9 @@ async function renderTwitterHome() {
     fabMenu.querySelector('.fab-ai-generate').onclick = async () => {
         closeFabMenu(fabBtn, fabMenu);
         createToast('正在生成推文...');
+        const acct = currentAccount();
         const content = await generateTweetWithAI(selectedCharacterId);
-        if (content) {
+        if (content && currentAccount() === acct) {
             await addTweet(content);
         }
     };
@@ -1576,6 +1612,14 @@ async function renderTwitterHome() {
             cleanupPullToRefresh();
         }
     };
+}
+
+async function switchAccount(next) {
+    if (next === currentAccount() || (next === ADULT_ACCOUNT && !isAdult())) return;
+    await SettingsDB.set('twitter_account', next);
+    storedAccount = next;
+    createToast(next === ADULT_ACCOUNT ? '已切換到成年小帳' : '已切換到主帳');
+    await Router.handleRoute(); // 重畫目前這頁，改讀另一個帳號的資料
 }
 
 async function openCharacterMenu() {
@@ -1617,9 +1661,20 @@ async function openCharacterMenu() {
         });
     }
     
+    // 只有成年才看得到帳號切換；未成年的選單和以前完全一樣
+    const account = currentAccount();
+    const accountSection = isAdult() ? [{
+        title: '帳號',
+        items: [
+            { avatar: DEFAULT_AVATAR, label: '主帳', value: account === ADULT_ACCOUNT ? undefined : '目前', onClick: () => switchAccount('main') },
+            { avatar: ADULT_AVATAR, label: '成年小帳（18+）', value: account === ADULT_ACCOUNT ? '目前' : undefined, onClick: () => switchAccount(ADULT_ACCOUNT) }
+        ]
+    }] : [];
+
     const menu = createKakaoSideMenu({
-        title: '選擇角色',
+        title: isAdult() ? '帳號與角色' : '選擇角色',
         sections: [
+            ...accountSection,
             {
                 title: '以不同角色瀏覽',
                 items: allOptions
@@ -1630,6 +1685,7 @@ async function openCharacterMenu() {
 }
 
 async function renderTwitterBookmarks() {
+    await loadAccount();
     bookmarks = await getBookmarks();
     
     const container = createElement('div', 'twitter-app');
@@ -1657,6 +1713,7 @@ async function renderTwitterBookmarks() {
     main.appendChild(titleCard);
     
     const feedContainer = createElement('div', 'feed-container');
+    container.dataset.account = currentAccount();
     await renderBookmarksList(feedContainer);
     main.appendChild(feedContainer);
     
@@ -1666,6 +1723,7 @@ async function renderTwitterBookmarks() {
 }
 
 async function renderTwitterNotifications() {
+    await loadAccount();
     notifications = await getNotifications();
     
     const container = createElement('div', 'twitter-app');
@@ -1693,6 +1751,7 @@ async function renderTwitterNotifications() {
     main.appendChild(titleCard);
     
     const feedContainer = createElement('div', 'feed-container');
+    container.dataset.account = currentAccount();
     await renderNotificationsList(feedContainer);
     main.appendChild(feedContainer);
     
