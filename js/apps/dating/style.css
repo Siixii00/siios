@@ -214,7 +214,7 @@
 .dt-maphead { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .dt-maphead .dt-head-info { min-width: 0; }
 .dt-maphead .dt-head-info h3 { font-size: 15px; color: var(--dt-text); margin: 0; display: flex; align-items: center; gap: 6px; }
-.dt-town { position: relative; width: 100%; max-width: 480px; aspect-ratio: 10 / 14; margin: 10px auto 6px; border-radius: 12px; overflow: hidden; border: 1px solid var(--dt-line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dt-town { position: relative; width: 100%; max-width: 480px; aspect-ratio: 10 / 17; margin: 10px auto 6px; border-radius: 12px; overflow: hidden; border: 1px solid var(--dt-line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dt-town canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .dt-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
 .dt-bld { position: absolute; width: calc(var(--s) * 32px); text-align: center; font-size: max(8px, calc(var(--s) * 4.6px)); font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); pointer-events: none; white-space: nowrap; }
@@ -291,3 +291,29 @@
 
 .dt-wearer { margin-bottom: 4px; }
 .dg-sprite { display: grid; place-items: center; padding: 14px; background: var(--dt-soft); border-radius: 12px; }
+
+/* 場景玩法：菜單、節目單、超市、做飯 */
+.sc-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sc-groups { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; padding-bottom: 2px; }
+.sc-groups .dt-act-btn { flex: none; }
+.sc-say { text-align: left; margin-bottom: 8px; }
+.sc-stage { width: 100%; height: 210px; border-radius: 12px; background: var(--dt-soft); margin-bottom: 8px; overflow: hidden; display: grid; place-items: center; color: var(--dt-muted); font-size: 13px; }
+.sc-stage[hidden] { display: none; }
+.sc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sc-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; text-align: left; border: 1px solid var(--dt-line); border-radius: 12px; background: var(--dt-bg); color: var(--dt-body); cursor: pointer; font: inherit; }
+.sc-card.on { border-color: var(--dt-primary); background: var(--dt-soft); }
+.sc-card.sc-off { opacity: 0.5; cursor: not-allowed; }
+.sc-card .sc-ic { font-size: 22px; line-height: 1; }
+.sc-card b { font-size: 13.5px; color: var(--dt-text); }
+.sc-card small { font-size: 11px; color: var(--dt-muted); }
+.sc-card em { font-size: 11.5px; font-style: normal; color: var(--dt-muted); line-height: 1.45; }
+.sc-qty { position: absolute; top: 6px; right: 8px; font-size: 12px; color: var(--dt-primary); display: flex; gap: 6px; align-items: center; }
+.sc-qty i { font-style: normal; padding: 0 6px; border: 1px solid var(--dt-line); border-radius: 8px; color: var(--dt-muted); }
+.sc-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--dt-text); flex-wrap: wrap; }
+.sc-bar > span { flex: 1; min-width: 120px; }
+.sc-bar .sc-ok { width: auto; margin: 0; padding: 10px 20px; }
+.sc-tmdb { margin-top: 10px; font-size: 12.5px; color: var(--dt-muted); }
+.sc-tmdb summary { cursor: pointer; }
+.sc-tmdb input { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.sc-design .nl { margin-bottom: 8px; }
+.dt-play { border: 1px solid var(--dt-primary); }

@@ -216,6 +216,41 @@ SCENES.push(
     }
 );
 
+SCENES.push(
+    {
+        id: 'supermarket', name: '超市', icon: 'fa-shopping-basket', desc: '推著購物車，一起挑晚餐的食材', unlock: 0, cost: 0, best: ['morning', 'afternoon', 'evening'],
+        atmosphere: '一間明亮的超市，冷氣很涼，推車的輪子輕輕作響，生鮮區飄著水果的香味，廣播正在報特價。',
+        activities: [
+            { id: 'cart', name: '推購物車', icon: 'fa-shopping-cart', text: '推著購物車，慢慢逛過每一排貨架', delta: 1 },
+            { id: 'sample', name: '試吃', icon: 'fa-cookie-bite', text: '在試吃區拿了一小塊，問對方好不好吃', delta: 2 },
+            { id: 'list', name: '討論晚餐', icon: 'fa-list', text: '邊逛邊討論今天晚餐想吃什麼', delta: 2 },
+            { id: 'snack', name: '偷放零食', icon: 'fa-candy-cane', text: '偷偷把對方愛吃的零食放進購物車', delta: 2 }
+        ],
+        events: ['冷藏櫃的燈忽然閃了一下，兩個人同時伸手去拿最後一盒草莓。', '廣播說三十分鐘後雞蛋打折。', '一個小孩推著小購物車從你們身邊衝過去。']
+    },
+    {
+        id: 'nailsalon', name: '美甲店', icon: 'fa-hand-sparkles', desc: '一起挑顏色、一起坐在窗邊做指甲', unlock: 20, cost: 600, best: ['noon', 'afternoon'],
+        atmosphere: '一間乾淨明亮的美甲店，牆上掛著一排排色卡，桌上有小小的燈與一盤盤亮片，空氣裡有淡淡的甲油味。',
+        activities: [
+            { id: 'colors', name: '翻色卡', icon: 'fa-palette', text: '一起翻著牆上的色卡，說出各自喜歡的顏色', delta: 1 },
+            { id: 'hold', name: '牽手看指甲', icon: 'fa-hand-holding-heart', text: '把手並排放在桌上，看看誰的指甲比較好看', delta: 2 },
+            { id: 'tea', name: '等乾的時候聊天', icon: 'fa-mug-hot', text: '指甲還沒乾，只能靜靜坐著，慢慢聊起最近的事', delta: 2 }
+        ],
+        events: ['師傅笑著說你們很有默契。', '窗外的陽光剛好照在剛塗好的指甲上。', '隔壁的客人在拍指甲的照片。']
+    },
+    {
+        id: 'mall', name: '百貨公司', icon: 'fa-shopping-bag', desc: '服飾、珠寶、化妝品，一層一層逛', unlock: { affection: 30, dates: 1 }, cost: 0, best: ['noon', 'afternoon', 'evening'],
+        atmosphere: '一間明亮的百貨公司，一樓是香氛與珠寶櫃，樓上是服飾與化妝品，手扶梯緩緩往上，到處是柔和的音樂與玻璃的反光。',
+        activities: [
+            { id: 'escalator', name: '搭手扶梯', icon: 'fa-level-up-alt', text: '一起搭手扶梯，從一樓慢慢逛到頂樓', delta: 1 },
+            { id: 'tryon', name: '試穿', icon: 'fa-tshirt', text: '走進一間服飾店，拿了一件衣服比在對方身上', delta: 2 },
+            { id: 'perfume', name: '試香水', icon: 'fa-spray-can', text: '在香水櫃前，輪流聞著試香紙，猜對方會喜歡哪一款', delta: 2 },
+            { id: 'jewel', name: '逛珠寶櫃', icon: 'fa-gem', text: '隔著玻璃櫃，看著閃亮的飾品，小聲說出自己喜歡的', delta: 2 }
+        ],
+        events: ['櫃姐笑著說你們兩位站在一起很登對。', '手扶梯上，對方不小心靠到了你的肩膀。', '橱窗裡的模特兒穿著和你們今天很像的衣服。']
+    }
+);
+
 export const sceneById = id => SCENES.find(s => s.id === id) || null;
 
 export function customScene(name, desc) {
@@ -269,7 +304,8 @@ export const SOUVENIRS = {
     cafe: { name: '拉花杯墊', icon: '☕' }, park: { name: '四葉草書籤', icon: '🍀' }, beach: { name: '小貝殼', icon: '🐚' },
     restaurant: { name: '桌上的小蠟燭', icon: '🕯️' }, cinema: { name: '電影票根', icon: '🎟️' }, aquarium: { name: '小魚吊飾', icon: '🐠' },
     market: { name: '夜市娃娃', icon: '🧸' }, bookstore: { name: '夾著書籤的書', icon: '📖' }, stars: { name: '流星許願卡', icon: '🌠' },
-    home: { name: '成對的馬克杯', icon: '🍵' }, bridal: { name: '試穿紀念照', icon: '📷' }, newhome: { name: '新家的鑰匙', icon: '🔑' }
+    home: { name: '成對的馬克杯', icon: '🍵' }, bridal: { name: '試穿紀念照', icon: '📷' }, newhome: { name: '新家的鑰匙', icon: '🔑' },
+    supermarket: { name: '購物清單', icon: '🧾' }, nailsalon: { name: '小瓶指甲油', icon: '💅' }, mall: { name: '百貨紙袋', icon: '🛍️' }
 };
 export const souvenirOf = scene => SOUVENIRS[scene?.id] || null;
 

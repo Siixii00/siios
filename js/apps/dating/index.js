@@ -19,7 +19,8 @@ import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS, SKINS 
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
-import { sanitizeNailLib, describeNails } from './nails.js';
+import { sanitizeNailLib, describeNails, pickStyle } from './nails.js';
+import { playsFor, openPlay } from './scene-ui.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
 import { CATEGORIES } from './wardrobe-items.js';
@@ -35,7 +36,7 @@ const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', wearer: 'char', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', nextFallback: '', wearer: 'char', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -693,6 +694,8 @@ function panelHtml() {
     return `<div class="dt-panel" id="dt-panel"${st.panel ? '' : ' hidden'}>
       <div class="dt-panel-title">這裡可以做的事</div>
       <div class="dt-chips">${st.scene.activities.map(a => `<button class="dt-act-btn${st.done.has(a.id) ? ' dt-done' : ''}" data-activity="${a.id}"><i class="fas ${esc(a.icon)}"></i> ${esc(a.name)}${st.done.has(a.id) ? ' ✓' : ''}</button>`).join('')}</div>
+      ${playsFor(st.scene.id).length ? `<div class="dt-panel-title">這裡可以玩</div>
+      <div class="dt-chips">${playsFor(st.scene.id).map(p => `<button class="dt-act-btn dt-play" data-play="${p.id}"><i class="fas ${p.icon}"></i> ${esc(p.label)}</button>`).join('')}</div>` : ''}
       <div class="dt-panel-title">互動</div>
       <div class="dt-chips">${INTERACTIONS.map(i => {
           const lock = checkUnlock(interactionUnlock(i), rel);
@@ -792,6 +795,7 @@ function bind(container, characters, go) {
         const i = INTERACTIONS.find(x => x.id === el.dataset.interaction);
         if (i) await act(container, { display: `（${i.text}）`, api: `（${i.text}）`, base: i.delta });
     });
+    on('[data-play]', el => openPlay(el.dataset.play, sceneCtx(container, el.dataset.play)));
     on('[data-act="gift"]', () => openGifts(container));
     on('[data-act="event"]', async () => {
         const ev = st.scene.events[Math.floor(Math.random() * st.scene.events.length)];
@@ -921,12 +925,46 @@ async function appearanceText(persona) {
     return parts.join('；');
 }
 
-async function act(container, { display, narration, api, base = 1, kind = 'action', gift = null, activity = null }) {
+// 場景玩法（菜單、節目單、超市、做飯、美甲店、百貨公司）要用的工具；scene-ui.js 不直接碰別的資料
+function sceneCtx(container, playId = '') {
+    const c = st.character;
+    return {
+        c, userName: st.persona?.name || '', scene: st.scene, slotId: st.slot.id,
+        day: () => dayKey(), style: () => pickStyle(c.personality || ''), stage: () => relationStage(relOf(c.id)), affection: () => effAffection(relOf(c.id)),
+        db: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
+        openSheet: (html, closeLabel) => openSheet(container, html, closeLabel),
+        closeSheet: () => container.querySelector('.dt-overlay')?.remove(),
+        toast: createToast, askAI,
+        charge: async (amount, label) => { try { await charge(amount, label, { category: 'dating' }); return true; } catch (e) { createToast(e?.message || '付款失敗', 'error'); return false; } },
+        act: opts => act(container, { activity: playId ? 'play:' + playId : null, ...opts }),
+        openDesign: tab => openDesignSheet(container, tab)
+    };
+}
+
+// 美甲店、百貨公司：在約會裡直接開設計器，做好之後告訴角色現在的樣子
+const DESIGN_DONE = { nails: '做好了新的美甲，把手伸給對方看', outfit: '換上新衣服，轉了一圈', jewelry: '戴上新的飾品', makeup: '補好了妝' };
+async function openDesignSheet(container, tab) {
+    const spec = SPECS[tab], ctx = studioCtx(container);
+    const sheet = openSheet(container, '<div class="sc-design">載入中…</div><button class="dt-primary" data-designdone>完成，繼續約會</button>', '先不要');
+    await (spec ? designerInit(spec, ctx) : nailsInit(ctx));
+    const host = sheet.querySelector('.sc-design');
+    if (!host?.isConnected) return;
+    host.innerHTML = spec ? designerHtml() : nailsHtml();
+    if (spec) designerMount(spec, host.querySelector('.nl'), ctx); else nailsMount(host.querySelector('.nl'), ctx);
+    sheet.querySelector('[data-designdone]').onclick = async () => {
+        const text = await appearanceText(st.persona);
+        sheet.closest('.dt-overlay')?.remove();
+        await act(container, { display: `（${DESIGN_DONE[tab]}）`, api: `（${DESIGN_DONE[tab]}。現在的樣子：${text}）`, base: 2, kind: 'action', activity: 'play:' + tab });
+    };
+}
+
+async function act(container, { display, narration, api, base = 1, kind = 'action', gift = null, activity = null, fallback = '' }) {
     if (st.busy) return;
     if (activity) st.done.add(activity);
     if (narration) st.messages.push({ role: 'narration', content: narration, api });
     else st.messages.push({ role: 'user', content: display, api, kind });
     st.turns++;
+    st.nextFallback = fallback; // 沒有 AI 時用這句當角色的回應
     refreshMessages(container);
     await reply(container, { base, gift });
 }
@@ -974,9 +1012,9 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
     } catch (e) {
         if (e?.message !== 'NO_API') createToast('取得回應失敗：' + (e?.message || e), 'error');
         else if (!st.notedApi) { st.notedApi = true; createToast('還沒設定 AI，先用預設的回應（到設定 → API 設定）', 'info'); }
-        text = fallbackLine(opening, base);
+        text = takeFallback(opening, base);
     }
-    if (!text) text = fallbackLine(opening, base);
+    if (!text) text = takeFallback(opening, base);
     const said = { role: 'assistant', content: text };
     st.messages.push(said);
     if (mood) st.mood = mood;
@@ -1014,6 +1052,12 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
 // 面板內容重畫後，按鈕要重新綁事件
 function rebindPanel(container) {
     bind(container, ui.characters, ui.go);
+}
+
+function takeFallback(opening, base) {
+    const f = st.nextFallback;
+    st.nextFallback = '';
+    return f || fallbackLine(opening, base);
 }
 
 function fallbackLine(opening, base) {

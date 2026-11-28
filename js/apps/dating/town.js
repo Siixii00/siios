@@ -1,20 +1,21 @@
-// 約會的像素小鎮：10×14 格、12 棟建築（對應 12 個約會地點），由上往下依序解鎖。
+// 約會的像素小鎮：10×17 格、15 棟建築（對應 15 個約會地點），由上往下大致依序解鎖。
 // 版面、路徑搜尋是純函式；drawTown 只在瀏覽器裡用（畫在 canvas 上，不需要任何圖檔）。
 import { mix } from './pixel.js';
 
-export const COLS = 10, ROWS = 14, TILE = 16;
+export const COLS = 10, ROWS = 17, TILE = 16;
 
 // 每棟建築 2×2 格；門在左下，走到門正下方的街道格就算抵達
 export const BUILDINGS = [
     { id: 'cafe', x: 1, y: 1, roof: '#b4503f' }, { id: 'park', x: 4, y: 1, roof: '#5b7a52' }, { id: 'bookstore', x: 7, y: 1, roof: '#7a5a3a' },
-    { id: 'market', x: 1, y: 4, roof: '#d9a441' }, { id: 'cinema', x: 4, y: 4, roof: '#7a6a9a' }, { id: 'restaurant', x: 7, y: 4, roof: '#a8443a' },
-    { id: 'beach', x: 1, y: 7, roof: '#4f8fae' }, { id: 'aquarium', x: 4, y: 7, roof: '#3f6e8e' }, { id: 'stars', x: 7, y: 7, roof: '#3f4768' },
-    { id: 'home', x: 1, y: 10, roof: '#c58f6a' }, { id: 'bridal', x: 4, y: 10, roof: '#d98aa0' }, { id: 'newhome', x: 7, y: 10, roof: '#b4503f' }
+    { id: 'supermarket', x: 1, y: 4, roof: '#5b9a6a' }, { id: 'nailsalon', x: 4, y: 4, roof: '#e89ab0' }, { id: 'mall', x: 7, y: 4, roof: '#4a5a9a' },
+    { id: 'market', x: 1, y: 7, roof: '#d9a441' }, { id: 'cinema', x: 4, y: 7, roof: '#7a6a9a' }, { id: 'restaurant', x: 7, y: 7, roof: '#a8443a' },
+    { id: 'beach', x: 1, y: 10, roof: '#4f8fae' }, { id: 'aquarium', x: 4, y: 10, roof: '#3f6e8e' }, { id: 'stars', x: 7, y: 10, roof: '#3f4768' },
+    { id: 'home', x: 1, y: 13, roof: '#c58f6a' }, { id: 'bridal', x: 4, y: 13, roof: '#d98aa0' }, { id: 'newhome', x: 7, y: 13, roof: '#b4503f' }
 ];
-export const SIGN = { x: 5, y: 13 }; // 自訂地點的路牌
-export const START = { x: 4, y: 13 };
+export const SIGN = { x: 5, y: 16 }; // 自訂地點的路牌
+export const START = { x: 4, y: 16 };
 
-const STREET_ROWS = [3, 6, 9, 12, 13], STREET_COLS = [3, 6];
+const STREET_ROWS = [3, 6, 9, 12, 15, 16], STREET_COLS = [3, 6];
 export const walkable = (x, y) => x >= 0 && x < COLS && y >= 0 && y < ROWS && (STREET_ROWS.includes(y) || (STREET_COLS.includes(x) && y >= 1));
 
 export const buildingById = id => BUILDINGS.find(b => b.id === id) || null;

@@ -181,3 +181,47 @@ export function buildMannequin(THREE, v, look) {
     g.position.y = 0.3;
     return g;
 }
+
+// ───── 餐桌：點的菜擺在桌上 ─────
+function dish(THREE, look, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    const white = new THREE.MeshStandardMaterial({ color: '#f6f2ea', roughness: 0.3, envMapIntensity: 0.8 });
+    const food = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, envMapIntensity: 0.4 });
+    const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); g.add(m); return m; };
+    if (look.kind === 'bowl') {
+        add(new THREE.SphereGeometry(0.8, 28, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f6f2ea', roughness: 0.3, side: THREE.DoubleSide }), 0, 0.8, 0);
+        add(new THREE.CylinderGeometry(0.72, 0.72, 0.04, 28), food, 0, 0.62, 0);
+        add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 20), white, 0, 0.05, 0);
+    } else if (look.kind === 'cup') {
+        add(new THREE.CylinderGeometry(0.4, 0.32, 0.7, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#f6f2ea', roughness: 0.3, side: THREE.DoubleSide }), 0, 0.4, 0);
+        add(new THREE.CylinderGeometry(0.36, 0.36, 0.03, 24), food, 0, 0.66, 0);
+        add(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 24), white, 0, 0.06, 0);
+        add(new THREE.TorusGeometry(0.2, 0.05, 8, 16, Math.PI), white, 0.45, 0.4, 0).rotation.z = -Math.PI / 2;
+        add(new THREE.CylinderGeometry(0.75, 0.75, 0.05, 28), white, 0, 0.02, 0).position.y = 0.02;
+    } else if (look.kind === 'cake') {
+        add(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 28), white, 0, 0.03, 0);
+        add(new THREE.CylinderGeometry(0.5, 0.5, 0.45, 24, 1, false, 0, Math.PI * 0.75), food, 0, 0.3, 0);
+        add(new THREE.SphereGeometry(0.1, 12, 10), new THREE.MeshStandardMaterial({ color: '#c8365a', roughness: 0.4 }), 0.18, 0.58, 0.18);
+    } else if (look.kind === 'skewer') {
+        add(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 28), white, 0, 0.03, 0);
+        add(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 8), new THREE.MeshStandardMaterial({ color: '#c9b48f' }), 0, 0.5, 0).rotation.z = 1.1;
+        for (let i = 0; i < 3; i++) add(new THREE.SphereGeometry(0.2, 14, 10), food, -0.35 + i * 0.35, 0.35 + i * 0.28 - 0.1, 0);
+    } else {
+        add(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 32), white, 0, 0.03, 0);
+        const blob = add(new THREE.SphereGeometry(0.55, 20, 12), food, 0, 0.2, 0); blob.scale.set(1.1, 0.45, 1);
+        add(new THREE.SphereGeometry(0.2, 12, 10), food, 0.3, 0.3, 0.2);
+    }
+    return g;
+}
+
+export function buildTable(THREE, items) {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, 0.3, 48), new THREE.MeshStandardMaterial({ color: '#b98a5a', roughness: 0.7, envMapIntensity: 0.4 }));
+    top.position.y = -0.2; g.add(top);
+    const cloth = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.04, 48), new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: 0.9 }));
+    cloth.position.y = -0.03; g.add(cloth);
+    const n = Math.max(1, items.length), R = n === 1 ? 0 : n === 2 ? 1.1 : 1.45;
+    items.forEach((it, i) => { const a = (i / n) * Math.PI * 2 + Math.PI / 2; g.add(dish(THREE, it.look || { kind: 'plate', color: '#d9a441' }, Math.cos(a) * R, Math.sin(a) * R)); });
+    g.rotation.x = 0.45;
+    return g;
+}
