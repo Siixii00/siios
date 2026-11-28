@@ -1,5 +1,6 @@
 // 約會（虛擬見面）的資料與純函式：場景、關係階段、提示詞、回覆解析、關係紀錄。
 // 不依賴瀏覽器，方便測試；畫面與儲存在 index.js。
+import { hashStr } from './pixel.js';
 
 // ───── 關係階段（由好感度決定，影響角色的態度與可以做的互動）─────
 export const STAGES = [
@@ -299,7 +300,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 export const gainedToday = (rel, now = new Date()) => (rel?.daily?.day === dayKey(now) ? rel.daily.gained || 0 : 0);
 
 // ───── 提示詞 ─────
-export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', mood = '', turns = 0, gift = null }) {
+export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', mood = '', turns = 0, gift = null }) {
     const stage = stageIn || stageFor(affection);
     const lines = [
         '# 約會（虛擬見面）',
@@ -312,6 +313,7 @@ export function buildDatePrompt({ charName, userName, scene, slot, affection, st
         mood ? `你目前的心情：${mood}。` : '',
         worldFacts ? `\n## 必須遵守的世界設定（世界書）\n以下是這個世界的事實，約會中不能違背；與上面的場景規則或你的臆測衝突時，以它為準（例如你們的關係、身分、稱呼、各自的背景）。\n${worldFacts}` : '',
         cardFacts ? `\n## 你的角色設定（重申）\n${cardFacts}\n這是你的本質：說話方式、價值觀與底線都要符合，不要因為場景輕鬆就偏離。` : '',
+        chatHistory ? `\n## 你們最近在聊天室聊過的事（參考）\n以下是你和${userName || '對方'}最近的聊天內容。把它當成你記得的過往，自然地承接，不要逐字複述，也不要說明那是聊天紀錄。\n${chatHistory}` : '',
         turns === 0 ? '這是見面的開場：描寫你抵達或見到對方的瞬間與第一句話。' : '',
         gift ? `對方剛送了你禮物「${gift.name}」${gift.price ? `（價值 $${gift.price}）` : ''}：依你的個性與目前的關係自然地反應。` : '',
         '',
@@ -355,7 +357,7 @@ export function renderNarration(text) {
 }
 
 // ───── 關係紀錄（每個角色一筆，存在 SettingsDB 的 dating_relations）─────
-export const emptyRelation = () => ({ affection: 10, dates: 0, lastDate: null, daily: { day: '', gained: 0 }, history: [], stageFloor: null, note: '', autoChat: true, chat: null, hint: null, souvenirs: [], visits: {} });
+export const emptyRelation = () => ({ affection: 10, dates: 0, lastDate: null, daily: { day: '', gained: 0 }, history: [], stageFloor: null, note: '', autoChat: true, chat: null, hint: null, souvenirs: [], visits: {}, personaId: '', historyChatId: '' });
 
 // ───── 從世界書與角色設定讀關係 ─────
 // 有人把關係寫在世界書（因為角色設定常常不被好好遵守），所以也要讀。這是文字比對，不是理解：
@@ -490,4 +492,27 @@ export function localSummary({ scene, slot, turns, before, after }) {
     const diff = after - before;
     const mood = diff >= 6 ? '氣氛很好，彼此靠近了不少' : diff > 0 ? '相處得很愉快' : diff < 0 ? '有點不太順利' : '平靜地度過了時光';
     return `${slot.name}在${scene.name}約會，聊了 ${turns} 輪，${mood}。`;
+}
+
+// ───── 地圖與聊天室匯入 ─────
+// 對方現在在哪個地點：從已解鎖、適合這個時段的地點挑一個；同一天同一時段固定（每天、每個時段會換地方）
+export function partnerSpot(charId, rel, slot, now = new Date()) {
+    const open = SCENES.filter(s => checkUnlock(s.unlock, rel).ok);
+    const fit = open.filter(s => s.best.includes(slot.id));
+    const pool = fit.length ? fit : open;
+    return pool[hashStr(`${charId}|${dayKey(now)}|${slot.id}`) % pool.length];
+}
+
+// 把聊天室最近的對話整理成一段文字給角色參考（只取文字訊息，去掉標籤，每則有字數上限）
+export function chatDigest({ messages = [], userName = '', charName = '', max = 12, perMsg = 120 } = {}) {
+    const clean = t => String(t ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return [...messages]
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant') && (!m.type || m.type === 'text') && clean(m.content).length >= 2)
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        .slice(-max)
+        .map(m => {
+            const t = clean(m.content);
+            return `${m.role === 'user' ? (userName || '對方') : (charName || '你')}：${t.length > perMsg ? t.slice(0, perMsg) + '…' : t}`;
+        })
+        .join('\n');
 }

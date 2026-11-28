@@ -197,3 +197,40 @@
 .dt-shelf { display: flex; flex-wrap: wrap; gap: 8px; }
 .dt-sv { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--dt-card); border: 1px solid var(--dt-line); font-size: 22px; }
 .dt-sv-off { color: var(--dt-muted); font-size: 15px; border-style: dashed; background: transparent; }
+
+/* 像素小人與地圖 */
+.dt-sprite { display: inline-block; flex: none; width: calc(16px * var(--sp, 1)); height: calc(22px * var(--sp, 1)); background-size: calc(32px * var(--sp, 1)) calc(22px * var(--sp, 1)); background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.dt-sprite.flip { transform: scaleX(-1); }
+.walking .dt-sprite { animation: dt-step .4s steps(1) infinite; }
+@keyframes dt-step { 0% { background-position: 0 0; } 50% { background-position: calc(-16px * var(--sp, 1)) 0; } }
+.dt-duo { display: flex; align-items: flex-end; gap: 2px; flex: none; }
+
+.dt-me-card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 12px 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
+.dt-me-info { flex: 1; min-width: 90px; display: flex; flex-direction: column; gap: 2px; color: var(--dt-text); }
+.dt-me-btns { flex-basis: 100%; display: flex; gap: 8px; }
+.dt-me-btns .dt-act-btn { flex: 1; justify-content: center; }
+
+.dt-mapwrap { padding: 10px 10px 20px; }
+.dt-maphead { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.dt-maphead .dt-head-info { min-width: 0; }
+.dt-maphead .dt-head-info h3 { font-size: 15px; color: var(--dt-text); margin: 0; display: flex; align-items: center; gap: 6px; }
+.dt-town { position: relative; width: 100%; max-width: 480px; aspect-ratio: 10 / 14; margin: 10px auto 6px; border-radius: 12px; overflow: hidden; border: 1px solid var(--dt-line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dt-town canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.dt-tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+.dt-bld { position: absolute; width: calc(var(--s) * 32px); text-align: center; font-size: max(8px, calc(var(--s) * 4.6px)); font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); pointer-events: none; white-space: nowrap; }
+.dt-lock { position: absolute; font-size: calc(var(--s) * 6px); line-height: 1; pointer-events: none; }
+.dt-sign { position: absolute; width: calc(var(--s) * 16px); text-align: center; font-size: calc(var(--s) * 4px); font-weight: 700; color: #7a5a3a; line-height: 1; pointer-events: none; }
+.dt-actor { position: absolute; z-index: 2; pointer-events: none; transition: left .23s linear, top .23s linear; }
+.dt-say { position: absolute; left: 50%; top: calc(var(--s) * -6px); font-size: calc(var(--s) * 6px); line-height: 1; animation: dt-float 2s ease-in-out infinite; }
+@keyframes dt-float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, calc(var(--s) * -1.5px)); } }
+
+/* 捏小人 */
+.dt-sheet { max-height: calc(var(--app-h, 100vh) * 0.85); overflow-y: auto; }
+.dt-lookbox { display: flex; flex-direction: column; gap: 8px; }
+.dt-look-prev { display: grid; place-items: center; padding: 12px; background: var(--dt-soft); border-radius: 12px; }
+.dt-look-row { display: flex; align-items: center; gap: 8px; }
+.dt-look-row > span { width: 56px; flex: none; font-size: 12px; color: var(--dt-muted); }
+.dt-look-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--dt-line); cursor: pointer; }
+.dt-sw.on { border-color: var(--dt-primary); box-shadow: 0 0 0 2px var(--dt-card), 0 0 0 4px var(--dt-primary); }
+.dt-act-btn.dt-pick { background: var(--dt-primary); color: #fff; }

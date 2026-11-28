@@ -27,10 +27,10 @@ async function buildAppContext(options = {}) {
         context.character = await CharactersDB.getById(characterId);
     }
 
-    if (context.character?.bound_user_id) {
-        context.user = await UsersDB.getById(context.character.bound_user_id);
-    } else if (userId) {
+    if (userId) {
         context.user = await UsersDB.getById(userId);
+    } else if (context.character?.bound_user_id) {
+        context.user = await UsersDB.getById(context.character.bound_user_id);
     }
 
     const globalSettings = await GlobalSettingsDB.getAll();

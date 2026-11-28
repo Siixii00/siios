@@ -13,16 +13,21 @@ import {
     STAGES, relationStage, effAffection, checkUnlock, interactionUnlock, chatStatsFromMessages, applyChatEstimate, setRelationship, detectRelationHint, formatWorldFacts,
     timeSlot, SCENES, sceneById, customScene, INTERACTIONS, buildDatePrompt, parseReply, renderNarration, esc,
     emptyRelation, applyAffection, finishDate, localSummary, clampDelta, clampAffection,
-    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP
+    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest
 } from './dating-data.js';
+import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS, HAIR_STYLES, HAIR_COLORS, OUTFITS, OUTFIT_COLORS, ACCESSORIES, FACES } from './pixel.js';
+import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
 const RELATIONS_KEY = 'dating_relations';
+const LOOKS_KEY = 'dating_looks'; // 每個使用者身分一個小人：{ [使用者 id 或 'me']: look }
+const STEP_MS = 230; // 小人走一格的時間（要和 CSS 的 transition 一致）
+const SHORT_NAME = { stars: '看星星' }; // 建築屋頂放不下的長名字
 const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -35,6 +40,34 @@ const relOf = id => ({ ...emptyRelation(), ...(relations[id] || {}) });
 async function saveRelation(id, rel) {
     relations[id] = rel;
     await SettingsDB.set(RELATIONS_KEY, relations);
+}
+
+// ───── 約會身分與小人 ─────
+let looks = {};
+let townPos = { ...START }; // 小人在地圖上的位置（離開再回來還在原地）
+async function loadLooks() {
+    const saved = await SettingsDB.get(LOOKS_KEY);
+    looks = saved && typeof saved === 'object' ? saved : {};
+}
+const lookOf = persona => sanitizeLook(looks[persona?.id || 'me']);
+const partnerLook = c => lookFromSeed(c.id || c.name);
+async function saveLook(persona, look) {
+    looks[persona?.id || 'me'] = sanitizeLook(look);
+    await SettingsDB.set(LOOKS_KEY, looks);
+}
+// 約會裡的「你」是誰：關係裡指定的使用者 → 角色綁定的使用者 → 沒有（對方只知道你是「對方」）
+async function resolvePersona(c, rel) {
+    for (const id of [rel.personaId, c.bound_user_id].filter(Boolean)) {
+        const u = await UsersDB.getById(id).catch(() => null);
+        if (u) return u;
+    }
+    return null;
+}
+// 匯入的聊天室最近的對話，約會時給角色當作「記得的過往」
+async function loadDigest(rel, c, persona) {
+    if (!rel.historyChatId) return '';
+    try { return chatDigest({ messages: await MessagesDB.getByChatId(rel.historyChatId), userName: persona?.name, charName: c.name }); }
+    catch (e) { console.warn('[Dating] 讀取匯入的聊天室失敗：', e); return ''; }
 }
 
 // 用聊天室判斷好感：統計這個角色的聊天（含 Discord 同步進來的），好感度只會被往上拉到評估值。
@@ -79,8 +112,15 @@ async function refreshFromChats(charId, force = false) {
 async function renderDating() {
     const container = createElement('div', 'app-container dating-app');
     await loadRelations();
+    await loadLooks();
     st = freshState();
     const characters = await CharactersDB.getAll();
+    // 聊天室匯入：每個聊天室帶著「角色 + 使用者身分 + 最近的訊息」
+    const [chats, users] = await Promise.all([ChatsDB.getAll().catch(() => []), UsersDB.getAll().catch(() => [])]);
+    const imports = chats.filter(ch => !ch.is_group && ch.character_id)
+        .sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0))
+        .map(ch => ({ chat: ch, char: characters.find(c => c.id === ch.character_id), personaName: users.find(u => u.id === ch.bound_user_id)?.name || '' }))
+        .filter(i => i.char).slice(0, 8);
 
     container.innerHTML = `
     <header class="ios-header">
@@ -91,14 +131,14 @@ async function renderDating() {
 
     const page = () => container.querySelector('#dating-page');
     const go = (view) => { st.view = view; draw(); };
-    ui = { characters, go };
+    ui = { characters, go, imports };
 
     container.querySelector('.ios-back-btn').onclick = async () => {
         if (st.busy) return;
         if (st.view === 'date') {
             if (st.turns > 0 && !(await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄好感度。', { title: '結束約會', confirmLabel: '結束' }))) return;
             await endDate(container, go);
-        } else if (st.view === 'scenes') go('hub');
+        } else if (st.view === 'scenes' || st.view === 'map') go('hub');
         else if (st.view === 'hub') { st.character = null; go('select'); }
         else if (st.view === 'summary') go('hub');
         else Router.back();
@@ -110,9 +150,11 @@ async function renderDating() {
         if (st.view === 'select') el.innerHTML = viewSelect(characters);
         else if (st.view === 'hub') el.innerHTML = viewHub();
         else if (st.view === 'scenes') el.innerHTML = viewScenes();
+        else if (st.view === 'map') el.innerHTML = viewMap();
         else if (st.view === 'date') el.innerHTML = viewDate();
         else if (st.view === 'summary') el.innerHTML = viewSummary();
         bind(container, characters, go);
+        if (st.view === 'map') setupTown(container, go);
         const msgs = container.querySelector('#dt-messages');
         if (msgs) msgs.scrollTop = msgs.scrollHeight;
     }
@@ -149,7 +191,16 @@ function viewSelect(characters) {
               ${affectionBar(r.affection)}
               <small>約會 ${r.dates} 次 · ${ago(r.lastDate)}</small>
             </div></button>`;
-      }).join('')}</div></div>`;
+      }).join('')}</div>
+      ${(ui.imports || []).length ? `<h3 class="dt-sub">從聊天室匯入</h3>
+      <p class="dt-muted">一次帶入角色、聊天室使用的使用者身分，以及最近的聊天內容（約會時角色會記得）</p>
+      <div class="dt-list">${ui.imports.map(i => `<button class="dt-card" data-chat="${esc(i.chat.id)}">
+          ${avatarHtml(i.char)}
+          <div class="dt-card-info">
+            <h3>${esc(i.char.name)}<span class="dt-chip">${esc(i.personaName || '未指定身分')}</span></h3>
+            <p>${esc(String(i.chat.last_message || '還沒有訊息').slice(0, 40))}</p>
+            <small>聊天室 · ${ago(i.chat.last_updated)}</small>
+          </div></button>`).join('')}</div>` : ''}</div>`;
 }
 
 function viewHub() {
@@ -168,8 +219,17 @@ function viewHub() {
         ${r.note ? `<p class="dt-note">${esc(r.note)}</p>` : ''}
         ${r.hint && r.autoChat !== false ? `<p class="dt-muted">📖 依「${esc(r.hint.source)}」判斷為「${esc(STAGES.find(s => s.id === r.hint.stageId)?.name || '')}」（${esc(r.hint.snippet)}…）。不對的話到「關係設定」手動指定。</p>` : ''}
         ${chat && chat.userMsgs ? `<p class="dt-muted">聊天紀錄評估：約 ${chat.estimate}（你說了 ${chat.userMsgs} 句、聊過 ${chat.activeDays} 天${r.autoChat === false ? '，目前為手動指定' : ''}）</p>` : ''}
-        <button class="dt-primary" data-act="to-scenes"><i class="fas fa-heart"></i> 開始約會</button>
+        <button class="dt-primary" data-act="to-map"><i class="fas fa-map"></i> 出門約會</button>
+        <button class="dt-link" data-act="to-scenes"><i class="fas fa-list"></i> 用清單選地點</button>
         <button class="dt-link" data-act="relation"><i class="fas fa-sliders-h"></i> 關係設定</button>
+      </div>
+      <div class="dt-me-card">
+        ${spriteHtml(lookOf(st.persona), { scale: 3 })}
+        <div class="dt-me-info"><b>${esc(st.persona?.name || '你')}</b><small class="dt-muted">${r.historyChatId ? '已帶入聊天室的最近對話' : '約會身分'}</small></div>
+        <div class="dt-me-btns">
+          <button class="dt-act-btn" data-act="look"><i class="fas fa-palette"></i> 捏小人</button>
+          <button class="dt-act-btn" data-act="import"><i class="fas fa-file-import"></i> 匯入聊天室</button>
+        </div>
       </div>
       <h3 class="dt-sub">紀念品 <small class="dt-muted">${(r.souvenirs || []).length}/${Object.keys(SOUVENIRS).length}</small></h3>
       <div class="dt-shelf">${SCENES.filter(s => SOUVENIRS[s.id]).map(s => (r.souvenirs || []).includes(s.id)
@@ -186,6 +246,7 @@ function viewScenes() {
     const r = relOf(st.character.id), now = timeSlot(), visits = visitsOf(r);
     return `<div class="dt-wrap">
       <h2 class="dt-title">要去哪裡？</h2>
+      <button class="dt-link" data-act="to-map"><i class="fas fa-map"></i> 回到地圖</button>
       <p class="dt-muted dt-center">現在是${now.name}，標有「適合現在」的地方氣氛最好</p>
       <div class="dt-list">${SCENES.map(s => {
           const lock = checkUnlock(s.unlock, r), locked = !lock.ok;
@@ -204,6 +265,148 @@ function viewScenes() {
       </div></div>`;
 }
 
+// ───── 地圖：點建築，小人走過去 ─────
+// 位置用「螢幕像素 = --s × 地圖像素」算，--s 在畫面出現後依寬度設定
+const ACTOR_SCALE = 'calc(var(--s) * 0.8)';
+const actorStyle = p => `left:calc(var(--s) * ${p.x * TILE + 1.6}px);top:calc(var(--s) * ${p.y * TILE - 1.6}px)`;
+
+function viewMap() {
+    const c = st.character, r = relOf(c.id), slot = timeSlot(), stage = relationStage(r);
+    const spot = partnerSpot(c.id, r, slot);
+    st.partnerSpotId = spot.id;
+    const labels = BUILDINGS.map(b => {
+        const scene = sceneById(b.id), locked = !checkUnlock(scene.unlock, r).ok;
+        return `<span class="dt-bld" style="left:calc(var(--s) * ${b.x * TILE}px);top:calc(var(--s) * ${b.y * TILE + 5}px)">${esc(SHORT_NAME[b.id] || scene.name)}</span>`
+            + (locked ? `<span class="dt-lock" style="left:calc(var(--s) * ${b.x * TILE + 12}px);top:calc(var(--s) * ${b.y * TILE + 19}px)">🔒</span>` : '');
+    }).join('');
+    return `<div class="dt-wrap dt-mapwrap">
+      <div class="dt-maphead">
+        ${avatarHtml(c, 'dt-avatar-sm')}
+        <div class="dt-head-info"><h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span></h3>${affectionBar(r.affection)}</div>
+        <button class="dt-act-btn" data-act="to-scenes"><i class="fas fa-list"></i> 清單</button>
+      </div>
+      <div class="dt-town" data-slot="${slot.id}" style="--s:2">
+        <canvas></canvas>
+        <div class="dt-tint" style="background:${TINTS[slot.id]}"></div>
+        ${labels}
+        <span class="dt-sign" style="left:calc(var(--s) * ${SIGN.x * TILE}px);top:calc(var(--s) * ${SIGN.y * TILE + 3}px)">自訂</span>
+        <div class="dt-actor dt-partner" style="${actorStyle(standNear(buildingById(spot.id)))}">${spriteHtml(partnerLook(c), { scale: ACTOR_SCALE })}<span class="dt-say">💭</span></div>
+        <div class="dt-actor dt-player" style="${actorStyle(townPos)}">${spriteHtml(lookOf(st.persona), { scale: ACTOR_SCALE })}</div>
+      </div>
+      <p class="dt-muted dt-center">${esc(c.name)}現在在「${esc(spot.name)}」。點一棟建築，${esc(st.persona?.name || '你')}就會走過去。</p>
+    </div>`;
+}
+
+function setupTown(container, go) {
+    const root = container.querySelector('.dt-town');
+    if (!root) return;
+    const r = relOf(st.character.id);
+    drawTown(root.querySelector('canvas'), {
+        slot: timeSlot().id,
+        locked: new Set(SCENES.filter(s => !checkUnlock(s.unlock, r).ok).map(s => s.id)),
+        owned: new Set(r.souvenirs || [])
+    });
+    // clientWidth 不受「文字大小」的縮放影響（getBoundingClientRect 會），--s 才不會差一個縮放倍率
+    root.style.setProperty('--s', String(root.clientWidth / (COLS * TILE) || 2));
+    const me = root.querySelector('.dt-player'), sprite = me.querySelector('.dt-sprite');
+    let walkId = 0;
+    root.onclick = async e => {
+        const box = root.getBoundingClientRect();
+        const target = tileTarget(Math.floor((e.clientX - box.left) / box.width * COLS), Math.floor((e.clientY - box.top) / box.height * ROWS));
+        const path = target && findPath(townPos, target);
+        if (!path) return;
+        const id = ++walkId; // 走到一半又點別處：舊的那趟自己停下來
+        me.classList.add('walking');
+        for (const p of path) {
+            if (id !== walkId || !root.isConnected) return;
+            if (p.x !== townPos.x) sprite.classList.toggle('flip', p.x < townPos.x);
+            townPos = p;
+            me.style.cssText = actorStyle(p);
+            await new Promise(res => setTimeout(res, STEP_MS));
+        }
+        if (id !== walkId || !root.isConnected) return;
+        me.classList.remove('walking');
+        if (target.spot) arrive(container, go, target.spot);
+    };
+}
+
+function arrive(container, go, spotId) {
+    if (spotId === 'custom') return askCustomScene(container, scene => startDate(container, go, scene));
+    const scene = sceneById(spotId), c = st.character, lock = checkUnlock(scene.unlock, relOf(c.id));
+    const there = sceneById(st.partnerSpotId);
+    const note = !lock.ok ? `還不能去這裡：${lock.missing.join('、')}`
+        : st.partnerSpotId === scene.id ? `✨ ${c.name}正在這裡等你` : `${c.name}現在在「${there?.name || ''}」，也可以約對方來這裡`;
+    const sheet = openSheet(container, `
+      <h3 class="dt-sub"><i class="fas ${esc(scene.icon)}"></i> ${esc(scene.name)}</h3>
+      <p class="dt-muted">${esc(scene.desc)}</p>
+      <p class="dt-note">${esc(note)}</p>
+      ${lock.ok ? `<p class="dt-muted">${scene.cost ? `預計花費 ${formatMoney(scene.cost)}` : '免費'} · 適合${scene.best.map(id => TIME_SLOTS.find(t => t.id === id)?.name).filter(Boolean).join('、')}</p>
+      <button class="dt-primary" data-go>開始約會</button>` : ''}`);
+    sheet.querySelector('[data-go]')?.addEventListener('click', () => {
+        sheet.closest('.dt-overlay').remove();
+        startDate(container, go, scene);
+    });
+}
+
+// ───── 捏小人與匯入 ─────
+const LOOK_ROWS = [
+    ['skin', '膚色', SKINS], ['hair', '髮型', HAIR_STYLES], ['hairColor', '髮色', HAIR_COLORS],
+    ['outfit', '服裝', OUTFITS], ['outfitColor', '衣服顏色', OUTFIT_COLORS], ['accessory', '配件', ACCESSORIES], ['face', '表情', FACES]
+];
+const lookBox = look => `<div class="dt-look-prev">${spriteHtml(look, { scale: 7 })}</div>
+  ${LOOK_ROWS.map(([key, label, list]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
+      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-opt="${key}" data-i="${i}" style="background:${v}" aria-label="${label} ${i + 1}"></button>`
+      : `<button class="dt-act-btn${look[key] === i ? ' dt-pick' : ''}" data-opt="${key}" data-i="${i}">${esc(v)}</button>`).join('')}</div></div>`).join('')}`;
+
+function openLookEditor(container, go) {
+    let look = lookOf(st.persona);
+    const sheet = openSheet(container, `
+      <h3 class="dt-sub">捏${esc(st.persona?.name || '你')}的小人</h3>
+      <div class="dt-lookbox"></div>
+      <button class="dt-act-btn" data-rand><i class="fas fa-dice"></i> 隨機</button>
+      <button class="dt-primary" data-save>完成</button>`);
+    const box = sheet.querySelector('.dt-lookbox');
+    const paint = () => { box.innerHTML = lookBox(look); };
+    box.onclick = e => {
+        const b = e.target.closest('[data-opt]');
+        if (!b) return;
+        look = { ...look, [b.dataset.opt]: Number(b.dataset.i) };
+        paint();
+    };
+    sheet.querySelector('[data-rand]').onclick = () => { look = randomLook(); paint(); };
+    sheet.querySelector('[data-save]').onclick = async () => {
+        await saveLook(st.persona, look);
+        sheet.closest('.dt-overlay').remove();
+        createToast('小人已更新');
+        go(st.view);
+    };
+    paint();
+}
+
+async function openImportSheet(container, go) {
+    const c = st.character, rel = relOf(c.id);
+    const [chats, users] = await Promise.all([ChatsDB.getAll().catch(() => []), UsersDB.getAll().catch(() => [])]);
+    const mine = chats.filter(x => !x.is_group && (x.character_id === c.id || x.id === c.id)).sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0));
+    const nameOf = id => users.find(u => u.id === id)?.name || '未指定身分';
+    const sheet = openSheet(container, `
+      <h3 class="dt-sub">匯入聊天室與使用者</h3>
+      <p class="dt-muted">選一個聊天室：約會時${esc(c.name)}會記得你們最近聊過的內容。也可以直接指定你在約會裡的身分。</p>
+      <select id="dt-imp-chat"><option value="">不帶入聊天內容</option>${mine.map(ch => `<option value="${esc(ch.id)}"${rel.historyChatId === ch.id ? ' selected' : ''}>${esc(`${nameOf(ch.bound_user_id)} · ${String(ch.last_message || '（沒有訊息）').slice(0, 16)} · ${ago(ch.last_updated)}`)}</option>`).join('')}</select>
+      <select id="dt-imp-user"><option value="">自動（角色綁定的使用者）</option>${users.map(u => `<option value="${esc(u.id)}"${rel.personaId === u.id ? ' selected' : ''}>${esc(u.name || '未命名')}</option>`).join('')}</select>
+      <button class="dt-primary" id="dt-imp-save">儲存</button>`);
+    sheet.querySelector('#dt-imp-chat').onchange = e => { // 選了聊天室，身分跟著換成那個聊天室用的
+        const bound = mine.find(x => x.id === e.target.value)?.bound_user_id;
+        if (bound) sheet.querySelector('#dt-imp-user').value = bound;
+    };
+    sheet.querySelector('#dt-imp-save').onclick = async () => {
+        await saveRelation(c.id, { ...relOf(c.id), historyChatId: sheet.querySelector('#dt-imp-chat').value, personaId: sheet.querySelector('#dt-imp-user').value });
+        st.persona = await resolvePersona(c, relOf(c.id));
+        sheet.closest('.dt-overlay').remove();
+        createToast('匯入設定已儲存');
+        go('hub');
+    };
+}
+
 function headerHtml() {
     const c = st.character, r = relOf(c.id), stage = relationStage(r);
     const sv = souvenirOf(st.scene);
@@ -211,7 +414,7 @@ function headerHtml() {
         ? `已收藏 ${sv.icon} ${esc(sv.name)}`
         : `<span class="dt-pips">${Array.from({ length: MISSION_TARGET }, (_, i) => i < st.done.size ? '●' : '○').join('')}</span> 做 ${MISSION_TARGET} 件事帶走 ${sv.icon}${esc(sv.name)}`}</div>`;
     return `<div class="dt-head" data-slot="${esc(st.slot.id)}">
-      ${avatarHtml(c)}
+      <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 1.4 })}${spriteHtml(partnerLook(c), { scale: 1.4, flip: true })}</div>
       <div class="dt-head-info">
         <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span>${st.mood ? `<span class="dt-chip dt-chip-mood">${moodEmoji(st.mood)} ${esc(st.mood)}</span>` : ''}</h3>
         ${affectionBar(r.affection)}
@@ -287,9 +490,25 @@ function bind(container, characters, go) {
         if (!c) return;
         st.character = c;
         await refreshFromChats(c.id);
+        st.persona = await resolvePersona(c, relOf(c.id));
+        go('hub');
+    });
+    // 從聊天室匯入：角色、那個聊天室用的使用者身分、最近的對話，一次帶入
+    on('[data-chat]', async el => {
+        const item = (ui.imports || []).find(i => i.chat.id === el.dataset.chat);
+        if (!item) return;
+        const c = item.char;
+        await saveRelation(c.id, { ...relOf(c.id), personaId: item.chat.bound_user_id || '', historyChatId: item.chat.id });
+        st.character = c;
+        await refreshFromChats(c.id);
+        st.persona = await resolvePersona(c, relOf(c.id));
+        createToast(`已匯入「${c.name}」${st.persona ? `與「${st.persona.name}」` : ''}的聊天室`);
         go('hub');
     });
     on('[data-act="relation"]', () => openRelationSheet(container, go));
+    on('[data-act="to-map"]', () => go('map'));
+    on('[data-act="look"]', () => openLookEditor(container, go));
+    on('[data-act="import"]', () => openImportSheet(container, go));
     on('[data-act="to-scenes"]', () => go('scenes'));
     on('[data-act="to-hub"]', () => go('hub'));
 
@@ -422,9 +641,9 @@ async function startDate(container, go, scene) {
             else await charge(scene.cost, `約會：${scene.name}`, { category: 'dating' });
         } catch (e) { return createToast(e?.message || '扣款失敗', 'error'); }
     }
-    const user = c.bound_user_id ? await UsersDB.getById(c.bound_user_id).catch(() => null) : null;
     const rel = relOf(c.id);
-    st = { ...freshState(), view: 'date', character: c, userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
+    const user = await resolvePersona(c, rel);
+    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
     go('date');
     // 開場：旁白讓角色先反應（這則不顯示）
     st.messages.push({ role: 'user', hidden: true, api: `（旁白：你們約好在${st.slot.name}的${scene.name}見面。見面的瞬間開始。）` });
@@ -477,8 +696,8 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
         if (!settings.api_url || !settings.api_key) throw new Error('NO_API');
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
-        const ctx = await buildAppContext({ characterId: c.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
         ({ text, delta, mood } = parseReply(raw));
     } catch (e) {
@@ -578,7 +797,7 @@ async function endDate(container, go, { offline = false } = {}) {
 
     const summaryData = { sceneName: scene.name, icon: scene.icon, slotName: slot.name, turns, summary, before, after, delta: after - before, stageUp, souvenir: st.gotSouvenir };
     const character = c;
-    st = { ...freshState(), view: 'summary', character, summary: summaryData };
+    st = { ...freshState(), view: 'summary', character, persona: st.persona, summary: summaryData };
     if (go) go(turns > 0 ? 'summary' : 'hub');
 }
 
