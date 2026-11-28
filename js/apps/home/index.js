@@ -4,32 +4,31 @@ import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { askConfirm } from '../../core/dialogs.js';
+import { GIFTS, getInventoryCounts } from '../../core/gifts.js';
 import { getBalance, charge, credit, formatMoney, WalletError } from '../../core/wallet.js';
 import { COLS, ROWS, ART, TEA_AT, canPlace, autoPlace, normalize, itemAt, snap, waOf } from './room.js';
+import {
+  SLOTS, itemById, ROOMS, BOARD_ROOMS, WALLS, itemsOfRoom, sanitizeRoom, sanitizeCharRoom, buildRoomPrompt, parseRoom, fallbackRoom, describeRoom,
+  sanitizeGarage, VEHICLES, vehicleById
+} from './house.js';
+import { relationStage, effAffection, emptyRelation, SOUVENIRS, SCENES } from '../dating/dating-data.js';
+import { GROCERY, sanitizePantry } from '../dating/menus.js';
 
 // 宅家：佈置房間（家具從錢包購買）、做活動恢復精力、邀請角色來家裡、每日任務。
+// 房子有好幾個空間：我的房間、客廳（自己佈置）、角色的房間（角色自己佈置，存下來）、小孩的房間（要蓋）、家門外的儲藏室與車庫。
 // 精力值也會被聊天讀取，精力太低時角色會適度關心你。
 const STATE_KEY = 'home_state';
+const CHAR_ROOMS_KEY = 'home_char_rooms';
 const MAX_HISTORY = 50;
 const REGEN_BASE_MS = 6 * 60000; // 每 6 分鐘自然恢復 1 點（舒適度越高越快）
 const COOLDOWN_MS = 60000;
 const VISIT_COOLDOWN_MS = 30 * 60000;
+const GARAGE_BUILD = 2000;
 
-// 每個格子可以放一件家具；comfort 會加總成「舒適度」
-const SLOTS = [
-  { id: 'bed', name: '床', items: [{ id: 'bed1', name: '單人床', icon: '🛏️', price: 0, comfort: 1 }, { id: 'bed2', name: '雙人床', icon: '🛌', price: 800, comfort: 4 }, { id: 'bed3', name: '軟墊大床', icon: '👑', price: 2500, comfort: 8 }] },
-  { id: 'desk', name: '書桌', items: [{ id: 'desk1', name: '木書桌', icon: '🪑', price: 0, comfort: 1 }, { id: 'desk2', name: '電競桌', icon: '🖥️', price: 1200, comfort: 3 }] },
-  { id: 'sofa', name: '沙發', items: [{ id: 'sofa1', name: '懶骨頭', icon: '🫘', price: 400, comfort: 2 }, { id: 'sofa2', name: '小沙發', icon: '🛋️', price: 600, comfort: 3 }, { id: 'sofa3', name: '皮沙發', icon: '🛋️', price: 2000, comfort: 6 }] },
-  { id: 'tv', name: '電視', items: [{ id: 'tv1', name: '小電視', icon: '📺', price: 900, comfort: 2 }, { id: 'tv2', name: '大電視', icon: '🎞️', price: 2800, comfort: 5 }] },
-  { id: 'plant', name: '植物', items: [{ id: 'pl1', name: '仙人掌', icon: '🌵', price: 100, comfort: 1 }, { id: 'pl2', name: '盆栽', icon: '🪴', price: 300, comfort: 2 }, { id: 'pl3', name: '琴葉榕', icon: '🌿', price: 800, comfort: 3 }] },
-  { id: 'rug', name: '地毯', items: [{ id: 'rug1', name: '小地毯', icon: '🟫', price: 350, comfort: 2 }, { id: 'rug2', name: '瑜珈墊', icon: '🧘', price: 450, comfort: 2 }] },
-  { id: 'lamp', name: '燈', items: [{ id: 'lamp1', name: '檯燈', icon: '💡', price: 150, comfort: 1 }, { id: 'lamp2', name: '氛圍燈', icon: '🏮', price: 500, comfort: 2 }] },
-  { id: 'shelf', name: '書櫃', items: [{ id: 'shelf1', name: '書櫃', icon: '📚', price: 700, comfort: 3 }] }
-];
-const ALL_ITEMS = SLOTS.flatMap(s => s.items.map(i => ({ ...i, slot: s.id })));
 const DEFAULT_PLACED = { bed: 'bed1', desk: 'desk1' };
 
-// need：需要房間裡有這個格子的家具才能做；energy：做完後精力變化
+// need：需要房間裡有這個格子的家具才能做（我的房間或客廳都算）；energy：做完後精力變化
 const ACTIVITIES = [
   { id: 'a3', name: '聽音樂', icon: '🎵', energy: 1 },
   { id: 'a6', name: '吃零食', icon: '🍿', energy: 1 },
@@ -58,22 +57,33 @@ const clamp = n => Math.max(0, Math.min(100, n));
 
 async function loadState() {
   const saved = (await SettingsDB.get(STATE_KEY)) || {};
+  const rooms = saved.rooms || {};
   const s = {
     energy: typeof saved.energy === 'number' ? clamp(saved.energy) : 50,
     energyTs: saved.energyTs || Date.now(),
     activities: Array.isArray(saved.activities) ? saved.activities : [],
     owned: Array.isArray(saved.owned) ? saved.owned : [],
-    placed: { ...DEFAULT_PLACED, ...(saved.placed || {}) },
     cooldowns: saved.cooldowns || {},
     visits: saved.visits || {},
-    tasks: saved.tasks && saved.tasks.date === today() ? saved.tasks : { date: today(), progress: {}, claimed: {} }
+    tasks: saved.tasks && saved.tasks.date === today() ? saved.tasks : { date: today(), progress: {}, claimed: {} },
+    // 舊存檔只有一個房間（placed / pos），現在是「我的房間」
+    rooms: {
+      mine: sanitizeRoom(rooms.mine || { placed: { ...DEFAULT_PLACED, ...(saved.placed || {}) }, pos: saved.pos }, 'mine'),
+      shared: sanitizeRoom(rooms.shared, 'shared'),
+      kids: sanitizeRoom(rooms.kids, 'kids')
+    },
+    built: { garage: !!saved.built?.garage, kids: !!saved.built?.kids },
+    garage: sanitizeGarage(saved.garage)
   };
-  s.pos = normalize(s.placed, saved.pos); // 家具在房間格子上的位置（舊存檔沒有就自動排好）
+  for (const slot of Object.keys(DEFAULT_PLACED)) if (!s.rooms.mine.placed[slot]) s.rooms.mine.placed[slot] = DEFAULT_PLACED[slot]; // 床和書桌一定要有
+  s.rooms.mine.pos = normalize(s.rooms.mine.placed, s.rooms.mine.pos);
+  s.placed = s.rooms.mine.placed; s.pos = s.rooms.mine.pos; // 舊欄位保留（我的房間）
   return s;
 }
 
-const itemById = id => ALL_ITEMS.find(i => i.id === id);
-const comfortOf = s => Object.values(s.placed).reduce((sum, id) => sum + (itemById(id)?.comfort || 0), 0);
+const placedAll = s => [...Object.values(s.rooms.mine.placed), ...Object.values(s.rooms.shared.placed)]; // 舒適度與和風度算「我的房間＋客廳」
+const comfortOf = s => placedAll(s).reduce((sum, id) => sum + (itemById(id)?.comfort || 0), 0);
+const waTotal = s => Math.min(100, waOf(s.rooms.mine.placed) + waOf(s.rooms.shared.placed));
 const regenMs = s => REGEN_BASE_MS / (1 + comfortOf(s) / 20);
 
 // 離開期間自然恢復精力
@@ -87,22 +97,30 @@ async function renderHome() {
   const container = createElement('div', 'app-container home-app');
   let alive = true;
   let tab = 'room';
+  let room = 'mine'; // 房間分頁裡現在看哪一個空間：mine / shared / char / kids / out
+  let outPlace = 'storage'; // 家門外：storage / garage
+  let charSel = '';
   let sheet = null;
   let busy = false;
   let sel = null; // 房間裡目前選取的家具（格子 id）
   let drag = null;
   let lastDrag = 0;
+  let outside = { pantry: {}, souvenirs: [], gifts: {} };
   let balance = await getBalance();
   const s = await loadState();
+  let charRooms = {};
   applyRegen(s);
   if (s.energy < 60) s.tasks.lowSeen = true; // 「恢復到 60 以上」要先低於 60 才算
   const save = () => SettingsDB.set(STATE_KEY, s);
+  const saveCharRooms = () => SettingsDB.set(CHAR_ROOMS_KEY, charRooms);
   await save();
-  const available = a => (!a.need || !!s.placed[a.need]) && (!a.wa || waOf(s.placed) >= a.wa);
+  const cur = () => s.rooms[room] || s.rooms.mine; // 正在佈置的房間（角色的房間不能手動佈置）
+  const has = slot => !!(s.rooms.mine.placed[slot] || s.rooms.shared.placed[slot]);
+  const available = a => (!a.need || has(a.need)) && (!a.wa || waTotal(s) >= a.wa);
   const bump = (taskId, n = 1) => { s.tasks.progress[taskId] = (s.tasks.progress[taskId] || 0) + n; };
 
   function status() {
-    const c = comfortOf(s), wa = waOf(s.placed);
+    const c = comfortOf(s), wa = waTotal(s);
     return `<div class="energy-bar"><span class="energy-label">精力值</span><div class="energy-track"><div class="energy-fill" style="width:${s.energy}%"></div></div><span class="energy-value">${s.energy}%</span></div>
       <div class="h-chips"><span class="h-chip">舒適度 ${c}</span><span class="h-chip">和風度 ${wa}</span><small>${wa >= TEA_AT ? '茶室已解鎖' : '再 +' + (TEA_AT - wa) + ' 解鎖茶室'}</small></div>
       <div class="status-msg">${s.energy > 70 ? '精神飽滿！' : s.energy > 30 ? '還行，繼續宅吧～' : '該休息了...'}　·　每 ${Math.round(regenMs(s) / 60000 * 10) / 10} 分鐘恢復 1 點</div>`;
@@ -114,45 +132,101 @@ async function renderHome() {
   const cellOf = (fl, e) => { const r = fl.getBoundingClientRect(), t = r.width / COLS; return [Math.floor((e.clientX - r.left) / t), Math.floor((e.clientY - r.top) / t)]; };
 
   function moveTo(slot, x, y) {
-    const p = snap(s.placed[slot], x, y);
-    if (!canPlace(s.placed, s.pos, slot, p.x, p.y)) return false;
-    s.pos[slot] = p;
+    const r = cur(), p = snap(r.placed[slot], x, y);
+    if (!canPlace(r.placed, r.pos, slot, p.x, p.y)) return false;
+    r.pos[slot] = p;
     return true;
   }
 
-  function roomHtml() {
+  // 一個房間的畫面。editable：可以點、拖曳（角色的房間只能看）
+  function boardHtml(r, editable) {
     const floor = Array.from({ length: ROWS * COLS }, (_, i) => tiles(24, 4 + (i % COLS + Math.floor(i / COLS)) % 2, 1, 1)).join('');
-    const furniture = Object.keys(s.placed).map(slot => {
-      const a = ART[s.placed[slot]], p = s.pos[slot];
-      return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x};--y:${p.y};z-index:${a.flat ? 1 : 2 + p.y}`, `${a.flat ? 'flat' : ''} ${sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
+    const furniture = Object.keys(r.placed).map(slot => {
+      const a = ART[r.placed[slot]], p = r.pos[slot];
+      return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x};--y:${p.y};z-index:${a.flat ? 1 : 2 + p.y}`, `${a.flat ? 'flat' : ''} ${editable && sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
     }).join('');
+    return `<div class="r-board"><div class="r-wall" style="--wall:${WALLS[r.wall]?.hex || WALLS[0].hex}">${piece(20, 12, 2, 1, '--x:1.5;--y:.4', 'deco')}${piece(19, 12, 1, 1, '--x:5;--y:.4', 'deco')}</div><div class="r-floor ${editable && sel ? 'sel' : ''}" ${editable ? 'data-act="floor"' : ''}>${floor}${furniture}</div></div>`;
+  }
+
+  function roomTabs() {
+    const c = chars.find(x => x.id === charSel);
+    return `<nav class="h-rooms">${[['mine', '我的房間'], ['shared', '客廳'], ['char', c ? `${esc(c.name)}的房間` : '角色的房間'], ['kids', '小孩的房間'], ['out', '家門外']]
+      .map(([k, l]) => `<button data-act="room" data-id="${k}" class="${room === k ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
+  }
+
+  function editableRoomHtml() {
+    const def = ROOMS.find(r => r.id === room), r = cur();
+    if (def.build && !s.built[room]) {
+      return `<div class="h-build"><h3>${def.name}</h3><p>還沒有蓋這間房。蓋好之後可以自己佈置。</p><button class="h-btn" data-act="build" data-id="${room}">蓋一間（${formatMoney(def.build)}）</button></div>`;
+    }
+    const musthave = room === 'mine' ? Object.keys(DEFAULT_PLACED) : [];
     const bar = sel
-      ? `<div class="r-bar"><b>${itemById(s.placed[sel]).name}</b><button class="h-btn" data-act="slot" data-id="${sel}">更換</button>${['bed', 'desk'].includes(sel) ? '' : '<button class="h-btn ghost" data-act="remove">收起</button>'}<button class="h-btn ghost" data-act="unsel">完成</button></div>`
+      ? `<div class="r-bar"><b>${itemById(r.placed[sel]).name}</b><button class="h-btn" data-act="slot" data-id="${sel}">更換</button>${musthave.includes(sel) ? '' : '<button class="h-btn ghost" data-act="remove">收起</button>'}<button class="h-btn ghost" data-act="unsel">完成</button></div>`
       : '<div class="r-bar"><span class="r-pill">佈置中 · 點家具</span></div>';
-    const shop = ALL_ITEMS.filter(i => s.placed[i.slot] !== i.id).sort((a, b) => a.price - b.price).map(it => {
+    const wallBar = `<div class="r-walls"><small>牆色</small>${WALLS.map((w, i) => `<button class="r-wallbtn ${r.wall === i ? 'on' : ''}" data-act="wall" data-id="${i}" style="background:${w.hex}" aria-label="${w.name}"></button>`).join('')}</div>`;
+    const shop = itemsOfRoom(room).filter(i => r.placed[i.slot] !== i.id).sort((a, b) => a.price - b.price).map(it => {
       const a = ART[it.id], owned = it.price === 0 || s.owned.includes(it.id);
       return `<button class="shop-card" data-act="place" data-id="${it.id}"><span class="shop-spr" style="--w:${a.w}">${tiles(a.tile[0], a.tile[1], a.w, a.h)}</span><span class="shop-name">${it.name}</span><small>舒適 ${it.comfort}</small><b>${owned ? '放置' : formatMoney(it.price)}</b></button>`;
     }).join('');
-    return `<div class="r-board"><div class="r-wall">${piece(20, 12, 2, 1, '--x:1.5;--y:.4', 'deco')}${piece(19, 12, 1, 1, '--x:5;--y:.4', 'deco')}</div><div class="r-floor ${sel ? 'sel' : ''}" data-act="floor">${floor}${furniture}</div></div>${bar}
+    const note = { mine: '自己的房間。', shared: '你們共用的客廳：家具會算進舒適度與和風度，邀請朋友來的時候，大家會在這裡。', kids: '小孩的房間，可以放床、地毯、燈、植物和書櫃。' }[room];
+    return `${boardHtml(r, true)}${bar}${wallBar}
       <h3 class="shop-title">家具商店</h3><div class="shop-strip">${shop}</div>
-      <p class="hint">點家具選取，再拖曳或點空格移動；家具越好，舒適度越高、精力恢復越快，也能解鎖更多活動。</p>`;
+      <p class="hint">${note}點家具選取，再拖曳或點空格移動；同一件家具同一時間只能放在一個房間。家具越好，舒適度越高、精力恢復越快，也能解鎖更多活動。</p>`;
+  }
+
+  function charRoomHtml() {
+    if (!chars.length) return '<div class="empty-history">還沒有角色。</div>';
+    const c = chars.find(x => x.id === charSel) || chars[0], r = charRooms[c.id];
+    const picker = chars.length > 1 ? `<select class="h-select" data-act="charsel">${chars.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '';
+    if (!r) return `${picker}<div class="h-build"><h3>${esc(c.name)}的房間</h3><p>${esc(c.name)}的房間還是空的。請${esc(c.name)}依自己的個性與品味佈置，佈置好的樣子會存下來。</p><button class="h-btn" data-act="genroom">請${esc(c.name)}佈置</button></div>`;
+    return `${picker}${boardHtml(r, false)}<div class="h-roomdesc"><b>${esc(r.name || c.name + '的房間')}</b><p>${esc(r.desc)}</p><small>${esc(describeRoom(r, 'char'))}</small></div>
+      <div class="r-bar"><button class="h-btn" data-act="visitroom">去${esc(c.name)}的房間坐坐</button><button class="h-btn ghost" data-act="genroom">重新佈置</button></div>
+      <p class="hint">這間房是${esc(c.name)}自己佈置的，不能手動更動；重新佈置會讓${esc(c.name)}換一個樣子。約會、拜訪時，角色記得自己的房間長什麼樣子。</p>`;
+  }
+
+  function outsideHtml() {
+    const chips = `<div class="h-subtabs">${[['storage', '儲藏室'], ['garage', '車庫']].map(([k, l]) => `<button data-act="out" data-id="${k}" class="${outPlace === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    if (outPlace === 'storage') {
+      const pan = Object.entries(outside.pantry).map(([id, n]) => `<span class="h-chip">${GROCERY.find(g => g.id === id)?.icon || ''} ${esc(GROCERY.find(g => g.id === id)?.name || id)} ×${n}</span>`).join('');
+      const gifts = GIFTS.filter(g => outside.gifts[g.id] > 0).map(g => `<span class="h-chip">${g.icon} ${esc(g.name)} ×${outside.gifts[g.id]}</span>`).join('');
+      const sv = outside.souvenirs.map(x => `<span class="h-chip" title="${esc(SCENES.find(sc => sc.id === x.sceneId)?.name || '')}">${SOUVENIRS[x.sceneId]?.icon || '🎁'} ${esc(SOUVENIRS[x.sceneId]?.name || '')}<small>（${esc(x.charName)}）</small></span>`).join('');
+      return `${chips}<div class="h-store"><h3>食材</h3><div class="h-chips">${pan || '<small>空的。到約會的超市買食材，就會放在這裡。</small>'}</div>
+        <h3>禮物</h3><div class="h-chips">${gifts || '<small>沒有。到禮物商店買，可以送給朋友。</small>'}</div>
+        <h3>約會的紀念品</h3><div class="h-chips">${sv || '<small>還沒有。在約會的地方做滿 3 件不同的事，就能帶走紀念品。</small>'}</div></div>`;
+    }
+    if (!s.built.garage) return `${chips}<div class="h-build"><h3>車庫</h3><p>家門外還沒有車庫。蓋好之後可以買車，開車載朋友去兜風。</p><button class="h-btn" data-act="build" data-id="garage">蓋車庫（${formatMoney(GARAGE_BUILD)}）</button></div>`;
+    const rows = VEHICLES.map(v => {
+      const owned = s.garage.owned.includes(v.id), on = s.garage.current === v.id;
+      return `<div class="visit-row"><span class="v-name">${v.icon} ${v.name}<small>${owned ? (on ? '現在開的這台' : '已經買了') : formatMoney(v.price)}</small></span>${owned ? (on ? '<small>使用中</small>' : `<button class="h-btn ghost" data-act="curveh" data-id="${v.id}">開這台</button>`) : `<button class="h-btn" data-act="buyveh" data-id="${v.id}">購買</button>`}</div>`;
+    }).join('');
+    const veh = vehicleById(s.garage.current);
+    const drive = veh ? chars.map(c => {
+      const left = (s.visits['drive:' + c.id] || 0) + VISIT_COOLDOWN_MS - Date.now();
+      return `<div class="visit-row"><span class="v-name">開${veh.name}載${esc(c.name)}去兜風</span>${left > 0 ? `<small>${fmtLeft(left)}後可再去</small>` : `<button class="h-btn" data-act="drive" data-id="${c.id}">出發</button>`}</div>`;
+    }).join('') : '<p class="hint">先買一台車，就能載朋友去兜風。</p>';
+    return `${chips}<h3 class="shop-title">車庫</h3>${rows}<h3 class="shop-title">兜風</h3>${drive}`;
+  }
+
+  function roomHtml() {
+    const body = room === 'char' ? charRoomHtml() : room === 'out' ? outsideHtml() : editableRoomHtml();
+    return `${roomTabs()}${body}`;
   }
 
   function activitiesHtml() {
     return `<div class="activity-grid">${ACTIVITIES.map(a => {
       const ok = available(a), left = (s.cooldowns[a.id] || 0) + COOLDOWN_MS - Date.now();
-      const need = a.need && !s.placed[a.need] ? '需要' + SLOTS.find(x => x.id === a.need).name : '需要和風度 ' + a.wa;
+      const need = a.need && !has(a.need) ? '需要' + SLOTS.find(x => x.id === a.need).name : '需要和風度 ' + a.wa;
       return `<button class="activity-btn ${ok ? '' : 'locked'}" data-act="do" data-id="${a.id}" ${ok && left <= 0 ? '' : 'disabled'}><span class="activity-icon">${a.icon}</span><span class="activity-name">${a.name}（${a.energy > 0 ? '+' : ''}${a.energy}）</span>${!ok ? `<small>${need}</small>` : left > 0 ? `<small>${fmtLeft(left)}後可再做</small>` : ''}</button>`;
     }).join('')}</div>
     <div class="home-history"><h3>最近活動</h3>${s.activities.slice(-6).reverse().map(h => `<div class="history-row">${esc(h.icon || '')} ${esc(h.text || (ACTIVITIES.find(x => x.id === h.id)?.name || ''))}　${fmtTime(h.time)}</div>`).join('') || '<div class="empty-history">還沒有活動紀錄</div>'}</div>`;
   }
 
-  function visitsHtml(chars) {
-    if (!chars.length) return '<div class="empty-history">還沒有角色可以邀請。</div>';
-    return chars.map(c => {
+  function visitsHtml(list) {
+    if (!list.length) return '<div class="empty-history">還沒有角色可以邀請。</div>';
+    return list.map(c => {
       const left = (s.visits[c.id] || 0) + VISIT_COOLDOWN_MS - Date.now();
       return `<div class="visit-row"><span class="v-name">${esc(c.name)}</span>${left > 0 ? `<small>${fmtLeft(left)}後可再邀請</small>` : `<button class="h-btn" data-act="invite" data-id="${c.id}">邀請來家裡</button>`}</div>`;
-    }).join('') + '<p class="hint">朋友會依你的房間佈置與精力和你一起度過時光，並記住這次相處。</p>';
+    }).join('') + '<p class="hint">朋友會依你的客廳佈置與精力和你一起度過時光，並記住這次相處。</p>';
   }
 
   function tasksHtml() {
@@ -165,12 +239,12 @@ async function renderHome() {
   function sheetHtml() {
     if (!sheet) return '';
     if (sheet.type === 'story') return storyHtml();
-    const sl = SLOTS.find(x => x.id === sheet.slot);
+    const sl = SLOTS.find(x => x.id === sheet.slot), r = cur();
     const rows = sl.items.map(it => {
-      const owned = it.price === 0 || s.owned.includes(it.id), on = s.placed[sl.id] === it.id;
+      const owned = it.price === 0 || s.owned.includes(it.id), on = r.placed[sl.id] === it.id;
       return `<button class="shop-row" data-act="place" data-id="${it.id}" ${on ? 'disabled' : ''}><span>${it.icon} ${it.name}<small>舒適度 +${it.comfort}</small></span><b>${on ? '使用中' : owned ? '放置' : formatMoney(it.price)}</b></button>`;
     }).join('');
-    const clear = !['bed', 'desk'].includes(sl.id) && s.placed[sl.id] ? '<button class="shop-row" data-act="remove"><span>移除這件家具</span><b></b></button>' : '';
+    const clear = !(room === 'mine' && Object.keys(DEFAULT_PLACED).includes(sl.id)) && r.placed[sl.id] ? '<button class="shop-row" data-act="remove"><span>移除這件家具</span><b></b></button>' : '';
     return `<div class="h-sheet-bg" data-act="closesheet"><div class="h-sheet"><h3>${sl.name}</h3>${rows}${clear}<button class="h-wide" data-act="closesheet">關閉</button></div></div>`;
   }
 
@@ -192,6 +266,76 @@ async function renderHome() {
     finally { busy = false; balance = await getBalance(); if (alive) draw(); }
   }
 
+  // 家門外的儲藏室：食材（約會的超市買的）、禮物、約會帶回來的紀念品
+  async function loadOutside() {
+    const rels = (await SettingsDB.get('dating_relations')) || {};
+    outside = {
+      pantry: sanitizePantry(await SettingsDB.get('dating_pantry')),
+      gifts: await getInventoryCounts().catch(() => ({})),
+      souvenirs: chars.flatMap(c => (rels[c.id]?.souvenirs || []).filter(id => SOUVENIRS[id]).map(sceneId => ({ sceneId, charName: c.name })))
+    };
+  }
+
+  // 請模型用角色的身分，依個性與品味佈置自己的房間（沒有 AI 就依個性）；佈置好的樣子存下來
+  async function genRoom(charId) {
+    const c = chars.find(x => x.id === charId);
+    const settings = await APIClient.getSettings();
+    const user = (await UsersDB.getAll())[0], userName = user?.name || '';
+    const rels = (await SettingsDB.get('dating_relations')) || {};
+    const rel = { ...emptyRelation(), ...(rels[charId] || {}) };
+    let result = null;
+    if (settings.api_url && settings.api_key) {
+      createToast(c.name + ' 正在佈置自己的房間…');
+      try {
+        const ctx = await buildAppContext({ characterId: charId });
+        const raw = await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, buildRoomPrompt({ charName: c.name, userName, personality: c.personality, stage: relationStage(rel), affection: effAffection(rel) })].filter(Boolean).join('\n\n') }, { role: 'user', content: '請佈置吧。' }], { temperature: 0.9, maxTokens: 800 });
+        result = parseRoom(raw);
+      } catch (e) { console.warn('[Stay] 角色佈置房間失敗，改用依個性的備用：', e); }
+    }
+    charRooms[charId] = result || fallbackRoom({ charId, personality: c.personality, charName: c.name, day: today() });
+    await saveCharRooms();
+    const r = charRooms[charId];
+    saveInteractionMemory({ characterId: charId, userId: user?.id || '', sourceApp: 'home', sourceType: 'interaction', sourceSubtype: 'social', content: `${c.name}佈置了自己的房間：${describeRoom(r, 'char')}。${r.desc}`, importance: 0.4 });
+    createToast(c.name + ' 的房間佈置好了', 'success');
+  }
+
+  // 去角色的房間坐坐：有 AI 就請角色用第一人稱描寫，沒有就用房間的描述
+  async function visitRoom(charId) {
+    const c = chars.find(x => x.id === charId), r = charRooms[charId];
+    if (!r) throw new Error('請先請 ' + c.name + ' 佈置房間');
+    const settings = await APIClient.getSettings();
+    const user = (await UsersDB.getAll())[0], userName = user?.name || '你';
+    let text = `${r.desc}\n（${c.name}泡了杯茶給你，你們在房間裡慢慢聊了一會兒。）`;
+    if (settings.api_url && settings.api_key) {
+      createToast('去 ' + c.name + ' 的房間…');
+      const ctx = await buildAppContext({ characterId: charId });
+      const system = (ctx.systemPrompt || '') + `\n\n【場景】${userName} 來到你的房間做客。你的房間是這樣的：${describeRoom(r, 'char')}。${r.desc} ${userName} 目前的精力是 ${s.energy}%${s.energy <= 30 ? '（看起來很累）' : ''}。你就是這個角色本人，用第一人稱描寫這次相處的經過與兩人的互動（3~5 句，可以用（）描寫動作），使用繁體中文，不要提到自己是 AI。`;
+      text = await APIClient.complete([{ role: 'system', content: system }, { role: 'user', content: '請開始這次相處。' }], { temperature: 0.9, maxTokens: 400 });
+    }
+    s.energy = clamp(s.energy + 2);
+    s.activities.push({ id: 'visitroom', icon: '🚪', text: `去 ${c.name} 的房間：${text.replace(/\s+/g, ' ').slice(0, 60)}`, time: Date.now() });
+    s.activities = s.activities.slice(-MAX_HISTORY);
+    saveInteractionMemory({ characterId: charId, userId: user?.id || '', sourceApp: 'home', sourceType: 'interaction', sourceSubtype: 'social', content: `${userName}來到我的房間做客（${describeRoom(r, 'char')}）。${text.replace(/\s+/g, ' ').slice(0, 200)}`, importance: 0.5 });
+    sheet = { type: 'story', name: c.name + ' 的房間', text };
+  }
+
+  async function drive(charId) {
+    const settings = await APIClient.getSettings();
+    if (!settings.api_url || !settings.api_key) throw new Error('請先到設定填寫 API');
+    const c = chars.find(x => x.id === charId), v = vehicleById(s.garage.current);
+    const user = (await UsersDB.getAll())[0], userName = user?.name || '你';
+    createToast('開著' + v.name + '載 ' + c.name + ' 出發…');
+    const ctx = await buildAppContext({ characterId: charId });
+    const system = (ctx.systemPrompt || '') + `\n\n【場景】${userName} 開著${v.name}載你去兜風。${userName} 目前的精力是 ${s.energy}%。你就是這個角色本人，用第一人稱描寫這趟兜風的經過、沿路的風景與兩人的互動（3~5 句，可以用（）描寫動作），使用繁體中文，不要提到自己是 AI。`;
+    const text = await APIClient.complete([{ role: 'system', content: system }, { role: 'user', content: '請開始這趟兜風。' }], { temperature: 0.9, maxTokens: 400 });
+    s.visits['drive:' + charId] = Date.now();
+    s.energy = clamp(s.energy + 2);
+    s.activities.push({ id: 'drive', icon: v.icon, text: `載 ${c.name} 去兜風：${text.replace(/\s+/g, ' ').slice(0, 60)}`, time: Date.now() });
+    s.activities = s.activities.slice(-MAX_HISTORY);
+    saveInteractionMemory({ characterId: charId, userId: user?.id || '', sourceApp: 'home', sourceType: 'interaction', sourceSubtype: 'social', content: `${userName}開著${v.name}載我去兜風。${text.replace(/\s+/g, ' ').slice(0, 200)}`, importance: 0.5 });
+    sheet = { type: 'story', name: '兜風・' + c.name, text };
+  }
+
   async function invite(charId) {
     const settings = await APIClient.getSettings();
     if (!settings.api_url || !settings.api_key) throw new Error('請先到設定填寫 API');
@@ -199,48 +343,77 @@ async function renderHome() {
     const user = (await UsersDB.getAll())[0];
     const userName = user?.name || '你';
     createToast('邀請 ' + c.name + ' 中…');
-    const decor = SLOTS.map(sl => itemById(s.placed[sl.id])).filter(Boolean).map(i => i.name).join('、');
+    const decor = describeRoom(s.rooms.shared);
     const ctx = await buildAppContext({ characterId: charId });
-    const system = (ctx.systemPrompt || '') + `\n\n【場景】${userName} 邀請你來他的家裡玩。房間裡有：${decor}。${userName} 目前的精力是 ${s.energy}%${s.energy <= 30 ? '（看起來很累）' : ''}。你就是這個角色本人，用第一人稱描寫你這次拜訪的經過與兩人的互動（3~5 句，可以用（）描寫動作），使用繁體中文，不要提到自己是 AI。`;
+    const system = (ctx.systemPrompt || '') + `\n\n【場景】${userName} 邀請你來他的家裡玩，你們在客廳。客廳裡有：${decor}。${userName} 目前的精力是 ${s.energy}%${s.energy <= 30 ? '（看起來很累）' : ''}。你就是這個角色本人，用第一人稱描寫你這次拜訪的經過與兩人的互動（3~5 句，可以用（）描寫動作），使用繁體中文，不要提到自己是 AI。`;
     const text = await APIClient.complete([{ role: 'system', content: system }, { role: 'user', content: '請開始這次拜訪。' }], { temperature: 0.9, maxTokens: 400 });
     s.visits[charId] = Date.now();
     s.energy = clamp(s.energy + 2);
     bump('t2');
     s.activities.push({ id: 'visit', icon: '🏠', text: c.name + ' 來家裡：' + text.replace(/\s+/g, ' ').slice(0, 60), time: Date.now() });
     s.activities = s.activities.slice(-MAX_HISTORY);
-    saveInteractionMemory({ characterId: charId, userId: user?.id || '', sourceApp: 'home', sourceType: 'interaction', sourceSubtype: 'social', content: `我去了${userName}的家（房間裡有${decor}）。${text.replace(/\s+/g, ' ').slice(0, 200)}`, importance: 0.5 });
+    saveInteractionMemory({ characterId: charId, userId: user?.id || '', sourceApp: 'home', sourceType: 'interaction', sourceSubtype: 'social', content: `我去了${userName}的家（客廳裡有${decor}）。${text.replace(/\s+/g, ' ').slice(0, 200)}`, importance: 0.5 });
     sheet = { type: 'story', name: c.name, text };
   }
 
   async function onClick(e) {
     const el = e.target.closest('[data-act]');
-    if (!el) return;
+    if (!el || el.tagName === 'SELECT') return;
     if (el.dataset.act === 'closesheet' && el.classList.contains('h-sheet-bg') && e.target !== el) return;
     const { act, id } = el.dataset;
     if (act === 'back') return Router.back();
     if (act === 'tab') { tab = el.dataset.tab; return draw(); }
+    if (act === 'room') { room = id; sel = null; if (room === 'out') await loadOutside(); return draw(); }
+    if (act === 'out') { outPlace = id; if (id === 'storage') await loadOutside(); return draw(); }
     if (act === 'closesheet') { sheet = null; return draw(); }
     if (act === 'slot') { sheet = { slot: id }; return draw(); }
     if (act === 'unsel') { sel = null; return draw(); }
+    if (act === 'wall') return run(async () => { cur().wall = Number(id); });
+    if (act === 'build') return run(async () => {
+      const cost = id === 'garage' ? GARAGE_BUILD : ROOMS.find(r => r.id === id).build;
+      await charge(cost, '宅家：蓋' + (id === 'garage' ? '車庫' : '小孩的房間'), { category: 'home' });
+      s.built[id] = true;
+      createToast('蓋好了', 'success');
+    });
+    if (act === 'buyveh') return run(async () => {
+      const v = vehicleById(id);
+      if (!v || s.garage.owned.includes(id)) return;
+      await charge(v.price, '宅家：買' + v.name, { category: 'home' });
+      s.garage = sanitizeGarage({ owned: [...s.garage.owned, id], current: id });
+      createToast('買了 ' + v.icon + v.name, 'success');
+    });
+    if (act === 'curveh') return run(async () => { s.garage = sanitizeGarage({ ...s.garage, current: id }); });
+    if (act === 'drive') return run(() => drive(id));
+    if (act === 'genroom') return run(async () => {
+      const c = chars.find(x => x.id === (charSel || chars[0]?.id));
+      if (charRooms[c.id] && !(await askConfirm(`要請 ${c.name} 重新佈置房間嗎？\n現在的樣子會被換掉。`, { title: '重新佈置', confirmLabel: '重新佈置' }))) return;
+      await genRoom(c.id);
+    });
+    if (act === 'visitroom') return run(() => visitRoom(charSel || chars[0]?.id));
     if (act === 'floor') {
       if (Date.now() - lastDrag < 300) return; // 剛拖曳完，後面接著來的 click 不算
-      const [cx, cy] = cellOf(el, e), hit = itemAt(s.placed, s.pos, cx, cy);
-      if (hit && !ART[s.placed[hit]].flat) sel = hit === sel ? null : hit;
+      const r = cur(), [cx, cy] = cellOf(el, e), hit = itemAt(r.placed, r.pos, cx, cy);
+      if (hit && !ART[r.placed[hit]].flat) sel = hit === sel ? null : hit;
       else if (sel && moveTo(sel, cx, cy)) return run(async () => {});
       else sel = hit === sel ? null : hit;
       return draw();
     }
     if (act === 'place') return run(async () => {
-      const it = itemById(id);
+      const it = itemById(id), r = cur();
+      if (!it || !itemsOfRoom(room).some(i => i.id === id)) return;
       if (it.price > 0 && !s.owned.includes(id)) { await charge(it.price, '宅家家具：' + it.name, { category: 'home' }); s.owned.push(id); }
-      const old = s.pos[it.slot];
-      s.placed[it.slot] = id;
-      s.pos[it.slot] = old && canPlace(s.placed, s.pos, it.slot, old.x, old.y) ? old : autoPlace(s.placed, s.pos, it.slot);
+      for (const rid of BOARD_ROOMS) { // 一件家具同一時間只放在一個房間
+        const o = s.rooms[rid];
+        if (rid !== room && o.placed[it.slot] === id) { delete o.placed[it.slot]; delete o.pos[it.slot]; }
+      }
+      const old = r.pos[it.slot];
+      r.placed[it.slot] = id;
+      r.pos[it.slot] = old && canPlace(r.placed, r.pos, it.slot, old.x, old.y) ? old : autoPlace(r.placed, r.pos, it.slot);
       sel = it.slot;
       createToast('已放置 ' + it.icon + it.name, 'success');
       sheet = null;
     });
-    if (act === 'remove') return run(async () => { const slot = sheet?.slot || sel; delete s.placed[slot]; delete s.pos[slot]; sel = null; sheet = null; });
+    if (act === 'remove') return run(async () => { const r = cur(), slot = sheet?.slot || sel; delete r.placed[slot]; delete r.pos[slot]; sel = null; sheet = null; });
     if (act === 'do') return run(async () => {
       const a = ACTIVITIES.find(x => x.id === id);
       if (!available(a) || (s.cooldowns[id] || 0) + COOLDOWN_MS > Date.now()) return;
@@ -263,15 +436,21 @@ async function renderHome() {
   }
 
   function storyHtml() {
-    return `<div class="h-sheet-bg" data-act="closesheet"><div class="h-sheet"><h3>🏠 ${esc(sheet.name)} 來拜訪</h3><p class="story">${esc(sheet.text)}</p><button class="h-wide" data-act="closesheet">關閉</button></div></div>`;
+    return `<div class="h-sheet-bg" data-act="closesheet"><div class="h-sheet"><h3>🏠 ${esc(sheet.name)}</h3><p class="story">${esc(sheet.text)}</p><button class="h-wide" data-act="closesheet">關閉</button></div></div>`;
   }
 
   chars = await CharactersDB.getAll();
+  charSel = chars[0]?.id || '';
+  const savedRooms = (await SettingsDB.get(CHAR_ROOMS_KEY)) || {};
+  charRooms = Object.fromEntries(Object.entries(savedRooms).filter(([id, r]) => chars.some(c => c.id === id) && r?.placed).map(([id, r]) => [id, sanitizeCharRoom(r)]));
   container.addEventListener('click', onClick);
+  container.addEventListener('change', e => { if (e.target.matches('[data-act="charsel"]')) { charSel = e.target.value; draw(); } });
   // 拖曳：先點選家具，再按住它移動（沒選取時不攔截，頁面照常能捲動）
   container.addEventListener('pointerdown', e => {
     const fl = e.target.closest('.r-floor');
-    if (!fl || !sel || busy || itemAt(s.placed, s.pos, ...cellOf(fl, e)) !== sel) return;
+    if (!fl || !sel || busy || room === 'char' || room === 'out') return;
+    const r = cur();
+    if (itemAt(r.placed, r.pos, ...cellOf(fl, e)) !== sel) return;
     drag = { fl, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
     fl.setPointerCapture(e.pointerId);
   });
@@ -288,7 +467,7 @@ async function renderHome() {
     drag = null;
     if (!d.moved) return;
     lastDrag = Date.now();
-    const t = d.fl.getBoundingClientRect().width / COLS, p = s.pos[sel];
+    const t = d.fl.getBoundingClientRect().width / COLS, p = cur().pos[sel];
     run(async () => { moveTo(sel, p.x + Math.round((e.clientX - d.x0) / t), p.y + Math.round((e.clientY - d.y0) / t)); });
   });
   container.addEventListener('pointercancel', () => { if (drag) { drag = null; draw(); } });

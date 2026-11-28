@@ -19,6 +19,7 @@ import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS, SKINS 
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
+import { homeFactsFor } from '../home/house.js';
 import { sanitizeNailLib, describeNails, pickStyle } from './nails.js';
 import { playsFor, openPlay } from './scene-ui.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
@@ -36,7 +37,7 @@ const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', nextFallback: '', wearer: 'char', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', homeFacts: '', nextFallback: '', wearer: 'char', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -905,7 +906,7 @@ async function startDate(container, go, scene) {
     }
     const rel = relOf(c.id);
     const user = await resolvePersona(c, rel);
-    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), appearance: await appearanceText(user), charWorn: await wornAppearance({ get: k => SettingsDB.get(k) }, 'char:' + c.id), userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
+    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), appearance: await appearanceText(user), charWorn: await wornAppearance({ get: k => SettingsDB.get(k) }, 'char:' + c.id), homeFacts: ['home', 'newhome'].includes(scene.id) ? await homeFactsFor({ get: k => SettingsDB.get(k) }, c.id, c.name) : '', userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
     go('date');
     // 開場：旁白讓角色先反應（這則不顯示）
     st.messages.push({ role: 'user', hidden: true, api: `（旁白：你們約好在${st.slot.name}的${scene.name}見面。見面的瞬間開始。）` });
@@ -1006,7 +1007,7 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
         const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, homeFacts: st.homeFacts, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
         ({ text, delta, mood } = parseReply(raw));
     } catch (e) {

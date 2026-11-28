@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ART, COLS, ROWS, TEA_AT, canPlace, autoPlace, normalize, itemAt, snap, waOf } from '../../js/apps/home/room.js';
 
-const src = readFileSync(new URL('../../js/apps/home/index.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../../js/apps/home/house.js', import.meta.url), 'utf8'); // 家具清單在 house.js
 
 test('宅家：每件家具都有格子尺寸與圖塊，且圖塊落在素材表範圍內', () => {
     const ids = [...src.matchAll(/\{ id: '([a-z]+\d)', name: '[^']*', icon: '[^']*', price:/g)].map(m => m[1]);
