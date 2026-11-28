@@ -1,167 +1,167 @@
 {
   "metadata": {
-    "last_updated": "2026-11-28T13:56:32.548973",
+    "last_updated": "2026-11-28T21:37:22.597268",
     "total_items": 61
   },
   "content": {
     "tech": [
       {
-        "title": "Farewell",
-        "url": "https://github.com/p-e-w/heretic/issues/601",
+        "title": "Moratorium",
+        "url": "https://cs.stanford.edu/~knuth/moratorium.html",
         "source": "Hacker News",
-        "score": 333
+        "score": 392
       },
       {
-        "title": "Claude Code sabotage: preliminary benchmarking",
-        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
+        "title": "Gmail \"Send as\" ends January 2027",
+        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
         "source": "Hacker News",
-        "score": 89
-      },
-      {
-        "title": "Show HN: Luciole Mono – terminal font designed for legibility",
-        "url": "https://scriptor-pro.github.io/luciole-mono/",
-        "source": "Hacker News",
-        "score": 29
-      },
-      {
-        "title": "Unkernel: Real Linux kernel, compiled to WebAssembly",
-        "url": "https://unkernel.dev",
-        "source": "Hacker News",
-        "score": 440
-      },
-      {
-        "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
-        "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
-        "source": "Hacker News",
-        "score": 36
+        "score": 123
       },
       {
         "title": "Audible removes download option for purchased audiobooks",
         "url": "https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks",
         "source": "Hacker News",
-        "score": 28
+        "score": 843
       },
       {
-        "title": "Loom seamlessly combines weaving, knitting and braiding",
-        "url": "https://news.cornell.edu/stories/2026/11/loom-seamlessly-combines-weaving-knitting-and-braiding",
+        "title": "Show HN: I made a tiny live replica of SFO",
+        "url": "https://tinysfo.com/",
         "source": "Hacker News",
-        "score": 186
+        "score": 52
       },
       {
-        "title": "Knuth: Moratorium on Error Reports",
-        "url": "https://www-cs-faculty.stanford.edu/~knuth/moratorium.html",
+        "title": "Computer Disease (2020)",
+        "url": "https://blog.adafruit.com/2020/01/13/richard-feynman-on-computer-disease/",
         "source": "Hacker News",
-        "score": 223
+        "score": 152
       },
       {
-        "title": "Google's DeepCrossAttention achieves comparable model quality up to 3x faster",
-        "url": "https://research.google/blog/supercharging-transformer-residual-connections/",
+        "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
+        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
         "source": "Hacker News",
-        "score": 480
+        "score": 849
       },
       {
-        "title": "Diablo II",
-        "url": "https://www.filfre.net/2026/11/diablo-ii/",
+        "title": "5.0 Earthquake West of LA",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136/executive",
         "source": "Hacker News",
-        "score": 42
+        "score": 97
       },
       {
-        "title": "The Balatro Timeline",
-        "url": "https://localthunk.com/blog/balatro-timeline-3aarh",
+        "title": "Rez Dreamcast, Its Prototypes: When Psychedelic Gaming Came to Consoles",
+        "url": "https://www.sega-dreamcast-info.com/en/rez-dreamcast-development-history-prototypes-minidv-archive",
         "source": "Hacker News",
-        "score": 443
+        "score": 36
       },
       {
-        "title": "GPT 6.2 Astra Solves a Historical Mystery",
-        "url": "https://generativehistory.substack.com/p/gpt-62-astra-solves-a-historical",
+        "title": "U.S. Government Cyberattacks in November 2026: Air Force, FBI, CIA and Treasury",
+        "url": "https://www.texascybersolutions.com/texas-cybersecurity-news/us-government-cyberattacks-november-2026/",
         "source": "Hacker News",
-        "score": 474
+        "score": 4
       },
       {
-        "title": "Paolo Soleri built a utopian eco-city in the Arizona desert",
-        "url": "https://www.worldofinteriors.com/story/paolo-soleri-arconsati-arizona",
+        "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
+        "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
         "source": "Hacker News",
-        "score": 107
+        "score": 231
       },
       {
-        "title": "Credit card skimming scripts using WebRTC found on popular shopping sites",
-        "url": "https://www.infohawk.com/news/2026-11-27-black-friday-webrtc-skimmer",
+        "title": "Silently degrading the model's capabilities IS sabotage",
+        "url": "https://twitter.com/TimSweeneyEpic/status/2126682647862862063",
         "source": "Hacker News",
-        "score": 558
+        "score": 425
       },
       {
-        "title": "Swapping Jolt's sorted collections to a B+tree",
-        "url": "https://yogthos.net/posts/2026-11-23-b+trees.html",
+        "title": "Language Modeling Is Compression [pdf]",
+        "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf",
+        "source": "Hacker News",
+        "score": 18
+      },
+      {
+        "title": "Rødhals Man: a life at the end of the Mesolithic world",
+        "url": "https://www.cambridge.org/core/journals/antiquity/article/rdhals-man-a-life-at-the-end-of-the-mesolithic-world/AE71AC4B4D9DE0DA61BF07CC6FC68F13",
         "source": "Hacker News",
         "score": 12
+      },
+      {
+        "title": "Physics Breakthrough Simulator",
+        "url": "https://pages.ethanmdavidson.com/ai-physics-breakthrough",
+        "source": "Hacker News",
+        "score": 133
+      },
+      {
+        "title": "The race is not inevitable",
+        "url": "https://ryo.lu/journal/the-race-is-not-inevitable",
+        "source": "Hacker News",
+        "score": 144
       }
     ],
     "ai": [
       {
-        "title": "Claude Code sabotage: preliminary benchmarking",
+        "title": "Gmail \"Send as\" ends January 2027",
+        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
+        "source": "Hacker News AI",
+        "score": 123
+      },
+      {
+        "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
         "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
         "source": "Hacker News AI",
-        "score": 89
+        "score": 849
+      },
+      {
+        "title": "U.S. Government Cyberattacks in November 2026: Air Force, FBI, CIA and Treasury",
+        "url": "https://www.texascybersolutions.com/texas-cybersecurity-news/us-government-cyberattacks-november-2026/",
+        "source": "Hacker News AI",
+        "score": 4
       },
       {
         "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
         "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
         "source": "Hacker News AI",
-        "score": 36
+        "score": 231
+      },
+      {
+        "title": "Why stop at Emacs? Native apps you or an AI reprogram in Clojure while they run",
+        "url": "https://github.com/RiccardoSottini/AffrescoUI",
+        "source": "Hacker News AI",
+        "score": 71
       },
       {
         "title": "Loom seamlessly combines weaving, knitting and braiding",
         "url": "https://news.cornell.edu/stories/2026/11/loom-seamlessly-combines-weaving-knitting-and-braiding",
         "source": "Hacker News AI",
-        "score": 186
+        "score": 262
       },
       {
         "title": "GPT 6.2 Astra Solves a Historical Mystery",
         "url": "https://generativehistory.substack.com/p/gpt-62-astra-solves-a-historical",
         "source": "Hacker News AI",
-        "score": 474
+        "score": 524
       },
       {
-        "title": "Show HN: Fleetlayer – Framework for running many AI agents on multiple machines",
-        "url": "https://fleetlayer.ai/",
+        "title": "Character.ai Bankruptcy Auctions 21M Users' Private Conversations",
+        "url": "https://www.chosun.com/english/industry-en/2026/11/27/C4UJBF7FORHGNAJTE4G27BS7JQ/",
         "source": "Hacker News AI",
-        "score": 17
+        "score": 14
       },
       {
-        "title": "Michael Nielsen took down his book on neural nets",
-        "url": "https://neuralnetworksanddeeplearning.com/",
+        "title": "Jared Kushner’s interview reveals naive bias in handling of Putin’s aggression",
+        "url": "https://www.theguardian.com/us-news/2026/nov/27/jared-kushner-interview-peril-putin-corporate-rival",
         "source": "Hacker News AI",
-        "score": 594
+        "score": 11
       },
       {
-        "title": "Show HN: DragDropMath – Learn math by feel",
-        "url": "https://dragdropmath.com/",
+        "title": "The Kings of Cocaine Are Masters of Stealth",
+        "url": "https://www.newyorker.com/magazine/2026/11/30/the-kings-of-cocaine-are-masters-of-stealth",
         "source": "Hacker News AI",
-        "score": 156
+        "score": 6
       },
       {
-        "title": "Claude sabotaging ML research tasks?",
-        "url": "https://twitter.com/RealAstropulse/status/2126119408997466389",
+        "title": "The Last Thing They Said",
+        "url": "https://socialhome.network/content/31594834",
         "source": "Hacker News AI",
-        "score": 733
-      },
-      {
-        "title": "Prospero: Bloat-free, native AI coding harness with ImGui",
-        "url": "https://github.com/skeeto/prospero",
-        "source": "Hacker News AI",
-        "score": 82
-      },
-      {
-        "title": "\"What's Claude's fursona?\" and other questions",
-        "url": "https://herecomesthemoon.net/2026/11/whats-claudes-fursona/",
-        "source": "Hacker News AI",
-        "score": 203
-      },
-      {
-        "title": "AI made self-hosting fun again",
-        "url": "https://janlukas.blog/posts/ai-self-hosting",
-        "source": "Hacker News AI",
-        "score": 1126
+        "score": 41
       }
     ],
     "news": [
@@ -171,18 +171,13 @@
         "source": "BBC World"
       },
       {
+        "title": "Dozens killed in Myanmar military strikes on wedding venue and school",
+        "url": "https://www.bbc.co.uk/news/articles/cm752q30q5leo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
         "url": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
-        "url": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Spanish PM and rivals rally supporters in final pitch for votes",
-        "url": "https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -191,17 +186,37 @@
         "source": "BBC World"
       },
       {
-        "title": "Eight killed in Peruvian military helicopter crash",
-        "url": "https://www.bbc.co.uk/news/articles/cwp9d85mlp88o?at_medium=RSS&at_campaign=rss",
+        "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
+        "url": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
         "url": "https://www.bbc.co.uk/news/articles/cvwy08g70ldko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
+      },
+      {
+        "title": "Spanish PM and rivals rally supporters in final pitch for votes",
+        "url": "https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " LIVE: iPad Black Friday deals still going strong! Including $100 off brand new model ",
+        "url": "https://www.creativebloq.com/deals/live/live-ipad-black-friday-deals-still-going-strong-including-usd100-off-brand-new-model",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The Cyber Monday deals I'd buy for my dad (if he ever let me upgrade his tech) ",
+        "url": "https://www.creativebloq.com/deals/the-black-friday-deals-id-buy-for-my-dad-if-he-ever-let-me-upgrade-his-tech",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Cyber Monday tech deals: What artists should actually spend their money on ",
+        "url": "https://www.creativebloq.com/advice/black-friday-tech-deals-what-artists-should-actually-spend-their-money-on",
+        "source": "Creative Bloq"
+      },
       {
         "title": " 3 of my favourite wired earphones got decent Cyber Monday deals, and you should buy at least one of them! ",
         "url": "https://www.creativebloq.com/deals/3-of-my-favourite-wired-earphones-got-decent-cyber-monday-deals-and-you-should-buy-at-least-one-of-them",
@@ -221,94 +236,79 @@
         "title": " Visa’s unpretentious brand refresh nails simple design ",
         "url": "https://www.creativebloq.com/news/visas-unpretentious-brand-refresh-nails-simple-design",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " The 25+ best Black Friday deals LIVE: handpicked Cricut, Apple, drawing tablets, art supplies, Nintendo Switch, and more ",
-        "url": "https://www.creativebloq.com/live/news/black-friday-deals-for-creatives-day-two",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " From drab to dazzling: How Spotify's ads department found its sense of fun ",
-        "url": "https://www.creativebloq.com/news/from-drab-to-dazzling-how-spotifys-ads-department-found-its-sense-of-fun",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " From Greek myths to Disney and Silksong, artist Lisanne Koeteeuw reveals her inspirations ",
-        "url": "https://www.creativebloq.com/features/from-greek-myths-to-disney-and-silksong-artist-lisanne-koeteeuw-reveals-her-inspirations",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
       {
-        "title": "Harvard’s tiny UV light chip could help shrink quantum computers",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126063333.htm",
+        "title": "New once-daily pill slashes “bad” cholesterol by up to 65%",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261128014259.htm",
         "source": "Science Daily"
       },
       {
-        "title": "The narwhal’s legendary “unicorn horn” holds a remarkable engineering secret",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126063316.htm",
+        "title": "Scientists may have discovered the hidden root cause of allergies",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261128014255.htm",
         "source": "Science Daily"
       },
       {
-        "title": "A fat-burning molecule has an unexpected benefit for your muscles",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126063315.htm",
+        "title": "Yale scientists may have found a shortcut to the anti-aging benefits of eating less",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261128010416.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Scientists turn one of the world’s hardest-to-recycle plastics into high-performance lubricating oil",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126033501.htm",
+        "title": "Scientists create stunning, non-fading paint without a single pigment",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261127203630.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Scientists identify two ages when children may be most vulnerable to screen time",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126033220.htm",
+        "title": "Two overlooked “forever chemicals” linked to up to 2.5 times the odds of liver cancer",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261127203625.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Common supplements rival antibiotics in treating severe gum disease",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261126033031.htm",
+        "title": "Facing extinction, the world’s largest sea turtle is making a surprising move",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261127203623.htm",
         "source": "Science Daily"
       },
       {
-        "title": "This dietary supplement may have an unexpected benefit for the brain",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261125045311.htm",
+        "title": "Sleeping 9 hours a night after 50 may be a surprising warning sign",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261127203617.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "007 First Light's Brilliant Tutorial Is a Game Direction Miracle",
-        "url": "https://www.polygon.com/007-first-lights-tutorial-interview-io-interactive/",
+        "title": "Fortnite Pirate Shop Token Gets Highest Odds Yet Ahead of End of Chapter Live Event",
+        "url": "https://www.polygon.com/fortnite-pirate-shop-token-odd-boost-out-of-time-event/",
         "source": "Polygon"
       },
       {
-        "title": "Stephen King's Near-Perfect 2-Part Thriller Is Officially Being Removed From Netflix",
-        "url": "https://www.polygon.com/castle-rock-leaving-netflix/",
+        "title": "2026's Best Silksong Replacement Is Officially A Hit On Steam",
+        "url": "https://www.polygon.com/well-dweller-silksong-replacement/",
         "source": "Polygon"
       },
       {
-        "title": "12 Years Later, Hbo's Near-Perfect Vampire Series Still Has an Unwatchable Ending",
-        "url": "https://www.polygon.com/true-blood-series-finale-look-back/",
+        "title": "Opinion: 'Godzilla Minus Zero' Features the Wrong Godzilla Monster",
+        "url": "https://www.polygon.com/godzilla-minus-zero-ghidorah-wrong-monster-biollante-opinion/",
         "source": "Polygon"
       },
       {
-        "title": "Alan Ritchson's Reacher Officially Hits Major Milestone Ahead of Season 5",
-        "url": "https://www.polygon.com/alan-ritchson-reacher-prime-streaming-milestone/",
+        "title": "Every Eevee Evolution, Ranked From Worst To Best",
+        "url": "https://www.polygon.com/best-eevee-evolutions-ranked/",
         "source": "Polygon"
       },
       {
-        "title": "30 Years Later, Star Trek's Greatest 'Next Generation' Movie Is Officially Free to Stream",
-        "url": "https://www.polygon.com/star-trek-first-contact-best-next-generation-movie/",
+        "title": "10 Games With Permadeath That Are 10/10 Masterpieces",
+        "url": "https://www.polygon.com/best-games-with-permadeath/",
         "source": "Polygon"
       },
       {
-        "title": "8 Sci-Fi Books That Get Even Better the Second Time You Read Them",
-        "url": "https://www.polygon.com/sci-fi-books-better-second-time/",
+        "title": "Shrek 5 Teaser Officially Reveals New Look, and Fans Are Divided",
+        "url": "https://www.polygon.com/shrek-5-teaser-animation-fans-divided/",
         "source": "Polygon"
       },
       {
-        "title": "7 Funniest 'Far Side' Comics About Food",
-        "url": "https://www.polygon.com/7-funniest-far-side-comics-about-food/",
+        "title": "Fire Emblem: Fortune’s Weave’s Fan-Favorite Hero Is Definitely a Secret Vampire",
+        "url": "https://www.polygon.com/fire-emblem-fortunes-weave-dietrich-vampire/",
         "source": "Polygon"
       }
     ],
