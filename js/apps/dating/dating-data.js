@@ -300,7 +300,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 export const gainedToday = (rel, now = new Date()) => (rel?.daily?.day === dayKey(now) ? rel.daily.gained || 0 : 0);
 
 // ───── 提示詞 ─────
-export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null }) {
+export function buildDatePrompt({ charName, userName, scene, slot, affection, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', appearance = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null }) {
     const stage = stageIn || stageFor(affection);
     const lines = [
         '# 約會（虛擬見面）',
@@ -311,6 +311,7 @@ export function buildDatePrompt({ charName, userName, scene, slot, affection, st
         `關係：${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
         note ? `使用者對你們關係的補充說明：${String(note).slice(0, 300)}（以此為準，不要和它矛盾）` : '',
         mood ? `你目前的心情：${mood}。` : '',
+        appearance ? `對方今天的外貌與打扮：${appearance}。可以自然地注意到、說一句，但不要每次都提。` : '',
         wearing ? `對方身上戴著你送的：${wearing}。你可以自然地注意到、稱讚一句，不必每次都提。` : '',
         charOutfit ? `你今天的打扮是對方幫你挑的：${charOutfit}。` : '',
         worldFacts ? `\n## 必須遵守的世界設定（世界書）\n以下是這個世界的事實，約會中不能違背；與上面的場景規則或你的臆測衝突時，以它為準（例如你們的關係、身分、稱呼、各自的背景）。\n${worldFacts}` : '',

@@ -65,7 +65,7 @@ export function describeLook(look) {
     ].join('；');
 }
 
-const stageGroup = id => (['stranger', 'friend', 'close'].includes(id) ? id : 'lover'); // 訂婚、已婚和交往中一樣親密
+export const stageGroup = id => (['stranger', 'friend', 'close'].includes(id) ? id : 'lover'); // 訂婚、已婚和交往中一樣親密
 
 // ───── 角色幫你挑禮物 ─────
 export function buildPickPrompt({ charName, userName, category, choices, stage, affection, userLook = '' }) {

@@ -15,11 +15,13 @@ import {
     emptyRelation, applyAffection, finishDate, localSummary, clampDelta, clampAffection,
     moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
-import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS } from './pixel.js';
+import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS, SKINS } from './pixel.js';
+import { nailsInit, nailsHtml, nailsMount } from './studio.js';
+import { sanitizeNailLib, describeNails } from './nails.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
 import { CATEGORIES } from './wardrobe-items.js';
-import { categoryOf, sanitizeOwned, eligibleItems, nextLocked, wornNames, describeOutfit, buildPickPrompt, parsePick, fallbackPick, pickLine, favoriteColor, buildReactPrompt, fallbackReaction } from './wardrobe.js';
+import { categoryOf, sanitizeOwned, eligibleItems, nextLocked, wornNames, describeOutfit, describeLook, buildPickPrompt, parsePick, fallbackPick, pickLine, favoriteColor, buildReactPrompt, fallbackReaction } from './wardrobe.js';
 
 const RELATIONS_KEY = 'dating_relations';
 const WARDROBE_KEY = 'dating_wardrobe'; // 收到的美甲、髮飾、吊飾：{ [使用者 id 或 'me']: { nails: [..], hairpin: [..], charm: [..] } }
@@ -31,7 +33,7 @@ const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, persona: null, digest: '', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', appearance: '', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -169,6 +171,7 @@ async function renderDating() {
         else if (st.view === 'summary') el.innerHTML = viewSummary();
         bind(container, characters, go);
         if (st.view === 'map') setupTown(container, go);
+        if (st.view === 'wardrobe' && st.tab === 'nails') mountNails(container);
         const msgs = container.querySelector('#dt-messages');
         if (msgs) msgs.scrollTop = msgs.scrollHeight;
     }
@@ -436,12 +439,13 @@ function viewWardrobe() {
       <div class="dt-tabs">
         <button class="dt-tab${st.tab === 'char' ? ' on' : ''}" data-tab="char">幫${esc(c.name)}挑衣服</button>
         <button class="dt-tab${st.tab === 'me' ? ' on' : ''}" data-tab="me">${esc(st.persona?.name || '你')}的裝扮</button>
+        <button class="dt-tab${st.tab === 'nails' ? ' on' : ''}" data-tab="nails">美甲</button>
       </div>
       <div class="dt-wbody">${wardrobeBody()}</div>
     </div>`;
 }
 
-const wardrobeBody = () => st.tab === 'me' ? meBody() : charBody();
+const wardrobeBody = () => st.tab === 'me' ? meBody() : st.tab === 'nails' ? '<p class="dt-muted dt-center">載入中…</p>' : charBody();
 
 function charBody() {
     const c = st.character, saved = partnerLook(c), draft = sanitizeLook(st.draft || saved);
@@ -495,6 +499,39 @@ async function equipItem(container, key, index) {
     paintWardrobe(container);
 }
 
+// 設計器要用的工具（studio.js 不直接碰別的資料）
+function studioCtx(container) {
+    const c = st.character, persona = st.persona;
+    return {
+        c, personaKey: persona?.id || 'me', userName: persona?.name || '',
+        rel: () => relOf(c.id), stage: () => relationStage(relOf(c.id)), affection: () => effAffection(relOf(c.id)), dayKey,
+        db: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
+        askAI, toast: createToast,
+        wait: (on, text) => on ? showWait(container, text) : hideWait(container),
+        // 每天一次的好感獎勵：記下今天用過了，好感度照每日上限增減，回傳實際增減
+        reward: async (key, delta) => {
+            const before = relOf(c.id);
+            const res = applyAffection({ ...before, perk: { ...(before.perk || {}), [key]: dayKey() } }, delta);
+            await saveRelation(c.id, res.relation);
+            return res.applied;
+        },
+        memory: (content, metaContent, importance) => saveInteractionMemory({ characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating', content, metaContent, importance }).catch(() => {}),
+        userLookText: () => describeLook(lookOf(persona)),
+        skin: () => SKINS[lookOf(persona).skin],
+        setNailColor: async hex => { await saveLook(persona, { ...lookOf(persona), nailColor: hex }); }
+    };
+}
+
+async function mountNails(container) {
+    const body = container.querySelector('.dt-wbody');
+    if (!body) return;
+    const ctx = studioCtx(container);
+    await nailsInit(ctx);
+    if (!body.isConnected || st.tab !== 'nails') return;
+    body.innerHTML = nailsHtml();
+    nailsMount(body.querySelector('.nl'), ctx);
+}
+
 // 有設定 AI 就問 AI；沒設定或失敗回傳空字串，由呼叫端用備用台詞
 async function askAI(task, userText) {
     try {
@@ -519,7 +556,7 @@ async function askPick(container, key) {
     showWait(container, `${c.name}正在替你挑${cat.name}…`);
     const look0 = lookOf(persona);
     let picked = null, line = '', delta = 1;
-    const raw = await askAI(buildPickPrompt({ charName: c.name, userName: persona?.name, category: cat, choices, stage, affection: aff, userLook: [describeOutfit(look0), wornNames(look0)].filter(Boolean).join('；') }), '請挑吧。');
+    const raw = await askAI(buildPickPrompt({ charName: c.name, userName: persona?.name, category: cat, choices, stage, affection: aff, userLook: [describeLook(look0), wornNames(look0)].filter(Boolean).join('；') }), '請挑吧。');
     if (raw) ({ choice: picked, line, delta } = parsePick(raw, choices));
     if (!picked) { picked = fallbackPick(c.id, choices, dayKey()); line = ''; delta = 1; } // AI 沒挑出有效的：台詞也不用它的（會和挑的東西對不上）
     if (!line) line = pickLine(stage.id, c.name, picked.item.name);
@@ -824,11 +861,22 @@ async function startDate(container, go, scene) {
     }
     const rel = relOf(c.id);
     const user = await resolvePersona(c, rel);
-    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
+    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), appearance: await appearanceText(user), userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
     go('date');
     // 開場：旁白讓角色先反應（這則不顯示）
     st.messages.push({ role: 'user', hidden: true, api: `（旁白：你們約好在${st.slot.name}的${scene.name}見面。見面的瞬間開始。）` });
     await reply(container, { base: 0, opening: true });
+}
+
+// 你今天的樣子（外貌、打扮、戴著的美甲）寫成文字，約會時給角色看
+async function appearanceText(persona) {
+    const parts = [describeLook(lookOf(persona))];
+    try {
+        const lib = sanitizeNailLib(((await SettingsDB.get('dating_nails')) || {})[persona?.id || 'me']);
+        const cur = lib.designs.find(d => d.id === lib.current);
+        if (cur) parts.push('美甲：' + describeNails(cur));
+    } catch { /* 沒有美甲資料就算了 */ }
+    return parts.join('；');
 }
 
 async function act(container, { display, narration, api, base = 1, kind = 'action', gift = null, activity = null }) {
@@ -878,7 +926,7 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
         const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, wearing: wornNames(lookOf(st.persona)), charOutfit: relOf(c.id).look ? describeOutfit(partnerLook(c)) : '', mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, wearing: wornNames(lookOf(st.persona)), charOutfit: relOf(c.id).look ? describeOutfit(partnerLook(c)) : '', mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
         ({ text, delta, mood } = parseReply(raw));
     } catch (e) {
