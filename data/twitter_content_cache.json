@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-11-28T21:37:22.597268",
-    "total_items": 61
+    "last_updated": "2026-11-29T02:52:03.767523",
+    "total_items": 59
   },
   "content": {
     "tech": [
       {
-        "title": "Moratorium",
-        "url": "https://cs.stanford.edu/~knuth/moratorium.html",
+        "title": "PocketBase has moved off GitHub",
+        "url": "https://github.com/pocketbase/pocketbase/issues/7872",
         "source": "Hacker News",
-        "score": 392
-      },
-      {
-        "title": "Gmail \"Send as\" ends January 2027",
-        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
-        "source": "Hacker News",
-        "score": 123
+        "score": 205
       },
       {
         "title": "Audible removes download option for purchased audiobooks",
         "url": "https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks",
         "source": "Hacker News",
-        "score": 843
+        "score": 1149
       },
       {
         "title": "Show HN: I made a tiny live replica of SFO",
         "url": "https://tinysfo.com/",
         "source": "Hacker News",
-        "score": 52
+        "score": 319
       },
       {
-        "title": "Computer Disease (2020)",
-        "url": "https://blog.adafruit.com/2020/01/13/richard-feynman-on-computer-disease/",
+        "title": "The importance of understanding what the fuck is going on",
+        "url": "https://blog.jsbarretto.com/post/understanding",
         "source": "Hacker News",
-        "score": 152
+        "score": 121
+      },
+      {
+        "title": "Gmail \"Send as\" ends January 2027",
+        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
+        "source": "Hacker News",
+        "score": 297
+      },
+      {
+        "title": "Lua as a Query Language",
+        "url": "https://remy.wang/blog/lua-ql.html",
+        "source": "Hacker News",
+        "score": 30
       },
       {
         "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
         "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
         "source": "Hacker News",
-        "score": 849
+        "score": 922
       },
       {
-        "title": "5.0 Earthquake West of LA",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136/executive",
+        "title": "Computer Disease (2020)",
+        "url": "https://blog.adafruit.com/2020/01/13/richard-feynman-on-computer-disease/",
         "source": "Hacker News",
-        "score": 97
+        "score": 205
       },
       {
-        "title": "Rez Dreamcast, Its Prototypes: When Psychedelic Gaming Came to Consoles",
-        "url": "https://www.sega-dreamcast-info.com/en/rez-dreamcast-development-history-prototypes-minidv-archive",
+        "title": "Show HN: Peat, a fork of Neon's serverless Postgres, on Postgres 18 and 19",
+        "url": "https://github.com/Zabaca/peat",
         "source": "Hacker News",
-        "score": 36
+        "score": 43
       },
       {
-        "title": "U.S. Government Cyberattacks in November 2026: Air Force, FBI, CIA and Treasury",
-        "url": "https://www.texascybersolutions.com/texas-cybersecurity-news/us-government-cyberattacks-november-2026/",
-        "source": "Hacker News",
-        "score": 4
-      },
-      {
-        "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
-        "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
-        "source": "Hacker News",
-        "score": 231
-      },
-      {
-        "title": "Silently degrading the model's capabilities IS sabotage",
+        "title": "Silently degrading the model's capabilities is sabotage",
         "url": "https://twitter.com/TimSweeneyEpic/status/2126682647862862063",
         "source": "Hacker News",
-        "score": 425
+        "score": 671
       },
       {
-        "title": "Language Modeling Is Compression [pdf]",
-        "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf",
+        "title": "M 5.0 earthquake - 5 km SW of Manhattan Beach, CA",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136/executive",
         "source": "Hacker News",
-        "score": 18
+        "score": 159
       },
       {
-        "title": "Rødhals Man: a life at the end of the Mesolithic world",
-        "url": "https://www.cambridge.org/core/journals/antiquity/article/rdhals-man-a-life-at-the-end-of-the-mesolithic-world/AE71AC4B4D9DE0DA61BF07CC6FC68F13",
+        "title": "Show HN: Archive95, an independent archive of the early web",
+        "url": "https://archive95.net/",
         "source": "Hacker News",
-        "score": 12
+        "score": 67
       },
       {
-        "title": "Physics Breakthrough Simulator",
-        "url": "https://pages.ethanmdavidson.com/ai-physics-breakthrough",
+        "title": "Conductive Dyes Could Turn Hair into EEG Electrodes",
+        "url": "https://spectrum.ieee.org/hair-dye-eeg-electroencephalography",
         "source": "Hacker News",
-        "score": 133
+        "score": 22
       },
       {
-        "title": "The race is not inevitable",
-        "url": "https://ryo.lu/journal/the-race-is-not-inevitable",
+        "title": "Tilapia are multi-jawed monsters",
+        "url": "https://signoregalilei.com/2026/11/01/tilapia-are-multi-jawed-monsters/",
         "source": "Hacker News",
-        "score": 144
+        "score": 56
+      },
+      {
+        "title": "What Changes When You Upgrade from PostgreSQL 18 to 19",
+        "url": "https://rishigoomar.com/postgresql-19-what-changes-when-you-upgrade-from-18",
+        "source": "Hacker News",
+        "score": 61
       }
     ],
     "ai": [
@@ -101,67 +101,55 @@
         "title": "Gmail \"Send as\" ends January 2027",
         "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
         "source": "Hacker News AI",
-        "score": 123
+        "score": 297
       },
       {
         "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
         "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
         "source": "Hacker News AI",
-        "score": 849
+        "score": 922
       },
       {
-        "title": "U.S. Government Cyberattacks in November 2026: Air Force, FBI, CIA and Treasury",
-        "url": "https://www.texascybersolutions.com/texas-cybersecurity-news/us-government-cyberattacks-november-2026/",
+        "title": "Conductive Dyes Could Turn Hair into EEG Electrodes",
+        "url": "https://spectrum.ieee.org/hair-dye-eeg-electroencephalography",
         "source": "Hacker News AI",
-        "score": 4
+        "score": 22
       },
       {
         "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
         "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
         "source": "Hacker News AI",
-        "score": 231
+        "score": 268
+      },
+      {
+        "title": "Show HN: Venndetta, daily Venn diagram puzzles about real-world data",
+        "url": "https://trost.co/venndetta/",
+        "source": "Hacker News AI",
+        "score": 35
+      },
+      {
+        "title": "Optimizing Rustc's next trait solver",
+        "url": "https://donsz.nl/blog/optimizing-rustcs-next-trait-solver",
+        "source": "Hacker News AI",
+        "score": 3
+      },
+      {
+        "title": "Nightmare mode: simulating disk failures",
+        "url": "https://antithesis.com/blog/2026/nightmare-mode/",
+        "source": "Hacker News AI",
+        "score": 29
       },
       {
         "title": "Why stop at Emacs? Native apps you or an AI reprogram in Clojure while they run",
         "url": "https://github.com/RiccardoSottini/AffrescoUI",
         "source": "Hacker News AI",
-        "score": 71
+        "score": 109
       },
       {
-        "title": "Loom seamlessly combines weaving, knitting and braiding",
-        "url": "https://news.cornell.edu/stories/2026/11/loom-seamlessly-combines-weaving-knitting-and-braiding",
+        "title": "The Camera Caps Kenyans Are Paid to Wear While Going About Daily Lives",
+        "url": "https://www.tuko.co.ke/people/family/647605-nairobi-mysterious-camera-caps-kenyans-paid-wear-daily-lives/",
         "source": "Hacker News AI",
-        "score": 262
-      },
-      {
-        "title": "GPT 6.2 Astra Solves a Historical Mystery",
-        "url": "https://generativehistory.substack.com/p/gpt-62-astra-solves-a-historical",
-        "source": "Hacker News AI",
-        "score": 524
-      },
-      {
-        "title": "Character.ai Bankruptcy Auctions 21M Users' Private Conversations",
-        "url": "https://www.chosun.com/english/industry-en/2026/11/27/C4UJBF7FORHGNAJTE4G27BS7JQ/",
-        "source": "Hacker News AI",
-        "score": 14
-      },
-      {
-        "title": "Jared Kushner’s interview reveals naive bias in handling of Putin’s aggression",
-        "url": "https://www.theguardian.com/us-news/2026/nov/27/jared-kushner-interview-peril-putin-corporate-rival",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "The Kings of Cocaine Are Masters of Stealth",
-        "url": "https://www.newyorker.com/magazine/2026/11/30/the-kings-of-cocaine-are-masters-of-stealth",
-        "source": "Hacker News AI",
-        "score": 6
-      },
-      {
-        "title": "The Last Thing They Said",
-        "url": "https://socialhome.network/content/31594834",
-        "source": "Hacker News AI",
-        "score": 41
+        "score": 18
       }
     ],
     "news": [
@@ -277,38 +265,38 @@
     ],
     "gaming": [
       {
-        "title": "Fortnite Pirate Shop Token Gets Highest Odds Yet Ahead of End of Chapter Live Event",
-        "url": "https://www.polygon.com/fortnite-pirate-shop-token-odd-boost-out-of-time-event/",
+        "title": "Alan Ritchson Officially Replaces Jason Momoa in New Sci-Fi Action Movie",
+        "url": "https://www.polygon.com/alan-ritchson-helldivers-movie-sony/",
         "source": "Polygon"
       },
       {
-        "title": "2026's Best Silksong Replacement Is Officially A Hit On Steam",
-        "url": "https://www.polygon.com/well-dweller-silksong-replacement/",
+        "title": "David Fincher's Misunderstood Cult Classic Thriller Is Officially Free on Streaming",
+        "url": "https://www.polygon.com/fight-club-free-to-stream/",
         "source": "Polygon"
       },
       {
-        "title": "Opinion: 'Godzilla Minus Zero' Features the Wrong Godzilla Monster",
-        "url": "https://www.polygon.com/godzilla-minus-zero-ghidorah-wrong-monster-biollante-opinion/",
+        "title": "Netflix's Next Big Video Game Adaptation Officially Brings a 30-Year-Old Supernatural Series to Life",
+        "url": "https://www.polygon.com/netflix-persona-tv-show-live-action/",
         "source": "Polygon"
       },
       {
-        "title": "Every Eevee Evolution, Ranked From Worst To Best",
-        "url": "https://www.polygon.com/best-eevee-evolutions-ranked/",
+        "title": "Balatro Meets Burnout in Steam's Latest 'Overwhelmingly Positive' Sleeper Hit",
+        "url": "https://www.polygon.com/driving-rogue-steam-racing-game/",
         "source": "Polygon"
       },
       {
-        "title": "10 Games With Permadeath That Are 10/10 Masterpieces",
-        "url": "https://www.polygon.com/best-games-with-permadeath/",
+        "title": "Game of Thrones Sets Official Return to HBO for 2027",
+        "url": "https://www.polygon.com/game-of-thrones-knight-of-seven-kingdoms-season-2-date-hbo/",
         "source": "Polygon"
       },
       {
-        "title": "Shrek 5 Teaser Officially Reveals New Look, and Fans Are Divided",
-        "url": "https://www.polygon.com/shrek-5-teaser-animation-fans-divided/",
+        "title": "51 years later, the Most Unhinged Lucy 'Peanuts' Quote Is a Forgotten Masterpiece",
+        "url": "https://www.polygon.com/lucy-loses-peanuts/",
         "source": "Polygon"
       },
       {
-        "title": "Fire Emblem: Fortune’s Weave’s Fan-Favorite Hero Is Definitely a Secret Vampire",
-        "url": "https://www.polygon.com/fire-emblem-fortunes-weave-dietrich-vampire/",
+        "title": "Steam's 20th Best-Rated Game Ever Is a Free Stealth Sim You've Never Played",
+        "url": "https://www.polygon.com/werecleaner-steam-free-stealth-game/",
         "source": "Polygon"
       }
     ],
