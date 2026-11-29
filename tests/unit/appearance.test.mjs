@@ -55,7 +55,7 @@ test('buildCss：預設什麼都不改；深色、字體、大小各自產生規
     assert.match(buildCss({ size: 'large' }), /body:not\(\.desktop-mode\) #app \{ --app-h: calc\(100dvh \/ 1\.1\); \}/);
     assert.match(buildCss({ size: 'small' }), /sx-android:not\(\.desktop-mode\) #app \{ --app-h: calc\(\(100dvh - 46px\) \/ 0\.92\); \}/);
     assert.ok(!/--app-h/.test(buildCss({ size: 'medium' })));
-    assert.equal(buildCss({ color: '#EC4899' }), ''); // 主題色不是濾鏡，由樣式表掃描處理
+    assert.doesNotMatch(buildCss({ color: '#EC4899' }), /filter/); // 主題色不是濾鏡，由樣式表掃描處理；這裡只多一份 --sx-accent 給約會、宅家、農場讀
     assert.match(buildCss({ saturation: 120 }), /#app \{ filter: saturate\(1\.2\)/);
 });
 

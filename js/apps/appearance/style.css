@@ -43,3 +43,10 @@
 .ap-lib-add { background: #fff; }
 .ap-changed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--app-text); }
 .ap-mini { padding: 4px 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: var(--app-text); cursor: pointer; font-size: 12px; }
+.ap-palettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-palettes button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--app-card); border: 2px solid transparent; border-radius: 10px; color: var(--app-text); cursor: pointer; font-size: 13px; }
+.ap-palettes button.active { border-color: var(--app-accent); color: var(--app-accent); font-weight: 600; }
+.ap-pdots { display: inline-flex; } .ap-pdots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.2); margin-left: -4px; } .ap-pdots i:first-child { margin-left: 0; }
+.ap-palrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--app-text); }
+.ap-palrow label { display: inline-flex; align-items: center; gap: 6px; } .ap-palrow label.unset input { opacity: .35; }
+.ap-palrow input[type="color"] { width: 38px; height: 28px; padding: 0; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; }

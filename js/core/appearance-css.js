@@ -97,3 +97,26 @@ export const SNIPPETS = [
     { name: '標題置左', css: '.menu-title { text-align: left !important; margin-right: auto; }' },
     { name: '細字', css: '#app * { font-weight: 300 !important; }' }
 ];
+
+// 約會、宅家、農場的顏色讀 --sx-* 變數：在自訂 CSS 裡改變數就能換配色（寫在某個 App 的範圍裡，只有那個 App 變）
+const COLOR_VARS = { name: '改配色變數', css: ':root {\n  --sx-bg: #f6f1e7;      /* 底色 */\n  --sx-ink: #2a2622;     /* 文字色 */\n  --sx-accent: #b4503f;  /* 強調色（按鈕、選取） */\n  --sx-on-accent: #fff;  /* 強調色上面的字 */\n  --sx-card: #fbf8f1;    /* 卡片底色 */\n}' };
+
+// 各 App 的版面範例（改的是那個 App 自己的 class，所以只放在對應的範圍裡）
+export const APP_SNIPPETS = {
+    dating: [
+        { name: '地圖縮小一點', css: '.dt-town { width: 82%; }' },
+        { name: '分頁換行顯示', css: '.dt-tabs { flex-wrap: wrap; overflow: visible; }' },
+        { name: '對話面板拉高', css: '.dt-panel { max-height: 60vh; }' }
+    ],
+    stay: [
+        { name: '房間分頁換行顯示', css: '.h-rooms, .h-subtabs { flex-wrap: wrap; overflow: visible; }' },
+        { name: '上面的分頁改直排', css: '.h-tabs { flex-direction: column; }' }
+    ],
+    farm: [
+        { name: '農場畫面放大', css: '.fm-world { width: min(calc(100% - 8px), 480px); }' },
+        { name: '工具列分兩排', css: '.fm-tools, .fm-dock { flex-wrap: wrap; }' }
+    ]
+};
+
+// 這個範圍可以插入的範例：該 App 的版面範例 → 配色變數（全域和三個 App 才有）→ 通用範例
+export const snippetsFor = scope => [...(APP_SNIPPETS[scope] || []), ...(scope === 'global' || APP_SNIPPETS[scope] ? [COLOR_VARS] : []), ...SNIPPETS];

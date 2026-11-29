@@ -1,12 +1,12 @@
 /* 農場：場景式畫面。所有規則限定在 .farm-app 內 */
-.farm-app { position: relative; --fm-text: #33691e; --fm-card: #fff; --fm-accent: #8bc34a; --fm-orange: #ff8f00; background: #eaf6e0; }
+.farm-app { position: relative; --fm-text: var(--sx-ink, #33691e); --fm-card: var(--sx-card, #fff); --fm-accent: var(--sx-accent, #8bc34a); --fm-orange: #ff8f00; --fm-bg: var(--sx-bg, #eaf6e0); --fm-sheet: var(--sx-card, #f1f8e9); --fm-soft: var(--sx-accent-soft, #dcedc8); --fm-sub: var(--sx-ink-soft, #5d7a3a); --fm-on: var(--sx-on-accent, #fff); background: var(--fm-bg); }
 .farm-app .coins { font-size: 14px; font-weight: 700; color: #b36200; }
 .fm-wrap { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 0; overflow: hidden; height: 100%; }
 .fm-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.fm-bar { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 12px; background: #eaf6e0; box-shadow: 0 -8px 10px -8px rgba(0,0,0,.18); }
+.fm-bar { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 12px; background: var(--fm-bg); box-shadow: 0 -8px 10px -8px rgba(0,0,0,.18); }
 .fm-hud { display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 8px 12px; background: var(--fm-card); border-radius: 100px; font-size: 12px; color: var(--fm-text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.fm-hud b { background: var(--fm-accent); color: #1b3a10; padding: 2px 10px; border-radius: 100px; font-size: 13px; }
-.fm-xp { flex: 1; height: 10px; background: #dcedc8; border-radius: 100px; overflow: hidden; } .fm-xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8bc34a, #cddc39); transition: width .4s; }
+.fm-hud b { background: var(--fm-accent); color: var(--sx-on-accent, #1b3a10); padding: 2px 10px; border-radius: 100px; font-size: 13px; }
+.fm-xp { flex: 1; height: 10px; background: var(--fm-soft); border-radius: 100px; overflow: hidden; } .fm-xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--fm-accent), var(--sx-accent-soft, #cddc39)); transition: width .4s; }
 .hud-weather { font-weight: 700; }
 
 /* 世界：7 格寬、10 格高的俯視像素地圖。圖塊來自 Kenney Tiny Farm（CC0）。
@@ -59,33 +59,33 @@
 @keyframes floatup { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -48px; } }
 
 /* 工具與底部按鈕 */
-.fm-hint { margin: 0 14px; font-size: 12px; color: #5d7a3a; text-align: center; min-height: 16px; }
+.fm-hint { margin: 0 14px; font-size: 12px; color: var(--fm-sub); text-align: center; min-height: 16px; }
 .fm-seedbar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 12px; scrollbar-width: none; }
 .fm-seedbar::-webkit-scrollbar { display: none; }
 .seed { flex: none; width: 54px; padding: 6px 0; border: 2px solid transparent; border-radius: 14px; background: var(--fm-card); display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit; }
-.seed span { font-size: 24px; line-height: 30px; } .seed small { font-size: 10px; color: #8a6d3b; font-weight: 700; } .seed.on { border-color: var(--fm-accent); background: #f1f8e9; } .seed.locked { opacity: .5; }
+.seed span { font-size: 24px; line-height: 30px; } .seed small { font-size: 10px; color: var(--sx-ink-soft, #8a6d3b); font-weight: 700; } .seed.on { border-color: var(--fm-accent); background: var(--fm-sheet); } .seed.locked { opacity: .5; }
 .fm-tools, .fm-dock { display: flex; gap: 6px; margin: 0 12px; }
 .fm-tools button, .fm-dock button { flex: 1; padding: 11px 4px; border: none; border-radius: 100px; background: var(--fm-card); color: var(--fm-text); font-weight: 800; font-size: 12px; cursor: pointer; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-.fm-tools button.on { background: var(--fm-accent); color: #fff; }
-.fm-tools .hv { background: #cfd8dc; } .fm-tools .hv.has { background: var(--fm-orange); color: #fff; animation: pulse 1s ease-in-out infinite alternate; } .fm-tools .hv i { font-style: normal; }
+.fm-tools button.on { background: var(--fm-accent); color: var(--fm-on); }
+.fm-tools .hv { background: var(--sx-bg-deep, #cfd8dc); } .fm-tools .hv.has { background: var(--fm-orange); color: #fff; animation: pulse 1s ease-in-out infinite alternate; } .fm-tools .hv i { font-style: normal; }
 @keyframes pulse { to { filter: brightness(1.25); } }
 .fm-dock i { position: absolute; top: 2px; right: 12px; font-style: normal; color: #e53935; font-size: 12px; }
-.fm-credit { margin: 0; text-align: center; font-size: 10px; color: #7a8f64; }
+.fm-credit { margin: 0; text-align: center; font-size: 10px; color: var(--fm-sub); }
 
 /* 面板（倉庫、訂單、商店） */
-.fm-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--fm-accent); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.fm-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--fm-accent); color: var(--fm-on); font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .fm-btn.alt { background: #ffb74d; } .fm-btn:disabled { opacity: .4; }
-.fm-primary { width: 100%; padding: 12px; border: none; border-radius: 100px; background: var(--fm-accent); color: #fff; font-weight: 800; cursor: pointer; margin-top: 10px; } .fm-primary.alt { background: #cfd8dc; color: #37474f; }
-.fm-muted { color: #888; font-size: 12px; } .fm-muted.center { text-align: center; padding: 20px 0; }
-.stock-row, .order, .shop-row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+.fm-primary { width: 100%; padding: 12px; border: none; border-radius: 100px; background: var(--fm-accent); color: var(--fm-on); font-weight: 800; cursor: pointer; margin-top: 10px; } .fm-primary.alt { background: var(--sx-bg-deep, #cfd8dc); color: var(--sx-ink, #37474f); }
+.fm-muted { color: var(--fm-sub); font-size: 12px; } .fm-muted.center { text-align: center; padding: 20px 0; }
+.stock-row, .order, .shop-row { display: flex; align-items: center; gap: 10px; background: var(--fm-card); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
 .stock-row .st-name { flex: 1; font-weight: 600; } .st-price { font-size: 12px; font-weight: 700; } .st-price.up { color: #2e7d32; } .st-price.down { color: #c62828; }
-.order { justify-content: space-between; } .order > div { display: flex; flex-direction: column; } .order small, .shop-row small { color: #888; font-size: 11px; } .order.done { opacity: .5; }
+.order { justify-content: space-between; } .order > div { display: flex; flex-direction: column; } .order small, .shop-row small { color: var(--fm-sub); font-size: 11px; } .order.done { opacity: .5; }
 .shop-row { width: 100%; border: none; justify-content: space-between; text-align: left; cursor: pointer; font: inherit; color: var(--fm-text); }
 .shop-row > span { display: flex; flex-direction: column; } .shop-row b { color: #ef6c00; } .shop-row:disabled { opacity: .45; cursor: default; } .shop-row.danger { color: #c62828; }
 .fm-sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 50; }
-.fm-sheet { width: 100%; max-height: 80%; overflow-y: auto; background: #f1f8e9; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+.fm-sheet { width: 100%; max-height: 80%; overflow-y: auto; background: var(--fm-sheet); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
 .fm-sheet h3 { margin: 0 0 10px; color: var(--fm-text); }
-.farm-hint { font-size: 12px; color: #888; margin: 8px 0; }
+.farm-hint { font-size: 12px; color: var(--fm-sub); margin: 8px 0; }
 .fm-stage > *, .fm-bar > * { flex-shrink: 0; }
 
 .fm-dim { opacity: .5; } .stock-row .bk-icon { width: 34px; text-align: center; } .stock-row .st-name small { display: block; } .bk-stars { color: #ffb300; letter-spacing: 1px; }

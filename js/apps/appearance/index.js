@@ -1,8 +1,9 @@
 import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
 import { MODES, UIS, PRESETS, FONTS, SIZES, DEFAULTS, normalize } from '../../core/appearance.js';
+import { PALETTES } from '../../core/appearance-palette.js';
 import { loadAppearance, saveAppearance, customCssErrors } from '../../core/appearance-dom.js';
-import { SNIPPETS } from '../../core/appearance-css.js';
+import { snippetsFor } from '../../core/appearance-css.js';
 import { getAllApps } from '../registry.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { startEditing } from '../../core/appearance-editor.js';
@@ -43,6 +44,17 @@ async function renderAppearance() {
       <label class="ap-check"><input type="checkbox" class="ap-danger"> 保留警示用的紅色（刪除、錯誤）</label>
       <p class="ap-hint">會把各個 App 裡飽和的顏色（主色、按鈕、選取狀態）換成你選的顏色，並保留原本的深淺。選預設的綠色就是不換色。灰色、黑白和圖片不受影響；程式動態寫在畫面上的顏色可能不會被換到。</p>
 
+      <h2 class="section-title">頁面配色（約會・宅家・農場）</h2>
+      <div class="ap-palettes">
+        ${PALETTES.map(p => `<button data-palette="${p.id}"><span class="ap-pdots sx-keep"><i style="background:${p.bg}"></i><i style="background:${p.ink}"></i><i style="background:${p.color}"></i></span>${p.name}</button>`).join('')}
+      </div>
+      <div class="ap-palrow">
+        <label>底色 <input type="color" class="ap-pal" data-k="bg"></label>
+        <label>文字色 <input type="color" class="ap-pal" data-k="ink"></label>
+        <button class="ap-mini ap-pal-clear">沿用各 App 原本的顏色</button>
+      </div>
+      <p class="ap-hint">強調色就是上面的「主題色」；選配色組合時，主題色也會一起換。沒指定的顏色，約會、宅家、農場就用各自原本的樣子（農場的田地和動物不受影響）。想要更細，可以到下面的自訂 CSS 改 <code>--sx-bg</code>、<code>--sx-ink</code>、<code>--sx-accent</code>，只寫在某個 App 的範圍就只有那個 App 變。</p>
+
       <h2 class="section-title">字體</h2>
       <div class="ap-fonts" data-group="font">
         ${FONTS.map(f => `<button data-v="${f.id}" style="font-family:${esc(f.css)}">${f.name}<small>範例文字 Aa</small></button>`).join('')}
@@ -68,7 +80,7 @@ async function renderAppearance() {
         <select class="ap-scope"></select>
         <textarea class="ap-editor" spellcheck="false" placeholder="/* 在這裡寫 CSS，會即時套用 */"></textarea>
         <div class="ap-css-err" hidden></div>
-        <div class="ap-snips">${SNIPPETS.map((n, i) => `<button data-snip="${i}">＋${esc(n.name)}</button>`).join('')}</div>
+        <div class="ap-snips"></div>
         <div class="ap-css-actions"><button class="ap-go">前往這個 App</button><button class="ap-clear">清除這個範圍</button></div>
         <p class="ap-hint">選「全域」會套用到所有頁面；選某個 App 只會套用在那個 App（會自動加上 <code>body[data-app="…"]</code>）。想知道某個元素叫什麼 class，可以用瀏覽器的開發者工具檢查。不允許 @import 和外部腳本。</p>
       </div>
@@ -93,6 +105,9 @@ async function renderAppearance() {
     container.querySelector('.ap-color').value = s.color;
     container.querySelector('.ap-range').value = s.saturation;
     container.querySelector('.ap-danger').checked = s.keepDanger;
+    const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+    container.querySelectorAll('.ap-pal').forEach(i => { i.value = s[i.dataset.k] || (i.dataset.k === 'bg' ? '#f6f1e7' : '#2a2622'); i.closest('label').classList.toggle('unset', !s[i.dataset.k]); });
+    container.querySelectorAll('[data-palette]').forEach(b => { const p = PALETTES.find(x => x.id === b.dataset.palette); b.classList.toggle('active', same(p.bg, s.bg) && same(p.ink, s.ink) && same(p.color, s.color)); });
     container.querySelector('[data-for="saturation"]').textContent = s.saturation + '%';
   };
   // 即時套用並儲存（儲存失敗只提示，畫面仍然已經改了）
@@ -109,6 +124,9 @@ async function renderAppearance() {
   const color = container.querySelector('.ap-color');
   color.oninput = () => change({ color: color.value });
   container.querySelector('.ap-danger').onchange = e => change({ keepDanger: e.target.checked });
+  container.querySelectorAll('[data-palette]').forEach(b => { b.onclick = () => { const p = PALETTES.find(x => x.id === b.dataset.palette); change({ color: p.color, bg: p.bg, ink: p.ink }); }; });
+  container.querySelectorAll('.ap-pal').forEach(i => { i.oninput = () => change({ [i.dataset.k]: i.value }); });
+  container.querySelector('.ap-pal-clear').onclick = () => change({ bg: '', ink: '' });
   const range = container.querySelector('.ap-range');
   range.oninput = () => change({ saturation: Number(range.value) });
   container.querySelector('.ap-reset').onclick = () => { change({ ...DEFAULTS, customCss: s.customCss, appCss: s.appCss }); createToast('已恢復預設外觀（自訂 CSS 保留）'); };
@@ -126,7 +144,19 @@ async function renderAppearance() {
     errBox.textContent = msg ? '⚠ ' + msg + (/移除/.test(msg) ? '' : '（這段 CSS 暫時不會套用）') : '';
   };
   const setCss = (key, css) => change(key === 'global' ? { customCss: css } : { appCss: { ...s.appCss, [key]: css } });
+  const snips = container.querySelector('.ap-snips');
+  const drawSnips = () => {
+    const list = snippetsFor(scope.value);
+    snips.innerHTML = list.map((n, i) => `<button data-snip="${i}">＋${esc(n.name)}</button>`).join('');
+    snips.querySelectorAll('[data-snip]').forEach(b => {
+      b.onclick = () => {
+        editor.value = (editor.value.trim() ? editor.value.replace(/\s*$/, '\n\n') : '') + list[b.dataset.snip].css + '\n';
+        editor.oninput();
+      };
+    });
+  };
   const loadEditor = () => {
+    drawSnips();
     editor.value = cssOf(scope.value);
     showErr();
     container.querySelector('.ap-go').style.display = scope.value === 'global' ? 'none' : '';
@@ -137,12 +167,6 @@ async function renderAppearance() {
     typing = setTimeout(async () => { setCss(scope.value, editor.value); await saving; showErr(); }, 400);
   };
   scope.onchange = loadEditor;
-  container.querySelectorAll('[data-snip]').forEach(b => {
-    b.onclick = () => {
-      editor.value = (editor.value.trim() ? editor.value.replace(/\s*$/, '\n\n') : '') + SNIPPETS[b.dataset.snip].css + '\n';
-      editor.oninput();
-    };
-  });
   container.querySelector('.ap-clear').onclick = () => { editor.value = ''; setCss(scope.value, ''); showErr(); };
   container.querySelector('.ap-go').onclick = () => {
     const a = apps.find(x => x.id === scope.value);

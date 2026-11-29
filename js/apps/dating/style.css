@@ -1,23 +1,24 @@
 .dating-app {
-  --dt-bg: var(--wa-paper);
-  --dt-card: #fbf8f1;
-  --dt-text: var(--wa-ink);
-  --dt-body: var(--wa-ink);
-  --dt-muted: var(--wa-ink-soft);
-  --dt-primary: var(--wa-accent);
-  --dt-soft: var(--wa-paper-deep);
-  --dt-line: var(--wa-line);
+  --dt-bg: var(--sx-bg, var(--wa-paper));
+  --dt-card: var(--sx-card, #fbf8f1);
+  --dt-text: var(--sx-ink, var(--wa-ink));
+  --dt-body: var(--sx-ink, var(--wa-ink));
+  --dt-muted: var(--sx-ink-soft, var(--wa-ink-soft));
+  --dt-primary: var(--sx-accent, var(--wa-accent));
+  --dt-soft: var(--sx-bg-deep, var(--wa-paper-deep));
+  --dt-line: var(--sx-line, var(--wa-line));
+  --dt-on: var(--sx-on-accent, #fff);
 }
 
 @media (prefers-color-scheme: dark) {
   .dating-app {
-    --dt-bg: var(--wa-night);
-    --dt-card: #2d2925;
-    --dt-text: var(--wa-night-ink);
-    --dt-body: var(--wa-night-ink);
-    --dt-muted: rgba(239, 232, 218, 0.7);
-    --dt-soft: #3a3530;
-    --dt-line: var(--wa-night-line);
+    --dt-bg: var(--sx-bg, var(--wa-night));
+    --dt-card: var(--sx-card, #2d2925);
+    --dt-text: var(--sx-ink, var(--wa-night-ink));
+    --dt-body: var(--sx-ink, var(--wa-night-ink));
+    --dt-muted: var(--sx-ink-soft, rgba(239, 232, 218, 0.7));
+    --dt-soft: var(--sx-bg-deep, #3a3530);
+    --dt-line: var(--sx-line, var(--wa-night-line));
   }
 }
 
@@ -65,7 +66,7 @@
   background: var(--dt-soft); color: var(--dt-text);
 }
 .dt-chip-lg { font-size: 13px; padding: 3px 12px; }
-.dt-chip-hot { background: var(--dt-primary); color: #fff; }
+.dt-chip-hot { background: var(--dt-primary); color: var(--dt-on); }
 .dt-chip-mood { background: transparent; border: 1px solid var(--dt-soft); color: var(--dt-muted); }
 
 .dt-bar { width: 100%; height: 6px; background: var(--dt-line); border-radius: 3px; overflow: hidden; margin: 4px 0; }
@@ -83,7 +84,7 @@
 .dt-hub h2 { font-size: 20px; color: var(--dt-text); margin: 0 0 6px; }
 .dt-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px;
-  padding: 12px; border: none; border-radius: 24px; background: var(--dt-primary); color: #fff; font-size: 15px; cursor: pointer;
+  padding: 12px; border: none; border-radius: 24px; background: var(--dt-primary); color: var(--dt-on); font-size: 15px; cursor: pointer;
 }
 
 .dt-memory { background: var(--dt-card); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
@@ -107,7 +108,7 @@
   background: var(--dt-card); color: var(--dt-body); padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.65;
   border: 1px solid var(--dt-line); word-break: break-word;
 }
-.dt-me .dt-bubble { background: var(--dt-primary); border-color: transparent; color: #fff; }
+.dt-me .dt-bubble { background: var(--dt-primary); border-color: transparent; color: var(--dt-on); }
 .dt-me .dt-bubble .dt-act { color: rgba(255, 255, 255, 0.85); }
 .dt-bubble-act { background: var(--dt-soft); color: var(--dt-text); font-style: italic; }
 .dt-act { color: var(--dt-muted); font-style: italic; }
@@ -143,7 +144,7 @@
   width: 40px; height: 40px; flex-shrink: 0; border: none; border-radius: 50%; cursor: pointer; font-size: 14px;
 }
 .dt-plus { background: var(--dt-soft); color: var(--dt-text); }
-.dt-send { background: var(--dt-primary); color: #fff; }
+.dt-send { background: var(--dt-primary); color: var(--dt-on); }
 .dt-input-area button:disabled { opacity: .5; }
 
 /* 底部面板與等待 */
@@ -233,7 +234,7 @@
 .dt-look-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .dt-sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--dt-line); cursor: pointer; }
 .dt-sw.on { border-color: var(--dt-primary); box-shadow: 0 0 0 2px var(--dt-card), 0 0 0 4px var(--dt-primary); }
-.dt-act-btn.dt-pick { background: var(--dt-primary); color: #fff; }
+.dt-act-btn.dt-pick { background: var(--dt-primary); color: var(--dt-on); }
 
 /* 衣櫥 */
 .dt-tabs { display: flex; gap: 6px; padding: 4px; background: var(--dt-soft); border-radius: 14px; overflow-x: auto; }

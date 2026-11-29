@@ -1,8 +1,8 @@
-.home-app { position: relative; --home-bg: #fce4ec; --home-card: #fff; --home-text: #880e4f; --home-muted: #ad1457; --home-accent: #ec407a; }
+.home-app { position: relative; --home-bg: var(--sx-bg, #fce4ec); --home-card: var(--sx-card, #fff); --home-text: var(--sx-ink, #880e4f); --home-muted: var(--sx-ink-soft, #ad1457); --home-accent: var(--sx-accent, #ec407a); --home-soft: var(--sx-accent-soft, #f8bbd9); --home-sub: var(--sx-ink-soft, #a0506f); --home-on: var(--sx-on-accent, #fff); --home-sheet: var(--sx-bg, #fff0f5); }
 :where(body[data-app="stay"]) .home-app .page { background: var(--home-bg); min-height: calc(var(--app-h, 100vh) - 96px); padding: 16px; }
 .energy-bar { background: var(--home-card); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
 .energy-label { font-size: 14px; font-weight: 600; color: var(--home-text); }
-.energy-track { flex: 1; height: 12px; background: #f8bbd9; border-radius: 6px; overflow: hidden; }
+.energy-track { flex: 1; height: 12px; background: var(--home-soft); border-radius: 6px; overflow: hidden; }
 .energy-fill { height: 100%; background: var(--home-accent); transition: width 0.3s; }
 .energy-value { font-size: 14px; font-weight: 700; color: var(--home-text); }
 .activity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
@@ -12,7 +12,7 @@
 .status-msg { text-align: center; padding: 16px; font-size: 14px; color: var(--home-muted); }
 .home-history { background: var(--home-card); border-radius: 12px; padding: 14px; }
 .home-history h3 { font-size: 14px; color: var(--home-muted); margin: 0 0 8px; }
-.history-row { padding: 6px 0; font-size: 13px; color: var(--home-text); border-bottom: 1px solid #f8bbd9; }
+.history-row { padding: 6px 0; font-size: 13px; color: var(--home-text); border-bottom: 1px solid var(--home-soft); }
 :where(body[data-app="stay"]) .empty-history { color: var(--home-muted); font-size: 13px; padding: 8px 0; }
 
 /* 宅家擴充：房間、分頁、朋友、任務、面板 */
@@ -21,7 +21,7 @@
 .home-app .status-msg { padding: 4px 0 12px; font-size: 12px; }
 .h-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
 .h-tabs button { flex: 1; padding: 9px 0; border: none; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-weight: 700; font-size: 13px; cursor: pointer; }
-.h-tabs button.on { background: var(--home-accent); color: #fff; }
+.h-tabs button.on { background: var(--home-accent); color: var(--home-on); }
 /* 房間：7×8 格（牆 2 格、地板 6 格）。圖塊來自 Kenney Roguelike Indoor pack（CC0），--t 是一格的像素。
    寬度跟著容器走（最大 336px），不能用視窗寬度：桌面版的手機外框比視窗窄 */
 .r-board { container-type: inline-size; width: min(100%, 336px); margin: 0 auto; border-radius: 12px; overflow: hidden; }
@@ -35,41 +35,41 @@
 .furn.on { outline: 2px dashed var(--home-accent); outline-offset: -1px; }
 .h-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .h-chip { padding: 4px 12px; border-radius: 100px; background: var(--home-card); color: var(--home-text); font-size: 12px; font-weight: 700; }
-.h-chips small { font-size: 11px; color: #a0506f; }
+.h-chips small { font-size: 11px; color: var(--home-sub); }
 .r-bar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 10px 0 4px; font-size: 13px; color: var(--home-text); }
 .r-pill { padding: 6px 14px; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-size: 12px; font-weight: 700; }
 .h-btn.ghost { background: var(--home-card); color: var(--home-muted); }
 .shop-title { font-size: 14px; color: var(--home-muted); margin: 12px 0 8px; }
 .shop-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
 .shop-card { --t: 28px; flex: 0 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px; border: none; border-radius: 12px; background: var(--home-card); color: var(--home-text); font: inherit; cursor: pointer; }
-.shop-spr { min-height: var(--t); align-items: end; } .shop-name { font-size: 12px; font-weight: 600; } .shop-card small { font-size: 10px; color: #a0506f; } .shop-card b { font-size: 12px; color: #d81b60; }
-:where(body[data-app="stay"]) .hint { font-size: 12px; color: #a0506f; margin: 10px 0 0; }
+.shop-spr { min-height: var(--t); align-items: end; } .shop-name { font-size: 12px; font-weight: 600; } .shop-card small { font-size: 10px; color: var(--home-sub); } .shop-card b { font-size: 12px; color: var(--home-accent); }
+:where(body[data-app="stay"]) .hint { font-size: 12px; color: var(--home-sub); margin: 10px 0 0; }
 .activity-btn.locked { opacity: .5; } .activity-btn:disabled { opacity: .5; cursor: default; }
-.activity-btn small { font-size: 10px; color: #a0506f; }
+.activity-btn small { font-size: 10px; color: var(--home-sub); }
 .visit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--home-card); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
-.v-name { display: flex; flex-direction: column; font-weight: 600; color: var(--home-text); } .v-name small, .visit-row > small { font-size: 11px; color: #a0506f; font-weight: 400; }
-.h-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--home-accent); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; } .h-btn:disabled { opacity: .4; }
+.v-name { display: flex; flex-direction: column; font-weight: 600; color: var(--home-text); } .v-name small, .visit-row > small { font-size: 11px; color: var(--home-sub); font-weight: 400; }
+.h-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--home-accent); color: var(--home-on); font-weight: 700; font-size: 12px; cursor: pointer; } .h-btn:disabled { opacity: .4; }
 .h-sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 50; }
-.h-sheet { width: 100%; max-height: 80%; overflow-y: auto; background: #fff0f5; border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+.h-sheet { width: 100%; max-height: 80%; overflow-y: auto; background: var(--home-sheet); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
 .h-sheet h3 { margin: 0 0 10px; color: var(--home-text); }
-.h-sheet .shop-row { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #fff; border: none; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--home-text); text-align: left; }
-.h-sheet .shop-row > span { display: flex; flex-direction: column; } .h-sheet .shop-row small { font-size: 11px; color: #a0506f; } .h-sheet .shop-row b { color: #d81b60; } .h-sheet .shop-row:disabled { opacity: .5; }
-.h-wide { width: 100%; padding: 12px; border: none; border-radius: 100px; background: #f8bbd9; color: var(--home-text); font-weight: 800; cursor: pointer; margin-top: 6px; }
+.h-sheet .shop-row { display: flex; align-items: center; justify-content: space-between; width: 100%; background: var(--home-card); border: none; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--home-text); text-align: left; }
+.h-sheet .shop-row > span { display: flex; flex-direction: column; } .h-sheet .shop-row small { font-size: 11px; color: var(--home-sub); } .h-sheet .shop-row b { color: var(--home-accent); } .h-sheet .shop-row:disabled { opacity: .5; }
+.h-wide { width: 100%; padding: 12px; border: none; border-radius: 100px; background: var(--home-soft); color: var(--home-text); font-weight: 800; cursor: pointer; margin-top: 6px; }
 :where(body[data-app="stay"]) .story { line-height: 1.7; font-size: 14px; color: var(--home-text); white-space: pre-wrap; }
 
 /* 房子的各個空間：房間切換、角色的房間、家門外 */
 .h-rooms, .h-subtabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; }
 .h-rooms button, .h-subtabs button { flex: 0 0 auto; padding: 7px 14px; border: none; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-.h-rooms button.on, .h-subtabs button.on { background: var(--home-text); color: #fff; }
+.h-rooms button.on, .h-subtabs button.on { background: var(--home-text); color: var(--home-bg); }
 .h-build { background: var(--home-card); border-radius: 12px; padding: 18px 16px; text-align: center; color: var(--home-text); }
-.h-build h3 { margin: 0 0 6px; } .h-build p { margin: 0 0 12px; font-size: 13px; color: #a0506f; }
+.h-build h3 { margin: 0 0 6px; } .h-build p { margin: 0 0 12px; font-size: 13px; color: var(--home-sub); }
 .r-walls { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 4px 0 6px; }
-.r-walls small { font-size: 11px; color: #a0506f; }
+.r-walls small { font-size: 11px; color: var(--home-sub); }
 .r-wallbtn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); cursor: pointer; padding: 0; }
 .r-wallbtn.on { border-color: var(--home-accent); }
 .h-select { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 9px 12px; border: none; border-radius: 12px; background: var(--home-card); color: var(--home-text); font: inherit; }
 .h-roomdesc { background: var(--home-card); border-radius: 12px; padding: 12px 14px; margin: 10px 0 0; color: var(--home-text); }
-.h-roomdesc b { font-size: 14px; } .h-roomdesc p { margin: 6px 0; font-size: 13px; line-height: 1.65; } .h-roomdesc small { font-size: 11px; color: #a0506f; }
+.h-roomdesc b { font-size: 14px; } .h-roomdesc p { margin: 6px 0; font-size: 13px; line-height: 1.65; } .h-roomdesc small { font-size: 11px; color: var(--home-sub); }
 .h-store { background: var(--home-card); border-radius: 12px; padding: 12px 14px; color: var(--home-text); }
 .h-store h3 { margin: 10px 0 6px; font-size: 13px; color: var(--home-muted); } .h-store h3:first-child { margin-top: 0; }
-.h-store .h-chips { margin-bottom: 4px; } .h-store small { font-size: 11px; color: #a0506f; }
+.h-store .h-chips { margin-bottom: 4px; } .h-store small { font-size: 11px; color: var(--home-sub); }
