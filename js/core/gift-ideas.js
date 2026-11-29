@@ -225,7 +225,7 @@ export function describeRecentShopping(records, characterId, now = Date.now()) {
 export const isShown = (p, now = Date.now()) => ['pending', 'ready'].includes(p.status) && (p.showAt ?? p.dueAt ?? 0) <= now;
 
 // ───── 你送給角色的禮物（虛擬禮物）─────
-// 送禮是一種互相往來的行為：角色會有反應、存成記憶，之後可能回禮，但不會增加好感度
+// 送禮是一種互相往來的行為：角色會有反應、存成記憶，之後可能回禮
 export function describeGiftMessage(meta = {}, content = '') {
     const name = meta.name || content || '禮物';
     const price = Number(meta.price);

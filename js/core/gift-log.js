@@ -1,4 +1,4 @@
-// 你送給角色的禮物：留紀錄、存成角色的記憶、可能排一份之後的回禮。不增加好感度（送禮只是一種互相往來）。
+// 你送給角色的禮物：留紀錄、存成角色的記憶、可能排一份之後的回禮（送禮只是一種互相往來）。
 import { SettingsDB } from '../db.js';
 import { saveInteractionMemory } from './memory-saver.js';
 import { giftImportance, giftMemoryText } from './gift-ideas.js';
