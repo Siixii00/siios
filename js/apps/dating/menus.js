@@ -144,7 +144,7 @@ export function recommend(items, style, n, { charId = '', day = '' } = {}) {
     return picks;
 }
 
-// 你選了東西（為自己或為角色），角色的反應：{ text, delta }（沒有 AI 時）
+// 你選了東西（為自己或為角色），角色的反應：{ text }（沒有 AI 時）
 export function fallbackReaction({ items, style, charName = '角色', stageId = 'friend', forChar = false, what = '這個' }) {
     const sc = tasteScore(items, style), liked = sc > 0.25, disliked = sc < -0.25, g = stageGroup(stageId);
     const names = items.map(i => i.name).join('、');
@@ -154,17 +154,17 @@ export function fallbackReaction({ items, style, charName = '角色', stageId = 
         close: liked ? `（${charName}有點開心）「你記得我喜歡這個……謝謝。」` : disliked ? `（${charName}小聲說）「其實我不太愛這個……但是你點的，我會吃。」` : `（${charName}靠近了一點）「跟你一起吃，什麼都好。」`,
         lover: liked ? `（${charName}笑得很溫柔）「你真的很懂我。這個我最喜歡了。」` : disliked ? `（${charName}捏了捏你的手）「這個我不太行，不過你想吃的話，我陪你。」` : `（${charName}看著你）「有你在，吃什麼都好吃。」`
     }[g];
-    return { text, delta: liked ? 2 : disliked ? 0 : 1 };
+    return { text };
 }
 
 // ───── 提示詞 ─────
 const listText = items => items.map((it, i) => `${i + 1}. ${it.name}（${it.group}${it.tags?.length ? '・' + it.tags.join('、') : ''}${it.price ? `・$${it.price}` : ''}）${it.desc ? ' ' + it.desc : ''}`).join('\n');
 
-export function buildRecommendPrompt({ charName, userName, what, items, n, stage, affection, scene = '' }) {
+export function buildRecommendPrompt({ charName, userName, what, items, n, stage, dates, scene = '' }) {
     return [
         `# 替對方${what}`,
         `你是「${charName}」，正和「${userName || '對方'}」在${scene || '約會'}。請依你的個性、口味與你們的關係，從下面的清單挑 ${n} 樣推薦給對方（可以挑你自己也想吃的）。`,
-        `你們的關係：${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係：${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         '', '## 清單', listText(items), '',
         '## 輸出',
         '用（）描寫動作，用「」說一兩句推薦的話（不超過 70 字），貼近你的個性。',
@@ -182,22 +182,15 @@ export function parsePicks(raw, items, n) {
     return { items: picked.slice(0, n), line };
 }
 
-export function buildReactPrompt({ charName, userName, what, items, stage, affection, forChar = false }) {
+export function buildReactPrompt({ charName, userName, what, items, stage, dates, forChar = false }) {
     return [
         forChar ? `# 對方替你選了${what}` : `# 對方選了${what}`,
         `「${userName || '對方'}」${forChar ? '替你' : ''}選了：${listText(items)}`,
-        `你們的關係是${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係是${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         '依你的個性、口味與你們的關係，自然地反應：喜歡、不太愛、害羞都可以，要真心，不必每次都誇。',
         '', '## 輸出',
-        `用（）描寫動作，用「」說話（不超過 60 字）；你是「${charName}」，描寫保持含蓄。`,
-        '最後另起一行輸出：<affection>-1 到 3 的整數，這次選擇讓你們的關係進展多少</affection>'
+        `用（）描寫動作，用「」說話（不超過 60 字）；你是「${charName}」，描寫保持含蓄。`
     ].join('\n');
-}
-export function parseReaction(raw) {
-    const text = String(raw ?? '');
-    const a = /<affection>\s*([+-]?\d+)\s*<\/affection>/i.exec(text);
-    const line = text.replace(/<(affection|mood)>[\s\S]*?<\/\1>/gi, '').replace(/<\/?(affection|mood)>?\s*[+-]?\d*/gi, '').replace(/\n{3,}/g, '\n\n').trim();
-    return { line, delta: a ? Math.max(-1, Math.min(3, Number(a[1]))) : null };
 }
 
 export const total = items => items.reduce((n, it) => n + (it.price || 0), 0);

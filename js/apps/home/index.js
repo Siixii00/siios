@@ -12,7 +12,7 @@ import {
   SLOTS, itemById, ROOMS, BOARD_ROOMS, WALLS, itemsOfRoom, sanitizeRoom, sanitizeCharRoom, buildRoomPrompt, parseRoom, fallbackRoom, describeRoom,
   sanitizeGarage, VEHICLES, vehicleById
 } from './house.js';
-import { relationStage, effAffection, emptyRelation, SOUVENIRS, SCENES } from '../dating/dating-data.js';
+import { relationStage, emptyRelation, SOUVENIRS, SCENES } from '../dating/dating-data.js';
 import { GROCERY, sanitizePantry } from '../dating/menus.js';
 
 // 宅家：佈置房間（家具從錢包購買）、做活動恢復精力、邀請角色來家裡、每日任務。
@@ -288,7 +288,7 @@ async function renderHome() {
       createToast(c.name + ' 正在佈置自己的房間…');
       try {
         const ctx = await buildAppContext({ characterId: charId });
-        const raw = await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, buildRoomPrompt({ charName: c.name, userName, personality: c.personality, stage: relationStage(rel), affection: effAffection(rel) })].filter(Boolean).join('\n\n') }, { role: 'user', content: '請佈置吧。' }], { temperature: 0.9, maxTokens: 800 });
+        const raw = await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, buildRoomPrompt({ charName: c.name, userName, personality: c.personality, stage: relationStage(rel), dates: rel.dates })].filter(Boolean).join('\n\n') }, { role: 'user', content: '請佈置吧。' }], { temperature: 0.9, maxTokens: 800 });
         result = parseRoom(raw);
       } catch (e) { console.warn('[Stay] 角色佈置房間失敗，改用依個性的備用：', e); }
     }

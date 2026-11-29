@@ -39,8 +39,8 @@ test('房間存檔：壞掉的值丟掉、這間房不能放的丟掉、位置�
 });
 
 test('請角色佈置自己的房間：提示詞有家具與牆色；解析 JSON、沒有床補一張、壞的回傳 null', () => {
-    const p = buildRoomPrompt({ charName: '小夜', userName: '阿明', personality: '溫柔', stage: STAGES[2], affection: 55 });
-    for (const w of ['小夜', '阿明', 'bed（床）', 'bed2 雙人床', WALLS[0].name, '"items"', '好感度 55/100']) assert.ok(p.includes(w), w);
+    const p = buildRoomPrompt({ charName: '小夜', userName: '阿明', personality: '溫柔', stage: STAGES[2], dates: 5 });
+    for (const w of ['小夜', '阿明', 'bed（床）', 'bed2 雙人床', WALLS[0].name, '"items"', '約會過 5 次']) assert.ok(p.includes(w), w);
     const r = parseRoom('```json\n' + JSON.stringify({ name: '月光閣樓', wall: '霧藍', desc: '窗邊有一盞小夜燈。', items: { bed: 'bed3', desk: 'desk1', sofa: 'desk1', tv: 'nope', lamp: 'lamp2' } }) + '\n```');
     assert.equal(r.name, '月光閣樓');
     assert.equal(r.wall, 3);

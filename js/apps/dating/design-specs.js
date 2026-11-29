@@ -253,14 +253,14 @@ export function fallbackCharDesign(spec, { charId = '', personality = '', charNa
     return { design: sanitizeDesignOf(spec, { name: `${charName}替${userName || '你'}挑的${style.name}款`, by: 'char', note, v }), note, line };
 }
 
-export function buildDesignPrompt(spec, { charName, userName, personality = '', stage, affection, userLook = '', season = '' }) {
+export function buildDesignPrompt(spec, { charName, userName, personality = '', stage, dates, userLook = '', season = '' }) {
     const fieldsDoc = spec.fields.map(f => f.kind === 'choice' ? `${f.key}（${f.label}）：${Array.isArray(f.options) ? f.options.join('、') : TYPE_STYLES.map((o, i) => `種類為${spec.fields[0].options[i]}時：${o.join('、')}`).join('；')}`
         : f.kind === 'color' ? `${f.key}（${f.label}）：色碼 #rrggbb，或這些名字：${f.palette.map(p => p.name).join('、')}` : `${f.key}（${f.label}）：自由寫，${f.max || 8} 字內`).join('\n');
     return [
         `# 替對方挑${spec.name}`,
         `你是「${charName}」。你要用自己的眼光，替「${userName || '對方'}」設計一個${spec.name}，這是你送給對方的心意，要浪漫、貼近你的個性。`,
         personality ? `你的個性：${String(personality).slice(0, 300)}` : '',
-        `你們的關係：${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係：${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         userLook ? `對方現在的外貌與打扮：${userLook}。` : '',
         season ? `現在的季節與時間：${season}。` : '',
         '', '## 可用的欄位與選項（只能用這些）', fieldsDoc, '',
@@ -297,17 +297,17 @@ export function fallbackDesignOpinion(spec, { personality = '', design, charName
         close: liked ? `（${charName}看著你，耳根有點紅）「……很適合你。」` : `（${charName}小聲說）「你選的我都喜歡，只是……我更想看你試試別的。」`,
         lover: liked ? `（${charName}看了很久）「這個我最喜歡。你怎麼挑都好看，但這個是我的最愛。」` : `（${charName}笑著靠近）「好看。不過下次，讓我陪你一起挑吧？」`
     }[g];
-    return { line, score, delta: liked ? 1 : 0 };
+    return { line, score };
 }
 
-export function buildDesignOpinionPrompt(spec, { charName, userName, designText, stage, affection }) {
+export function buildDesignOpinionPrompt(spec, { charName, userName, designText, stage, dates }) {
     return [
         `# 對方問你${spec.name}的意見`,
         `「${userName || '對方'}」自己設計了一個${spec.name}，想聽聽你的看法：${designText}`,
-        `你們的關係是${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係是${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         '依你的個性、喜好與你們的關係，說出真心話：喜歡的地方、不確定的地方，可以給一個小建議，但不要敷衍，也不要每次都說好。',
         '', '## 輸出',
         `用（）描寫動作，用「」說話（不超過 80 字）；你是「${charName}」，描寫保持含蓄。`,
-        '最後另起一行輸出兩個標籤（對方看不到）：<score>1 到 5 的整數，你覺得多適合對方</score>、<affection>-1 到 2 的整數，這次聊天讓你們的關係進展多少</affection>'
+        '最後另起一行輸出這個標籤（對方看不到）：<score>1 到 5 的整數，你覺得多適合對方</score>'
     ].join('\n');
 }

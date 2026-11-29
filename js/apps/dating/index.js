@@ -10,10 +10,10 @@ import { recordGiftGiven } from '../../core/gift-log.js';
 import { GIFTS, getInventoryCounts, consumeGift } from '../../core/gifts.js';
 import { charge, formatMoney } from '../../core/wallet.js';
 import {
-    STAGES, relationStage, effAffection, checkUnlock, interactionUnlock, chatStatsFromMessages, applyChatEstimate, setRelationship, detectRelationHint, formatWorldFacts,
+    STAGES, relationStage, effDates, stageProgress, milestoneOf, MIN_DATE_TURNS, checkUnlock, interactionUnlock, setRelationship, detectRelationHint, formatWorldFacts,
     timeSlot, SCENES, sceneById, customScene, INTERACTIONS, buildDatePrompt, parseReply, renderNarration, esc,
-    emptyRelation, applyAffection, finishDate, localSummary, clampDelta, clampAffection,
-    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, gainedToday, DAILY_GAIN_CAP, TIME_SLOTS, partnerSpot, chatDigest, dayKey
+    emptyRelation, finishDate, localSummary,
+    moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
 import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS, SKINS } from './pixel.js';
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
@@ -37,7 +37,7 @@ const HISTORY_TURNS = 14; // 送給模型的最近訊息數
 // 約會進行中的狀態（離開頁面時會自動收尾）
 let st = freshState();
 function freshState() {
-    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', homeFacts: '', nextFallback: '', wearer: 'char', tab: 'char', draft: null, wLine: '', wGain: 0, userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, startAffection: 0, busy: false, panel: false, notedCap: false, done: new Set(), gotSouvenir: null };
+    return { view: 'select', character: null, persona: null, digest: '', appearance: '', charWorn: '', homeFacts: '', nextFallback: '', wearer: 'char', tab: 'char', draft: null, wLine: '', userName: '', scene: null, slot: null, messages: [], mood: '', turns: 0, startedAt: 0, busy: false, panel: false, done: new Set(), gotSouvenir: null };
 }
 
 let ui = { characters: [], go: () => {} }; // 目前畫面的 characters 與換頁函式（面板重畫後重新綁事件用）
@@ -89,9 +89,7 @@ async function loadDigest(rel, c, persona) {
     catch (e) { console.warn('[Dating] 讀取匯入的聊天室失敗：', e); return ''; }
 }
 
-// 用聊天室判斷好感：統計這個角色的聊天（含 Discord 同步進來的），好感度只會被往上拉到評估值。
-// 評估結果記在關係紀錄裡，6 小時內不重算（聊天室很長時避免每次都全部讀一遍）
-const CHAT_REFRESH_MS = 6 * 60 * 60 * 1000;
+// 讀世界書與角色設定裡寫的關係（例如「已婚」）
 async function readRelationHint(charId) {
     try {
         const c = await CharactersDB.getById(charId);
@@ -107,24 +105,10 @@ async function readRelationHint(charId) {
     }
 }
 
-async function refreshFromChats(charId, force = false) {
-    let rel = relOf(charId);
-    // 世界書／角色設定可能隨時被改，每次進關係頁都重新判斷（只是讀文字，很快）
-    const hint = await readRelationHint(charId);
-    if (JSON.stringify(hint) !== JSON.stringify(rel.hint || null)) { rel = { ...rel, hint }; await saveRelation(charId, rel); }
-    if (!force && rel.chat && Date.now() - rel.chat.at < CHAT_REFRESH_MS) return rel;
-    try {
-        const chats = (await ChatsDB.getAll()).filter(c => !c.is_group && (c.character_id === charId || (c.member_ids || []).includes(charId)));
-        const ids = [...new Set([...chats.map(c => c.id), charId])]; // charId：Discord 同步的訊息以角色 id 當聊天室
-        const msgs = [];
-        for (const id of ids) msgs.push(...await MessagesDB.getByChatId(id));
-        const next = applyChatEstimate(rel, chatStatsFromMessages(msgs));
-        await saveRelation(charId, next);
-        return next;
-    } catch (e) {
-        console.warn('[Dating] 讀取聊天紀錄失敗：', e);
-        return rel;
-    }
+// 世界書／角色設定可能隨時被改，每次進關係頁都重新判斷（只是讀文字，很快）
+async function refreshRelationHint(charId) {
+    const rel = relOf(charId), hint = await readRelationHint(charId);
+    if (JSON.stringify(hint) !== JSON.stringify(rel.hint || null)) await saveRelation(charId, { ...relOf(charId), hint });
 }
 
 // ───── 畫面入口 ─────
@@ -155,7 +139,7 @@ async function renderDating() {
     container.querySelector('.ios-back-btn').onclick = async () => {
         if (st.busy) return;
         if (st.view === 'date') {
-            if (st.turns > 0 && !(await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄好感度。', { title: '結束約會', confirmLabel: '結束' }))) return;
+            if (st.turns > 0 && !(await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄約會次數。', { title: '結束約會', confirmLabel: '結束' }))) return;
             await endDate(container, go);
         } else if (st.view === 'scenes' || st.view === 'map' || st.view === 'wardrobe') go('hub');
         else if (st.view === 'hub') { st.character = null; go('select'); }
@@ -183,14 +167,14 @@ async function renderDating() {
 
     return {
         element: container,
-        // 離開頁面時，進行到一半的約會用本地摘要收尾（不呼叫 API），好感度與回憶不會白費
+        // 離開頁面時，進行到一半的約會用本地摘要收尾（不呼叫 API），回憶與約會次數不會白費
         cleanup: () => { if (st.view === 'date' && st.turns > 0) endDate(null, null, { offline: true }); }
     };
 }
 
 // ───── 各畫面 ─────
 const avatarHtml = (c, cls = '') => `<div class="dt-avatar ${cls}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : '<i class="fas fa-user"></i>'}</div>`;
-const affectionBar = a => `<div class="dt-bar"><div class="dt-bar-fill" style="width:${clampAffection(a)}%"></div></div>`;
+const stageBar = r => `<div class="dt-bar"><div class="dt-bar-fill" style="width:${stageProgress(r).pct}%"></div></div>`;
 
 function ago(ts) {
     if (!ts) return '還沒約會過';
@@ -209,7 +193,7 @@ function viewSelect(characters) {
             <div class="dt-card-info">
               <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span></h3>
               <p>${esc((c.personality || '神秘的角色').slice(0, 40))}</p>
-              ${affectionBar(r.affection)}
+              ${stageBar(r)}
               <small>約會 ${r.dates} 次 · ${ago(r.lastDate)}</small>
             </div></button>`;
       }).join('')}</div>
@@ -226,20 +210,18 @@ function viewSelect(characters) {
 
 function viewHub() {
     const c = st.character, r = relOf(c.id), stage = relationStage(r);
-    const next = STAGES.find(s => !s.manual && s.min > r.affection && STAGES.indexOf(s) > STAGES.indexOf(stage));
-    const chat = r.chat;
+    const { next, left } = stageProgress(r);
     const hist = r.history.slice(0, 5);
     return `<div class="dt-wrap">
       <div class="dt-hub">
         ${avatarHtml(c, 'dt-avatar-lg')}
         <h2>${esc(c.name)}</h2>
         <span class="dt-chip dt-chip-lg">${stage.name}</span>
-        ${affectionBar(r.affection)}
-        <p class="dt-muted">好感度 ${r.affection}/100${next ? ` · 再 ${next.min - r.affection} 到「${next.name}」` : ' · 已是最親密的關係'}</p>
-        <p class="dt-muted">約會 ${r.dates} 次 · 上次：${ago(r.lastDate)}</p>
+        ${stageBar(r)}
+        <p class="dt-muted">約會 ${r.dates} 次${next ? ` · 再 ${left} 次到「${next.name}」` : ' · 已是最親密的關係'}</p>
+        <p class="dt-muted">上次：${ago(r.lastDate)}</p>
         ${r.note ? `<p class="dt-note">${esc(r.note)}</p>` : ''}
         ${r.hint && r.autoChat !== false ? `<p class="dt-muted">📖 依「${esc(r.hint.source)}」判斷為「${esc(STAGES.find(s => s.id === r.hint.stageId)?.name || '')}」（${esc(r.hint.snippet)}…）。不對的話到「關係設定」手動指定。</p>` : ''}
-        ${chat && chat.userMsgs ? `<p class="dt-muted">聊天紀錄評估：約 ${chat.estimate}（你說了 ${chat.userMsgs} 句、聊過 ${chat.activeDays} 天${r.autoChat === false ? '，目前為手動指定' : ''}）</p>` : ''}
         <button class="dt-primary" data-act="to-map"><i class="fas fa-map"></i> 出門約會</button>
         <button class="dt-link" data-act="to-scenes"><i class="fas fa-list"></i> 用清單選地點</button>
         <button class="dt-link" data-act="relation"><i class="fas fa-sliders-h"></i> 關係設定</button>
@@ -262,7 +244,7 @@ function viewHub() {
           : `<span class="dt-sv dt-sv-off" title="在${esc(s.name)}約會，做 ${MISSION_TARGET} 件不同的事">?</span>`).join('')}</div>
       <h3 class="dt-sub">約會回憶</h3>
       ${hist.length ? hist.map(h => `<div class="dt-memory">
-          <div class="dt-memory-head"><span><i class="fas ${esc(h.icon || 'fa-heart')}"></i> ${esc(h.sceneName)}</span><span class="dt-muted">${new Date(h.endedAt).toLocaleDateString('zh-TW')} · ${h.delta >= 0 ? '+' : ''}${h.delta}</span></div>
+          <div class="dt-memory-head"><span><i class="fas ${esc(h.icon || 'fa-heart')}"></i> ${esc(h.sceneName)}</span><span class="dt-muted">${new Date(h.endedAt).toLocaleDateString('zh-TW')}${h.no ? ` · 第 ${h.no} 次` : ''}</span></div>
           <p>${esc(h.summary)}</p></div>`).join('') : '<p class="dt-muted dt-center">還沒有回憶，去創造第一個吧</p>'}
     </div>`;
 }
@@ -307,7 +289,7 @@ function viewMap() {
     return `<div class="dt-wrap dt-mapwrap">
       <div class="dt-maphead">
         ${avatarHtml(c, 'dt-avatar-sm')}
-        <div class="dt-head-info"><h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span></h3>${affectionBar(r.affection)}</div>
+        <div class="dt-head-info"><h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span></h3>${stageBar(r)}</div>
         <button class="dt-act-btn" data-act="to-scenes"><i class="fas fa-list"></i> 清單</button>
       </div>
       <div class="dt-town" data-slot="${slot.id}" style="--s:2">
@@ -460,30 +442,30 @@ function charBody() {
     const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
     return `<div class="dt-wstage">${spriteHtml(draft, { scale: 3 })}
         <div class="dt-wline">${st.wLine
-            ? `${renderNarration(st.wLine)}${st.wGain ? `<div class="dt-gain ${st.wGain > 0 ? 'dt-gain-up' : 'dt-gain-down'}">♥ ${st.wGain > 0 ? '+' : ''}${st.wGain}</div>` : ''}`
+            ? `${renderNarration(st.wLine)}`
             : `<span class="dt-muted">替${esc(c.name)}挑一身衣服吧。現在是：${esc(describeOutfit(saved))}</span>`}</div></div>
       <div class="dt-lookbox">${lookTabs(st.lookTab || 0, 'wltab')}${lookRows(draft, 'wopt', st.lookTab || 0)}</div>
       <button class="dt-primary" data-wear${dirty ? '' : ' disabled'}><i class="fas fa-tshirt"></i> 讓${esc(c.name)}穿上看看</button>
-      <p class="dt-muted dt-center">每天第一次換裝，${esc(c.name)}的反應會影響好感度；每個人喜歡的顏色不一樣。</p>`;
+      <p class="dt-muted dt-center">每個人喜歡的顏色不一樣，${esc(c.name)}會依自己的喜好反應。</p>`;
 }
 
 function meBody() {
-    const c = st.character, persona = st.persona, r = relOf(c.id), look = lookOf(persona), owned = ownedOf(persona), aff = effAffection(r);
+    const c = st.character, persona = st.persona, r = relOf(c.id), look = lookOf(persona), owned = ownedOf(persona), dates = effDates(r);
     const given = r.perk?.gift === dayKey();
     return `<div class="dt-wstage">${spriteHtml(look, { scale: 3 })}
-        <div class="dt-wline"><b>${esc(persona?.name || '你')}</b><br><span class="dt-muted">好感度 ${aff}/100${wornNames(look) ? ' · ' + esc(wornNames(look)) : ''}</span></div></div>
+        <div class="dt-wline"><b>${esc(persona?.name || '你')}</b><br><span class="dt-muted">約會 ${r.dates} 次${wornNames(look) ? ' · ' + esc(wornNames(look)) : ''}</span></div></div>
       ${CATEGORIES.map(cat => {
-          const eligible = eligibleItems(cat.key, owned, aff).length, next = nextLocked(cat.key, owned, aff);
+          const eligible = eligibleItems(cat.key, owned, dates).length, next = nextLocked(cat.key, owned, dates);
           const hint = given ? `今天已經收過${c.name}的禮物了，明天再來吧`
               : eligible ? `${c.name}會從你還沒有的${cat.name}裡替你挑一個`
-              : next ? `好感度到 ${next.item.min}，${c.name}就會送你新的${cat.name}` : `${cat.name}已經全部收齊了`;
+              : next ? `約會滿 ${next.item.min} 次，${c.name}就會送你新的${cat.name}` : `${cat.name}已經全部收齊了`;
           return `<div class="dt-wsec">
             <h4>${cat.icon} ${cat.name} <small class="dt-muted">${owned[cat.key].length}/${cat.items.length - 1}</small></h4>
             <div class="dt-chips">
               <button class="dt-act-btn${look[cat.key] === 0 ? ' dt-pick' : ''}" data-equip="${cat.key}:0">不戴</button>
               ${cat.items.map((item, i) => i === 0 ? '' : owned[cat.key].includes(i)
                   ? `<button class="dt-act-btn${look[cat.key] === i ? ' dt-pick' : ''}" data-equip="${cat.key}:${i}">${itemMark(cat, item)} ${esc(item.name)}</button>`
-                  : `<span class="dt-act-btn dt-item-off">${item.min <= aff ? '？' : `🔒 好感 ${item.min}`}</span>`).join('')}
+                  : `<span class="dt-act-btn dt-item-off">${item.min <= dates ? '？' : `🔒 約會 ${item.min} 次`}</span>`).join('')}
             </div>
             <button class="dt-act-btn dt-ask" data-pick="${cat.key}"${given || !eligible ? ' disabled' : ''}><i class="fas fa-gift"></i> 請${esc(c.name)}幫我挑${cat.name}</button>
             <div class="dt-lock-hint">${esc(hint)}</div>
@@ -514,16 +496,14 @@ function studioCtx(container) {
     const c = st.character, persona = st.persona;
     return {
         c, personaKey: persona?.id || 'me', userName: persona?.name || '',
-        rel: () => relOf(c.id), stage: () => relationStage(relOf(c.id)), affection: () => effAffection(relOf(c.id)), dayKey,
+        rel: () => relOf(c.id), stage: () => relationStage(relOf(c.id)), dates: () => relOf(c.id).dates, dayKey,
         db: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
         askAI, toast: createToast,
         wait: (on, text) => on ? showWait(container, text) : hideWait(container),
-        // 每天一次的好感獎勵：記下今天用過了，好感度照每日上限增減，回傳實際增減
-        reward: async (key, delta) => {
+        // 每天一次的限制：記下今天用過了
+        markDone: async key => {
             const before = relOf(c.id);
-            const res = applyAffection({ ...before, perk: { ...(before.perk || {}), [key]: dayKey() } }, delta);
-            await saveRelation(c.id, res.relation);
-            return res.applied;
+            await saveRelation(c.id, { ...before, perk: { ...(before.perk || {}), [key]: dayKey() } });
         },
         memory: (content, metaContent, importance) => saveInteractionMemory({ characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating', content, metaContent, importance }).catch(() => {}),
         userLookText: () => describeLook(lookOf(persona)),
@@ -549,7 +529,7 @@ function closetCtx(container) {
         applyOutfit: async design => { await saveRelation(c.id, { ...relOf(c.id), look: sanitizeLook({ ...partnerLook(c), ...outfitToLook(design.v) }) }); },
         onWearChar: async (before, after) => {
             const r = await reactToOutfit(container, before, after);
-            return r && { line: r.counts ? r.text : `${r.text}\n（今天已經讓${c.name}反應過了，好感度不再變動）`, gain: r.gain };
+            return r && { line: r.text };
         }
     };
 }
@@ -579,20 +559,20 @@ async function askAI(task, userText) {
     }
 }
 
-// 請角色從「好感度夠、你還沒有」的東西裡挑一個送你。一天一次；挑了就直接戴上
+// 請角色從「約會次數夠、你還沒有」的東西裡挑一個送你。一天一次；挑了就直接戴上
 async function askPick(container, key) {
     if (st.busy) return;
-    const c = st.character, cat = categoryOf(key), persona = st.persona, rel = relOf(c.id), stage = relationStage(rel), aff = effAffection(rel);
+    const c = st.character, cat = categoryOf(key), persona = st.persona, rel = relOf(c.id), stage = relationStage(rel), dates = effDates(rel);
     if (rel.perk?.gift === dayKey()) return createToast(`今天已經收過${c.name}的禮物了，明天再來吧`, 'info');
-    const choices = eligibleItems(key, ownedOf(persona), aff);
+    const choices = eligibleItems(key, ownedOf(persona), dates);
     if (!choices.length) return createToast('目前沒有可以送的了', 'info');
     st.busy = true;
     showWait(container, `${c.name}正在替你挑${cat.name}…`);
     const look0 = lookOf(persona);
-    let picked = null, line = '', delta = 1;
-    const raw = await askAI(buildPickPrompt({ charName: c.name, userName: persona?.name, category: cat, choices, stage, affection: aff, userLook: [describeLook(look0), wornNames(look0)].filter(Boolean).join('；') }), '請挑吧。');
-    if (raw) ({ choice: picked, line, delta } = parsePick(raw, choices));
-    if (!picked) { picked = fallbackPick(c.id, choices, dayKey()); line = ''; delta = 1; } // AI 沒挑出有效的：台詞也不用它的（會和挑的東西對不上）
+    let picked = null, line = '';
+    const raw = await askAI(buildPickPrompt({ charName: c.name, userName: persona?.name, category: cat, choices, stage, dates: rel.dates, userLook: [describeLook(look0), wornNames(look0)].filter(Boolean).join('；') }), '請挑吧。');
+    if (raw) ({ choice: picked, line } = parsePick(raw, choices));
+    if (!picked) { picked = fallbackPick(c.id, choices, dayKey()); line = ''; } // AI 沒挑出有效的：台詞也不用它的（會和挑的東西對不上）
     if (!line) line = pickLine(stage.id, c.name, picked.item.name);
 
     const owned = ownedOf(persona);
@@ -601,11 +581,10 @@ async function askPick(container, key) {
     const look = { ...look0, [key]: picked.index };
     await saveLook(persona, look);
     const before = relOf(c.id);
-    const res = applyAffection({ ...before, perk: { ...(before.perk || {}), gift: dayKey() } }, delta);
-    await saveRelation(c.id, res.relation);
+    await saveRelation(c.id, { ...before, perk: { ...(before.perk || {}), gift: dayKey() } });
     saveInteractionMemory({
         characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating',
-        content: `${c.name}親自挑了${cat.name}「${picked.item.name}」送給${persona?.name || '對方'}（好感度 ${aff}）。${line.replace(/\n/g, ' ').slice(0, 60)}`,
+        content: `${c.name}親自挑了${cat.name}「${picked.item.name}」送給${persona?.name || '對方'}。${line.replace(/\n/g, ' ').slice(0, 60)}`,
         metaContent: `挑了${cat.name}「${picked.item.name}」送給${persona?.name || '對方'}`, importance: 0.5
     }).catch(() => {});
 
@@ -616,29 +595,24 @@ async function askPick(container, key) {
         <div class="dt-reveal">${spriteHtml(look, { scale: 3 })}</div>
         <h3 class="dt-sub">${itemMark(cat, picked.item)} ${esc(picked.item.name)}</h3>
         <p class="dt-muted">${esc(picked.item.desc)}</p>
-        <div class="dt-bubble dt-reveal-say">${renderNarration(line)}${res.applied ? `<div class="dt-gain dt-gain-up">♥ +${res.applied}</div>` : ''}</div>
-        ${res.capped ? '<p class="dt-muted">今天已經相處得很開心了，好感度明天再繼續累積吧。</p>' : ''}
+        <div class="dt-bubble dt-reveal-say">${renderNarration(line)}</div>
         <p class="dt-muted">已經替你戴上了，也可以到「${cat.name}」換掉。</p></div>`, '收下了');
 }
 
-// 角色看到新打扮的反應（有 AI 問 AI，沒有就用備用）。每天第一次才影響好感度；衣服沒變就不反應
+// 角色看到新打扮的反應（有 AI 問 AI，沒有就用備用）。每天第一次才記成記憶；衣服沒變就不反應
 async function reactToOutfit(container, before, after) {
     const c = st.character;
     if (describeOutfit(before) === describeOutfit(after)) return null;
     st.busy = true;
     showWait(container, `${c.name}正在照鏡子…`);
-    const stage = relationStage(relOf(c.id)), aff = effAffection(relOf(c.id));
-    let text = '', delta = null;
-    const raw = await askAI(buildReactPrompt({ charName: c.name, userName: st.persona?.name, outfitText: describeOutfit(after), stage, affection: aff }), '你覺得怎麼樣？');
-    if (raw) ({ text, delta } = parseReply(raw));
-    if (!text) { const f = fallbackReaction(stage.id, c.name, after.topColor === favoriteColor(c.id)); text = f.text; delta = f.delta; }
-    delta = Math.max(-2, Math.min(3, delta ?? 1));
-    const rel = relOf(c.id), counts = rel.perk?.outfit !== dayKey();
-    let gain = 0;
-    if (counts) {
-        const res = applyAffection({ ...rel, perk: { ...(rel.perk || {}), outfit: dayKey() } }, delta);
-        await saveRelation(c.id, res.relation);
-        gain = res.applied;
+    const stage = relationStage(relOf(c.id));
+    let text = '';
+    const raw = await askAI(buildReactPrompt({ charName: c.name, userName: st.persona?.name, outfitText: describeOutfit(after), stage, dates: relOf(c.id).dates }), '你覺得怎麼樣？');
+    if (raw) ({ text } = parseReply(raw));
+    if (!text) text = fallbackReaction(stage.id, c.name, after.topColor === favoriteColor(c.id)).text;
+    const rel = relOf(c.id);
+    if (rel.perk?.outfit !== dayKey()) {
+        await saveRelation(c.id, { ...rel, perk: { ...(rel.perk || {}), outfit: dayKey() } });
         saveInteractionMemory({
             characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating',
             content: `${st.persona?.name || '對方'}幫${c.name}挑了新的打扮：${describeOutfit(after)}。${c.name}說：${text.replace(/\n/g, ' ').slice(0, 60)}`,
@@ -647,7 +621,7 @@ async function reactToOutfit(container, before, after) {
     }
     st.busy = false;
     hideWait(container);
-    return { text, gain, counts };
+    return { text };
 }
 
 // 把你挑的外貌穿在角色身上
@@ -657,9 +631,8 @@ async function wearOnChar(container) {
     if (JSON.stringify(before) === JSON.stringify(draft)) return;
     await saveRelation(c.id, { ...relOf(c.id), look: draft });
     const r = await reactToOutfit(container, before, draft);
-    if (!r) { st.wLine = ''; st.wGain = 0; createToast('外觀已更新'); return paintWardrobe(container); }
-    st.wLine = r.counts ? r.text : `${r.text}\n（今天已經讓${c.name}反應過了，好感度不再變動）`;
-    st.wGain = r.gain;
+    if (!r) { st.wLine = ''; createToast('外觀已更新'); return paintWardrobe(container); }
+    st.wLine = r.text;
     paintWardrobe(container);
 }
 
@@ -673,8 +646,8 @@ function headerHtml() {
       <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 1 })}${spriteHtml(partnerLook(c), { scale: 1, flip: true })}</div>
       <div class="dt-head-info">
         <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span>${st.mood ? `<span class="dt-chip dt-chip-mood">${moodEmoji(st.mood)} ${esc(st.mood)}</span>` : ''}</h3>
-        ${affectionBar(r.affection)}
-        <small id="dt-aff-label">好感度 ${r.affection}% · 今日 +${gainedToday(r)}/${DAILY_GAIN_CAP}</small>
+        ${stageBar(r)}
+        <small>第 ${r.dates + 1} 次約會</small>
       </div>
       <div class="dt-head-row">
         <div class="dt-badge"><i class="fas ${esc(st.scene.icon)}"></i> ${esc(st.scene.name)} · ${esc(st.slot.name)}</div>
@@ -686,7 +659,7 @@ function headerHtml() {
 function messageHtml(m) {
     if (m.hidden) return '';
     if (m.role === 'narration') return `<div class="dt-narration${m.milestone ? ' dt-milestone' : ''}">${renderNarration(m.content)}</div>`;
-    if (m.role === 'assistant') return `<div class="dt-msg dt-them">${avatarHtml(st.character, 'dt-avatar-sm')}<div class="dt-bubble">${renderNarration(m.content)}${m.gain ? `<div class="dt-gain ${m.gain > 0 ? 'dt-gain-up' : 'dt-gain-down'}">♥ ${m.gain > 0 ? '+' : ''}${m.gain}</div>` : ''}</div></div>`;
+    if (m.role === 'assistant') return `<div class="dt-msg dt-them">${avatarHtml(st.character, 'dt-avatar-sm')}<div class="dt-bubble">${renderNarration(m.content)}</div></div>`;
     return `<div class="dt-msg dt-me"><div class="dt-bubble${m.kind === 'action' ? ' dt-bubble-act' : ''}">${renderNarration(m.content)}</div></div>`;
 }
 
@@ -732,7 +705,7 @@ function viewSummary() {
       <h2>${esc(s.sceneName)}的約會結束了</h2>
       <p class="dt-muted">${esc(s.slotName)} · ${s.turns} 輪對話</p>
       <div class="dt-memory dt-memory-big"><p>${esc(s.summary)}</p></div>
-      <div class="dt-delta">好感度 ${s.before} → <b>${s.after}</b> <span class="${s.delta >= 0 ? 'dt-up' : 'dt-down'}">(${s.delta >= 0 ? '+' : ''}${s.delta})</span></div>
+      <div class="dt-delta">${s.counted ? `這是你們的第 <b>${s.no}</b> 次約會` : `這次聊得比較短（至少 ${MIN_DATE_TURNS} 輪才算一次約會），沒有算進約會次數`}</div>
       ${s.stageUp ? `<div class="dt-stage-up">💞 你們的關係進展到了「${esc(s.stageUp)}」</div>` : ''}
       ${s.souvenir ? `<div class="dt-stage-up">🎁 新的紀念品：${s.souvenir.icon} ${esc(s.souvenir.name)}</div>` : ''}
       <button class="dt-primary" data-act="to-hub"><i class="fas fa-heart"></i> 回到 ${esc(st.character.name)}</button>
@@ -747,7 +720,7 @@ function bind(container, characters, go) {
         const c = characters.find(x => x.id === el.dataset.char) || await CharactersDB.getById(el.dataset.char);
         if (!c) return;
         st.character = c;
-        await refreshFromChats(c.id);
+        await refreshRelationHint(c.id);
         st.persona = await resolvePersona(c, relOf(c.id));
         go('hub');
     });
@@ -758,7 +731,7 @@ function bind(container, characters, go) {
         const c = item.char;
         await saveRelation(c.id, { ...relOf(c.id), personaId: item.chat.bound_user_id || '', historyChatId: item.chat.id });
         st.character = c;
-        await refreshFromChats(c.id);
+        await refreshRelationHint(c.id);
         st.persona = await resolvePersona(c, relOf(c.id));
         createToast(`已匯入「${c.name}」${st.persona ? `與「${st.persona.name}」` : ''}的聊天室`);
         go('hub');
@@ -790,21 +763,21 @@ function bind(container, characters, go) {
     });
     on('[data-activity]', async el => {
         const a = st.scene.activities.find(x => x.id === el.dataset.activity);
-        if (a) await act(container, { display: `（${a.text}）`, api: `（${a.text}）`, base: a.delta, activity: a.id });
+        if (a) await act(container, { display: `（${a.text}）`, api: `（${a.text}）`, activity: a.id });
     });
     on('[data-interaction]', async el => {
         const i = INTERACTIONS.find(x => x.id === el.dataset.interaction);
-        if (i) await act(container, { display: `（${i.text}）`, api: `（${i.text}）`, base: i.delta });
+        if (i) await act(container, { display: `（${i.text}）`, api: `（${i.text}）` });
     });
     on('[data-play]', el => openPlay(el.dataset.play, sceneCtx(container, el.dataset.play)));
     on('[data-act="gift"]', () => openGifts(container));
     on('[data-act="event"]', async () => {
         const ev = st.scene.events[Math.floor(Math.random() * st.scene.events.length)];
-        await act(container, { narration: ev, api: `（旁白：${ev}）`, base: 0 });
+        await act(container, { narration: ev, api: `（旁白：${ev}）` });
     });
     on('[data-act="end"]', async () => {
         if (st.busy) return;
-        if (st.turns === 0 || await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄好感度。', { title: '結束約會', confirmLabel: '結束' })) await endDate(container, go);
+        if (st.turns === 0 || await askConfirm('要結束這場約會嗎？\n會替你們整理一份回憶，並記錄約會次數。', { title: '結束約會', confirmLabel: '結束' })) await endDate(container, go);
     });
 
     const input = container.querySelector('#dt-input');
@@ -813,35 +786,30 @@ function bind(container, characters, go) {
         if (!text || st.busy) return;
         input.value = '';
         learnDislikesFromText(text, 'dating');
-        await act(container, { display: text, api: text, base: 1, kind: 'talk' });
+        await act(container, { display: text, api: text, kind: 'talk' });
     };
     on('[data-act="send"]', send);
     if (input) input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) send(); };
 }
 
-// 關係設定：自動（依聊天紀錄）或直接指定目前的關係，並補充一段說明給角色參考
+// 關係設定：自動（依約會次數）或直接指定目前的關係，並補充一段說明給角色參考
 function openRelationSheet(container, go) {
     const c = st.character, r = relOf(c.id);
     const current = r.autoChat === false || r.stageFloor ? (r.stageFloor || relationStage(r).id) : 'auto';
     const sheet = openSheet(container, `
       <h3 class="dt-sub">和${esc(c.name)}的關係</h3>
-      <p class="dt-muted">選「自動」會依你們的聊天紀錄判斷好感度（只會往上調），也會讀世界書與角色設定裡寫的關係（例如「已婚」）。如果判斷得不對，或你們已經是別的關係，可以直接指定，例如交往中或已婚；指定後會解鎖該階段的場景與互動，並且不再採用世界書的判斷。</p>
+      <p class="dt-muted">選「自動」會依約會次數判斷（約會越多越熟悉），也會讀世界書與角色設定裡寫的關係（例如「已婚」）。如果判斷得不對，或你們已經是別的關係，可以直接指定，例如交往中或已婚；指定後會解鎖該階段的場景與互動，並且不再採用世界書的判斷。</p>
       <select id="dt-rel-stage">
-        <option value="auto"${current === 'auto' ? ' selected' : ''}>自動（依聊天紀錄）</option>
-        ${STAGES.map(s => `<option value="${s.id}"${current === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
+        <option value="auto"${current === 'auto' ? ' selected' : ''}>自動（依約會次數）</option>
+        ${STAGES.filter(s => s.id !== 'stranger').map(s => `<option value="${s.id}"${current === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}
       </select>
       <textarea id="dt-rel-note" rows="3" maxlength="300" placeholder="補充說明（選填），例如：從小一起長大的青梅竹馬，已經同居兩年">${esc(r.note || '')}</textarea>
       <button class="dt-primary" id="dt-rel-save">儲存</button>`);
     sheet.querySelector('#dt-rel-save').onclick = async () => {
         const stageId = sheet.querySelector('#dt-rel-stage').value;
         const note = sheet.querySelector('#dt-rel-note').value;
-        let stats = null;
-        if (stageId === 'auto') {
-            await refreshFromChats(c.id, true);
-            const cached = relOf(c.id).chat;
-            stats = cached ? { userMsgs: cached.userMsgs, activeDays: cached.activeDays, lastAt: Date.now() } : null;
-        }
-        await saveRelation(c.id, setRelationship(relOf(c.id), { stageId, note }, stats));
+        if (stageId === 'auto') await refreshRelationHint(c.id);
+        await saveRelation(c.id, setRelationship(relOf(c.id), { stageId, note }));
         sheet.closest('.dt-overlay').remove();
         createToast('關係設定已儲存');
         go('hub');
@@ -884,7 +852,7 @@ async function openGifts(container) {
             sheet.closest('.dt-overlay').remove();
             if (!g || !(await consumeGift(g.id))) return createToast('這份禮物已經沒有了', 'error');
             recordGiftGiven({ characterId: st.character.id, charName: st.character.name, gift: g });
-            await act(container, { display: `（把${g.icon}${g.name}遞給對方）`, api: `（把${g.name}送給對方）`, base: 0, kind: 'action', gift: g });
+            await act(container, { display: `（把${g.icon}${g.name}遞給對方）`, api: `（把${g.name}送給對方）`, kind: 'action', gift: g });
         };
     });
 }
@@ -906,11 +874,11 @@ async function startDate(container, go, scene) {
     }
     const rel = relOf(c.id);
     const user = await resolvePersona(c, rel);
-    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), appearance: await appearanceText(user), charWorn: await wornAppearance({ get: k => SettingsDB.get(k) }, 'char:' + c.id), homeFacts: ['home', 'newhome'].includes(scene.id) ? await homeFactsFor({ get: k => SettingsDB.get(k) }, c.id, c.name) : '', userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now(), startAffection: rel.affection };
+    st = { ...freshState(), view: 'date', character: c, persona: user, digest: await loadDigest(rel, c, user), appearance: await appearanceText(user), charWorn: await wornAppearance({ get: k => SettingsDB.get(k) }, 'char:' + c.id), homeFacts: ['home', 'newhome'].includes(scene.id) ? await homeFactsFor({ get: k => SettingsDB.get(k) }, c.id, c.name) : '', userName: user?.name || '', scene, slot: timeSlot(), startedAt: Date.now() };
     go('date');
     // 開場：旁白讓角色先反應（這則不顯示）
     st.messages.push({ role: 'user', hidden: true, api: `（旁白：你們約好在${st.slot.name}的${scene.name}見面。見面的瞬間開始。）` });
-    await reply(container, { base: 0, opening: true });
+    await reply(container, { opening: true });
 }
 
 // 你今天的樣子（外貌、打扮、戴著的美甲）寫成文字，約會時給角色看
@@ -931,7 +899,7 @@ function sceneCtx(container, playId = '') {
     const c = st.character;
     return {
         c, userName: st.persona?.name || '', scene: st.scene, slotId: st.slot.id,
-        day: () => dayKey(), style: () => pickStyle(c.personality || ''), stage: () => relationStage(relOf(c.id)), affection: () => effAffection(relOf(c.id)),
+        day: () => dayKey(), style: () => pickStyle(c.personality || ''), stage: () => relationStage(relOf(c.id)), dates: () => relOf(c.id).dates,
         db: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
         openSheet: (html, closeLabel) => openSheet(container, html, closeLabel),
         closeSheet: () => container.querySelector('.dt-overlay')?.remove(),
@@ -955,11 +923,11 @@ async function openDesignSheet(container, tab) {
     sheet.querySelector('[data-designdone]').onclick = async () => {
         const text = await appearanceText(st.persona);
         sheet.closest('.dt-overlay')?.remove();
-        await act(container, { display: `（${DESIGN_DONE[tab]}）`, api: `（${DESIGN_DONE[tab]}。現在的樣子：${text}）`, base: 2, kind: 'action', activity: 'play:' + tab });
+        await act(container, { display: `（${DESIGN_DONE[tab]}）`, api: `（${DESIGN_DONE[tab]}。現在的樣子：${text}）`, kind: 'action', activity: 'play:' + tab });
     };
 }
 
-async function act(container, { display, narration, api, base = 1, kind = 'action', gift = null, activity = null, fallback = '' }) {
+async function act(container, { display, narration, api, kind = 'action', gift = null, activity = null, fallback = '' }) {
     if (st.busy) return;
     if (activity) st.done.add(activity);
     if (narration) st.messages.push({ role: 'narration', content: narration, api });
@@ -967,7 +935,7 @@ async function act(container, { display, narration, api, base = 1, kind = 'actio
     st.turns++;
     st.nextFallback = fallback; // 沒有 AI 時用這句當角色的回應
     refreshMessages(container);
-    await reply(container, { base, gift });
+    await reply(container, { gift });
 }
 
 function refreshMessages(container) {
@@ -997,38 +965,29 @@ function apiHistory() {
     return st.messages.filter(m => !m.local).slice(-HISTORY_TURNS).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.api || m.content }));
 }
 
-async function reply(container, { base = 1, gift = null, opening = false }) {
+async function reply(container, { gift = null, opening = false }) {
     const c = st.character;
     setBusy(container, true);
-    let text = '', delta = null, mood = null;
+    let text = '', mood = null;
     try {
         const settings = await SettingsDB.getAll();
         if (!settings.api_url || !settings.api_key) throw new Error('NO_API');
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
         const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, affection: effAffection(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, homeFacts: st.homeFacts, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, dates: relOf(c.id).dates, milestone: milestoneOf(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, homeFacts: st.homeFacts, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
-        ({ text, delta, mood } = parseReply(raw));
+        ({ text, mood } = parseReply(raw));
     } catch (e) {
         if (e?.message !== 'NO_API') createToast('取得回應失敗：' + (e?.message || e), 'error');
         else if (!st.notedApi) { st.notedApi = true; createToast('還沒設定 AI，先用預設的回應（到設定 → API 設定）', 'info'); }
-        text = takeFallback(opening, base);
+        text = takeFallback(opening);
     }
-    if (!text) text = takeFallback(opening, base);
+    if (!text) text = takeFallback(opening);
     const said = { role: 'assistant', content: text };
     st.messages.push(said);
     if (mood) st.mood = mood;
 
-    // 好感度：以角色這一輪的感受為準；模型沒給就用動作的基本值（開場不變動）
-    // 送禮只是一種往來：這一輪不算好感度的增減（反應與記憶照常）
-    const raw = opening || gift ? 0 : (delta ?? clampDelta(base));
-    const before = relOf(c.id);
-    const res = applyAffection(before, raw);
-    await saveRelation(c.id, res.relation);
-    said.gain = res.applied;
-    const stageBefore = relationStage(before), stageAfter = relationStage(res.relation);
-    if (stageAfter.id !== stageBefore.id && res.applied > 0) st.messages.push({ role: 'narration', local: true, milestone: true, content: `💞 你們的關係進展到了「${stageAfter.name}」` });
     if (!opening) {
         const claim = claimSouvenir(relOf(c.id), st.scene, st.done.size);
         if (claim.souvenir) {
@@ -1037,7 +996,6 @@ async function reply(container, { base = 1, gift = null, opening = false }) {
             st.messages.push({ role: 'narration', local: true, milestone: true, content: `🎁 帶走了紀念品：${claim.souvenir.icon} ${claim.souvenir.name}` });
         }
     }
-    if (res.capped && !st.notedCap) { st.notedCap = true; st.messages.push({ role: 'narration', local: true, content: '今天已經相處得很開心了，好感度明天再繼續累積吧。' }); }
 
     setBusy(container, false);
     const el = container.querySelector('.dt-date');
@@ -1055,13 +1013,13 @@ function rebindPanel(container) {
     bind(container, ui.characters, ui.go);
 }
 
-function takeFallback(opening, base) {
+function takeFallback(opening) {
     const f = st.nextFallback;
     st.nextFallback = '';
-    return f || fallbackLine(opening, base);
+    return f || fallbackLine(opening);
 }
 
-function fallbackLine(opening, base) {
+function fallbackLine(opening) {
     const c = st.character, stage = relationStage(relOf(c.id));
     if (opening) return `（${c.name}早一步到了，看見你便微微揚起嘴角）「來了啊。${st.scene.name}的氣氛還不錯，我們慢慢逛吧。」`;
     const pool = {
@@ -1077,9 +1035,10 @@ async function endDate(container, go, { offline = false } = {}) {
     const c = st.character, scene = st.scene, slot = st.slot, turns = st.turns;
     if (!c || !scene) { if (go) go('hub'); return; }
     const rel0 = relOf(c.id);
-    const before = st.startAffection, after = rel0.affection;
-    const stageUp = relationStage({ ...rel0, affection: after }).id !== relationStage({ ...rel0, affection: before }).id && after > before ? relationStage(rel0).name : '';
-    let summary = localSummary({ scene, slot, turns, before, after });
+    const counted = turns >= MIN_DATE_TURNS, no = counted ? (rel0.dates || 0) + 1 : 0;
+    const stageAfter = relationStage({ ...rel0, dates: no });
+    const stageUp = counted && stageAfter.id !== relationStage(rel0).id ? stageAfter.name : '';
+    let summary = localSummary({ scene, slot, turns });
 
     if (turns > 0 && !offline) {
         const wait = container?.querySelector('.dt-date');
@@ -1100,18 +1059,18 @@ async function endDate(container, go, { offline = false } = {}) {
     }
 
     if (turns > 0) {
-        const entry = { id: 'd' + Date.now(), sceneId: scene.id, sceneName: scene.name, icon: scene.icon, startedAt: st.startedAt, endedAt: Date.now(), turns, before, after, delta: after - before, summary };
+        const entry = { id: 'd' + Date.now(), sceneId: scene.id, sceneName: scene.name, icon: scene.icon, startedAt: st.startedAt, endedAt: Date.now(), turns, no, summary };
         await saveRelation(c.id, finishDate(relOf(c.id), entry));
-        // 一場約會只記一則記憶（不是每句話都記）；好感變化大或關係進展時更重要
+        // 一場約會只記一則記憶（不是每句話都記）；關係進展時更重要
         await saveInteractionMemory({
             characterId: c.id, sourceApp: 'dating', sourceType: 'interaction', sourceSubtype: 'dating',
-            content: `和${st.userName || '對方'}在${scene.name}約會（${slot.name}）。${summary}（好感度 ${before}→${after}${stageUp ? `，關係進展到「${stageUp}」` : ''}）`,
+            content: `和${st.userName || '對方'}在${scene.name}約會（${slot.name}）。${summary}${counted ? `（第 ${no} 次約會${stageUp ? `，關係進展到「${stageUp}」` : ''}）` : ''}`,
             metaContent: `在${scene.name}約會：${summary.slice(0, 40)}`,
-            importance: Math.min(0.9, 0.5 + Math.max(0, after - before) / 40 + (stageUp ? 0.15 : 0))
+            importance: stageUp ? 0.65 : 0.5
         }).catch(() => {});
     }
 
-    const summaryData = { sceneName: scene.name, icon: scene.icon, slotName: slot.name, turns, summary, before, after, delta: after - before, stageUp, souvenir: st.gotSouvenir };
+    const summaryData = { sceneName: scene.name, icon: scene.icon, slotName: slot.name, turns, summary, counted, no, stageUp, souvenir: st.gotSouvenir };
     const character = c;
     st = { ...freshState(), view: 'summary', character, persona: st.persona, summary: summaryData };
     if (go) go(turns > 0 ? 'summary' : 'hub');

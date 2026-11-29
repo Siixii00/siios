@@ -93,8 +93,8 @@ test('沒有 AI 時角色替你挑：同一天固定、無名指放主題裝飾�
 });
 
 test('請角色設計：提示詞有可用選項與 JSON 格式；解析模型回的 JSON，名字、色名、色碼都接受', () => {
-    const p = buildNailPrompt({ charName: '小夜', userName: '阿明', personality: '浪漫', stage: STAGES[2], affection: 55, userLook: '粉紫長髮', season: '秋天' });
-    for (const w of ['小夜', '阿明', '浪漫', '好感度 55/100', '粉紫長髮', '秋天', SHAPES[0], PATTERNS[11], FINISHES[5], DECORS[5], PALETTE[0].name, '"fingers"']) assert.ok(p.includes(w), w);
+    const p = buildNailPrompt({ charName: '小夜', userName: '阿明', personality: '浪漫', stage: STAGES[2], dates: 5, userLook: '粉紫長髮', season: '秋天' });
+    for (const w of ['小夜', '阿明', '浪漫', '約會過 5 次', '粉紫長髮', '秋天', SHAPES[0], PATTERNS[11], FINISHES[5], DECORS[5], PALETTE[0].name, '"fingers"']) assert.ok(p.includes(w), w);
 
     const raw = '```json\n' + JSON.stringify({
         name: '櫻花の約定', shape: '杏仁', length: '長', note: '你上次說喜歡櫻花', line: '（遞出設計圖）「給你。」',
@@ -122,13 +122,12 @@ test('請角色設計：提示詞有可用選項與 JSON 格式；解析模型�
     assert.equal(parseNailDesign('{ 壞掉的'), null);
 });
 
-test('問角色的意見：提示詞帶設計的文字；解析分數、好感增減、台詞；沒有 AI 的備用', () => {
-    const p = buildOpinionPrompt({ charName: '小夜', userName: '阿明', designText: '杏仁形中甲；拇指：光澤裸粉底', stage: STAGES[1], affection: 30 });
-    assert.ok(p.includes('杏仁形中甲；拇指：光澤裸粉底') && p.includes('<score>') && p.includes('<affection>') && p.includes('好感度 30/100'));
-    const r = parseOpinion('（湊近看）「很適合你。」\n<score>5</score>\n<affection>2</affection>');
-    assert.deepEqual([r.score, r.delta, r.line], [5, 2, '（湊近看）「很適合你。」']);
-    assert.equal(parseOpinion('<score>9</score><affection>-5</affection>好').score, 5);
-    assert.equal(parseOpinion('<score>9</score><affection>-5</affection>好').delta, -1);
+test('問角色的意見：提示詞帶設計的文字；解析分數、台詞；沒有 AI 的備用', () => {
+    const p = buildOpinionPrompt({ charName: '小夜', userName: '阿明', designText: '杏仁形中甲；拇指：光澤裸粉底', stage: STAGES[1], dates: 3 });
+    assert.ok(p.includes('杏仁形中甲；拇指：光澤裸粉底') && p.includes('<score>') && !p.includes('<affection>') && p.includes('約會過 3 次'));
+    const r = parseOpinion('（湊近看）「很適合你。」\n<score>5</score>');
+    assert.deepEqual([r.score, r.line], [5, '（湊近看）「很適合你。」']);
+    assert.equal(parseOpinion('<score>9</score>好').score, 5);
     assert.equal(parseOpinion('<score>0</score>').score, 1);
     assert.equal(parseOpinion('沒有標籤').score, null);
     assert.equal(parseOpinion('「好」<score>4').line, '「好」', '被截斷的標籤連數字一起清掉');
@@ -149,7 +148,7 @@ test('亂數：同樣的種子產生同樣的序列', () => {
 });
 
 test('約會提示詞：有「對方今天的外貌與打扮」才多一句', () => {
-    const base = { charName: '小夜', userName: '阿明', scene: SCENES[0], slot: timeSlot(new Date(2026, 0, 1, 10)), affection: 30 };
+    const base = { charName: '小夜', userName: '阿明', scene: SCENES[0], slot: timeSlot(new Date(2026, 0, 1, 10)), dates: 2 };
     assert.ok(!buildDatePrompt(base).includes('外貌與打扮'));
     const p = buildDatePrompt({ ...base, appearance: '粉紫長髮；美甲：杏仁形中甲' });
     assert.ok(p.includes('對方今天的外貌與打扮：粉紫長髮；美甲：杏仁形中甲'));

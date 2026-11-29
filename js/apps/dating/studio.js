@@ -65,7 +65,7 @@ function controls(ctx) {
         <button class="dt-act-btn dt-ask" data-nask${rel.perk?.nailsOpinion === today ? ' disabled' : ''}><i class="fas fa-comment-dots"></i> 問問${esc(c.name)}的意見</button>
       </div>
       <p class="dt-muted">${esc(c.name)}會依照自己的個性、你們的關係和你現在的樣子來挑。每天各一次。</p>
-      ${N.say ? `<div class="dt-bubble nl-say">${renderNarration(N.say.line || N.say.note || '')}${N.say.note && N.say.line ? `<div class="dt-muted nl-note">${esc(N.say.note)}</div>` : ''}${N.say.score ? `<div class="nl-score">${'★'.repeat(N.say.score)}${'☆'.repeat(5 - N.say.score)}</div>` : ''}${N.say.gain ? `<div class="dt-gain dt-gain-up">♥ +${N.say.gain}</div>` : ''}</div>` : ''}
+      ${N.say ? `<div class="dt-bubble nl-say">${renderNarration(N.say.line || N.say.note || '')}${N.say.note && N.say.line ? `<div class="dt-muted nl-note">${esc(N.say.note)}</div>` : ''}${N.say.score ? `<div class="nl-score">${'★'.repeat(N.say.score)}${'☆'.repeat(5 - N.say.score)}</div>` : ''}</div>` : ''}
     </div>
     <h4 class="nl-h">我的收藏 <small class="dt-muted">${lib.length}/${MAX_DESIGNS}</small></h4>
     ${lib.length ? `<div class="nl-lib">${lib.map(x => `<div class="nl-card${x.id === N.lib.current ? ' on' : ''}">
@@ -170,15 +170,15 @@ function download() {
 // 請角色用自己的眼光替你設計
 async function charDesign(root, ctx) {
     if (N.busy) return;
-    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), aff = ctx.affection();
+    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), dates = ctx.dates();
     if (rel.perk?.nails === day) return ctx.toast(`今天已經請${c.name}設計過了，明天再來吧`, 'info');
     N.busy = true; ctx.wait(true, `${c.name}正在替你設計美甲…`);
-    const raw = await ctx.askAI(buildNailPrompt({ charName: c.name, userName: ctx.userName, personality: c.personality, stage, affection: aff, userLook: ctx.userLookText(), season: season() }), '請替我設計吧。');
+    const raw = await ctx.askAI(buildNailPrompt({ charName: c.name, userName: ctx.userName, personality: c.personality, stage, dates, userLook: ctx.userLookText(), season: season() }), '請替我設計吧。');
     const fb = fallbackDesign({ charId: c.id, personality: c.personality, charName: c.name, userName: ctx.userName, day, stageId: stage.id });
     const res = (raw && parseNailDesign(raw)) || fb;
     const line = res.line || fb.line;
-    const gain = await ctx.reward('nails', 1);
-    N.draft = { ...res.design, id: '' }; N.say = { line, note: res.note || fb.note, gain }; N.sel = 3; // 無名指放特別的心意，先看它
+    await ctx.markDone('nails');
+    N.draft = { ...res.design, id: '' }; N.say = { line, note: res.note || fb.note }; N.sel = 3; // 無名指放特別的心意，先看它
     ctx.memory(`${c.name}用自己的眼光替${ctx.userName || '對方'}設計了美甲「${res.design.name}」：${describeNails(res.design)}`, `替${ctx.userName || '對方'}設計了美甲「${res.design.name}」`, 0.55);
     N.busy = false; ctx.wait(false);
     if (root.isConnected) refresh(root, ctx);
@@ -187,16 +187,16 @@ async function charDesign(root, ctx) {
 // 你自己設計好了，問問角色的意見
 async function askOpinion(root, ctx) {
     if (N.busy) return;
-    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), aff = ctx.affection();
+    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), dates = ctx.dates();
     if (rel.perk?.nailsOpinion === day) return ctx.toast(`今天已經問過${c.name}的意見了，明天再來吧`, 'info');
     N.busy = true; ctx.wait(true, `${c.name}正在看你的設計…`);
     const design = sanitizeDesign(N.draft), text = describeNails(design);
-    const raw = await ctx.askAI(buildOpinionPrompt({ charName: c.name, userName: ctx.userName, designText: text, stage, affection: aff }), '你覺得怎麼樣？');
+    const raw = await ctx.askAI(buildOpinionPrompt({ charName: c.name, userName: ctx.userName, designText: text, stage, dates }), '你覺得怎麼樣？');
     const fb = fallbackOpinion({ personality: c.personality, design, charName: c.name, stageId: stage.id });
     const ai = raw ? parseOpinion(raw) : null;
-    const line = ai?.line || fb.line, score = ai?.line ? (ai.score ?? fb.score) : fb.score, delta = ai?.line ? (ai.delta ?? fb.delta) : fb.delta;
-    const gain = await ctx.reward('nailsOpinion', delta);
-    N.say = { line, score, gain };
+    const line = ai?.line || fb.line, score = ai?.line ? (ai.score ?? fb.score) : fb.score;
+    await ctx.markDone('nailsOpinion');
+    N.say = { line, score };
     ctx.memory(`${ctx.userName || '對方'}設計了美甲「${design.name}」（${text}），問${c.name}的意見。${c.name}說：${line.replace(/\n/g, ' ').slice(0, 60)}`, `對方問了美甲設計的意見`, 0.45);
     N.busy = false; ctx.wait(false);
     if (root.isConnected) refresh(root, ctx);

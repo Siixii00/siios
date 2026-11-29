@@ -17,22 +17,22 @@ export function sanitizeOwned(raw) {
     return out;
 }
 
-// 現在能送的：好感度夠、而且對方還沒有
-export function eligibleItems(key, owned, affection) {
+// 現在能送的：約會次數夠、而且對方還沒有
+export function eligibleItems(key, owned, dates) {
     const c = categoryOf(key);
     if (!c) return [];
     const have = sanitizeOwned(owned)[key];
     return c.items.map((item, index) => ({ item, index }))
-        .filter(({ item, index }) => index >= 1 && !have.includes(index) && (item.min || 0) <= affection);
+        .filter(({ item, index }) => index >= 1 && !have.includes(index) && (item.min || 0) <= dates);
 }
 
-// 還沒解鎖的下一件：好感度不夠、還沒有的裡面門檻最低的；沒有就是 null
-export function nextLocked(key, owned, affection) {
+// 還沒解鎖的下一件：約會次數不夠、還沒有的裡面門檻最低的；沒有就是 null
+export function nextLocked(key, owned, dates) {
     const c = categoryOf(key);
     if (!c) return null;
     const have = sanitizeOwned(owned)[key];
     return c.items.map((item, index) => ({ item, index }))
-        .filter(({ item, index }) => index >= 1 && !have.includes(index) && (item.min || 0) > affection)
+        .filter(({ item, index }) => index >= 1 && !have.includes(index) && (item.min || 0) > dates)
         .sort((a, b) => a.item.min - b.item.min)[0] || null;
 }
 
@@ -68,32 +68,30 @@ export function describeLook(look) {
 export const stageGroup = id => (['stranger', 'friend', 'close'].includes(id) ? id : 'lover'); // 訂婚、已婚和交往中一樣親密
 
 // ───── 角色幫你挑禮物 ─────
-export function buildPickPrompt({ charName, userName, category, choices, stage, affection, userLook = '' }) {
+export function buildPickPrompt({ charName, userName, category, choices, stage, dates, userLook = '' }) {
     return [
         '# 挑選禮物',
-        `你是「${charName}」，現在要親手為「${userName || '對方'}」挑一份${category.name}當禮物。你們的關係是${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你是「${charName}」，現在要親手為「${userName || '對方'}」挑一份${category.name}當禮物。你們的關係是${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         userLook ? `對方現在的打扮：${userLook}。` : '',
         '只能從下面的清單挑一個；依你的個性、你們的關係、對方的樣子決定，不一定要挑最特別的。',
         choices.map((ch, i) => `${i + 1}. ${ch.item.name}（${ch.item.desc}）`).join('\n'),
         '',
         '## 輸出',
         '用（）描寫動作，用「」說一兩句送禮時的話（不超過 60 字），貼近你的個性；描寫保持含蓄。',
-        '最後另起一行輸出兩個標籤（對方看不到）：',
-        '<pick>你挑的編號</pick>',
-        '<affection>0 到 3 的整數，這份禮物讓你們的關係進展多少</affection>'
+        '最後另起一行輸出這個標籤（對方看不到）：',
+        '<pick>你挑的編號</pick>'
     ].filter(Boolean).join('\n');
 }
 
-// 取出挑的是哪一個、送禮的話、好感增減（沒給就 +1）。編號對不上就用名字找；都找不到是 null
+// 取出挑的是哪一個、送禮的話。編號對不上就用名字找；都找不到是 null
 export function parsePick(raw, choices) {
     const text = String(raw ?? '');
     const tag = /<pick>\s*(\d+)\s*<\/pick>/i.exec(text);
     const choice = (tag && choices[Number(tag[1]) - 1]) || choices.find(ch => text.includes(ch.item.name)) || null;
-    const a = /<affection>\s*([+-]?\d+)\s*<\/affection>/i.exec(text);
-    const line = text.replace(/<(pick|affection|mood)>[\s\S]*?<\/\1>/gi, '')
-        .replace(/<\/?(pick|affection)>?\s*[+-]?\d*/gi, '').replace(/<\/?mood>?/gi, '') // 被截斷的標籤連同裡面的數字一起清掉
+    const line = text.replace(/<(pick|mood)>[\s\S]*?<\/\1>/gi, '')
+        .replace(/<\/?pick>?\s*\d*/gi, '').replace(/<\/?mood>?/gi, '') // 被截斷的標籤連同裡面的數字一起清掉
         .replace(/\n{3,}/g, '\n\n').trim();
-    return { choice, line, delta: a ? Math.max(0, Math.min(3, Number(a[1]))) : 1 };
+    return { choice, line };
 }
 
 // 沒有 AI（或 AI 沒挑出來）時：同一天固定挑同一個
@@ -112,15 +110,14 @@ export function pickLine(stageId, charName, itemName) {
 // 每個角色有一個固定的「最喜歡的顏色」，沒有 AI 時拿來決定反應
 export const favoriteColor = charId => hashStr(`${charId}|color`) % OUTFIT_COLOR_NAMES.length;
 
-export function buildReactPrompt({ charName, userName, outfitText, stage, affection }) {
+export function buildReactPrompt({ charName, userName, outfitText, stage, dates }) {
     return [
         '# 對方幫你挑了衣服',
-        `「${userName || '對方'}」替你換了新的打扮：${outfitText}。你們的關係是${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `「${userName || '對方'}」替你換了新的打扮：${outfitText}。你們的關係是${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         '依你的個性、喜好與你們的關係，自然地反應：喜歡、害羞、吐槽都可以，但要符合現在的關係，不必每次都誇。',
         '',
         '## 輸出',
-        `用（）描寫動作，用「」說一兩句話（不超過 50 字）；你是「${charName}」，描寫保持含蓄。`,
-        '最後另起一行輸出（對方看不到）：<affection>-2 到 3 的整數，你對這身打扮的喜歡程度</affection>'
+        `用（）描寫動作，用「」說一兩句話（不超過 50 字）；你是「${charName}」，描寫保持含蓄。`
     ].join('\n');
 }
 
@@ -132,5 +129,5 @@ export function fallbackReaction(stageId, charName, liked) {
         close: liked ? `（${charName}臉有點紅）「你怎麼知道我喜歡這個顏色……」` : `（${charName}小聲說）「你挑的，我就穿著。……有點害羞。」`,
         lover: liked ? `（${charName}轉了一圈）「怎麼樣？你挑的，我最喜歡了。」` : `（${charName}笑著靠近）「只要是你挑的，我都喜歡。」`
     }[g];
-    return { text, delta: liked ? 2 : g === 'stranger' ? 0 : 1 };
+    return { text };
 }

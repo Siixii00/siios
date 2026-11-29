@@ -39,7 +39,7 @@ export async function openPlay(play, ctx) {
 // 請角色從清單裡挑：有 AI 問 AI，沒有（或挑不出來）就用依口味的備用
 async function recommendBy(ctx, items, n, what) {
     const fb = recommend(items, ctx.style(), n, { charId: ctx.c.id, day: ctx.day() });
-    const raw = await ctx.askAI(buildRecommendPrompt({ charName: ctx.c.name, userName: ctx.userName, what, items, n, stage: ctx.stage(), affection: ctx.affection(), scene: ctx.scene.name }), '請推薦吧。');
+    const raw = await ctx.askAI(buildRecommendPrompt({ charName: ctx.c.name, userName: ctx.userName, what, items, n, stage: ctx.stage(), dates: ctx.dates(), scene: ctx.scene.name }), '請推薦吧。');
     const r = raw ? parsePicks(raw, items, n) : null;
     return r && r.items.length ? { items: r.items, line: r.line } : { items: fb, line: '' };
 }
@@ -98,9 +98,9 @@ function chooser(ctx, o) {
         const shown = o.qty ? list.map(x => `${x.it.icon}${x.it.name}×${x.n}`).join('、') : orderText(items);
         if (o.onConfirm) { await o.onConfirm({ list, items, names, shown, amount: sum, mode: S.mode, say: S.say }); S.busy = false; return; }
         let action;
-        if (S.mode === 'me') action = { display: `（${o.verb}：${shown}）`, api: `（我${o.verb}：${names}）`, base: 1 };
-        else if (S.mode === 'char') action = { display: `（請${c.name}推薦，${o.verb}：${shown}）`, api: `（我請你推薦，我們${o.verb}：${names}。${S.say ? `你推薦的時候說：${S.say.replace(/\n/g, ' ')}` : ''}）`, base: 2 };
-        else { const r = fallbackReaction({ items, style: ctx.style(), charName: c.name, stageId: ctx.stage().id }); action = { display: `（替${c.name}選了：${shown}）`, api: `（我替你選了：${names}，想看看你的反應）`, base: r.delta, fallback: r.text }; }
+        if (S.mode === 'me') action = { display: `（${o.verb}：${shown}）`, api: `（我${o.verb}：${names}）` };
+        else if (S.mode === 'char') action = { display: `（請${c.name}推薦，${o.verb}：${shown}）`, api: `（我請你推薦，我們${o.verb}：${names}。${S.say ? `你推薦的時候說：${S.say.replace(/\n/g, ' ')}` : ''}）` };
+        else { const r = fallbackReaction({ items, style: ctx.style(), charName: c.name, stageId: ctx.stage().id }); action = { display: `（替${c.name}選了：${shown}）`, api: `（我替你選了：${names}，想看看你的反應）`, fallback: r.text }; }
         ctx.closeSheet();
         await ctx.act({ ...action, kind: 'action' });
     };
@@ -168,7 +168,7 @@ async function grocery(ctx) {
             const next = addToPantry(sanitizePantry(await ctx.db.get('dating_pantry')), Object.fromEntries(list.map(x => [x.it.id, x.n])));
             await ctx.db.set('dating_pantry', next);
             ctx.closeSheet();
-            await ctx.act({ display: `（${mode === 'char' ? `請${ctx.c.name}推薦，` : ''}一起買了：${shown}）`, api: `（我們在超市買了：${names}，打算帶回家做飯。${mode === 'char' && say ? `你推薦的時候說：${say.replace(/\n/g, ' ')}` : ''}）`, base: 2, kind: 'action' });
+            await ctx.act({ display: `（${mode === 'char' ? `請${ctx.c.name}推薦，` : ''}一起買了：${shown}）`, api: `（我們在超市買了：${names}，打算帶回家做飯。${mode === 'char' && say ? `你推薦的時候說：${say.replace(/\n/g, ' ')}` : ''}）`, kind: 'action' });
         }
     });
 }
@@ -201,7 +201,7 @@ async function cooking(ctx) {
         const who = { me: ['我做', '我下廚，你在旁邊看'], char: [`${c.name}做`, '你下廚，我在旁邊看'], together: ['一起做', '我們一起下廚'] }[S.who];
         const liked = tasteScore([r], ctx.style()) > 0.25;
         ctx.closeSheet();
-        await ctx.act({ display: `（${who[0]}了${r.icon}${r.name}）`, api: `（${who[1]}，做了${r.name}。${r.desc}。）`, base: 2, kind: 'action', fallback: `（${c.name}把${r.name}端上桌，嚐了一口）「${liked ? '好吃！你的手藝真好。' : '嗯，還不錯。'}」` });
+        await ctx.act({ display: `（${who[0]}了${r.icon}${r.name}）`, api: `（${who[1]}，做了${r.name}。${r.desc}。）`, kind: 'action', fallback: `（${c.name}把${r.name}端上桌，嚐了一口）「${liked ? '好吃！你的手藝真好。' : '嗯，還不錯。'}」` });
     });
     paint();
 }

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    SCENES, SOUVENIRS, MISSION_TARGET, DAILY_GAIN_CAP, emptyRelation, applyAffection, finishDate,
-    moodEmoji, souvenirOf, claimSouvenir, visitsOf, gainedToday, customScene
+    SCENES, SOUVENIRS, MISSION_TARGET, emptyRelation, finishDate,
+    moodEmoji, souvenirOf, claimSouvenir, visitsOf, customScene
 } from '../../js/apps/dating/dating-data.js';
 
 test('心情表情：否定的詞不會被「開心」吃掉，沒有心情就是預設臉', () => {
@@ -52,16 +52,4 @@ test('去過幾次：finishDate 累計，超過 30 筆回憶也不會變少；�
     const next = finishDate({ ...emptyRelation(), ...legacy }, { sceneId: 'beach', endedAt: 5 });
     assert.equal(visitsOf(next).beach, 3, '舊的回憶要接著往上加，不是從 1 重來');
     assert.deepEqual(visitsOf(undefined), {});
-});
-
-test('今日好感：只算今天的；換了一天就歸零', () => {
-    const day1 = new Date(2026, 10, 28, 12), day2 = new Date(2026, 10, 29, 12);
-    let rel = emptyRelation();
-    assert.equal(gainedToday(rel, day1), 0);
-    rel = applyAffection(rel, 4, day1).relation;
-    rel = applyAffection(rel, 3, day1).relation;
-    assert.equal(gainedToday(rel, day1), 7);
-    assert.equal(gainedToday(rel, day2), 0);
-    assert.equal(gainedToday(undefined, day1), 0);
-    assert.ok(gainedToday(rel, day1) <= DAILY_GAIN_CAP);
 });

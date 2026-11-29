@@ -112,7 +112,7 @@ test('地圖：點到建築走去門口、點路牌是自訂地點、點草地�
 });
 
 test('對方的位置：只會在已解鎖的地點，同一天同一時段固定', () => {
-    const rel = { ...emptyRelation(), affection: 30 };
+    const rel = { ...emptyRelation(), dates: 2 };
     const day = new Date(2026, 5, 1, 9);
     const slot = timeSlot(day);
     const spot = partnerSpot('c1', rel, slot, day);
@@ -141,7 +141,7 @@ test('聊天室摘要：依時間排序、只取最近幾則文字、去標籤�
 });
 
 test('約會提示詞：有匯入聊天內容才多一段，並要求自然承接', () => {
-    const base = { charName: '小夜', userName: '阿明', scene: SCENES[0], slot: timeSlot(new Date(2026, 0, 1, 10)), affection: 30 };
+    const base = { charName: '小夜', userName: '阿明', scene: SCENES[0], slot: timeSlot(new Date(2026, 0, 1, 10)), dates: 2 };
     assert.ok(!buildDatePrompt(base).includes('聊天室聊過'));
     const p = buildDatePrompt({ ...base, chatHistory: '阿明：昨天的電影好看嗎' });
     assert.ok(p.includes('你們最近在聊天室聊過的事') && p.includes('阿明：昨天的電影好看嗎') && p.includes('不要逐字複述'));

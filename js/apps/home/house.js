@@ -48,13 +48,13 @@ export const sanitizeCharRoom = raw => {
   return { ...r, name: String(raw?.name ?? '').trim().slice(0, 14), desc: String(raw?.desc ?? '').trim().slice(0, 400), at: Number(raw?.at) || 0 };
 };
 
-export function buildRoomPrompt({ charName, userName, personality = '', stage, affection }) {
+export function buildRoomPrompt({ charName, userName, personality = '', stage, dates }) {
   const slotsDoc = SLOTS.map(s => `${s.id}（${s.name}）：${s.items.map(i => `${i.id} ${i.name}`).join('、')}`).join('\n');
   return [
     '# 佈置你自己的房間',
     `你是「${charName}」。請依你的個性、品味與生活習慣，佈置你自己的房間。這是你的私人空間，要真的像你。`,
     personality ? `你的個性：${String(personality).slice(0, 300)}` : '',
-    `你和「${userName || '對方'}」的關係：${stage.name}（好感度 ${affection}/100）。`,
+    `你和「${userName || '對方'}」的關係：${stage.name}（約會過 ${dates} 次）。`,
     '', '## 可以用的家具（每個格子最多放一件，可以不放）', slotsDoc,
     `牆的顏色：${WALLS.map(w => w.name).join('、')}`, '',
     '## 輸出（只輸出 JSON，不要其他文字）',

@@ -90,9 +90,9 @@ test('沒有 AI 時角色依個性挑：每種風格都合法、同一天固定�
 });
 
 test('請角色設計：提示詞列出欄位與選項；解析 JSON（款式的名字依種類）；格式不對回傳 null', () => {
-    const args = { charName: '小夜', userName: '阿明', personality: '浪漫', stage: STAGES[2], affection: 55, userLook: '粉紫長髮', season: '秋天' };
+    const args = { charName: '小夜', userName: '阿明', personality: '浪漫', stage: STAGES[2], dates: 5, userLook: '粉紫長髮', season: '秋天' };
     const p = buildDesignPrompt(JEWELRY, args);
-    for (const w of ['小夜', '阿明', '好感度 55/100', '粉紫長髮', 'type（種類）', '戒指、耳環、項鍊、手鍊', '黑金', '紅寶石', '"values"', '種類為耳環時：耳釘、水滴垂墜']) assert.ok(p.includes(w), w);
+    for (const w of ['小夜', '阿明', '約會過 5 次', '粉紫長髮', 'type（種類）', '戒指、耳環、項鍊、手鍊', '黑金', '紅寶石', '"values"', '種類為耳環時：耳釘、水滴垂墜']) assert.ok(p.includes(w), w);
     assert.ok(buildDesignPrompt(MAKEUP, args).includes('lips（唇妝）：素唇、滿唇'));
 
     const raw = '```json\n' + JSON.stringify({ name: '星屑', note: '像你說的星星', line: '（遞出）「給你。」', values: { type: '耳環', metal: '玫瑰金', style: '水滴垂墜', stone: '圓潤寶石', stoneColor: '紫水晶', size: '中', engraving: 'Y' } }) + '\n```';
@@ -109,14 +109,14 @@ test('請角色設計：提示詞列出欄位與選項；解析 JSON（款式的
 test('問角色的意見：配色合風格就高分；同樣的輸入同樣的結果；提示詞帶設計的文字', () => {
     const cool = fallbackCharDesign(MAKEUP, { charId: 'c', personality: '冷靜理性', charName: '小夜' }).design;
     const hi = fallbackDesignOpinion(MAKEUP, { personality: '冷靜理性', design: cool, charName: '小夜', stageId: 'lover' });
-    assert.ok(hi.score >= 4 && hi.delta === 1);
+    assert.ok(hi.score >= 4);
     const lively = defaultDesignOf(MAKEUP);
     const lo = fallbackDesignOpinion(MAKEUP, { personality: '冷靜理性', design: lively, charName: '小夜', stageId: 'lover' });
     assert.ok(lo.score < hi.score);
     assert.deepEqual(lo, fallbackDesignOpinion(MAKEUP, { personality: '冷靜理性', design: lively, charName: '小夜', stageId: 'lover' }));
     assert.ok(hi.line.includes('小夜'));
-    const p = buildDesignOpinionPrompt(JEWELRY, { charName: '小夜', userName: '阿明', designText: '黃金素圈戒指；不鑲石頭', stage: STAGES[1], affection: 30 });
-    assert.ok(p.includes('黃金素圈戒指；不鑲石頭') && p.includes('金工飾品') && p.includes('<score>') && p.includes('好感度 30/100'));
+    const p = buildDesignOpinionPrompt(JEWELRY, { charName: '小夜', userName: '阿明', designText: '黃金素圈戒指；不鑲石頭', stage: STAGES[1], dates: 3 });
+    assert.ok(p.includes('黃金素圈戒指；不鑲石頭') && p.includes('金工飾品') && p.includes('<score>') && p.includes('約會過 3 次'));
 });
 
 test('衣服：自訂顏色只能是調色盤裡的（小人才畫得出來）；預設值；文字描述含布料、版型、細節', () => {
@@ -164,7 +164,7 @@ test('角色替你設計衣服：用依風格的備用；提示詞有衣服的�
         assert.deepEqual(sanitizeDesignOf(OUTFIT, r.design), r.design, style);
         assert.ok(r.line.includes(OUTFIT.poems[style]), style);
     }
-    const p = buildDesignPrompt(OUTFIT, { charName: '小夜', userName: '阿明', stage: STAGES[1], affection: 30 });
+    const p = buildDesignPrompt(OUTFIT, { charName: '小夜', userName: '阿明', stage: STAGES[1], dates: 3 });
     for (const w of ['top（上衣）', 'fabric（布料）', 'style（風格）', 'topColor（上衣色）', '毛衣']) assert.ok(p.includes(w), w);
     const parsed = parseDesign(OUTFIT, JSON.stringify({ values: { top: '洋裝', topColor: '桃粉', shoes: '皮鞋', fabric: '絲綢', style: '甜美', detail: '荷葉邊' } }));
     assert.deepEqual([parsed.design.v.top, parsed.design.v.topColor, parsed.design.v.shoes, parsed.design.v.fabric, parsed.design.v.style, parsed.design.v.detail], [6, '#d98aa0', 3, 2, 1, 2]);

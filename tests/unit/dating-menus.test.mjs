@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     CAFE_MENU, RESTAURANT_MENU, MARKET_MENU, GROCERY, RECIPES, TASTES, recipeNeeds, canCook, missingFor, cook, addToPantry, sanitizePantry, tvGuide,
-    tasteScore, recommend, fallbackReaction, buildRecommendPrompt, parsePicks, buildReactPrompt, parseReaction, total, orderText
+    tasteScore, recommend, fallbackReaction, buildRecommendPrompt, parsePicks, buildReactPrompt, total, orderText
 } from '../../js/apps/dating/menus.js';
 import { CLASSICS, classicsFor, weekKey, toItem, tagsOf, parseTmdb, loadNowShowing, TICKET } from '../../js/apps/dating/movies.js';
 import { STAGES } from '../../js/apps/dating/dating-data.js';
@@ -66,8 +66,8 @@ test('沒有 AI 時角色推薦：口味合的優先、分類盡量不重複、�
 test('你替角色選了東西，角色的反應：喜歡、不愛、普通；依關係階段', () => {
     const likes = fallbackReaction({ items: [CAFE_MENU.find(i => i.id === 'tiramisu')], style: style('romantic'), charName: '小夜', stageId: 'friend' });
     const hates = fallbackReaction({ items: [MARKET_MENU.find(i => i.id === 'tofu')], style: style('gentle'), charName: '小夜', stageId: 'friend' });
-    assert.equal(likes.delta, 2);
-    assert.equal(hates.delta, 0);
+    assert.ok(hates.text.includes('小夜') && hates.text !== likes.text);
+    assert.deepEqual(Object.keys(likes), ['text']);
     assert.ok(likes.text.includes('小夜') && likes.text.includes('提拉米蘇'));
     const lines = new Set(['stranger', 'friend', 'close', 'lover', 'engaged'].map(id => fallbackReaction({ items: [CAFE_MENU[0]], style: style('gentle'), charName: '小夜', stageId: id }).text));
     assert.equal(lines.size, 4);
@@ -77,19 +77,16 @@ test('你替角色選了東西，角色的反應：喜歡、不愛、普通；�
 
 test('請角色推薦：提示詞有清單與標籤；解析編號、名字、數量上限；格式不對退回名字', () => {
     const items = RESTAURANT_MENU.slice(0, 6);
-    const p = buildRecommendPrompt({ charName: '小夜', userName: '阿明', what: '點餐', items, n: 2, stage: STAGES[2], affection: 55, scene: '餐廳' });
-    for (const w of ['小夜', '阿明', '1. 清爽生菜沙拉', '好感度 55/100', '<picks>', '共 2 個']) assert.ok(p.includes(w), w);
+    const p = buildRecommendPrompt({ charName: '小夜', userName: '阿明', what: '點餐', items, n: 2, stage: STAGES[2], dates: 5, scene: '餐廳' });
+    for (const w of ['小夜', '阿明', '1. 清爽生菜沙拉', '約會過 5 次', '<picks>', '共 2 個']) assert.ok(p.includes(w), w);
     const r = parsePicks('（翻著菜單）「這兩個不錯。」\n<picks>3, 5, 5, 99</picks>', items, 2);
     assert.deepEqual(r.items.map(i => i.id), [items[2].id, items[4].id]);
     assert.equal(r.line, '（翻著菜單）「這兩個不錯。」');
     assert.deepEqual(parsePicks('我推薦炸物拼盤', items, 2).items.map(i => i.name), ['炸物拼盤']);
     assert.deepEqual(parsePicks('隨便', items, 2).items, []);
     assert.equal(parsePicks('好<picks>1', items, 2).line, '好', '被截斷的標籤連數字一起清掉');
-    const q = buildReactPrompt({ charName: '小夜', userName: '阿明', what: '點餐', items: [items[0]], stage: STAGES[1], affection: 30, forChar: true });
-    assert.ok(q.includes('替你') && q.includes('<affection>'));
-    assert.deepEqual(parseReaction('「好吃」<affection>9</affection>'), { line: '「好吃」', delta: 3 });
-    assert.equal(parseReaction('「嗯」<affection>-5</affection>').delta, -1);
-    assert.equal(parseReaction('沒標籤').delta, null);
+    const q = buildReactPrompt({ charName: '小夜', userName: '阿明', what: '點餐', items: [items[0]], stage: STAGES[1], dates: 3, forChar: true });
+    assert.ok(q.includes('替你') && q.includes('約會過 3 次') && !q.includes('<affection>'));
 });
 
 test('電影節目單：每週輪換 6 部、同一週固定；轉成選單的一項；有票價', () => {

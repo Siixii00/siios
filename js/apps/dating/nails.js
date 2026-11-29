@@ -136,12 +136,12 @@ export function fallbackDesign({ charId = '', personality = '', charName = '角�
     return { design: sanitizeDesign({ name: `${charName}替${userName || '你'}挑的${style.name}款`, shape: style.shape, length: 1, by: 'char', note: style.note(charName), fingers }), note: style.note(charName), line };
 }
 
-export function buildNailPrompt({ charName, userName, personality = '', stage, affection, userLook = '', season = '' }) {
+export function buildNailPrompt({ charName, userName, personality = '', stage, dates, userLook = '', season = '' }) {
     return [
         '# 替對方挑美甲',
         `你是「${charName}」。你要用你自己的眼光，替「${userName || '對方'}」設計一套適合的美甲，這是你送給對方的心意，要浪漫、貼近你的個性。`,
         personality ? `你的個性：${String(personality).slice(0, 300)}` : '',
-        `你們的關係：${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係：${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         userLook ? `對方現在的外貌與打扮：${userLook}。` : '',
         season ? `現在的季節與時間：${season}。` : '',
         '',
@@ -174,24 +174,24 @@ export function parseNailDesign(raw) {
 }
 
 // ───── 你自己設計，問角色的意見 ─────
-export function buildOpinionPrompt({ charName, userName, designText, stage, affection }) {
+export function buildOpinionPrompt({ charName, userName, designText, stage, dates }) {
     return [
         '# 對方問你美甲的意見',
         `「${userName || '對方'}」自己設計了一套美甲，想聽聽你的看法：${designText}`,
-        `你們的關係是${stage.name}（好感度 ${affection}/100）。${stage.hint}`,
+        `你們的關係是${stage.name}（約會過 ${dates} 次）。${stage.hint}`,
         '依你的個性、喜好與你們的關係，說出真心話：喜歡的地方、不確定的地方，可以給一個小建議，但不要敷衍，也不要每次都說好。',
         '',
         '## 輸出',
         `用（）描寫動作，用「」說話（不超過 80 字）；你是「${charName}」，描寫保持含蓄。`,
-        '最後另起一行輸出兩個標籤（對方看不到）：<score>1 到 5 的整數，你覺得多適合對方</score>、<affection>-1 到 2 的整數，這次聊天讓你們的關係進展多少</affection>'
+        '最後另起一行輸出這個標籤（對方看不到）：<score>1 到 5 的整數，你覺得多適合對方</score>'
     ].join('\n');
 }
 
 export function parseOpinion(raw) {
     const text = String(raw ?? '');
-    const s = /<score>\s*(\d+)\s*<\/score>/i.exec(text), a = /<affection>\s*([+-]?\d+)\s*<\/affection>/i.exec(text);
-    const line = text.replace(/<(score|affection|mood)>[\s\S]*?<\/\1>/gi, '').replace(/<\/?(score|affection)>?\s*[+-]?\d*/gi, '').replace(/\n{3,}/g, '\n\n').trim();
-    return { line, score: s ? Math.max(1, Math.min(5, Number(s[1]))) : null, delta: a ? Math.max(-1, Math.min(2, Number(a[1]))) : null };
+    const s = /<score>\s*(\d+)\s*<\/score>/i.exec(text);
+    const line = text.replace(/<(score|mood)>[\s\S]*?<\/\1>/gi, '').replace(/<\/?score>?\s*\d*/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+    return { line, score: s ? Math.max(1, Math.min(5, Number(s[1]))) : null };
 }
 
 // 沒有 AI 時：看你的配色和角色個性合不合，給一個分數與一句評語
@@ -210,5 +210,5 @@ export function fallbackOpinion({ personality = '', design, charName = '角色',
         close: liked ? `（${charName}看著你的指尖，耳根有點紅）「${spot}……很適合你。」` : `（${charName}小聲說）「你選的我都喜歡，只是……我更想看你戴別的顏色。」`,
         lover: liked ? `（${charName}握著你的手看了很久）「${spot}，我最喜歡這個。你戴什麼都好看，但這組是我的最愛。」` : `（${charName}笑著捏捏你的手指）「好看。不過下次，讓我陪你一起挑吧？」`
     }[g];
-    return { line, score, delta: liked ? 1 : 0 };
+    return { line, score };
 }

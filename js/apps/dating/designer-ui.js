@@ -73,13 +73,13 @@ function controls(spec, ctx) {
       ${spec.key === 'outfit' ? '<p class="dt-muted">這段文字會一起存下來，模型看不到圖，但看得到每一個細節。</p>' : ''}
     </div>
     <div class="nl-char">
-      ${forChar ? `<h4 class="nl-h">${esc(c.name)}的反應</h4><p class="dt-muted">讓${esc(c.name)}穿上新衣服，${esc(c.name)}會有反應；每天第一次才會影響好感度。</p>` : `<h4 class="nl-h">請${esc(c.name)}幫忙</h4>
+      ${forChar ? `<h4 class="nl-h">${esc(c.name)}的反應</h4><p class="dt-muted">讓${esc(c.name)}穿上新衣服，${esc(c.name)}會有反應。</p>` : `<h4 class="nl-h">請${esc(c.name)}幫忙</h4>
       <div class="nl-actions">
         <button class="dt-act-btn dt-ask" data-dchar${rel.perk?.[spec.key + 'Char'] === today ? ' disabled' : ''}><i class="fas fa-heart"></i> 請${esc(c.name)}替我設計</button>
         <button class="dt-act-btn dt-ask" data-dask${rel.perk?.[spec.key + 'Opinion'] === today ? ' disabled' : ''}><i class="fas fa-comment-dots"></i> 問問${esc(c.name)}的意見</button>
       </div>
       <p class="dt-muted">${esc(c.name)}會依照自己的個性、你們的關係和你現在的樣子來挑。每天各一次。</p>`}
-      ${S.say ? `<div class="dt-bubble nl-say">${renderNarration(S.say.line || S.say.note || '')}${S.say.note && S.say.line ? `<div class="dt-muted nl-note">${esc(S.say.note)}</div>` : ''}${S.say.score ? `<div class="nl-score">${'★'.repeat(S.say.score)}${'☆'.repeat(5 - S.say.score)}</div>` : ''}${S.say.gain ? `<div class="dt-gain ${S.say.gain > 0 ? 'dt-gain-up' : 'dt-gain-down'}">♥ ${S.say.gain > 0 ? '+' : ''}${S.say.gain}</div>` : ''}</div>` : ''}
+      ${S.say ? `<div class="dt-bubble nl-say">${renderNarration(S.say.line || S.say.note || '')}${S.say.note && S.say.line ? `<div class="dt-muted nl-note">${esc(S.say.note)}</div>` : ''}${S.say.score ? `<div class="nl-score">${'★'.repeat(S.say.score)}${'☆'.repeat(5 - S.say.score)}</div>` : ''}</div>` : ''}
     </div>
     <h4 class="nl-h">${spec.key === 'outfit' ? '衣櫃' : '我的收藏'} <small class="dt-muted">${lib.length}/${MAX_LIB}</small></h4>
     ${lib.length ? `<div class="dg-lib">${lib.map(x => `<div class="nl-card${isWorn(x.id) ? ' on' : ''}">
@@ -175,21 +175,21 @@ async function afterWear(spec, ctx, wearing) {
     else if (spec.key === 'outfit' && wearing && cur) {
         const before = ctx.look();
         await ctx.applyOutfit(cur);
-        if (ctx.wearer === 'char') { const r = await ctx.onWearChar(before, ctx.look()); if (r) S.say = { line: r.line, gain: r.gain }; }
+        if (ctx.wearer === 'char') { const r = await ctx.onWearChar(before, ctx.look()); if (r) S.say = { line: r.line }; }
     }
 }
 
 async function charDesign(spec, root, ctx) {
     const S = DS[skey(spec, ctx)];
     if (S.busy) return;
-    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), aff = ctx.affection(), perk = spec.key + 'Char';
+    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), dates = ctx.dates(), perk = spec.key + 'Char';
     if (rel.perk?.[perk] === day) return ctx.toast(`今天已經請${c.name}設計過了，明天再來吧`, 'info');
     S.busy = true; ctx.wait(true, `${c.name}正在替你設計${spec.name}…`);
-    const raw = await ctx.askAI(buildDesignPrompt(spec, { charName: c.name, userName: ctx.userName, personality: c.personality, stage, affection: aff, userLook: ctx.userLookText(), season: season() }), '請替我設計吧。');
+    const raw = await ctx.askAI(buildDesignPrompt(spec, { charName: c.name, userName: ctx.userName, personality: c.personality, stage, dates, userLook: ctx.userLookText(), season: season() }), '請替我設計吧。');
     const fb = fallbackCharDesign(spec, { charId: c.id, personality: c.personality, charName: c.name, userName: ctx.userName, day, stageId: stage.id });
     const res = (raw && parseDesign(spec, raw)) || fb;
-    const gain = await ctx.reward(perk, 1);
-    S.draft = { ...res.design, id: '' }; S.say = { line: res.line || fb.line, note: res.note || fb.note, gain };
+    await ctx.markDone(perk);
+    S.draft = { ...res.design, id: '' }; S.say = { line: res.line || fb.line, note: res.note || fb.note };
     ctx.memory(`${c.name}用自己的眼光替${ctx.userName || '對方'}設計了${spec.name}「${res.design.name}」：${spec.describe(res.design.v)}`, `替${ctx.userName || '對方'}設計了${spec.name}「${res.design.name}」`, 0.55);
     S.busy = false; ctx.wait(false);
     if (root.isConnected) refresh(spec, root, ctx);
@@ -198,16 +198,16 @@ async function charDesign(spec, root, ctx) {
 async function askOpinion(spec, root, ctx) {
     const S = DS[skey(spec, ctx)];
     if (S.busy) return;
-    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), aff = ctx.affection(), perk = spec.key + 'Opinion';
+    const rel = ctx.rel(), c = ctx.c, day = ctx.dayKey(), stage = ctx.stage(), dates = ctx.dates(), perk = spec.key + 'Opinion';
     if (rel.perk?.[perk] === day) return ctx.toast(`今天已經問過${c.name}的意見了，明天再來吧`, 'info');
     S.busy = true; ctx.wait(true, `${c.name}正在看你的設計…`);
     const design = sanitizeDesignOf(spec, S.draft), text = spec.describe(design.v);
-    const raw = await ctx.askAI(buildDesignOpinionPrompt(spec, { charName: c.name, userName: ctx.userName, designText: text, stage, affection: aff }), '你覺得怎麼樣？');
+    const raw = await ctx.askAI(buildDesignOpinionPrompt(spec, { charName: c.name, userName: ctx.userName, designText: text, stage, dates }), '你覺得怎麼樣？');
     const fb = fallbackDesignOpinion(spec, { personality: c.personality, design, charName: c.name, stageId: stage.id });
     const ai = raw ? parseOpinion(raw) : null;
-    const line = ai?.line || fb.line, score = ai?.line ? (ai.score ?? fb.score) : fb.score, delta = ai?.line ? (ai.delta ?? fb.delta) : fb.delta;
-    const gain = await ctx.reward(perk, delta);
-    S.say = { line, score, gain };
+    const line = ai?.line || fb.line, score = ai?.line ? (ai.score ?? fb.score) : fb.score;
+    await ctx.markDone(perk);
+    S.say = { line, score };
     ctx.memory(`${ctx.userName || '對方'}設計了${spec.name}「${design.name}」（${text}），問${c.name}的意見。${c.name}說：${line.replace(/\n/g, ' ').slice(0, 60)}`, `對方問了${spec.name}設計的意見`, 0.45);
     S.busy = false; ctx.wait(false);
     if (root.isConnected) refresh(spec, root, ctx);
