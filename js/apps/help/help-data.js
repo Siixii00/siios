@@ -60,7 +60,7 @@ export const ENTRIES = [
     { id: 'dating', cat: 'game', name: '約會（18+）', path: '/dating', what: '選場景和角色約會，約會次數越多，越了解彼此。',
       how: ['有些場景要花錢（可從錢包、或共同基金夠的話選用共同基金付）。', '約會結束會整理成一份回憶，並記錄約會次數（至少聊 3 輪才算一次）。', '關係可以手動設定（包含訂婚、已婚）。'], tips: ['送禮只是往來，不會增加約會次數。'] },
     { id: 'pub', cat: 'game', name: '酒館（18+）', path: '/pub', what: '和角色在酒館喝一杯。', how: ['酒都是虛擬的，用錢包的錢付。醉意會隨時間退去。'], tips: ['請適量飲酒；未滿 18 歲不會開放。'] },
-    { id: 'farm', cat: 'game', name: '農場', path: '/farm', what: '種作物、養動物，賺錢包的錢。', how: ['天空會隨真實時間變化；作物分階段生長。'], tips: [] },
+    { id: 'farm', cat: 'game', name: '農場', path: '/farm', what: '種作物、養動物，賺錢包的錢。', how: ['天空會隨真實時間變化；作物分階段生長。', '「今日」裡有每天三件事，做完領獎金；連續開農場的天數越多，獎金越高。'], tips: ['右上角的 🔊 可以關掉音效。'] },
     { id: 'invest', cat: 'game', name: '投資模擬器', path: '/invest', what: '虛構的標的與模擬行情，用錢包的虛擬餘額買賣。', how: ['有世界事件會影響行情；台股習慣：紅漲綠跌。'], tips: ['全部是模擬，不是真的投資建議。'] },
     { id: 'drift-bottle', cat: 'game', name: '漂流瓶', path: '/drift-bottle', what: '一種命運占卜：撿起漂流瓶獲得當下的指引。', how: ['先選角色（或不指定），按「撿起漂流瓶」。'], tips: [] },
     { id: 'exchange-diary', cat: 'game', name: '交換日記', path: '/exchange-diary', what: '和角色一起寫日記，有月曆與時間軸。', how: ['選日期，右下 ＋ 寫日記；可切換 Calendar／Timeline。'], tips: [] },

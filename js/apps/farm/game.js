@@ -31,3 +31,25 @@ export function visitorOffer(inv, priceOf) {
   const qty = Math.min(inv[best], 5);
   return { kind: 'trade', item: best, qty, pay: Math.round(qty * priceOf(best) * 1.5), swap: Math.min(inv[best], 3) };
 }
+
+// ───── 今日清單與連續天數 ─────
+// 每天固定三件事；全部做完才能領獎。獎金隨連續開農場的天數增加，連續到第 7 天之後不再增加。
+export const DAILY_GOALS = [
+  { id: 'harvest', text: '收成 3 次', goal: 3 },
+  { id: 'water', text: '澆水 3 次', goal: 3 },
+  { id: 'order', text: '完成 1 張訂單', goal: 1 }
+];
+export const MAX_STREAK_BONUS = 7;
+export const dailyReward = streak => 100 + 30 * (Math.min(Math.max(streak || 1, 1), MAX_STREAK_BONUS) - 1);
+
+// 換了一天就重開；同一天保留進度與是否已領獎
+export const dailyFor = (daily, date) => daily?.date === date
+  ? { date, progress: { ...(daily.progress || {}) }, claimed: !!daily.claimed }
+  : { date, progress: {}, claimed: false };
+export const dailyDone = daily => DAILY_GOALS.every(g => (daily?.progress?.[g.id] || 0) >= g.goal);
+
+// 連續天數：昨天來過就 +1；今天已經記過不變；中斷了從 1 重來
+export function rollStreak(streak, today, yesterday) {
+  if (streak?.last === today) return { last: today, n: Math.max(1, streak.n || 1) };
+  return { last: today, n: streak?.last === yesterday ? (streak.n || 0) + 1 : 1 };
+}

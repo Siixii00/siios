@@ -6,7 +6,8 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { getBalance, charge, credit, formatMoney, WalletError } from '../../core/wallet.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, rollGolden, visitorOffer, migrateSaved } from './game.js';
+import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, rollGolden, visitorOffer, migrateSaved, DAILY_GOALS, dailyReward, dailyFor, dailyDone, rollStreak } from './game.js';
+import { sfx, soundOn, setSound } from './sfx.js';
 
 // 農場：場景式畫面（俯視的像素農場，白天夜晚與雨天會變色、作物分階段生長、牧場動物會走動）。
 // 規則：種植、澆水施肥、倉庫、每日行情與訂單、動物、等級與經驗；收益與開銷都走「支付」錢包。
@@ -50,6 +51,7 @@ const iconOf = id => tl(itemOf(id).item, 26); // 面板裡的物品圖示
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 // FNV-1a 加上最後的雪崩混合：只差最後一個字元的字串（c1、c2…）也要得到差很多的結果
 const hash = str => {
   let h = 2166136261;
@@ -72,7 +74,7 @@ function nightFor(h) {
 }
 
 function defaultState() {
-  return { plots: Array(START_PLOTS).fill(null), level: 1, xp: 0, inv: {}, animals: [], orders: { date: '', list: [] }, harvested: 0, mastery: {}, luck: 0, visitor: { date: '', choice: null }, lastSeen: 0 };
+  return { plots: Array(START_PLOTS).fill(null), level: 1, xp: 0, inv: {}, animals: [], orders: { date: '', list: [] }, harvested: 0, mastery: {}, luck: 0, visitor: { date: '', choice: null }, daily: { date: '', progress: {}, claimed: false }, streak: { last: '', n: 0 }, lastSeen: 0 };
 }
 
 async function loadState() {
@@ -124,6 +126,8 @@ async function renderFarm() {
   const st = await loadState();
   if (st.orders.date !== today()) st.orders = { date: today(), list: makeOrders(st.level) };
   if (st.visitor.date !== today()) st.visitor = { date: today(), choice: null };
+  st.streak = rollStreak(st.streak, today(), yesterday());
+  st.daily = dailyFor(st.daily, today());
   let balance = await getBalance();
   const save = () => SettingsDB.set(FARM_KEY, st);
   if (st.refund) { // 像素版改版：下架作物的退款
@@ -138,10 +142,13 @@ async function renderFarm() {
   const elapsed = p => (Date.now() - p.plantedAt) / 1000;
   const addXp = n => {
     st.xp += n;
-    while (st.xp >= xpNeed(st.level)) { st.xp -= xpNeed(st.level); st.level++; createToast('🎉 農場升到 ' + st.level + ' 級！', 'success'); }
+    while (st.xp >= xpNeed(st.level)) { st.xp -= xpNeed(st.level); st.level++; createToast('🎉 農場升到 ' + st.level + ' 級！', 'success'); sfx('level'); fx('⬆ Lv.' + st.level, null, 'gain'); }
   };
   const invCount = id => st.inv[id] || 0;
   const addInv = (id, n) => { st.inv[id] = invCount(id) + n; if (st.inv[id] <= 0) delete st.inv[id]; };
+  const bump = (id, n = 1) => { st.daily.progress[id] = (st.daily.progress[id] || 0) + n; };
+  const pops = []; // 格子的小動畫：等這次畫面同步完才加（格子會被重畫）
+  const pop = (idx, kind) => pops.push([idx, kind]);
 
   container.innerHTML = `
     <header class="ios-header">
@@ -151,7 +158,7 @@ async function renderFarm() {
     </header>
     <div class="fm-wrap">
       <div class="fm-stage">
-      <div class="fm-hud"><b class="hud-lv"></b><div class="fm-xp"><i></i></div><span class="hud-xp"></span><span class="hud-weather"></span></div>
+      <div class="fm-hud"><b class="hud-lv"></b><div class="fm-xp"><i></i></div><span class="hud-xp"></span><span class="hud-weather"></span><button class="fm-snd" data-act="sound" type="button" aria-label="音效"></button></div>
       <div class="fm-world sx-keep">${SCENE}</div>
       <div class="fm-hint"></div>
       </div>
@@ -165,7 +172,7 @@ async function renderFarm() {
       </div>
       <div class="fm-dock">
         <button data-act="open" data-sheet="stock">📦 倉庫<i data-badge="stock"></i></button>
-        <button data-act="open" data-sheet="orders">📋 訂單<i data-badge="orders"></i></button>
+        <button data-act="open" data-sheet="orders">📋 今日<i data-badge="orders"></i></button>
         <button data-act="open" data-sheet="animals">🐾 牧場商店</button>
         <button data-act="open" data-sheet="book">📖 圖鑑</button>
       </div>
@@ -224,7 +231,8 @@ async function renderFarm() {
     $('.hud-lv').textContent = 'Lv.' + st.level;
     $('.fm-xp i').style.width = (st.xp / xpNeed(st.level) * 100) + '%';
     $('.hud-xp').textContent = st.xp + '/' + xpNeed(st.level);
-    $('.hud-weather').textContent = (rainy ? '🌧 雨天' : '☀️ 晴天') + (st.luck > 0 ? ' 🍀' + st.luck : '');
+    $('.hud-weather').textContent = (rainy ? '🌧 雨天' : '☀️ 晴天') + (st.luck > 0 ? ' 🍀' + st.luck : '') + (st.streak.n >= 2 ? ' 🔥' + st.streak.n : '');
+    $('.fm-snd').textContent = soundOn() ? '🔊' : '🔇';
     $('.fm-visitor').style.display = st.visitor.choice ? 'none' : '';
     $('.fm-night').style.opacity = nightFor(new Date().getHours());
     const ready = st.plots.filter(p => p && growSec(p) - elapsed(p) <= 0).length;
@@ -232,7 +240,7 @@ async function renderFarm() {
     $('.fm-tools .hv').classList.toggle('has', ready > 0);
     container.querySelectorAll('.fm-tools [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
     $('[data-badge=stock]').textContent = Object.keys(st.inv).length ? '●' : '';
-    $('[data-badge=orders]').textContent = st.orders.list.some(o => !o.done) ? '●' : '';
+    $('[data-badge=orders]').textContent = st.orders.list.some(o => !o.done) || (dailyDone(st.daily) && !st.daily.claimed) ? '●' : '';
     const hint = $('.fm-hint');
     const crop = CROPS.find(c => c.id === selectedCrop);
     hint.textContent = mode === 'plant' ? `點空地種下 ${crop.icon}${crop.name}（${formatMoney(crop.seed)}）；成熟後點一下收成${rainy ? '；雨天新種下的作物自動澆水' : ''}` : mode === 'water' ? '點生長中的作物澆水（縮短 25%，免費）' : `點生長中的作物施肥（縮短 50%，${formatMoney(FERT_PRICE)}）；澆水加施肥收成加倍`;
@@ -241,7 +249,13 @@ async function renderFarm() {
     setHtml(bar, 'seeds', CROPS.map(c => `<button class="seed ${c.id === selectedCrop ? 'on' : ''} ${st.level < c.lvl ? 'locked' : ''}" data-act="seed" data-id="${c.id}"><span>${st.level < c.lvl ? '🔒' : tl(c.art.bag, 30)}</span><small>${st.level < c.lvl ? 'Lv.' + c.lvl : formatMoney(c.seed)}</small></button>`).join(''));
   }
 
-  function sync() { syncField(); syncAnimals(); syncHud(); }
+  function sync() {
+    syncField(); syncAnimals(); syncHud();
+    while (pops.length) {
+      const [i, kind] = pops.shift(), tile = field.querySelector(`[data-i="${i}"]`);
+      if (tile) { tile.classList.add('pop-' + kind); setTimeout(() => tile.classList.remove('pop-' + kind), 600); }
+    }
+  }
 
   // 浮動文字回饋（+XP、金額、收成）
   function fx(text, target, cls = '') {
@@ -267,8 +281,14 @@ async function renderFarm() {
       ${rows ? `<button class="fm-primary" data-act="sellall">全部賣出（約 ${formatMoney(total)}）</button>` : ''}
       <p class="farm-hint">每天的行情不同（▲ 高於基本價、▼ 低於基本價），可以等行情好再賣，也可以拿去交訂單。</p>`;
   }
+  function dailyHtml() {
+    const rows = DAILY_GOALS.map(g => { const n = Math.min(st.daily.progress[g.id] || 0, g.goal); return `<div class="stock-row"><span class="st-name">${n >= g.goal ? '✅' : '⬜'} ${g.text}</span><b>${n}/${g.goal}</b></div>`; }).join('');
+    const claim = st.daily.claimed ? '<p class="fm-muted center">今天的獎勵領過了，明天再來。</p>'
+      : `<button class="fm-primary" data-act="dailyclaim" ${dailyDone(st.daily) ? '' : 'disabled'}>領取今日獎勵 ${formatMoney(dailyReward(st.streak.n))} ＋ 10 XP</button>`;
+    return `<h4>今日清單<small class="fm-muted">　連續 ${st.streak.n} 天</small></h4>${rows}${claim}<p class="farm-hint">每天有三件事；連續開農場的天數越多，獎金越高（連續到第 7 天之後不再增加）。</p><h4>訂單</h4>`;
+  }
   function ordersHtml() {
-    return '<h3>📋 今日訂單</h3>' + st.orders.list.map(o => {
+    return '<h3>📋 今日</h3>' + dailyHtml() + st.orders.list.map(o => {
       const it = itemOf(o.item), have = invCount(o.item);
       return `<div class="order ${o.done ? 'done' : ''}"><div><strong>${iconOf(o.item)} ${it.name} × ${o.qty}</strong><small>報酬 ${formatMoney(o.reward)} ＋ ${o.xp} XP（比行情高約 35%）</small></div>
         ${o.done ? '<span class="fm-muted">已完成</span>' : `<button class="fm-btn" data-act="order" data-id="${o.id}" ${have >= o.qty ? '' : 'disabled'}>${have >= o.qty ? '交貨' : have + '/' + o.qty}</button>`}</div>`;
@@ -348,7 +368,7 @@ async function renderFarm() {
     if (st.luck > 0) st.luck--;
     const bonus = (p.watered && p.fert ? 2 : 1) * (golden ? 3 : 1);
     addInv(c.id, bonus);
-    st.plots[idx] = null; st.harvested++;
+    st.plots[idx] = null; st.harvested++; bump('harvest'); pop(idx, 'harvest'); sfx('harvest');
     addXp(c.xp);
     const before = starsOf(st.mastery[c.id] || 0);
     st.mastery[c.id] = (st.mastery[c.id] || 0) + 1;
@@ -357,6 +377,7 @@ async function renderFarm() {
     return true;
   };
   const waterPlot = p => { if (p.watered) return false; p.watered = true; p.cut = (p.cut || 0) + CROPS.find(c => c.id === p.cropId).time * WATER_CUT; return true; };
+  const waterByHand = p => { if (!waterPlot(p)) return false; bump('water'); sfx('water'); return true; }; // 雨天自動澆灌不算今日清單
 
   async function onClick(e) {
     const el = e.target.closest('[data-act]');
@@ -369,6 +390,7 @@ async function renderFarm() {
     if (act === 'closesheet') { sheet = null; return renderSheet(); }
     if (act === 'open') { sheet = { type: el.dataset.sheet }; return renderSheet(); }
     if (act === 'mode') { mode = el.dataset.mode; return sync(); }
+    if (act === 'sound') { setSound(!soundOn()); sfx('coin'); return sync(); }
     if (act === 'seed') {
       const c = CROPS.find(x => x.id === id);
       if (st.level < c.lvl) return createToast('農場達到 Lv.' + c.lvl + ' 才能種植', 'error');
@@ -386,20 +408,20 @@ async function renderFarm() {
         st.plots[idx] = { cropId: c.id, plantedAt: Date.now(), cut: Math.round(c.time * perkOf(starsOf(st.mastery[c.id] || 0))) }; // 精通的星星縮短生長時間
         if (rainy) waterPlot(st.plots[idx]); // 雨天：雨水自動澆灌
         addXp(1);
-        fx('-' + formatMoney(c.seed), el, 'cost');
+        fx('-' + formatMoney(c.seed), el, 'cost'); pop(idx, 'plant'); sfx('plant');
         return;
       }
-      if (mode === 'water') { if (waterPlot(p)) fx('💧', el, 'gain'); else createToast('這株已經澆過水了'); return; }
+      if (mode === 'water') { if (waterByHand(p)) { fx('💧', el, 'gain'); pop(idx, 'wet'); } else createToast('這株已經澆過水了'); return; }
       if (mode === 'fert') {
         if (p.fert) return createToast('這株已經施過肥了');
         await spend(FERT_PRICE, '購買肥料');
         p.fert = true; p.cut = (p.cut || 0) + CROPS.find(c => c.id === p.cropId).time * FERT_CUT;
-        fx('🌿', el, 'gain');
+        fx('🌿', el, 'gain'); pop(idx, 'wet'); sfx('water');
         return;
       }
       sheet = { type: 'plot', idx }; // 種植模式下點生長中的作物：開詳細面板
     });
-    if (act === 'water') return run(async () => { const p = st.plots[sheet.idx]; if (p) waterPlot(p); sheet = null; });
+    if (act === 'water') return run(async () => { const p = st.plots[sheet.idx]; if (p && waterByHand(p)) pop(sheet.idx, 'wet'); sheet = null; });
     if (act === 'fert') return run(async () => {
       const p = st.plots[sheet.idx];
       if (p && !p.fert) { await spend(FERT_PRICE, '購買肥料'); p.fert = true; p.cut = (p.cut || 0) + CROPS.find(c => c.id === p.cropId).time * FERT_CUT; }
@@ -440,7 +462,7 @@ async function renderFarm() {
       const a = st.animals[idx], t = ANIMALS.find(x => x.id === a.type);
       const left = a.fedAt ? t.interval - (Date.now() - a.fedAt) / 1000 : null;
       if (!a.fedAt) { await spend(t.feed, '飼料（' + t.name + '）'); a.fedAt = Date.now(); fx('-' + formatMoney(t.feed), el, 'cost'); }
-      else if (left <= 0) { addInv(t.product.id, 1); a.fedAt = null; addXp(t.product.xp); fx('+1 ' + t.product.icon, el, 'gain'); }
+      else if (left <= 0) { addInv(t.product.id, 1); a.fedAt = null; addXp(t.product.xp); fx('+1 ' + t.product.icon, el, 'gain'); sfx('harvest'); }
       else createToast(t.name + ' 還要 ' + fmtDur(left) + ' 才會產出');
     });
 
@@ -449,7 +471,7 @@ async function renderFarm() {
       const amount = priceOf(id) * n;
       await earn(amount, '賣出' + itemOf(id).name + ' ×' + n);
       addInv(id, -n);
-      fx('+' + formatMoney(amount), $('.coins'), 'gain');
+      fx('+' + formatMoney(amount), $('.coins'), 'gain'); sfx('coin');
     });
     if (act === 'sellall') return run(async () => {
       const ids = Object.keys(st.inv); let amount = 0;
@@ -457,14 +479,23 @@ async function renderFarm() {
       if (!amount) return;
       await earn(amount, '賣出倉庫全部商品');
       ids.forEach(k => delete st.inv[k]);
-      fx('+' + formatMoney(amount), $('.coins'), 'gain');
+      fx('+' + formatMoney(amount), $('.coins'), 'gain'); sfx('coin');
     });
     if (act === 'order') return run(async () => {
       const o = st.orders.list.find(x => x.id === id);
       if (!o || o.done || invCount(o.item) < o.qty) return;
       await earn(o.reward, '完成訂單：' + itemOf(o.item).name + ' ×' + o.qty);
-      addInv(o.item, -o.qty); o.done = true; addXp(o.xp);
+      addInv(o.item, -o.qty); o.done = true; addXp(o.xp); bump('order'); sfx('coin');
       createToast('訂單完成！+' + formatMoney(o.reward), 'success');
+    });
+
+    if (act === 'dailyclaim') return run(async () => {
+      if (st.daily.claimed || !dailyDone(st.daily)) return;
+      const reward = dailyReward(st.streak.n);
+      await earn(reward, '農場今日清單（連續 ' + st.streak.n + ' 天）');
+      st.daily.claimed = true; addXp(10);
+      fx('+' + formatMoney(reward), $('.coins'), 'gain'); sfx('coin');
+      createToast('今日清單完成！+' + formatMoney(reward) + ' ＋ 10 XP', 'success');
     });
 
     if (act === 'gift') { sheet = { type: 'gift', id, chars: await CharactersDB.getAll() }; return renderSheet(); }
@@ -510,6 +541,8 @@ async function renderFarm() {
     st.lastSeen = Date.now();
     if (st.orders.date !== today()) { // 跨過午夜：換新的一天的訂單、天氣與訪客
       st.visitor = { date: today(), choice: null };
+      st.streak = rollStreak(st.streak, today(), yesterday());
+      st.daily = dailyFor(st.daily, today());
       st.orders = { date: today(), list: makeOrders(st.level) };
       rainy = isRainy();
       world.classList.toggle('rainy', rainy);

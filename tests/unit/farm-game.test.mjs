@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, goldenChance, rollGolden, visitorOffer, migrateSaved, REMOVED_CROPS } from '../../js/apps/farm/game.js';
+import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, goldenChance, rollGolden, visitorOffer, migrateSaved, REMOVED_CROPS, DAILY_GOALS, dailyReward, dailyFor, dailyDone, rollStreak } from '../../js/apps/farm/game.js';
 
 test('作物精通：收成 8／25／60 次依序拿到 1／2／3 星，星星縮短生長時間', () => {
     assert.deepEqual(MASTERY_AT, [8, 25, 60]);
@@ -64,4 +64,29 @@ test('存檔遷移：訂單用到下架作物就整批重開；空存檔或沒�
     assert.equal(migrateSaved({}).refund, 0);
     assert.deepEqual(migrateSaved({}).saved.inv, {});
     assert.equal(migrateSaved({ plots: [{ cropId: 'c4' }], inv: { c4: 5 } }).refund, 0);
+});
+
+test('今日清單：三件事都做完才算完成；換天重開、同一天保留進度與領獎狀態', () => {
+    assert.deepEqual(DAILY_GOALS.map(g => g.id), ['harvest', 'water', 'order']);
+    const day = dailyFor(undefined, '2026-11-30');
+    assert.deepEqual(day, { date: '2026-11-30', progress: {}, claimed: false });
+    assert.equal(dailyDone(day), false);
+    const almost = { ...day, progress: { harvest: 3, water: 3, order: 0 } };
+    assert.equal(dailyDone(almost), false);
+    const done = { ...almost, progress: { harvest: 5, water: 3, order: 1 } };
+    assert.equal(dailyDone(done), true, '超過目標也算');
+    assert.deepEqual(dailyFor({ ...done, claimed: true }, '2026-11-30'), { ...done, claimed: true });
+    assert.deepEqual(dailyFor(done, '2026-12-1'), { date: '2026-12-1', progress: {}, claimed: false });
+    const kept = dailyFor(done, '2026-11-30');
+    assert.notEqual(kept.progress, done.progress, '回傳的是副本，不會改到原本的存檔物件');
+});
+
+test('連續天數：昨天來過 +1、今天已記過不變、中斷從 1 重來；獎金隨天數增加到第 7 天', () => {
+    assert.deepEqual(rollStreak(undefined, 'd2', 'd1'), { last: 'd2', n: 1 });
+    assert.deepEqual(rollStreak({ last: 'd1', n: 3 }, 'd2', 'd1'), { last: 'd2', n: 4 });
+    assert.deepEqual(rollStreak({ last: 'd2', n: 4 }, 'd2', 'd1'), { last: 'd2', n: 4 });
+    assert.deepEqual(rollStreak({ last: 'd0', n: 9 }, 'd2', 'd1'), { last: 'd2', n: 1 });
+    assert.deepEqual([1, 2, 3, 7, 8, 30].map(dailyReward), [100, 130, 160, 280, 280, 280]);
+    assert.equal(dailyReward(0), 100);
+    assert.equal(dailyReward(undefined), 100);
 });
