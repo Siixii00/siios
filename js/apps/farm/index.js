@@ -152,7 +152,7 @@ async function renderFarm() {
     <div class="fm-wrap">
       <div class="fm-stage">
       <div class="fm-hud"><b class="hud-lv"></b><div class="fm-xp"><i></i></div><span class="hud-xp"></span><span class="hud-weather"></span></div>
-      <div class="fm-world">${SCENE}</div>
+      <div class="fm-world sx-keep">${SCENE}</div>
       <div class="fm-hint"></div>
       </div>
       <div class="fm-bar">
