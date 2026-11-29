@@ -1,161 +1,199 @@
 {
   "metadata": {
-    "last_updated": "2026-11-29T02:52:03.767523",
-    "total_items": 59
+    "last_updated": "2026-11-29T11:36:46.026373",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
+        "title": "FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have",
+        "url": "https://arxiv.org/abs/2609.37693",
+        "source": "Hacker News",
+        "score": 101
+      },
+      {
+        "title": "Attention Kmart shoppers – music played over the store PA",
+        "url": "https://www.attentionshoppers.net/",
+        "source": "Hacker News",
+        "score": 322
+      },
+      {
+        "title": "Get a Cable Modem Go to Jail (1999)",
+        "url": "http://telecom.csail.mit.edu/judy-sammel.html",
+        "source": "Hacker News",
+        "score": 26
+      },
+      {
+        "title": "'Enormous fear': Scientist shares arrest by ICE despite pristine paper trail",
+        "url": "https://www.science.org/content/article/enormous-fear-scientist-shares-arrest-ice-despite-pristine-paper-trail",
+        "source": "Hacker News",
+        "score": 112
+      },
+      {
+        "title": "The M-Vave FM-1 FM Synthesizer and the Success of Open Source",
+        "url": "https://www.hashbangcode.com/article/m-vave-fm-1-fm-synthesizer-and-success-open-source",
+        "source": "Hacker News",
+        "score": 62
+      },
+      {
+        "title": "Elephant in the Server Room: >50% of WordPress Sites Run PHP That's EOL by Jan",
+        "url": "https://adamgreenough.net/blog/wordpress-php-versions/",
+        "source": "Hacker News",
+        "score": 159
+      },
+      {
+        "title": "Optimizing Rustc's next trait solver",
+        "url": "https://donsz.nl/blog/optimizing-rustcs-next-trait-solver",
+        "source": "Hacker News",
+        "score": 145
+      },
+      {
+        "title": "Vernor Vinge: The curse of the mummy's tomb (1992)",
+        "url": "https://akkartik.name/post/straumli",
+        "source": "Hacker News",
+        "score": 12
+      },
+      {
         "title": "PocketBase has moved off GitHub",
         "url": "https://github.com/pocketbase/pocketbase/issues/7872",
         "source": "Hacker News",
-        "score": 205
-      },
-      {
-        "title": "Audible removes download option for purchased audiobooks",
-        "url": "https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks",
-        "source": "Hacker News",
-        "score": 1149
+        "score": 341
       },
       {
         "title": "Show HN: I made a tiny live replica of SFO",
         "url": "https://tinysfo.com/",
         "source": "Hacker News",
-        "score": 319
+        "score": 482
       },
       {
-        "title": "The importance of understanding what the fuck is going on",
-        "url": "https://blog.jsbarretto.com/post/understanding",
+        "title": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+        "url": "https://github.com/google-antigravity/antigravity-cli/issues/1890",
         "source": "Hacker News",
-        "score": 121
+        "score": 3
+      },
+      {
+        "title": "Beating Floating Point at Its Own Game: Posit Arithmetic [pdf]",
+        "url": "http://www.johngustafson.net/pdfs/BeatingFloatingPoint.pdf",
+        "source": "Hacker News",
+        "score": 60
       },
       {
         "title": "Gmail \"Send as\" ends January 2027",
         "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
         "source": "Hacker News",
-        "score": 297
+        "score": 458
       },
       {
-        "title": "Lua as a Query Language",
-        "url": "https://remy.wang/blog/lua-ql.html",
+        "title": "Guitar Hero, but for Hand Bells",
+        "url": "https://dingdonghero.com",
         "source": "Hacker News",
-        "score": 30
+        "score": 42
       },
       {
-        "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
-        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
+        "title": "Show HN: RK3588 QEMU emulator running unmodified Armbian images",
+        "url": "https://github.com/petabyt/clanker-rkqemu",
         "source": "Hacker News",
-        "score": 922
-      },
-      {
-        "title": "Computer Disease (2020)",
-        "url": "https://blog.adafruit.com/2020/01/13/richard-feynman-on-computer-disease/",
-        "source": "Hacker News",
-        "score": 205
-      },
-      {
-        "title": "Show HN: Peat, a fork of Neon's serverless Postgres, on Postgres 18 and 19",
-        "url": "https://github.com/Zabaca/peat",
-        "source": "Hacker News",
-        "score": 43
-      },
-      {
-        "title": "Silently degrading the model's capabilities is sabotage",
-        "url": "https://twitter.com/TimSweeneyEpic/status/2126682647862862063",
-        "source": "Hacker News",
-        "score": 671
-      },
-      {
-        "title": "M 5.0 earthquake - 5 km SW of Manhattan Beach, CA",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136/executive",
-        "source": "Hacker News",
-        "score": 159
-      },
-      {
-        "title": "Show HN: Archive95, an independent archive of the early web",
-        "url": "https://archive95.net/",
-        "source": "Hacker News",
-        "score": 67
-      },
-      {
-        "title": "Conductive Dyes Could Turn Hair into EEG Electrodes",
-        "url": "https://spectrum.ieee.org/hair-dye-eeg-electroencephalography",
-        "source": "Hacker News",
-        "score": 22
-      },
-      {
-        "title": "Tilapia are multi-jawed monsters",
-        "url": "https://signoregalilei.com/2026/11/01/tilapia-are-multi-jawed-monsters/",
-        "source": "Hacker News",
-        "score": 56
-      },
-      {
-        "title": "What Changes When You Upgrade from PostgreSQL 18 to 19",
-        "url": "https://rishigoomar.com/postgresql-19-what-changes-when-you-upgrade-from-18",
-        "source": "Hacker News",
-        "score": 61
+        "score": 37
       }
     ],
     "ai": [
       {
-        "title": "Gmail \"Send as\" ends January 2027",
-        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
+        "title": "Get a Cable Modem Go to Jail (1999)",
+        "url": "http://telecom.csail.mit.edu/judy-sammel.html",
         "source": "Hacker News AI",
-        "score": 297
+        "score": 26
       },
       {
-        "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
-        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
+        "title": "'Enormous fear': Scientist shares arrest by ICE despite pristine paper trail",
+        "url": "https://www.science.org/content/article/enormous-fear-scientist-shares-arrest-ice-despite-pristine-paper-trail",
         "source": "Hacker News AI",
-        "score": 922
-      },
-      {
-        "title": "Conductive Dyes Could Turn Hair into EEG Electrodes",
-        "url": "https://spectrum.ieee.org/hair-dye-eeg-electroencephalography",
-        "source": "Hacker News AI",
-        "score": 22
-      },
-      {
-        "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
-        "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
-        "source": "Hacker News AI",
-        "score": 268
-      },
-      {
-        "title": "Show HN: Venndetta, daily Venn diagram puzzles about real-world data",
-        "url": "https://trost.co/venndetta/",
-        "source": "Hacker News AI",
-        "score": 35
+        "score": 112
       },
       {
         "title": "Optimizing Rustc's next trait solver",
         "url": "https://donsz.nl/blog/optimizing-rustcs-next-trait-solver",
         "source": "Hacker News AI",
-        "score": 3
+        "score": 145
       },
       {
-        "title": "Nightmare mode: simulating disk failures",
-        "url": "https://antithesis.com/blog/2026/nightmare-mode/",
+        "title": "Gmail \"Send as\" ends January 2027",
+        "url": "https://emailfa.st/blog/gmail-send-as-ending-cloudflare-email-routing",
         "source": "Hacker News AI",
-        "score": 29
+        "score": 458
+      },
+      {
+        "title": "Conductive Dyes Could Turn Hair into EEG Electrodes",
+        "url": "https://spectrum.ieee.org/hair-dye-eeg-electroencephalography",
+        "source": "Hacker News AI",
+        "score": 62
+      },
+      {
+        "title": "Does Task Framing Change How Claude Code Works? A Preliminary Study",
+        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
+        "source": "Hacker News AI",
+        "score": 969
       },
       {
         "title": "Why stop at Emacs? Native apps you or an AI reprogram in Clojure while they run",
         "url": "https://github.com/RiccardoSottini/AffrescoUI",
         "source": "Hacker News AI",
-        "score": 109
+        "score": 131
       },
       {
-        "title": "The Camera Caps Kenyans Are Paid to Wear While Going About Daily Lives",
-        "url": "https://www.tuko.co.ke/people/family/647605-nairobi-mysterious-camera-caps-kenyans-paid-wear-daily-lives/",
+        "title": "Evidence Claude silently degrades output, instructed to hide it from the user",
+        "url": "https://twitter.com/nixonist/status/2126542374914650114",
         "source": "Hacker News AI",
-        "score": 18
+        "score": 32
+      },
+      {
+        "title": "Show HN: Venndetta, daily Venn diagram puzzles about real-world data",
+        "url": "https://trost.co/venndetta/",
+        "source": "Hacker News AI",
+        "score": 53
+      },
+      {
+        "title": "Learning Smalltalk with AI after reading a 1981 paper",
+        "url": "https://www.cs.virginia.edu/~evans/cs655/readings/smalltalk.html",
+        "source": "Hacker News AI",
+        "score": 13
+      },
+      {
+        "title": "The return of the Xenon flash bug – Radxa Dragon Q8B edition",
+        "url": "https://www.cnx-software.com/2026/11/29/the-return-of-the-xenon-flash-bug-radxa-dragon-q8b-edition/",
+        "source": "Hacker News AI",
+        "score": 5
+      },
+      {
+        "title": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
+        "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+        "source": "Hacker News AI",
+        "score": 308
       }
     ],
     "news": [
       {
-        "title": "Argentina's bid to stop Falklands oil drilling rejected",
-        "url": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss",
+        "title": "Israeli leadership rivals hold talks to break election deadlock",
+        "url": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "'They just kept killing': Ex-president's murder trial to re-open memories of violent drug war",
+        "url": "https://www.bbc.co.uk/news/articles/cqlym41jnezgo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Spaniards vote in general election with PM Sanchez in tight race",
+        "url": "https://www.bbc.co.uk/news/articles/cxvg29m9393do?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Taiwan's opposition fends off Beijing critic to hold Taipei mayoralty",
+        "url": "https://www.bbc.co.uk/news/articles/c58j4mw1ndwyo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Google halts 'illegal construction' of Belgian AI data centre",
+        "url": "https://www.bbc.co.uk/news/articles/c9m2jz4vnmreo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -164,69 +202,54 @@
         "source": "BBC World"
       },
       {
-        "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
-        "url": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "OpenAI counter-sues Apple over alleged theft of trade secrets",
-        "url": "https://www.bbc.co.uk/news/articles/cm15ekqvlezeo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
-        "url": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
-        "url": "https://www.bbc.co.uk/news/articles/cvwy08g70ldko?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Spanish PM and rivals rally supporters in final pitch for votes",
-        "url": "https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo?at_medium=RSS&at_campaign=rss",
+        "title": "Macy's Thanksgiving Day Parade returns for 100th year after historic postponement",
+        "url": "https://www.bbc.co.uk/news/articles/cm62pnnv5q4po?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
+        "title": " This peerless budget office chair has settled at an all-time low of £123 for Cyber Monday ",
+        "url": "https://www.creativebloq.com/tech/chairs-desks/best-budget-chair-gets-cyber-monday-deal",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The best Switch Cyber Monday bundle deal just got 4 times better ",
+        "url": "https://www.creativebloq.com/deals/the-best-switch-cyber-monday-bundle-deal-just-got-4-times-better",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " New Shrek 5 character designs look like \"bootleg game animation,\" fans complain ",
+        "url": "https://www.creativebloq.com/news/new-shrek-5-character-designs-look-like-bootleg-mobile-game-animation-fans-complain",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " LIVE: Nintendo Switch 2 just hit a new low price! Don't miss it ",
+        "url": "https://www.creativebloq.com/live/news/nintendo-switch-deals-cyber-monday-black-friday-sunday",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Christopher Nolan says projectors are the best way to watch movies – these Cyber Monday deals have me convinced ",
+        "url": "https://www.creativebloq.com/deals/christopher-nolan-says-projectors-are-the-best-way-to-watch-movies-these-cyber-monday-deals-have-me-convinced",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Looks like Tesla's flying car just got some competition ",
+        "url": "https://www.creativebloq.com/news/looks-like-teslas-flying-car-just-got-some-surprising-competition",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " LIVE: iPad Black Friday deals still going strong! Including $100 off brand new model ",
         "url": "https://www.creativebloq.com/deals/live/live-ipad-black-friday-deals-still-going-strong-including-usd100-off-brand-new-model",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The Cyber Monday deals I'd buy for my dad (if he ever let me upgrade his tech) ",
-        "url": "https://www.creativebloq.com/deals/the-black-friday-deals-id-buy-for-my-dad-if-he-ever-let-me-upgrade-his-tech",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Cyber Monday tech deals: What artists should actually spend their money on ",
-        "url": "https://www.creativebloq.com/advice/black-friday-tech-deals-what-artists-should-actually-spend-their-money-on",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 3 of my favourite wired earphones got decent Cyber Monday deals, and you should buy at least one of them! ",
-        "url": "https://www.creativebloq.com/deals/3-of-my-favourite-wired-earphones-got-decent-cyber-monday-deals-and-you-should-buy-at-least-one-of-them",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Cricut’s early Cyber Monday sale is bursting with bundles ",
-        "url": "https://www.creativebloq.com/deals/cricuts-early-cyber-monday-sale-is-bursting-with-bundles",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " \"A universe in which AI replaces folks? I don't see it\": how Adobe is protecting its creatives ",
-        "url": "https://www.creativebloq.com/features/a-universe-in-which-ai-replaces-folks-i-dont-see-it-how-adobe-is-protecting-its-creatives",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Visa’s unpretentious brand refresh nails simple design ",
-        "url": "https://www.creativebloq.com/news/visas-unpretentious-brand-refresh-nails-simple-design",
         "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "Earth’s tectonic engine may have switched on 2.5 billion years ago",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261128193114.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "New once-daily pill slashes “bad” cholesterol by up to 65%",
         "url": "https://www.sciencedaily.com/releases/2026/11/261128014259.htm",
@@ -243,6 +266,11 @@
         "source": "Science Daily"
       },
       {
+        "title": "Why damaged nerves struggle to heal may come down to a single protein",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261128005831.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Scientists create stunning, non-fading paint without a single pigment",
         "url": "https://www.sciencedaily.com/releases/2026/11/261127203630.htm",
         "source": "Science Daily"
@@ -251,19 +279,34 @@
         "title": "Two overlooked “forever chemicals” linked to up to 2.5 times the odds of liver cancer",
         "url": "https://www.sciencedaily.com/releases/2026/11/261127203625.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Facing extinction, the world’s largest sea turtle is making a surprising move",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261127203623.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Sleeping 9 hours a night after 50 may be a surprising warning sign",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261127203617.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
+      {
+        "title": "Brennan Lee Mulligan's Mom Wrote Some Truly Depraved Vampire Comics in the 1990s",
+        "url": "https://www.polygon.com/elaine-lee-dc-vertigo-vamps/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Quentin Tarantino and George Clooney’s Action Thriller Masterpiece Is Free on Streaming",
+        "url": "https://www.polygon.com/from-dusk-till-dawn-streaming-free-tubi-november-2026/",
+        "source": "Polygon"
+      },
+      {
+        "title": "37 Years Later, the Best ‘Calvin and Hobbes’ Quote About Friendship Is Still a Heartwarming Classic",
+        "url": "https://www.polygon.com/calvin-and-hobbes-best-quote-about-friendship/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Anya Taylor-Joy's Dark Fantasy Masterpiece Is Officially Being Removed From Netflix",
+        "url": "https://www.polygon.com/anya-taylor-joy-fantasy-epic-the-northman/",
+        "source": "Polygon"
+      },
+      {
+        "title": "8 Perfect Thriller Books That Hook You in the First 10 Pages",
+        "url": "https://www.polygon.com/perfect-thriller-books-that-hook-you-in-the-first-10-pages/",
+        "source": "Polygon"
+      },
       {
         "title": "Alan Ritchson Officially Replaces Jason Momoa in New Sci-Fi Action Movie",
         "url": "https://www.polygon.com/alan-ritchson-helldivers-movie-sony/",
@@ -272,31 +315,6 @@
       {
         "title": "David Fincher's Misunderstood Cult Classic Thriller Is Officially Free on Streaming",
         "url": "https://www.polygon.com/fight-club-free-to-stream/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Netflix's Next Big Video Game Adaptation Officially Brings a 30-Year-Old Supernatural Series to Life",
-        "url": "https://www.polygon.com/netflix-persona-tv-show-live-action/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Balatro Meets Burnout in Steam's Latest 'Overwhelmingly Positive' Sleeper Hit",
-        "url": "https://www.polygon.com/driving-rogue-steam-racing-game/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Game of Thrones Sets Official Return to HBO for 2027",
-        "url": "https://www.polygon.com/game-of-thrones-knight-of-seven-kingdoms-season-2-date-hbo/",
-        "source": "Polygon"
-      },
-      {
-        "title": "51 years later, the Most Unhinged Lucy 'Peanuts' Quote Is a Forgotten Masterpiece",
-        "url": "https://www.polygon.com/lucy-loses-peanuts/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Steam's 20th Best-Rated Game Ever Is a Free Stealth Sim You've Never Played",
-        "url": "https://www.polygon.com/werecleaner-steam-free-stealth-game/",
         "source": "Polygon"
       }
     ],
