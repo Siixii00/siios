@@ -1,7 +1,7 @@
 /* 農場：場景式畫面。所有規則限定在 .farm-app 內 */
 .farm-app { position: relative; --fm-text: var(--sx-ink, #33691e); --fm-card: var(--sx-card, #fff); --fm-accent: var(--sx-accent, #8bc34a); --fm-orange: #ff8f00; --fm-bg: var(--sx-bg, #eaf6e0); --fm-sheet: var(--sx-card, #f1f8e9); --fm-soft: var(--sx-accent-soft, #dcedc8); --fm-sub: var(--sx-ink-soft, #5d7a3a); --fm-on: var(--sx-on-accent, #fff); background: var(--fm-bg); }
 .farm-app .coins { font-size: 14px; font-weight: 700; color: #b36200; }
-.fm-wrap { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 0; overflow: hidden; height: 100%; }
+.fm-wrap { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 0; overflow: hidden; flex: 1 1 0; min-height: 0; }
 .fm-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .fm-bar { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 12px; background: var(--fm-bg); box-shadow: 0 -8px 10px -8px rgba(0,0,0,.18); }
 .fm-hud { display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 8px 12px; background: var(--fm-card); border-radius: 100px; font-size: 12px; color: var(--fm-text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
