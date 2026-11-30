@@ -31,6 +31,11 @@
 .bili-header .ios-inline-title {
     color: var(--bili-pink);
     font-weight: 800;
+    /* 太長的標題改成單行加刪節號（兩側留給返回與更多按鈕），不要換成三行蓋到下面的影片 */
+    max-width: calc(100% - 200px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .bili-header .ios-btn,
