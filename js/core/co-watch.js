@@ -10,12 +10,16 @@ import APIClient from '../api.js';
 import { buildAppContext } from './app-context-builder.js';
 import { saveInteractionMemory } from './memory-saver.js';
 import { learnDislikesFromText } from './dislikes.js';
-import { COWATCH_INTERVALS, parseVideoUrl, formatClock, buildCoWatchMessages, trimTo } from './co-watch-prompt.js';
+import { COWATCH_INTERVALS, COWATCH_MODES, normalizeMode, splitReplies, parseVideoUrl, formatClock, buildCoWatchMessages, trimTo } from './co-watch-prompt.js';
 
-export { COWATCH_INTERVALS, parseVideoUrl, formatClock, buildCoWatchMessages };
+export { COWATCH_INTERVALS, COWATCH_MODES, parseVideoUrl, formatClock, buildCoWatchMessages };
 
-// 計時、呼叫 API 與存記憶。callbacks.onComment({ text, byUser }) 每次角色說話時呼叫
-export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, intervalSec = 0, onComment, onError, onBusy }) {
+const MULTI_GAP_MS = 800; // 多條時，每則之間隔一下，像在旁邊一則一則傳
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 計時、呼叫 API 與存記憶。callbacks.onComment({ text, byUser }) 每說一則就呼叫一次（多條模式會連續呼叫幾次）。
+// getMode() 回傳 'single'｜'multi'，每次說話前才讀，所以中途切換下一則就生效
+export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, intervalSec = 0, getMode, onComment, onError, onBusy }) {
     const startedAt = Date.now();
     const recent = [];
     const log = [];
@@ -29,16 +33,23 @@ export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, 
             const ctx = await buildAppContext({ characterId, userMessage: [video.title, userSaid].filter(Boolean).join(' ') });
             const playerSec = getPlayerTime?.();
             const hasPlayer = typeof playerSec === 'number' && playerSec >= 0;
+            const mode = normalizeMode(getMode?.());
             const messages = buildCoWatchMessages({
                 systemPrompt: ctx.systemPrompt, platform, title: video.title, author: video.author, notes: video.notes,
-                clockSec: hasPlayer ? playerSec : (Date.now() - startedAt) / 1000, clockIsPlayer: hasPlayer, recent, userSaid
+                clockSec: hasPlayer ? playerSec : (Date.now() - startedAt) / 1000, clockIsPlayer: hasPlayer, recent, userSaid, mode
             });
-            const text = (await APIClient.complete(messages, { temperature: 0.9, maxTokens: 300 })).trim();
+            const text = (await APIClient.complete(messages, { temperature: 0.9, maxTokens: mode === 'multi' ? 400 : 300 })).trim();
             if (stopped || !text) return null;
-            recent.push(text);
-            log.push({ text, byUser: !!userSaid, user: userSaid || '', at: hasPlayer ? playerSec : null });
-            onComment?.({ text, byUser: !!userSaid });
-            return text;
+            const parts = splitReplies(text, mode);
+            const said = parts.join(' ');
+            recent.push(said);
+            log.push({ text: said, byUser: !!userSaid, user: userSaid || '', at: hasPlayer ? playerSec : null });
+            for (let i = 0; i < parts.length; i++) {
+                if (i) await sleep(MULTI_GAP_MS);
+                if (stopped) break;
+                onComment?.({ text: parts[i], byUser: !!userSaid });
+            }
+            return said;
         } catch (e) {
             onError?.(e);
             return null;
@@ -115,6 +126,11 @@ const CSS = `
 .cw-msg.me{background:rgba(0,122,255,.16);align-self:flex-end}
 .cw-msg small{display:block;opacity:.6;margin-bottom:2px}
 .cw-hint{opacity:.65;font-size:12px;line-height:1.5;margin-top:6px}
+.cw-label{flex:none!important;font-size:13px;opacity:.8}
+.cw-seg{flex:none!important;display:inline-flex;border:1px solid rgba(128,128,128,.35);border-radius:8px;overflow:hidden}
+.cw-segbtn{border:none;background:transparent;color:inherit;padding:6px 18px;font-size:13px;cursor:pointer}
+.cw-segbtn.on{background:#007aff;color:#fff}
+.cw-modehint{opacity:.6;font-size:12px}
 `;
 
 // 共用面板。getVideo() → { title, author, url }；getPlayerTime() → 秒或 null。
@@ -125,6 +141,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     }
     const chars = await CharactersDB.getAll();
     const savedInterval = Number(await SettingsDB.get('cowatch_interval')) || 0;
+    let mode = normalizeMode(await SettingsDB.get('cowatch_reply_mode')); // 單條｜多條，記住上次的選擇
     const el = document.createElement('div');
     el.className = 'cw-panel';
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -133,6 +150,11 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
         <div class="cw-row">
             <select class="cw-char"><option value="">選擇一起看的角色</option>${chars.map(c => `<option value="${esc(c.id)}">${esc(c.name || '角色')}</option>`).join('')}</select>
             <select class="cw-interval">${COWATCH_INTERVALS.map(i => `<option value="${i.sec}"${i.sec === savedInterval ? ' selected' : ''}>${i.label}</option>`).join('')}</select>
+        </div>
+        <div class="cw-row">
+            <span class="cw-label">回應</span>
+            <div class="cw-seg">${COWATCH_MODES.map(m => `<button type="button" class="cw-segbtn${m.id === mode ? ' on' : ''}" data-mode="${m.id}">${m.label}</button>`).join('')}</div>
+            <span class="cw-modehint">${COWATCH_MODES.find(m => m.id === mode).hint}</span>
         </div>
         <textarea class="cw-notes" placeholder="影片內容（選填）：貼上字幕、簡介或你看到的重點，角色才能針對內容說話。沒有的話角色只知道標題。"></textarea>
         <div class="cw-row"><button class="cw-btn cw-toggle">開始一起看</button><button class="cw-btn alt cw-now" disabled>現在說點什麼</button></div>
@@ -167,6 +189,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
             getVideo: () => ({ ...(getVideo?.() || {}), notes: notes.value }),
             getPlayerTime,
             intervalSec: Number(intSel.value) || 0,
+            getMode: () => mode,
             onComment: ({ text, byUser }) => { add(text, false, charName()); onComment?.({ text, byUser, characterId: charSel.value }); },
             onError: e => add('（無法取得回應：' + (e?.message || e) + '）', false, '系統'),
             onBusy: b => { nowBtn.disabled = b || !session; send.disabled = b || !session; }
@@ -186,6 +209,14 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     };
     send.onclick = submit;
     say.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) submit(); });
+    el.querySelectorAll('.cw-segbtn').forEach(btn => {
+        btn.onclick = async () => {
+            mode = normalizeMode(btn.dataset.mode);
+            el.querySelectorAll('.cw-segbtn').forEach(x => x.classList.toggle('on', x === btn));
+            $('.cw-modehint').textContent = COWATCH_MODES.find(m => m.id === mode).hint;
+            await SettingsDB.set('cowatch_reply_mode', mode);
+        };
+    });
     intSel.onchange = async () => { await SettingsDB.set('cowatch_interval', Number(intSel.value) || 0); session?.setIntervalSec(Number(intSel.value) || 0); };
     charSel.onchange = () => onCharacterChange?.(charSel.value);
 

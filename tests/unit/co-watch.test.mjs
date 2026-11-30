@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseVideoUrl, formatClock, buildCoWatchMessages, COWATCH_INTERVALS } from '../../js/core/co-watch-prompt.js';
+import { parseVideoUrl, formatClock, buildCoWatchMessages, COWATCH_INTERVALS, COWATCH_MODES, MAX_MULTI, normalizeMode, splitReplies } from '../../js/core/co-watch-prompt.js';
 
 test('parseVideoUrl：YouTube 各種網址都轉成可嵌入的連結（含 enablejsapi 才讀得到播放時間）', () => {
     const id = 'dQw4w9WgXcQ';
@@ -67,4 +67,42 @@ test('提示詞：沒貼內容時明講只知道標題；Bilibili 沒有播放�
 test('提示詞：過長的內容會截斷，不會把整份字幕塞滿上下文', () => {
     const msgs = buildCoWatchMessages({ platform: 'youtube', title: 't', notes: 'x'.repeat(50000), clockSec: 0 });
     assert.ok(msgs[1].content.length < 4000);
+});
+
+test('回應模式只有兩種：單條、多條；認不得的值一律當單條', () => {
+    assert.deepEqual(COWATCH_MODES.map(m => m.id), ['single', 'multi']);
+    assert.equal(normalizeMode('multi'), 'multi');
+    for (const m of ['single', '', undefined, null, 'full', 'MULTI']) assert.equal(normalizeMode(m), 'single', String(m));
+});
+
+test('提示詞：單條要求只回一則；多條要求 2～4 則很短的訊息；兩種都是「旁邊的人單純聊天」，不寫動作旁白', () => {
+    const single = buildCoWatchMessages({ platform: 'youtube', title: 't', clockSec: 0, mode: 'single' })[0].content;
+    const multi = buildCoWatchMessages({ platform: 'youtube', title: 't', clockSec: 0, mode: 'multi' })[0].content;
+    const dflt = buildCoWatchMessages({ platform: 'youtube', title: 't', clockSec: 0 })[0].content;
+    assert.match(single, /只回一條訊息/);
+    assert.ok(!/連續傳訊息/.test(single));
+    assert.match(multi, new RegExp(`2～${MAX_MULTI} 條`));
+    assert.match(multi, /連續傳訊息/);
+    assert.ok(!/只回一條訊息/.test(multi));
+    assert.equal(dflt, single, '沒指定時就是單條');
+    for (const p of [single, multi]) { assert.match(p, /坐在用戶旁邊/); assert.match(p, /不要動作、旁白、括號/); assert.match(p, /不要編造/); }
+});
+
+test('拆訊息：單條永遠只有一則（模型回了多行就合成一行）', () => {
+    assert.deepEqual(splitReplies('好大一隻兔子', 'single'), ['好大一隻兔子']);
+    assert.deepEqual(splitReplies('好大一隻兔子\n牠在睡覺嗎？', 'single'), ['好大一隻兔子 牠在睡覺嗎？']);
+    assert.deepEqual(splitReplies('  \n ', 'single'), []);
+    assert.deepEqual(splitReplies('', 'multi'), []);
+});
+
+test('拆訊息：多條依換行拆開，去掉編號與項目符號，最多 4 則', () => {
+    assert.deepEqual(splitReplies('哇，這兔子好大\n牠是不是在睡覺？\n看起來好溫柔', 'multi'), ['哇，這兔子好大', '牠是不是在睡覺？', '看起來好溫柔']);
+    assert.deepEqual(splitReplies('1. 第一句\n2、第二句\n- 第三句\n• 第四句', 'multi'), ['第一句', '第二句', '第三句', '第四句']);
+    assert.equal(splitReplies('a\nb\nc\nd\ne\nf', 'multi').length, MAX_MULTI);
+    assert.deepEqual(splitReplies('好\n\n\n嗯', 'multi'), ['好', '嗯'], '空行不算一則');
+});
+
+test('拆訊息：多條時模型整段回在一起，就依句尾標點拆開；只有一句就維持一則', () => {
+    assert.deepEqual(splitReplies('哇，這兔子好大！牠是不是在睡覺？看起來好溫柔。', 'multi'), ['哇，這兔子好大！', '牠是不是在睡覺？', '看起來好溫柔。']);
+    assert.deepEqual(splitReplies('我也覺得牠很溫柔', 'multi'), ['我也覺得牠很溫柔']);
 });

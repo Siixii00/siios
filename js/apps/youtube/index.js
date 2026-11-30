@@ -425,8 +425,9 @@ function showCharCommentBubble(container, text) {
     
     textEl.textContent = text;
     bubble.removeAttribute('hidden');
-    
-    setTimeout(() => {
+
+    clearTimeout(bubble._hideTimer); // 連續幾則（多條）時，要從最後一則開始算 4 秒，舊的計時不能提早把它收掉
+    bubble._hideTimer = setTimeout(() => {
         bubble.setAttribute('hidden', '');
     }, 4000);
 }
