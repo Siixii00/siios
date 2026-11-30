@@ -10,6 +10,7 @@ import { isAdult, minorSafetyPrompt } from '../../core/age-gate.js';
 import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT } from './account.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
 import { buildThread, tweetIdOf } from './thread.js';
+import { npcAvatarGradient } from './avatar.js';
 
 let userTweets = [];
 let npcTweets = [];
@@ -478,6 +479,7 @@ ${contentDesc}
   {
     "author": "${character.name}",
     "content": "推文内容",
+    "ref": 這則推文改寫自上面第幾個標題（數字）,
     "stats": { "reply": 數字, "retweet": 數字, "like": 數字 }
   }
 ]${promptExtra(true)}`;
@@ -502,7 +504,11 @@ ${contentDesc}
         
         const data = await response.json();
         
-        return extractArray(data.choices?.[0]?.message?.content);
+        // 附上原文連結：AI 標出每則推文改寫自第幾個標題，就對回那則新聞的網址
+        return extractArray(data.choices?.[0]?.message?.content).map(t => {
+            const src = realContent[Number(t.ref) - 1];
+            return src ? { ...t, url: src.url, source: src.source } : t;
+        });
     } catch (error) {
         console.error('[Twitter] Real content conversion failed:', error);
         return [];
@@ -711,6 +717,9 @@ function escapeHtml(text) {
     return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// 新聞連結來自外部內容，只接受 http(s)，不讓 javascript: 之類的網址變成可點的連結
+const isHttpUrl = (url) => /^https?:\/\//i.test(url || '');
+
 function createTweetEl(tweet, profile, isBookmarked = false) {
     const tweetId = tweet.id || tweet.timestamp;
     const isUserTweet = tweet.author === '你';
@@ -741,6 +750,29 @@ function createTweetEl(tweet, profile, isBookmarked = false) {
         </div>
     `;
     
+    if (!isUserTweet) {
+        // 角色發的推文用角色的頭像；其他 NPC 用名字決定的顏色加上第一個字，一眼分得出是誰
+        const photo = characters.find(c => c.name === tweet.author)?.avatar;
+        const avatarEl = article.querySelector('.avatar');
+        if (photo) {
+            avatarEl.style.backgroundImage = `url(${JSON.stringify(photo)})`;
+            avatarEl.style.backgroundSize = 'cover';
+            avatarEl.style.backgroundPosition = 'center';
+        } else {
+            avatarEl.style.background = npcAvatarGradient(tweet.author);
+            avatarEl.textContent = [...tweet.author][0] || '?';
+        }
+    }
+
+    if (isHttpUrl(tweet.url)) {
+        const link = createElement('a', 'tweet-link');
+        link.href = tweet.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = tweet.source ? `閱讀原文 · ${tweet.source}` : '閱讀原文';
+        article.querySelector('.tweet-body').after(link);
+    }
+
     return article;
 }
 
@@ -845,7 +877,7 @@ function bindTweetActions(tweetEl, tweet) {
 
     tweetEl.querySelector('.tweet-menu-btn').onclick = () => showTweetMenu(tweetEl, tweet);
     // 點推文本身（不是按鈕）展開對話串
-    tweetEl.onclick = (e) => { if (!e.target.closest('button')) openThread(tweet); };
+    tweetEl.onclick = (e) => { if (!e.target.closest('button, a')) openThread(tweet); };
 
     const replyBtn = tweetEl.querySelector('[data-action="reply"]');
     replyBtn.onclick = () => showComposeModal(
@@ -977,7 +1009,8 @@ async function toggleTweetBookmark(tweet) {
             stats: tweet.stats,
             liked: tweet.liked,
             retweeted: tweet.retweeted,
-            replyTo: tweet.replyTo
+            replyTo: tweet.replyTo,
+            ...(tweet.url && { url: tweet.url, source: tweet.source })
         });
         await saveBookmarks();
         return true;
@@ -996,9 +1029,29 @@ async function addNotification(notification) {
 }
 
 async function scheduleReactionsForTweet(tweet) {
-    const npcFollows = await getNpcFollows();
+    // 被你回覆的 NPC 一定會回你（30 秒～10 分鐘），不必等隨機的互動；他也不會再被當成一般追蹤者多回一次
+    const target = tweet.replyTo && tweet.replyTo.author !== '你' ? tweet.replyTo.author : null;
+    // 回覆時把上一層的內容一起帶給 AI，回得出來才接得上話
+    const parentContent = tweet.replyTo
+        ? [...userTweets, ...npcTweets, ...bookmarks].find(t => tweetIdOf(t) === String(tweet.replyTo.id))?.content
+        : undefined;
+    if (target) {
+        pendingReactions.push({
+            type: 'reply',
+            fromName: target,
+            tweetContent: tweet.content,
+            tweetAuthor: tweet.author,
+            tweetId: tweet.id,
+            parentContent,
+            scheduledTime: Date.now() + 30000 + Math.random() * 570000
+        });
+    }
+    const npcFollows = (await getNpcFollows()).filter(name => name !== target);
     
-    if (npcFollows.length === 0) return;
+    if (npcFollows.length === 0) {
+        if (target) await savePendingReactions();
+        return;
+    }
     
     for (const npcName of npcFollows) {
         if (Math.random() > 0.5) continue;
@@ -1032,6 +1085,7 @@ async function scheduleReactionsForTweet(tweet) {
                 tweetContent: tweet.content,
                 tweetAuthor: tweet.author,
                 tweetId: tweet.id,
+                parentContent,
                 scheduledTime
             });
         }
@@ -1134,7 +1188,9 @@ async function generateReplyWithAI(tweet, characterId = null) {
                 model: settings.model || 'gpt-3.5-turbo',
                 messages: [
                     { role: 'system', content: systemPrompt + promptExtra(false) },
-                    { role: 'user', content: `推文內容: "${tweet.content}"\n作者: ${tweet.author}` }
+                    { role: 'user', content: tweet.parentContent
+                        ? `原推文: "${tweet.parentContent}"\n${tweet.author}的回覆: "${tweet.content}"`
+                        : `推文內容: "${tweet.content}"\n作者: ${tweet.author}` }
                 ],
                 temperature: 0.8,
                 max_tokens: 100
@@ -1161,7 +1217,7 @@ async function generateReplyWithAI(tweet, characterId = null) {
 }
 
 async function executeReaction(reaction) {
-    const { type, fromName, tweetContent, tweetAuthor, tweetId } = reaction;
+    const { type, fromName, tweetContent, tweetAuthor, tweetId, parentContent } = reaction;
     
     switch (type) {
         case 'like':
@@ -1186,10 +1242,12 @@ async function executeReaction(reaction) {
         case 'reply':
             const tweet = {
                 content: tweetContent,
-                author: tweetAuthor
+                author: tweetAuthor,
+                parentContent
             };
             const acct = currentAccount();
-            const replyContent = await generateReplyWithAI(tweet);
+            // 回覆的人如果是你的角色，就用他的個性回
+            const replyContent = await generateReplyWithAI(tweet, characters.find(c => c.name === fromName)?.id);
             if (currentAccount() !== acct) break;
             
             if (replyContent) {
@@ -1462,6 +1520,7 @@ async function refreshFeed(main, pullIndicator) {
                 handle: `@${tweet.author.toLowerCase().replace(/\s+/g, '_')}`,
                 content: tweet.content,
                 stats: tweet.stats,
+                ...(tweet.url && { url: tweet.url, source: tweet.source }),
                 timestamp: Date.now()
             });
         });
