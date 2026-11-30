@@ -7,12 +7,33 @@ const GAME = 'match3';
 const STEP_MS = 260;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+// 這一步消除後，每個格子的方塊要往下掉幾格（動畫用）：留下來的方塊掉到空位，新補上的從上方進場
+function fallMap(cleared) {
+  const out = {};
+  for (let c = 0; c < SIZE; c++) {
+    const gone = [], stay = [];
+    for (let r = 0; r < SIZE; r++) (cleared.has(r * SIZE + c) ? gone : stay).push(r);
+    const k = gone.length;
+    stay.forEach((r, j) => { if (k + j !== r) out[(k + j) * SIZE + c] = k + j - r; });
+    for (let r = 0; r < k; r++) out[r * SIZE + c] = k;
+  }
+  return out;
+}
+// 交換兩格時，每個方塊要從哪裡滑過來（以格為單位的位移）
+const swapFx = (a, b) => {
+  const dx = (b % SIZE) - (a % SIZE), dy = Math.floor(b / SIZE) - Math.floor(a / SIZE);
+  return { [a]: [dx, dy], [b]: [-dx, -dy] };
+};
+// 一次消得越多、連鎖越多，稱讚越大聲
+const praiseFor = (size, chain) => (chain >= 3 ? 'Divine!' : chain === 2 ? 'Delicious!' : size >= 5 ? 'Tasty!' : size >= 4 ? 'Sweet!' : '');
+
 async function renderMatch3() {
   const container = createElement('div', 'app-container match3-app');
   let alive = true;
   let progress = await loadProgress(GAME);
   let cfg = null, board = [], score = 0, collected = 0, moves = 0;
   let selected = null, busy = false, hintPair = null, clearing = new Set(), result = null;
+  let fx = {}, praise = '', praiseAt = 0; // 動畫用：下落／滑動的位移（畫一次就清掉）、稱讚字樣與出現時間
 
   const progressValue = () => (cfg.collect ? collected : score);
 
@@ -44,6 +65,7 @@ async function renderMatch3() {
     board = makeBoard(cfg.types);
     score = 0; collected = 0; moves = cfg.moves;
     selected = null; busy = false; hintPair = null; clearing = new Set(); result = null;
+    fx = {}; praise = '';
     draw();
   }
 
@@ -51,6 +73,13 @@ async function renderMatch3() {
     const done = Math.min(progressValue(), cfg.goal);
     const label = cfg.collect ? `蒐集 ${FRUITS[cfg.fruit]} × ${cfg.goal}` : `得分 ${cfg.goal}`;
     return `<div class="goal"><span>${label}</span><div class="goal-bar"><i style="width:${done / cfg.goal * 100}%"></i></div><span>${done}/${cfg.goal}</span></div>`;
+  }
+
+  // 一個方塊：data-f 是水果編號（CSS 依它上糖果色），文字仍是水果表情；drop／slide 帶位移，播一次下落／滑動動畫
+  function tileHtml(f, i) {
+    const cls = ['tile', selected === i && 'selected', hintPair && hintPair.includes(i) && 'hint', clearing.has(i) && 'clearing', fx.fall && fx.fall[i] && 'drop', fx.swap && fx.swap[i] && 'slide'].filter(Boolean).join(' ');
+    const style = fx.fall && fx.fall[i] ? ` style="--fall:${fx.fall[i]}"` : fx.swap && fx.swap[i] ? ` style="--sx:${fx.swap[i][0]};--sy:${fx.swap[i][1]}"` : '';
+    return `<button class="${cls}" data-idx="${i}" data-f="${f}"${style}>${f >= 0 ? FRUITS[f] : ''}</button>`;
   }
 
   function draw() {
@@ -61,10 +90,13 @@ async function renderMatch3() {
         <div class="info-item"><span class="info-label">步數</span><span class="info-value moves-value">${moves}</span></div>
       </div>
       ${goalHtml()}
-      <div class="match-board" style="grid-template-columns: repeat(${SIZE}, 1fr);">${board.map((f, i) => `
-        <button class="tile ${selected === i ? 'selected' : ''} ${hintPair && hintPair.includes(i) ? 'hint' : ''} ${clearing.has(i) ? 'clearing' : ''}" data-idx="${i}">${f >= 0 ? FRUITS[f] : ''}</button>`).join('')}</div>
+      <div class="board-wrap">
+        <div class="match-board" style="grid-template-columns: repeat(${SIZE}, 1fr);">${board.map(tileHtml).join('')}</div>
+        ${praise && Date.now() - praiseAt < 900 ? `<div class="m3-praise" style="animation-delay:-${Date.now() - praiseAt}ms">${praise}</div>` : ''}
+      </div>
       <div class="m3-actions"><button class="restart-btn" data-act="hint">💡 提示</button><button class="restart-btn" data-act="restart">重新開始</button></div>
       ${result ? overlayHtml() : ''}`, '第 ' + cfg.level + ' 關');
+    fx = {}; // 下落／滑動的動畫只在這次畫面播一次，之後的重畫不要重播
     container.querySelectorAll('.tile').forEach(t => { t.onclick = () => onTile(+t.dataset.idx); });
     container.querySelector('[data-act=hint]').onclick = showHint;
     container.querySelector('[data-act=restart]').onclick = () => startLevel(cfg.level);
@@ -106,10 +138,12 @@ async function renderMatch3() {
     busy = true;
     const mine = gen;
     [board[a], board[i]] = [board[i], board[a]];
+    fx.swap = swapFx(a, i);
     if (!findMatches(board).size) { // 沒有形成消除：換過去、再換回來
       draw(); await wait(180);
       if (!alive || mine !== gen) return;
       [board[a], board[i]] = [board[i], board[a]];
+      fx.swap = swapFx(a, i);
       busy = false;
       if (alive) draw();
       return;
@@ -122,12 +156,14 @@ async function renderMatch3() {
       chain++;
       score += m.size * 10 * chain;
       clearing = new Set(m);
+      praise = praiseFor(m.size, chain); praiseAt = Date.now();
       draw(); await wait(STEP_MS);
       if (!alive || mine !== gen) return;
       const counts = clearMatches(board, m);
       collected += counts[cfg.fruit] || 0;
       clearing = new Set();
       applyGravity(board, cfg.types);
+      fx.fall = fallMap(m);
       draw(); await wait(STEP_MS);
       if (!alive || mine !== gen) return;
     }
