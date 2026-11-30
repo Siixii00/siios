@@ -121,6 +121,7 @@
     border-radius: 16px;
     padding: 12px;
     display: grid;
+    cursor: pointer; /* 點推文會展開對話串 */
     grid-template-columns: 44px 1fr;
     gap: 10px;
 }
@@ -223,6 +224,23 @@
     font-size: 13px;
     color: var(--twitter-muted);
     margin-top: 2px;
+}
+
+/* 對話串：被點開的這則加上強調色框、字放大一點；上下的說明文字置中 */
+:where(body[data-app="twitter"]) .tweet.is-focus {
+    border-color: var(--twitter-accent);
+    cursor: default;
+}
+
+:where(body[data-app="twitter"]) .tweet.is-focus .tweet-body {
+    font-size: 17px;
+}
+
+:where(body[data-app="twitter"]) .thread-note {
+    padding: 2px 8px;
+    font-size: 13px;
+    color: var(--twitter-muted);
+    text-align: center;
 }
 
 :where(body[data-app="twitter"]) .notification-card {

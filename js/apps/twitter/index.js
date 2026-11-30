@@ -9,6 +9,7 @@ import { burst } from '../../core/motion.js';
 import { isAdult, minorSafetyPrompt } from '../../core/age-gate.js';
 import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT } from './account.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
+import { buildThread, tweetIdOf } from './thread.js';
 
 let userTweets = [];
 let npcTweets = [];
@@ -19,6 +20,7 @@ let activeTab = 'forYou';
 let reloadFeed = null; // 動態頁在畫面上時，發文／回覆後用它重畫列表
 let storedAccount = 'main'; // 使用者選的帳號（主帳／成年小帳），存在設定裡
 let onNotifChange = null; // 動態頁在畫面上時，新通知進來就用它更新鈴鐺上的紅點
+let onTweetDeleted = null; // 對話串頁在畫面上時，刪掉推文後用它重畫
 let fabMenuOpen = false;
 let notificationInterval = null;
 let selectedCharacterId = null;
@@ -789,6 +791,7 @@ async function deleteTweet(tweetEl, tweet) {
     await savePendingReactions();
     tweetEl.remove();
     createToast('已刪除推文');
+    if (onTweetDeleted) await onTweetDeleted();
 }
 
 // 取消追蹤後，「正在追蹤」不再顯示他、他也不會再回應你的推文，重新整理推薦也不會再自動追蹤回來
@@ -819,6 +822,12 @@ async function editProfile() {
     await Router.handleRoute(); // 重畫目前這頁，推文上的名稱與帳號跟著更新
 }
 
+function openThread(tweet) {
+    const path = `/twitter/thread/${encodeURIComponent(tweetIdOf(tweet))}`;
+    if (window.location.hash === `#${path}`) return; // 已經在這則的對話串
+    Router.navigate(path);
+}
+
 function bindTweetActions(tweetEl, tweet) {
     const toggle = (action, flag, key, color) => {
         const btn = tweetEl.querySelector(`[data-action="${action}"]`);
@@ -835,6 +844,8 @@ function bindTweetActions(tweetEl, tweet) {
     toggle('retweet', 'retweeted', 'retweet', '#00ba7c');
 
     tweetEl.querySelector('.tweet-menu-btn').onclick = () => showTweetMenu(tweetEl, tweet);
+    // 點推文本身（不是按鈕）展開對話串
+    tweetEl.onclick = (e) => { if (!e.target.closest('button')) openThread(tweet); };
 
     const replyBtn = tweetEl.querySelector('[data-action="reply"]');
     replyBtn.onclick = () => showComposeModal(
@@ -892,6 +903,7 @@ function createNotificationEl(notif) {
             await saveNotifications();
             section.classList.remove('unread');
         }
+        if (notif.tweetId) openThread({ id: notif.tweetId });
     };
     
     return section;
@@ -923,7 +935,7 @@ async function addTweet(content, replyTo = null) {
     if (reloadFeed) await reloadFeed();
 }
 
-async function addNpcTweet(npcName, content) {
+async function addNpcTweet(npcName, content, replyTo = null) {
     const trimmed = content.trim();
     if (!trimmed) return;
     
@@ -937,6 +949,7 @@ async function addNpcTweet(npcName, content) {
         time: '現在'
     };
     
+    if (replyTo) tweet.replyTo = replyTo;
     npcTweets.unshift(tweet);
     await saveNpcTweets();
 }
@@ -1018,6 +1031,7 @@ async function scheduleReactionsForTweet(tweet) {
                 fromName: npcName,
                 tweetContent: tweet.content,
                 tweetAuthor: tweet.author,
+                tweetId: tweet.id,
                 scheduledTime
             });
         }
@@ -1147,7 +1161,7 @@ async function generateReplyWithAI(tweet, characterId = null) {
 }
 
 async function executeReaction(reaction) {
-    const { type, fromName, tweetContent, tweetAuthor } = reaction;
+    const { type, fromName, tweetContent, tweetAuthor, tweetId } = reaction;
     
     switch (type) {
         case 'like':
@@ -1179,13 +1193,19 @@ async function executeReaction(reaction) {
             if (currentAccount() !== acct) break;
             
             if (replyContent) {
+                // 掛在被回覆的推文底下，點開那則就看得到；舊的待處理回覆沒記 tweetId，維持單獨一則
+                const target = tweetId ? userTweets.find(t => tweetIdOf(t) === String(tweetId)) : null;
+                if (tweetId && !target) break; // 原推文在等待期間被刪掉了，不用回
+                const replyTo = target ? { id: tweetIdOf(target), author: target.author, handle: target.handle || '' } : null;
                 await addNotification({
                     type: 'reply',
                     fromName,
                     tweetContent,
-                    replyContent
+                    replyContent,
+                    tweetId: replyTo?.id
                 });
-                await addNpcTweet(fromName, replyContent);
+                await addNpcTweet(fromName, replyContent, replyTo);
+                if (replyTo) await adjustStat({ ...replyTo }, 'reply', 1);
             }
             break;
     }
@@ -1202,6 +1222,15 @@ function stopNotificationSystem() {
         clearInterval(notificationInterval);
         notificationInterval = null;
     }
+}
+
+function bindBookmarkToggle(tweetEl, tweet) {
+    const btn = tweetEl.querySelector('[data-action="bookmark"]');
+    btn.onclick = async () => {
+        const nowBookmarked = await toggleTweetBookmark(tweet);
+        btn.classList.toggle('bookmarked', nowBookmarked);
+        btn.querySelector('i').className = nowBookmarked ? 'fas fa-bookmark' : 'far fa-bookmark';
+    };
 }
 
 async function renderFeed(container) {
@@ -1259,13 +1288,7 @@ async function renderFeed(container) {
         const tweetEl = createTweetEl(tweet, profile, isBookmarked);
         bindTweetActions(tweetEl, tweet);
         
-        const bookmarkBtn = tweetEl.querySelector('[data-action="bookmark"]');
-        bookmarkBtn.onclick = async () => {
-            const nowBookmarked = await toggleTweetBookmark(tweet);
-            bookmarkBtn.classList.toggle('bookmarked', nowBookmarked);
-            const icon = bookmarkBtn.querySelector('i');
-            icon.className = nowBookmarked ? 'fas fa-bookmark' : 'far fa-bookmark';
-        };
+        bindBookmarkToggle(tweetEl, tweet);
         
         container.appendChild(tweetEl);
     }
@@ -1405,7 +1428,8 @@ async function refreshFeed(main, pullIndicator) {
         
         const character = await getCharacterContext(selectedCharacterId);
         
-        npcTweets = [];
+        // 清掉舊的推薦；NPC 回覆你的推文要留著，不然對話串會憑空少一截
+        npcTweets = npcTweets.filter(t => t.replyTo);
         await saveNpcTweets();
         console.log('[Twitter] 已清空舊推文');
         
@@ -1860,6 +1884,85 @@ async function renderTwitterNotifications() {
     return { element: container, cleanup: stopNotificationSystem };
 }
 
+// 對話串：往上是它回覆的那些推文，中間是被點開的這則，往下是直接回覆它的推文
+async function renderTwitterThread({ id }) {
+    await loadAccount();
+
+    const container = createElement('div', 'twitter-app');
+    container.dataset.account = currentAccount();
+
+    const header = createElement('header', 'top-bar');
+    header.innerHTML = `
+        <button class="icon-btn" aria-label="返回"><i class="fas fa-chevron-left"></i></button>
+        <div class="logo"><i class="fab fa-twitter"></i></div>
+        <button class="icon-btn" aria-label="選單" style="visibility:hidden"><i class="fas fa-bars"></i></button>
+    `;
+    // 直接開著這頁重新整理時沒有上一頁可退，就回動態首頁
+    header.querySelector('.icon-btn').onclick = () => (Router.history.length ? Router.back() : Router.navigate('/twitter'));
+    container.appendChild(header);
+
+    const main = createElement('main', 'content');
+    const titleCard = createElement('section', 'card');
+    titleCard.innerHTML = `
+        <div class="tweet-header">
+            <div>
+                <span class="tweet-author">對話串</span>
+            </div>
+        </div>
+    `;
+    main.appendChild(titleCard);
+
+    const feedContainer = createElement('div', 'feed-container');
+    main.appendChild(feedContainer);
+    container.appendChild(main);
+
+    let firstDraw = true;
+    const draw = async () => {
+        // 按讚、書籤、回覆都靠這些清單存檔，所以每次畫之前都重新讀
+        [userTweets, npcTweets, bookmarks] = await Promise.all([getUserTweets(), getNpcTweets(), getBookmarks()]);
+        const profile = await getProfile();
+        const { focus, ancestors, missingParent, replies } = buildThread(id, [...userTweets, ...npcTweets], bookmarks);
+
+        feedContainer.innerHTML = '';
+        if (!focus) {
+            feedContainer.appendChild(createEmptyState('chat_bubble', '找不到這則推文', '它可能已經被刪除了'));
+            return;
+        }
+
+        const list = createElement('section', 'feed');
+        const add = (tweet, className) => {
+            const el = createTweetEl(tweet, profile, isTweetBookmarked(tweet.id || tweet.timestamp));
+            if (className) el.classList.add(className);
+            bindTweetActions(el, tweet);
+            bindBookmarkToggle(el, tweet);
+            list.appendChild(el);
+            return el;
+        };
+        const note = (text) => {
+            const el = createElement('div', 'thread-note');
+            el.textContent = text;
+            list.appendChild(el);
+        };
+
+        if (missingParent) note(`回覆 ${missingParent.handle || missingParent.author || ''} 的推文已不存在`);
+        ancestors.forEach(t => add(t));
+        const focusEl = add(focus, 'is-focus');
+        note(replies.length ? `${replies.length} 則回覆` : '還沒有回覆');
+        replies.forEach(t => add(t));
+        feedContainer.appendChild(list);
+
+        // 上面還有推文時，一打開就停在被點開的這則，上層往上滑才看得到
+        if (firstDraw && (ancestors.length || missingParent)) requestAnimationFrame(() => focusEl.scrollIntoView({ block: 'start' }));
+        firstDraw = false;
+    };
+
+    reloadFeed = draw; // 發文／回覆／追蹤後重畫這一串
+    onTweetDeleted = draw;
+    await draw();
+
+    return { element: container, cleanup: () => { reloadFeed = null; onTweetDeleted = null; } };
+}
+
 export default {
     id: 'twitter',
     name: 'Twitter',
@@ -1867,7 +1970,8 @@ export default {
     routes: [
         { path: '/twitter', render: renderTwitterHome },
         { path: '/twitter/bookmarks', render: renderTwitterBookmarks },
-        { path: '/twitter/notifications', render: renderTwitterNotifications }
+        { path: '/twitter/notifications', render: renderTwitterNotifications },
+        { path: '/twitter/thread/:id', render: renderTwitterThread }
     ],
     navItem: {
         label: 'Twitter',
