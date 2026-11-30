@@ -130,7 +130,7 @@ function postHtml(post, ctx) {
         <header class="fb-post-head">
             ${avatarHtml(post.authorName, post.authorAvatar)}
             <div class="fb-post-who"><strong>${esc(post.authorName)}</strong><span>${timeAgo(post.createdAt)} · 🌐</span></div>
-            ${mine ? `<button class="fb-icon-btn" data-action="del-post" data-post="${post.id}" title="刪除貼文">✕</button>` : ''}
+            <button class="fb-icon-btn" data-action="del-post" data-post="${post.id}" title="${mine ? '刪除貼文' : '移除貼文'}">✕</button>
         </header>
         ${post.text ? `<p class="fb-text">${esc(post.text)}</p>` : ''}
         ${(ctx.images[post.id] || post.image) ? `<img class="fb-post-img" src="${esc(ctx.images[post.id] || post.image)}" alt="">` : ''}
@@ -174,6 +174,11 @@ async function renderFacebook() {
         const scroll = container.querySelector('.fb-body')?.scrollTop || 0;
         const draft = container.querySelector('#fb-draft')?.value || '';
         const commentDrafts = [...container.querySelectorAll('.fb-comment-form')].map(f => [f.dataset.post, f.querySelector('input').value]).filter(([, v]) => v);
+        // 背景的 AI 回覆進來會讓整頁重畫：記下正在輸入的欄位和游標位置，畫完放回去，否則手機上打到一半鍵盤會縮回去
+        const active = document.activeElement;
+        const focus = container.contains(active) && active.matches('#fb-draft, .fb-comment-form input')
+            ? { sel: active.id === 'fb-draft' ? '#fb-draft' : `.fb-comment-form[data-post="${active.closest('.fb-comment-form').dataset.post}"] input`, start: active.selectionStart, end: active.selectionEnd }
+            : null;
         container.innerHTML = `
         <header class="fb-top">
             <button class="fb-icon-btn" data-action="back" title="返回">‹</button>
@@ -188,6 +193,8 @@ async function renderFacebook() {
         if (draftEl) draftEl.value = draft;
         commentDrafts.forEach(([id, v]) => { const i = container.querySelector(`.fb-comment-form[data-post="${id}"] input`); if (i) i.value = v; });
         container.querySelector('.fb-body').scrollTop = scroll;
+        const refocus = focus && container.querySelector(focus.sel);
+        if (refocus) { refocus.focus({ preventScroll: true }); refocus.setSelectionRange(focus.start, focus.end); }
     }
 
     function composerHtml() {
@@ -291,7 +298,7 @@ async function renderFacebook() {
         ctx.pending.add(postId); if (alive) draw();
         try {
             const thread = (post.comments || []).slice(-6).map(x => `${x.name}：${x.text}`).join('\n');
-            const { text: reply } = await askCharacter(c.id, `貼文（${post.authorName}）：「${post.text}」\n留言串：\n${thread}\n${profile.name} 剛留言：「${userText}」\n請以你的身分回覆這則留言（5~40 字）。`);
+            const { text: reply } = await askCharacter(c.id, `貼文（${post.authorName}）：「${post.text || '（一張照片）'}」\n留言串：\n${thread}\n${profile.name} 剛留言：「${userText}」\n請以你的身分回覆這則留言（5~40 字）。`);
             await apply(list => { const p = list.find(x => x.id === postId); if (p) p.comments.push({ id: uid(), authorType: 'char', characterId: c.id, name: c.name, avatar: c.avatar || '', text: reply, createdAt: Date.now() }); });
             remember(c.id, profile.id, `${profile.name} 在 Facebook 留言「${userText.slice(0, 80)}」，我回覆：「${reply.slice(0, 80)}」`);
         } catch (e) {
@@ -308,7 +315,7 @@ async function renderFacebook() {
         container.querySelector('#fb-draft').value = '';
         await apply(list => list.push(post));
         createToast('已發佈', 'success');
-        friendsRespond(post.id, text);
+        friendsRespond(post.id, text || '（分享了一張照片，沒有文字）');
     }
 
     async function onClick(e) {
@@ -327,7 +334,8 @@ async function renderFacebook() {
             return apply(list => { const p = list.find(x => x.id === postId); if (p) p.userReaction = (action === 'like' && p.userReaction) || p.userReaction === kind ? null : kind; });
         }
         if (action === 'del-post') {
-            if (!await askConfirm('刪除這則貼文？')) return;
+            const own = posts.find(x => x.id === postId)?.authorType === 'user';
+            if (!await askConfirm(own ? '刪除這則貼文？' : '從動態移除這則朋友的貼文？')) return;
             delete ctx.images[postId];
             SettingsDB.set(IMG_PREFIX + postId, null); // 一併釋放圖片
             return apply(list => { const i = list.findIndex(x => x.id === postId); if (i >= 0) list.splice(i, 1); });
