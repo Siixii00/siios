@@ -1,14 +1,17 @@
 import { SettingsDB } from '../../../db.js';
-import { LEVEL_COUNT, levelConfig, createState, setDir, step, N, ENDLESS, endlessSpeed } from './snake-core.js';
+import { LEVEL_COUNT, levelConfig, createState, setDir, step, stickDirection, N, ENDLESS, endlessSpeed } from './snake-core.js';
 import { loadProgress, completeLevel, levelGridHtml, starText, totalStars } from './levels.js';
 
 const GAME = 'snake';
 const CELL = 20;
 const BEST_KEY = 'arcade_snake_best';
+const STICK_KEY = 'arcade_snake_stick'; // 搖桿放在畫面哪一側：'left'｜'right'
+const STICK_R = 36; // 旋鈕可以移動的半徑（px）：搖桿底座 128px、旋鈕 56px，推到底剛好碰到邊
 
 export async function mount(root) {
     let progress = await loadProgress(GAME);
     let best = Number(await SettingsDB.get(BEST_KEY)) || 0;
+    let stickSide = (await SettingsDB.get(STICK_KEY)) === 'left' ? 'left' : 'right';
     let state = null, timer = null, level = 0, attempt = 0, status = 'menu', ctx = null, canvas = null;
 
     function showMenu() {
@@ -36,8 +39,8 @@ export async function mount(root) {
             <div class="ag-bar"><div><span>食物</span><strong id="sn-eaten">${endless ? '0' : '0/' + state.cfg.foods}</strong></div><div><span>${endless ? '最高' : '嘗試'}</span><strong>${endless ? best : attempt}</strong></div><button class="ag-btn" id="sn-start">開始</button></div>
             <canvas id="sn-canvas" width="${N * CELL}" height="${N * CELL}" class="ag-canvas" style="touch-action:none"></canvas>
             <p class="ag-msg" id="sn-msg"></p>
-            <div class="ag-dpad"><button data-d="up">▲</button><div><button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button></div></div>
-            <p class="ag-hint">滑動畫面、方向鍵或按鈕控制方向</p>
+            <div class="sn-pad ${stickSide}"><div class="sn-stick" id="sn-stick"><div class="sn-knob"></div></div><button class="ag-chip" data-act="stick-side">${stickLabel()}</button></div>
+            <p class="ag-hint">拖曳搖桿、滑動畫面或用方向鍵控制方向</p>
         </div>`;
         canvas = root.querySelector('#sn-canvas');
         ctx = canvas.getContext('2d');
@@ -49,7 +52,29 @@ export async function mount(root) {
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
             setDir(state, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
         });
+        bindStick();
         paint();
+    }
+
+    const stickLabel = () => (stickSide === 'right' ? '搖桿在右 ⇄' : '⇄ 搖桿在左');
+
+    // 搖桿：按住旋鈕拖向想去的方向（旋鈕跟著手指、放開就彈回中間），推過一小段就轉向
+    function bindStick() {
+        const stick = root.querySelector('#sn-stick'), knob = stick.firstElementChild;
+        let active = false;
+        const move = e => {
+            const r = stick.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+            const k = Math.min(1, STICK_R / (Math.hypot(dx, dy) || 1));
+            knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+            const d = stickDirection(dx, dy, STICK_R * 0.35);
+            if (d && state) setDir(state, d);
+        };
+        const release = () => { active = false; knob.style.transform = ''; };
+        stick.addEventListener('pointerdown', e => { active = true; stick.setPointerCapture(e.pointerId); move(e); });
+        stick.addEventListener('pointermove', e => { if (active) move(e); });
+        stick.addEventListener('pointerup', release);
+        stick.addEventListener('pointercancel', release);
     }
 
     function paint() {
@@ -101,11 +126,15 @@ export async function mount(root) {
     }
 
     root.addEventListener('click', e => {
-        const lv = e.target.closest('.lv-btn'), act = e.target.closest('[data-act]')?.dataset.act, d = e.target.closest('[data-d]')?.dataset.d;
+        const lv = e.target.closest('.lv-btn'), act = e.target.closest('[data-act]')?.dataset.act;
         if (lv && !lv.disabled) return startLevel(+lv.dataset.lv);
-        if (d && state) return setDir(state, d);
         if (e.target.closest('#sn-start')) return begin();
-        if (act === 'menu') showMenu();
+        if (act === 'stick-side') { // 換邊：直接改畫面，不用重新開始這一局
+            stickSide = stickSide === 'right' ? 'left' : 'right';
+            SettingsDB.set(STICK_KEY, stickSide);
+            root.querySelector('.sn-pad').className = 'sn-pad ' + stickSide;
+            e.target.closest('[data-act]').textContent = stickLabel();
+        } else if (act === 'menu') showMenu();
         else if (act === 'endless') startLevel('endless');
         else if (act === 'again') startLevel(level);
         else if (act === 'next') startLevel(level + 1);

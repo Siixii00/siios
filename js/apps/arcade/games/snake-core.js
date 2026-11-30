@@ -70,6 +70,12 @@ export function placeFood(s) {
     s.food = free[Math.floor(Math.random() * free.length)] || null;
 }
 
+// 搖桿：旋鈕離中心 (dx, dy) 像素；推得夠遠（超過 dead）才算，取偏向較大的那一軸。沒推到回 null
+export function stickDirection(dx, dy, dead) {
+    if (Math.hypot(dx, dy) < dead) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+}
+
 export function setDir(s, d) {
     const [dx, dy] = DIRS[d], [cx, cy] = DIRS[s.dir];
     if (dx + cx === 0 && dy + cy === 0) return;

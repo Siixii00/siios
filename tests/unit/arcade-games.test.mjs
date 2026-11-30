@@ -345,3 +345,14 @@ test('2048：新增的關卡（更緊的 1024、最後 3 關 2048）', () => {
     assert.equal(G2.LEVELS.at(-1).target, 2048);
     for (const lv of G2.LEVELS) assert.ok(lv.moves > lv.target / 2.2, `目標 ${lv.target} 的步數 ${lv.moves} 不夠`);
 });
+
+test('貪吃蛇搖桿：推過一小段才算、取偏向較大的那一軸，沒推到不轉向', () => {
+    const dead = 12;
+    assert.equal(SN.stickDirection(0, 0, dead), null);
+    assert.equal(SN.stickDirection(5, -6, dead), null, '還沒推出去');
+    assert.equal(SN.stickDirection(30, 5, dead), 'right');
+    assert.equal(SN.stickDirection(-30, 5, dead), 'left');
+    assert.equal(SN.stickDirection(4, -30, dead), 'up');
+    assert.equal(SN.stickDirection(4, 30, dead), 'down');
+    assert.equal(SN.stickDirection(20, 20, dead), 'down', '斜著推、兩軸一樣時看垂直那軸，不會卡住');
+});
