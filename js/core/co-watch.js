@@ -217,7 +217,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     const setOpen = on => {
         winOpen = on; win.hidden = !on; fab.classList.toggle('on', on);
         if (on) { unread = 0; badge.hidden = true; hidePreview(); feed.scrollTop = feed.scrollHeight; }
-        else if (typingEl) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; } // 他正在打字時收窗：預覽接著顯示「打字中…」
+        else if (typingEl && preview.hidden) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; } // 他正在打字時收窗：預覽接著顯示「打字中…」
     };
     const setSetOpen = on => { setBox.hidden = !on; };
     fab.onclick = () => setOpen(!winOpen);
@@ -252,7 +252,8 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
         typingEl.className = 'cw-msg cw-typing';
         typingEl.innerHTML = `<small>${esc(charName())}</small>${dotsHtml}`;
         feed.appendChild(typingEl); feed.scrollTop = feed.scrollHeight;
-        if (!winOpen) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; }
+        // 窗關著：預覽氣泡沒有在顯示訊息時才顯示「打字中…」；多條時上一則還在預覽裡，就先讓人讀完，下一則進來再換
+        if (!winOpen && preview.hidden) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; }
     };
 
     function begin() {
