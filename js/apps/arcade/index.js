@@ -4,6 +4,7 @@ import { isRestricted } from '../../core/age-gate.js';
 import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
+import { openWish } from './gacha-wish.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
 import { LEVEL_COUNT as LSNAKE } from './games/snake-core.js';
 import { LEVELS as LMEMORY } from './games/memory-core.js';
@@ -64,7 +65,6 @@ let gachaState = {
   lastCheckin: ''
 };
 
-let lastPulls = [];
 const EXCHANGE = { cost: 100, gems: 160 }; // $100 虛擬錢包 = 160 貨幣
 const DAILY_GEMS = 1600;
 const todayStr = () => new Date().toDateString();
@@ -122,9 +122,52 @@ function pull(config) {
   return { name: item, rarity };
 }
 
+// 抽一次或十次：扣款、抽、記錄；貨幣不夠回傳 null（已跳提示）。結果照抽到的順序
+let closeWish = null; // 祈願畫面開著時的關閉函式
+
+async function doPull(count) {
+  const config = GACHA_CONFIGS[gachaState.currentGame];
+  const cost = config.pullCost * count;
+  if (gachaState.currency < cost) {
+    createToast('貨幣不足！可以每日簽到，或用錢包兌換', 'error');
+    return null;
+  }
+  gachaState.currency -= cost;
+  gachaState.totalSpent += cost;
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const result = pull(config);
+    gachaState.history.push(result);
+    results.push(result);
+  }
+  await saveGachaState();
+  return results;
+}
+
+// 補貨幣：每日簽到、用錢包兌換
+async function doRefill(kind) {
+  if (kind === 'daily') {
+    if (gachaState.lastCheckin === todayStr()) return;
+    gachaState.currency += DAILY_GEMS;
+    gachaState.lastCheckin = todayStr();
+    createToast('簽到成功，+' + DAILY_GEMS, 'success');
+  } else {
+    try {
+      await charge(EXCHANGE.cost, '街機廳：兌換貨幣', { category: 'arcade' });
+    } catch (e) {
+      createToast(e instanceof WalletError ? e.message : '兌換失敗', 'error');
+      return;
+    }
+    gachaState.currency += EXCHANGE.gems;
+    createToast('已兌換 ' + EXCHANGE.gems, 'success');
+  }
+  await saveGachaState();
+}
+
+// 抽卡分頁：入口卡片＋統計與紀錄；真正抽卡在全螢幕的祈願畫面（gacha-wish.js），可以轉成橫式
 function renderGachaGame(container) {
   const config = GACHA_CONFIGS[gachaState.currentGame];
-  
+
   container.innerHTML = `
     <div class="gacha-container">
       <div class="gacha-header">
@@ -134,7 +177,13 @@ function renderGachaGame(container) {
           `).join('')}
         </div>
       </div>
-      
+
+      <button class="wish-entry" data-act="open-wish">
+        <span class="we-kicker">${config.name}・常駐祈願</span>
+        <span class="we-title">進入祈願</span>
+        <span class="we-sub">全螢幕星空介面・可以轉成橫式</span>
+      </button>
+
       <div class="gacha-info">
         <div class="currency-display">
           <i class="fas fa-gem"></i>
@@ -144,34 +193,6 @@ function renderGachaGame(container) {
         <div class="pity-info">
           <span>保底進度: ${gachaState.pity5}/${config.pity}</span>
         </div>
-      </div>
-      
-      <div class="gacha-buttons">
-        <button class="gacha-btn single" data-count="1">
-          <span class="btn-label">抽 1 次</span>
-          <span class="btn-cost">${config.pullCost} ${config.currency}</span>
-        </button>
-        <button class="gacha-btn ten" data-count="10">
-          <span class="btn-label">抽 10 次</span>
-          <span class="btn-cost">${config.pullCost * 10} ${config.currency}</span>
-        </button>
-      </div>
-      
-      ${lastPulls.length ? `
-      <div class="gacha-result">
-        <h3>本次結果</h3>
-        <div class="result-grid">${lastPulls.map(p => `<div class="result-item rarity-${p.rarity}"><span class="history-rarity">${p.rarity}★</span><span class="history-name">${p.name}</span></div>`).join('')}</div>
-      </div>` : ''}
-
-      <div class="gacha-refill">
-        <button class="gacha-btn" data-refill="daily" ${gachaState.lastCheckin === todayStr() ? 'disabled' : ''}>
-          <span class="btn-label">每日簽到</span>
-          <span class="btn-cost">${gachaState.lastCheckin === todayStr() ? '今天已領取' : '+' + DAILY_GEMS + ' ' + config.currency}</span>
-        </button>
-        <button class="gacha-btn" data-refill="exchange">
-          <span class="btn-label">錢包兌換</span>
-          <span class="btn-cost">${formatMoney(EXCHANGE.cost)} → ${EXCHANGE.gems} ${config.currency}</span>
-        </button>
       </div>
 
       <div class="gacha-stats">
@@ -188,7 +209,7 @@ function renderGachaGame(container) {
           <span class="stat-value">${gachaState.stats.rarity4}</span>
         </div>
       </div>
-      
+
       <div class="gacha-history">
         <h3>最近抽卡紀錄</h3>
         <div class="history-list">
@@ -202,8 +223,6 @@ function renderGachaGame(container) {
       </div>
     </div>
   `;
-  
-  bindRefill(container);
 
   container.querySelectorAll('.game-tab').forEach(tab => {
     tab.onclick = async () => {
@@ -214,57 +233,24 @@ function renderGachaGame(container) {
       renderGachaGame(container);
     };
   });
-  
-  container.querySelectorAll('.gacha-btn[data-count]').forEach(btn => {
-    btn.onclick = async () => {
-      const count = parseInt(btn.dataset.count);
-      const config = GACHA_CONFIGS[gachaState.currentGame];
-      const cost = config.pullCost * count;
-      
-      if (gachaState.currency < cost) {
-        createToast('貨幣不足！可以每日簽到，或用錢包兌換', 'error');
-        return;
-      }
-      
-      gachaState.currency -= cost;
-      gachaState.totalSpent += cost;
-      
-      lastPulls = [];
-      for (let i = 0; i < count; i++) {
-        const result = pull(config);
-        gachaState.history.push(result);
-        lastPulls.push(result);
-      }
-      lastPulls.sort((a, b) => b.rarity - a.rarity);
-      
-      await saveGachaState();
-      renderGachaGame(container);
-    };
-  });
-}
 
-function bindRefill(container) {
-  container.querySelectorAll('[data-refill]').forEach(btn => {
-    btn.onclick = async () => {
-      if (btn.dataset.refill === 'daily') {
-        if (gachaState.lastCheckin === todayStr()) return;
-        gachaState.currency += DAILY_GEMS;
-        gachaState.lastCheckin = todayStr();
-        createToast('簽到成功，+' + DAILY_GEMS, 'success');
-      } else {
-        try {
-          await charge(EXCHANGE.cost, '街機廳：兌換貨幣', { category: 'arcade' });
-        } catch (e) {
-          createToast(e instanceof WalletError ? e.message : '兌換失敗', 'error');
-          return;
-        }
-        gachaState.currency += EXCHANGE.gems;
-        createToast('已兌換 ' + EXCHANGE.gems, 'success');
-      }
+  container.querySelector('[data-act="open-wish"]').onclick = () => { closeWish = openWish(container.closest('.arcade-app'), {
+    configs: GACHA_CONFIGS,
+    getState: () => gachaState,
+    pull: doPull,
+    refill: doRefill,
+    switchGame: async key => {
+      gachaState.currentGame = key;
+      gachaState.pity5 = 0;
+      gachaState.pity4 = 0;
       await saveGachaState();
-      renderGachaGame(container);
-    };
-  });
+    },
+    money: formatMoney,
+    EXCHANGE,
+    DAILY_GEMS,
+    todayStr,
+    onClose: () => { closeWish = null; renderGachaGame(container); }
+  }); };
 }
 
 // total：關卡數（累計星數的分母）；store：關卡進度存在 SettingsDB 的哪個鍵（見 games/levels.js 的 key）
@@ -355,7 +341,7 @@ async function renderArcade(params) {
   container.querySelectorAll('.arcade-nav-btn').forEach(b => { b.onclick = () => show(b.dataset.game); });
   show(GAMES.some(g => g.id === lastGame) ? lastGame : 'gacha');
 
-  return { element: container, cleanup: () => { token++; if (stopGame) stopGame(); } };
+  return { element: container, cleanup: () => { token++; if (stopGame) stopGame(); closeWish?.(false); closeWish = null; } };
 }
 
 export default {

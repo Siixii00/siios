@@ -23,6 +23,7 @@ const APP_ASSETS = [
   '/siios/js/apps/ao3/style.css',
   '/siios/js/apps/appearance/index.js',
   '/siios/js/apps/appearance/style.css',
+  '/siios/js/apps/arcade/gacha-wish.js',
   '/siios/js/apps/arcade/games/bulls-core.js',
   '/siios/js/apps/arcade/games/bulls.js',
   '/siios/js/apps/arcade/games/daily.js',
