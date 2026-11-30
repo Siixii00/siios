@@ -1078,6 +1078,13 @@ async function createCharacterSelector(selectedId, onChange) {
     return container;
 }
 
+// 內容更新後要重畫目前的分頁：網址沒變就不會觸發 hashchange（列表不會更新），所以同一頁直接重新渲染
+function showTab(tab) {
+    const path = `/bilibili/tab/${tab}`;
+    if (window.location.hash.slice(1) === path) Router.handleRoute();
+    else Router.navigate(path);
+}
+
 async function renderHome() {
     const container = createElement('div', 'bili-app');
     
@@ -1115,7 +1122,7 @@ async function renderHome() {
                     appState.sample[appState.currentTab] = videos;
                     await SettingsDB.set(`bilibili_${appState.currentTab}_videos`, videos);
                     createToast(`找到 ${videos.length} 部相關影片！`);
-                    Router.navigate(`/bilibili/tab/${appState.currentTab}`);
+                    showTab(appState.currentTab);
                 } else {
                     createToast('沒有找到相關影片，請稍後再試');
                 }
@@ -1132,7 +1139,7 @@ async function renderHome() {
             createToast('正在重新生成影片...');
             await generateVideosForTab(appState.currentTab, charId);
             createToast('影片已更新！');
-            Router.navigate(`/bilibili/tab/${appState.currentTab}`);
+            showTab(appState.currentTab);
         }
     });
     if (charSelector) {
@@ -1171,7 +1178,7 @@ async function renderHome() {
             createToast('正在生成影片...');
             await generateVideosForTab(appState.currentTab, appState.selectedCharacterId);
             createToast('影片已生成！');
-            Router.navigate(`/bilibili/tab/${appState.currentTab}`);
+            showTab(appState.currentTab);
         }));
     } else {
         const videoList = createElement('section', 'bili-video-list');
@@ -1232,7 +1239,7 @@ async function renderHome() {
             createToast('已更新！');
             
             setTimeout(() => {
-                Router.navigate(`/bilibili/tab/${appState.currentTab}`);
+                showTab(appState.currentTab);
             }, 300);
         }
         
