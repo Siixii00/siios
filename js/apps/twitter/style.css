@@ -21,7 +21,7 @@
 
 :where(body[data-app="twitter"]) .top-bar {
     display: grid;
-    grid-template-columns: 44px 1fr 44px;
+    grid-template-columns: 80px 1fr 80px;
     align-items: center;
     height: 96px;
     padding: 40px 12px 0;
@@ -160,6 +160,8 @@
 }
 
 :where(body[data-app="twitter"]) .tweet-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-size: 15px;
     line-height: 1.5;
     margin: 6px 0;
@@ -546,6 +548,28 @@ body.desktop-mode .compose-modal {
     }
 
 :where(body[data-app="twitter"]) .tabs .refresh-btn { background: transparent; border: none; color: var(--twitter-accent, #1d9bf0); font-size: 16px; cursor: pointer; }
+
+/* 頂部列：左右各留一樣寬，logo 才會在正中間；右邊放通知（有未讀時有紅點）與選單 */
+:where(body[data-app="twitter"]) .top-bar > :first-child { justify-self: start; }
+:where(body[data-app="twitter"]) .top-bar > :last-child { justify-self: end; }
+:where(body[data-app="twitter"]) .top-actions { display: flex; align-items: center; gap: 4px; }
+:where(body[data-app="twitter"]) .notif-btn { position: relative; }
+:where(body[data-app="twitter"]) .notif-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: #f4212e;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
 
 /* 成年小帳：主色換成玫瑰紫，logo 旁標示 18+，一眼分得出現在是哪個帳號 */
 .twitter-app[data-account="adult"] {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT, ADULT_ACCOUNT_PROMPT } from '../../js/apps/twitter/account.js';
 
 const DATA_KEYS = ['twitter_profile', 'twitter_user_tweets', 'twitter_npc_tweets', 'twitter_bookmarks',
-    'twitter_notifications', 'twitter_pending_reactions', 'twitter_npc_follows', 'twitter_memories'];
+    'twitter_notifications', 'twitter_pending_reactions', 'twitter_npc_follows', 'twitter_npc_unfollowed', 'twitter_memories'];
 
 test('推特帳號：成年且選了小帳才是小帳，其他都是主帳', () => {
     assert.equal(effectiveAccount('adult', true), 'adult');

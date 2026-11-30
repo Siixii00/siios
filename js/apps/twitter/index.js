@@ -1,5 +1,5 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu } from '../../components.js';
+import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB, ChatsDB, MemoryDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { extractArray } from '../../core/json-extract.js';
@@ -8,6 +8,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { burst } from '../../core/motion.js';
 import { isAdult, minorSafetyPrompt } from '../../core/age-gate.js';
 import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT } from './account.js';
+import { askForm, askConfirm } from '../../core/dialogs.js';
 
 let userTweets = [];
 let npcTweets = [];
@@ -17,6 +18,7 @@ let pendingReactions = [];
 let activeTab = 'forYou';
 let reloadFeed = null; // 動態頁在畫面上時，發文／回覆後用它重畫列表
 let storedAccount = 'main'; // 使用者選的帳號（主帳／成年小帳），存在設定裡
+let onNotifChange = null; // 動態頁在畫面上時，新通知進來就用它更新鈴鐺上的紅點
 let fabMenuOpen = false;
 let notificationInterval = null;
 let selectedCharacterId = null;
@@ -683,6 +685,16 @@ async function saveNpcFollows(follows) {
     await setSetting('twitter_npc_follows', follows);
 }
 
+// 使用者明確取消追蹤的人：重新整理推薦時不會再被自動追蹤回來
+async function getNpcUnfollowed() {
+    const saved = await getSetting('twitter_npc_unfollowed', []);
+    return Array.isArray(saved) ? saved : [];
+}
+
+async function saveNpcUnfollowed(list) {
+    await setSetting('twitter_npc_unfollowed', list);
+}
+
 async function getMemories() {
     const saved = await getSetting('twitter_memories', []);
     return Array.isArray(saved) ? saved : [];
@@ -754,6 +766,59 @@ async function adjustStat(tweet, key, delta, flag) {
     return { on, count: tweet.stats[key] };
 }
 
+// 推文右上角「⋯」：自己的推文可以刪除；別人的可以追蹤／取消追蹤
+async function showTweetMenu(tweetEl, tweet) {
+    const mine = tweet.author === '你';
+    const following = mine ? false : (await getNpcFollows()).includes(tweet.author);
+    const items = mine
+        ? [{ icon: 'delete', label: '刪除推文', onSelect: () => deleteTweet(tweetEl, tweet) }]
+        : [{ icon: following ? 'person_remove' : 'person_add', label: following ? '取消追蹤' : '追蹤', onSelect: () => toggleFollow(tweet.author, following) }];
+    createKakaoBottomSheet(items, { title: mine ? '你的推文' : tweet.author }).open();
+}
+
+async function deleteTweet(tweetEl, tweet) {
+    if (!(await askConfirm('刪除這則推文？', { confirmLabel: '刪除' }))) return;
+    const id = tweet.id || tweet.timestamp;
+    const others = t => (t.id || t.timestamp) !== id;
+    // 都從資料庫重新讀取再存回：書籤頁沒有載入動態，直接用記憶體裡的清單會把資料寫成空的
+    userTweets = (await getUserTweets()).filter(others);
+    await saveUserTweets();
+    bookmarks = (await getBookmarks()).filter(others);
+    await saveBookmarks();
+    pendingReactions = (await getPendingReactions()).filter(r => !(r.tweetAuthor === '你' && r.tweetContent === tweet.content));
+    await savePendingReactions();
+    tweetEl.remove();
+    createToast('已刪除推文');
+}
+
+// 取消追蹤後，「正在追蹤」不再顯示他、他也不會再回應你的推文，重新整理推薦也不會再自動追蹤回來
+async function toggleFollow(name, following) {
+    const [follows, unfollowed] = await Promise.all([getNpcFollows(), getNpcUnfollowed()]);
+    await Promise.all([
+        saveNpcFollows(following ? follows.filter(n => n !== name) : [...new Set([...follows, name])]),
+        saveNpcUnfollowed(following ? [...new Set([...unfollowed, name])] : unfollowed.filter(n => n !== name))
+    ]);
+    createToast(following ? `已取消追蹤 ${name}` : `已追蹤 ${name}`);
+    if (reloadFeed) await reloadFeed();
+}
+
+async function editProfile() {
+    const profile = await getProfile();
+    const form = await askForm({
+        title: '編輯個人檔案',
+        fields: [
+            { key: 'name', label: '名稱', value: profile.name, required: true },
+            { key: 'handle', label: '帳號', value: profile.handle, required: true }
+        ]
+    });
+    if (!form) return;
+    const bare = form.handle.replace(/^@+/, '').replace(/\s+/g, '');
+    if (!bare) { createToast('帳號不能是空的'); return; }
+    await setSetting('twitter_profile', { ...profile, name: form.name, handle: '@' + bare });
+    createToast('個人檔案已更新');
+    await Router.handleRoute(); // 重畫目前這頁，推文上的名稱與帳號跟著更新
+}
+
 function bindTweetActions(tweetEl, tweet) {
     const toggle = (action, flag, key, color) => {
         const btn = tweetEl.querySelector(`[data-action="${action}"]`);
@@ -768,6 +833,8 @@ function bindTweetActions(tweetEl, tweet) {
     };
     toggle('like', 'liked', 'like', '#f91880');
     toggle('retweet', 'retweeted', 'retweet', '#00ba7c');
+
+    tweetEl.querySelector('.tweet-menu-btn').onclick = () => showTweetMenu(tweetEl, tweet);
 
     const replyBtn = tweetEl.querySelector('[data-action="reply"]');
     replyBtn.onclick = () => showComposeModal(
@@ -912,6 +979,7 @@ async function addNotification(notification) {
         read: false
     });
     await saveNotifications();
+    if (onNotifChange) onNotifChange();
 }
 
 async function scheduleReactionsForTweet(tweet) {
@@ -1149,8 +1217,9 @@ async function renderFeed(container) {
     
     let all = [...userTweets];
     
-    if (npcFollows.length > 0) {
-        const followedNpcTweets = npcTweets.filter(t => npcFollows.includes(t.author));
+    if (activeTab === 'forYou' || npcFollows.length > 0) {
+        // 「為你推薦」顯示所有 NPC 推文；「正在追蹤」只顯示有追蹤的人
+        const followedNpcTweets = activeTab === 'forYou' ? npcTweets : npcTweets.filter(t => npcFollows.includes(t.author));
         console.log('[Twitter] 已追蹤 NPC 的推文數量:', followedNpcTweets.length);
         console.log('[Twitter] 已追蹤 NPC 的推文作者:', followedNpcTweets.map(t => t.author));
         all = [...all, ...followedNpcTweets];
@@ -1345,10 +1414,11 @@ async function refreshFeed(main, pullIndicator) {
         
         const npcFollows = await getNpcFollows();
         console.log('[Twitter] 當前追蹤列表:', npcFollows);
+        const unfollowed = await getNpcUnfollowed();
         
         let updated = false;
         for (const author of sourceAuthors) {
-            if (!npcFollows.includes(author)) {
+            if (!npcFollows.includes(author) && !unfollowed.includes(author)) {
                 npcFollows.push(author);
                 console.log('[Twitter] ✅ 自動追蹤:', author);
                 updated = true;
@@ -1415,12 +1485,25 @@ async function renderTwitterHome() {
     header.innerHTML = `
         <button class="icon-btn" aria-label="返回"><i class="fas fa-chevron-left"></i></button>
         <div class="logo"><i class="fab fa-twitter"></i></div>
-        <button class="icon-btn menu-toggle" aria-label="選單"><i class="fas fa-bars"></i></button>
+        <div class="top-actions">
+            <button class="icon-btn notif-btn" aria-label="通知"><i class="far fa-bell"></i><span class="notif-badge" hidden></span></button>
+            <button class="icon-btn menu-toggle" aria-label="選單"><i class="fas fa-bars"></i></button>
+        </div>
     `;
     
     header.querySelector('.icon-btn').onclick = () => Router.back();
     const menuToggle = header.querySelector('.menu-toggle');
     menuToggle.onclick = () => openCharacterMenu();
+    const notifBtn = header.querySelector('.notif-btn');
+    notifBtn.onclick = () => Router.navigate('/twitter/notifications');
+    const updateNotifBadge = () => {
+        const unread = notifications.filter(n => !n.read).length;
+        const badge = notifBtn.querySelector('.notif-badge');
+        badge.hidden = !unread;
+        badge.textContent = unread > 99 ? '99+' : unread;
+    };
+    updateNotifBadge();
+    onNotifChange = updateNotifBadge;
     container.appendChild(header);
     
     const main = createElement('main', 'content');
@@ -1608,6 +1691,7 @@ async function renderTwitterHome() {
         element: container, 
         cleanup: () => {
             reloadFeed = null;
+            onNotifChange = null;
             stopNotificationSystem();
             cleanupPullToRefresh();
         }
@@ -1671,10 +1755,19 @@ async function openCharacterMenu() {
         ]
     }] : [];
 
+    const mySection = {
+        title: '我的',
+        items: [
+            { icon: 'bookmark', label: '書籤', onClick: () => Router.navigate('/twitter/bookmarks') },
+            { icon: 'edit', label: '編輯個人檔案', onClick: editProfile }
+        ]
+    };
+
     const menu = createKakaoSideMenu({
-        title: isAdult() ? '帳號與角色' : '選擇角色',
+        title: '選單',
         sections: [
             ...accountSection,
+            mySection,
             {
                 title: '以不同角色瀏覽',
                 items: allOptions
@@ -1753,6 +1846,11 @@ async function renderTwitterNotifications() {
     const feedContainer = createElement('div', 'feed-container');
     container.dataset.account = currentAccount();
     await renderNotificationsList(feedContainer);
+    // 列表已經用「未讀」樣式畫好了，看過就全部標成已讀，首頁鈴鐺的紅點才會消失
+    if (notifications.some(n => !n.read)) {
+        notifications.forEach(n => { n.read = true; });
+        await saveNotifications();
+    }
     main.appendChild(feedContainer);
     
     container.appendChild(main);
