@@ -156,6 +156,7 @@ function openInBilibili(url) {
 // Bilibili 不需要登入也不需要 Worker：播放用官方嵌入播放器。只有想自己查影片資訊／登入的人才需要在 SettingsDB 設定
 // bilibili_worker_url（自己部署的 Worker）；沒設定就完全不連外部服務。
 let BILI_API = '';
+let biliCoWatch = null; // 播放頁的「一起看」浮動聊天窗（掛在 App 區域上，離開播放頁要自己收掉）
 SettingsDB.get('bilibili_worker_url').then(v => { BILI_API = String(v || '').replace(/\/+$/, ''); }).catch(() => {});
 
 async function checkBilibiliLogin() {
@@ -1419,8 +1420,9 @@ async function renderPlayer(params) {
     optionsCard.appendChild(embedBtn);
     
     container.appendChild(optionsCard);
-    
-    return { element: container, cleanup: () => {} };
+
+    // 離開播放頁：收掉浮動聊天窗並結束一起看（存記憶）
+    return { element: container, cleanup: () => { biliCoWatch?.destroy(); biliCoWatch = null; } };
 }
 
 async function playEmbed(title, url, container, characterId) {
@@ -1489,7 +1491,8 @@ async function showNativePlayer(container, info, playData, characterId, bvid, ti
     // 共同觀看：Bilibili 的嵌入播放器讀不到播放時間與內容，角色靠標題、你貼的內容與你說的話來回應
     const coWatchHost = createElement('div', '');
     container.appendChild(coWatchHost);
-    mountCoWatchPanel(coWatchHost, {
+    biliCoWatch?.destroy();
+    biliCoWatch = await mountCoWatchPanel(coWatchHost, {
         platform: 'bilibili',
         getVideo: () => ({ title: info.title || title, author: info.owner || '' , notes: info.desc || '' }),
         getPlayerTime: () => null,

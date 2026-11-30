@@ -114,22 +114,36 @@ export async function fetchYouTubeMeta(watchUrl) {
 
 const STYLE_ID = 'cw-style';
 const CSS = `
-.cw-panel{margin:12px 16px;padding:12px;border-radius:12px;background:rgba(128,128,128,.14);border:1px solid rgba(128,128,128,.25);font-size:13px;color:inherit}
-.cw-panel h4{margin:0 0 8px;font-size:14px;font-weight:600}
+.cw-root{position:absolute;right:12px;bottom:84px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100% - 24px);pointer-events:none;font-size:13px;color:#f2f2f7}
+.cw-root>*{pointer-events:auto}
+.cw-fab{position:relative;flex:none;width:52px;height:52px;border-radius:50%;border:none;background:#007aff;color:#fff;font-size:24px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
+.cw-fab.on{background:#3a3a3c}
+.cw-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.cw-preview{max-width:250px;padding:8px 12px;border-radius:14px 14px 4px 14px;background:rgba(28,28,30,.95);box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1.45;cursor:pointer}
+.cw-preview small{display:block;opacity:.6;font-size:11px;margin-bottom:1px}
+.cw-window{width:340px;max-width:100%;max-height:max(220px,min(380px,calc(var(--app-h,100vh) - 454px)));display:flex;flex-direction:column;border-radius:16px;background:rgba(28,28,30,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.5);overflow:hidden}
+.cw-window[hidden],.cw-preview[hidden],.cw-badge[hidden],.cw-set[hidden],.cw-feed:empty{display:none}
+.cw-head{flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600;font-size:14px}
+.cw-who{flex:1;min-width:0;opacity:.65;font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw-iconbtn{flex:none;width:28px;height:28px;border:none;border-radius:50%;background:rgba(255,255,255,.1);color:inherit;font-size:14px;cursor:pointer}
+.cw-set{flex:none;max-height:250px;overflow-y:auto;padding:10px 12px 0}
 .cw-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .cw-row>*{flex:1;min-width:0}
-.cw-panel select,.cw-panel textarea,.cw-panel input[type=text]{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:13px}
-.cw-panel textarea{min-height:60px;resize:vertical}
+.cw-window select,.cw-window textarea,.cw-window input[type=text]{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:13px}
+.cw-window select option{color:#000}
+.cw-window textarea{min-height:56px;resize:none;margin-bottom:8px}
 .cw-btn{flex:none!important;padding:8px 12px;border-radius:8px;border:none;background:#007aff;color:#fff;font-size:13px;cursor:pointer}
-.cw-btn.alt{background:rgba(128,128,128,.2);color:inherit}
+.cw-btn.alt{background:rgba(255,255,255,.14);color:inherit}
 .cw-btn:disabled{opacity:.5}
-.cw-feed{max-height:220px;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:6px}
-.cw-msg{padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.14);line-height:1.5;white-space:pre-wrap}
-.cw-msg.me{background:rgba(0,122,255,.16);align-self:flex-end}
+.cw-ctl{flex:none;padding:10px 12px 0;margin:0}
+.cw-feed{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 12px;display:flex;flex-direction:column;gap:6px}
+.cw-msg{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);line-height:1.5;white-space:pre-wrap}
+.cw-msg.me{background:rgba(0,122,255,.35);align-self:flex-end}
 .cw-msg small{display:block;opacity:.6;margin-bottom:2px}
-.cw-hint{opacity:.65;font-size:12px;line-height:1.5;margin-top:6px}
+.cw-input{flex:none;padding:10px 12px;margin:0}
+.cw-hint{opacity:.65;font-size:12px;line-height:1.5;margin:0 0 8px}
 .cw-label{flex:none!important;font-size:13px;opacity:.8}
-.cw-seg{flex:none!important;display:inline-flex;border:1px solid rgba(128,128,128,.35);border-radius:8px;overflow:hidden}
+.cw-seg{flex:none!important;display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:8px;overflow:hidden}
 .cw-segbtn{border:none;background:transparent;color:inherit;padding:6px 18px;font-size:13px;cursor:pointer}
 .cw-segbtn.on{background:#007aff;color:#fff}
 .cw-modehint{opacity:.6;font-size:12px}
@@ -140,8 +154,11 @@ const CSS = `
 @keyframes cwdot{0%,60%,100%{opacity:.2}30%{opacity:1}}
 `;
 
-// 共用面板。getVideo() → { title, author, url }；getPlayerTime() → 秒或 null。
-// initialCharacterId 有值就預選；onCharacterChange(id) 讓 App 同步自己的角色選單。
+// 共用的「一起看」浮動聊天：右下角一顆 👀 浮動按鈕，點一下開出浮動聊天窗（選角色、回應方式、對話都在裡面），
+// 影片畫面不會被擠掉；窗關著的時候，角色的新訊息會在按鈕旁冒出預覽氣泡、按鈕上有未讀數。
+// getVideo() → { title, author, url }；getPlayerTime() → 秒或 null。
+// initialCharacterId 有值就預選並直接開窗；onCharacterChange(id) 讓 App 同步自己的角色選單。
+// 視窗掛在 App 區域（#app）上、不跟著頁面捲動；離開播放頁要呼叫 destroy()。
 export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTime, initialCharacterId = '', onCharacterChange, onComment }) {
     if (!document.getElementById(STYLE_ID)) {
         const st = document.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; document.head.appendChild(st);
@@ -150,53 +167,91 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     const savedInterval = Number(await SettingsDB.get('cowatch_interval')) || 0;
     let mode = normalizeMode(await SettingsDB.get('cowatch_reply_mode')); // 單條｜多條，記住上次的選擇
     const el = document.createElement('div');
-    el.className = 'cw-panel';
+    el.className = 'cw-root';
+    el.dataset.motionBackdrop = '1'; // 換頁動畫的觀察器看到這個標記就不會把它當成新頁面
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     el.innerHTML = `
-        <h4>👀 一起看</h4>
-        <div class="cw-row">
-            <select class="cw-char"><option value="">選擇一起看的角色</option>${chars.map(c => `<option value="${esc(c.id)}">${esc(c.name || '角色')}</option>`).join('')}</select>
-            <select class="cw-interval">${COWATCH_INTERVALS.map(i => `<option value="${i.sec}"${i.sec === savedInterval ? ' selected' : ''}>${i.label}</option>`).join('')}</select>
-        </div>
-        <div class="cw-row">
-            <span class="cw-label">回應</span>
-            <div class="cw-seg">${COWATCH_MODES.map(m => `<button type="button" class="cw-segbtn${m.id === mode ? ' on' : ''}" data-mode="${m.id}">${m.label}</button>`).join('')}</div>
-            <span class="cw-modehint">${COWATCH_MODES.find(m => m.id === mode).hint}</span>
-        </div>
-        <textarea class="cw-notes" placeholder="影片內容（選填）：貼上字幕、簡介或你看到的重點，角色才能針對內容說話。沒有的話角色只知道標題。"></textarea>
-        <div class="cw-row"><button class="cw-btn cw-toggle">開始一起看</button><button class="cw-btn alt cw-now" disabled>現在說點什麼</button></div>
-        <div class="cw-feed"></div>
-        <div class="cw-row"><input type="text" class="cw-say" placeholder="對角色說句話…" disabled><button class="cw-btn cw-send" disabled>送出</button></div>
-        <div class="cw-hint">角色看不到畫面與聲音，只根據標題、你貼的內容、播放時間和你說的話來回應；留言頻率可以隨時調整。</div>`;
-    host.appendChild(el);
+        <div class="cw-preview" hidden></div>
+        <section class="cw-window" hidden>
+            <div class="cw-head"><span>👀 一起看</span><span class="cw-who"></span><button type="button" class="cw-iconbtn cw-gear" aria-label="設定">⚙</button><button type="button" class="cw-iconbtn cw-close" aria-label="收起">✕</button></div>
+            <div class="cw-set">
+                <div class="cw-row">
+                    <select class="cw-char"><option value="">選擇一起看的角色</option>${chars.map(c => `<option value="${esc(c.id)}">${esc(c.name || '角色')}</option>`).join('')}</select>
+                    <select class="cw-interval">${COWATCH_INTERVALS.map(i => `<option value="${i.sec}"${i.sec === savedInterval ? ' selected' : ''}>${i.label}</option>`).join('')}</select>
+                </div>
+                <div class="cw-row">
+                    <span class="cw-label">回應</span>
+                    <div class="cw-seg">${COWATCH_MODES.map(m => `<button type="button" class="cw-segbtn${m.id === mode ? ' on' : ''}" data-mode="${m.id}">${m.label}</button>`).join('')}</div>
+                    <span class="cw-modehint">${COWATCH_MODES.find(m => m.id === mode).hint}</span>
+                </div>
+                <textarea class="cw-notes" placeholder="影片內容（選填）：貼上字幕、簡介或你看到的重點，角色才能針對內容說話。沒有的話角色只知道標題。"></textarea>
+                <div class="cw-hint">角色看不到畫面與聲音，只根據標題、你貼的內容、播放時間和你說的話來回應；留言頻率可以隨時調整。</div>
+            </div>
+            <div class="cw-row cw-ctl"><button class="cw-btn cw-toggle">開始一起看</button><button class="cw-btn alt cw-now" disabled>現在說點什麼</button></div>
+            <div class="cw-feed"></div>
+            <div class="cw-row cw-input"><input type="text" class="cw-say" placeholder="對角色說句話…" disabled><button class="cw-btn cw-send" disabled>送出</button></div>
+        </section>
+        <button type="button" class="cw-fab" aria-label="一起看">👀<span class="cw-badge" hidden></span></button>`;
+    (host?.closest('#app') || document.body).appendChild(el);
 
     const $ = s => el.querySelector(s);
     const charSel = $('.cw-char'), intSel = $('.cw-interval'), feed = $('.cw-feed'), toggle = $('.cw-toggle'), nowBtn = $('.cw-now'), say = $('.cw-say'), send = $('.cw-send'), notes = $('.cw-notes');
+    const win = $('.cw-window'), fab = $('.cw-fab'), badge = $('.cw-badge'), preview = $('.cw-preview'), setBox = $('.cw-set'), who = $('.cw-who');
     if (initialCharacterId) charSel.value = initialCharacterId;
-    let session = null, typingEl = null;
+    let session = null, typingEl = null, winOpen = false, unread = 0, previewTimer = null;
 
-    const add = (text, me, who) => {
+    const charName = () => chars.find(c => c.id === charSel.value)?.name || '角色';
+    const showWho = () => { who.textContent = charSel.value ? charName() : ''; };
+    showWho();
+
+    // 浮動窗：開／關；關著時的預覽氣泡與未讀數
+    const hidePreview = () => { clearTimeout(previewTimer); preview.hidden = true; delete preview.dataset.typing; };
+    const showPreview = (name, build, ms) => {
+        preview.textContent = '';
+        const s = document.createElement('small'); s.textContent = name; preview.appendChild(s);
+        build(preview);
+        preview.hidden = false;
+        clearTimeout(previewTimer);
+        if (ms) previewTimer = setTimeout(hidePreview, ms);
+    };
+    const setOpen = on => {
+        winOpen = on; win.hidden = !on; fab.classList.toggle('on', on);
+        if (on) { unread = 0; badge.hidden = true; hidePreview(); feed.scrollTop = feed.scrollHeight; }
+    };
+    const setSetOpen = on => { setBox.hidden = !on; };
+    fab.onclick = () => setOpen(!winOpen);
+    preview.onclick = () => setOpen(true);
+    $('.cw-close').onclick = () => setOpen(false);
+    $('.cw-gear').onclick = () => setSetOpen(setBox.hidden);
+
+    const add = (text, me, name) => {
         const d = document.createElement('div');
         d.className = 'cw-msg' + (me ? ' me' : '');
-        if (!me && who) { const s = document.createElement('small'); s.textContent = who; d.appendChild(s); }
+        if (!me && name) { const s = document.createElement('small'); s.textContent = name; d.appendChild(s); }
         d.appendChild(document.createTextNode(text));
         feed.insertBefore(d, typingEl); // 「打字中…」永遠留在最下面（typingEl 是 null 時就是接在最後）
         feed.scrollTop = feed.scrollHeight;
+        if (!me && !winOpen) { // 窗關著：冒出預覽氣泡、按鈕上加未讀數
+            unread++; badge.textContent = String(unread); badge.hidden = false;
+            showPreview(name || '', p => p.appendChild(document.createTextNode(text)), 4000);
+        }
     };
     const setRunning = on => {
         toggle.textContent = on ? '結束一起看' : '開始一起看';
         nowBtn.disabled = say.disabled = send.disabled = !on;
         charSel.disabled = on;
+        setSetOpen(!on); // 開始之後把設定收起來，聊天空間才夠；結束再展開
     };
-    const charName = () => chars.find(c => c.id === charSel.value)?.name || '角色';
-    // 角色在「想」的時候顯示「打字中…」（像聊天軟體），他說出一則之前就收起來
+    // 角色在「想」的時候顯示「打字中…」（像聊天軟體），他說出一則之前就收起來；窗關著時預覽氣泡也顯示
+    const dotsHtml = '打字中<span class="cw-dots"><i>.</i><i>.</i><i>.</i></span>';
     const showTyping = on => {
         typingEl?.remove(); typingEl = null;
-        if (!on) return;
+        if (!on) { if (preview.dataset.typing) hidePreview(); return; }
         typingEl = document.createElement('div');
         typingEl.className = 'cw-msg cw-typing';
-        typingEl.innerHTML = `<small>${esc(charName())}</small>打字中<span class="cw-dots"><i>.</i><i>.</i><i>.</i></span>`;
+        typingEl.innerHTML = `<small>${esc(charName())}</small>${dotsHtml}`;
         feed.appendChild(typingEl); feed.scrollTop = feed.scrollHeight;
+        if (!winOpen) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; }
     };
 
     function begin() {
@@ -236,12 +291,15 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
         };
     });
     intSel.onchange = async () => { await SettingsDB.set('cowatch_interval', Number(intSel.value) || 0); session?.setIntervalSec(Number(intSel.value) || 0); };
-    charSel.onchange = () => onCharacterChange?.(charSel.value);
+    charSel.onchange = () => { showWho(); onCharacterChange?.(charSel.value); };
+    if (initialCharacterId) setOpen(true); // 已經選好角色（例如 Bilibili 勾了「角色陪看」）：直接開窗，按開始就能聊
 
     return {
         element: el,
-        setCharacter(id) { if (!session) charSel.value = id || ''; },
+        open: () => setOpen(true),
+        close: () => setOpen(false),
+        setCharacter(id) { if (!session) { charSel.value = id || ''; showWho(); } },
         reset() { if (session) end(); feed.textContent = ''; typingEl = null; notes.value = ''; },
-        destroy() { end(); el.remove(); }
+        destroy() { end(); hidePreview(); el.remove(); }
     };
 }

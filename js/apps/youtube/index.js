@@ -417,21 +417,6 @@ POPUP: JSON內容`;
     };
 }
 
-function showCharCommentBubble(container, text) {
-    const bubble = container.querySelector('.yt-char-comment-bubble');
-    const textEl = container.querySelector('.yt-char-comment-text');
-    
-    if (!bubble || !textEl) return;
-    
-    textEl.textContent = text;
-    bubble.removeAttribute('hidden');
-
-    clearTimeout(bubble._hideTimer); // 連續幾則（多條）時，要從最後一則開始算 4 秒，舊的計時不能提早把它收掉
-    bubble._hideTimer = setTimeout(() => {
-        bubble.setAttribute('hidden', '');
-    }, 4000);
-}
-
 function startCharCompanion(container, char, video) {
     const companion = container.querySelector('.yt-char-companion');
     const avatar = container.querySelector('.yt-char-companion-avatar');
@@ -684,8 +669,7 @@ async function openPlayerPage(container, video) {
                 const sel = container.querySelector('#yt-char-watch-select');
                 if (sel) sel.value = id || '';
                 updateCharWatchUI(container, char || null, video);
-            },
-            onComment: ({ text, byUser }) => { if (!byUser) showCharCommentBubble(container, text); }
+            }
         });
     }
     
@@ -1686,10 +1670,12 @@ async function renderYouTube(params) {
     
     return { 
         element: container, 
-        cleanup: () => { 
+        cleanup: () => {
             stopCharCompanion(container);
             if (adTimer) clearInterval(adTimer);
-        } 
+            coWatchPanel?.destroy(); // 浮動聊天窗掛在 App 區域上，離開頁面要收掉並結束一起看（存記憶）
+            coWatchPanel = null;
+        }
     };
 }
 
