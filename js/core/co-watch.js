@@ -14,7 +14,7 @@ import { COWATCH_INTERVALS, COWATCH_MODES, normalizeMode, splitReplies, parseVid
 
 export { COWATCH_INTERVALS, COWATCH_MODES, parseVideoUrl, formatClock, buildCoWatchMessages };
 
-const MULTI_GAP_MS = 800; // 多條時，每則之間隔一下，像在旁邊一則一則傳
+const MULTI_GAP_MS = 1000; // 多條時，每則之間隔約一秒，像真人一則一則打字傳
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 計時、呼叫 API 與存記憶。callbacks.onComment({ text, byUser }) 每說一則就呼叫一次（多條模式會連續呼叫幾次）。
