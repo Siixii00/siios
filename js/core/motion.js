@@ -69,11 +69,25 @@ function recedeHome(host, el, home, zoom) {
     setTimeout(done, 1500);
 }
 
-function slide(el, dir) {
-    play(el, [
+// 淡入的時候舊頁面已經被換掉，後面露出來的是 App 區域自己的底色（亮色），深色的 App（YouTube、Bilibili、街機…）就會閃一下白。
+// 動畫期間把底色暫時換成新頁面自己的底色（頁面本身沒有底色就看它的第一層；都沒有就不動）
+export function pageBackdrop(host, el, anim) {
+    const clear = 'rgba(0, 0, 0, 0)';
+    let bg = getComputedStyle(el).backgroundColor;
+    if (bg === clear && el.firstElementChild) bg = getComputedStyle(el.firstElementChild).backgroundColor;
+    if (!anim || !bg || bg === clear) return;
+    const before = host.style.backgroundColor;
+    host.style.backgroundColor = bg;
+    const reset = () => { host.style.backgroundColor = before; };
+    anim.finished.then(reset, reset);
+}
+
+function slide(el, dir, host) {
+    const a = play(el, [
         { translate: `${dir * 22}px 0`, opacity: 0 },
         { translate: '0 0', opacity: 1 }
     ], { duration: 240 });
+    pageBackdrop(host, el, a);
 }
 
 // 清單／卡片依序淡入上移（只處理畫面內的前幾個，避免長清單一次排一大堆動畫）
@@ -165,8 +179,8 @@ export function initMotion(host) {
 
         if (type === 'none' || !motionAllowed()) return;
         if (type === 'zoom') { recedeHome(host, el, used.home, zoomFromIcon(el, used)); stagger(el, 180); }
-        else if (type === 'slide-forward') { slide(el, 1); stagger(el, 60); }
-        else if (type === 'slide-back') { slide(el, -1); stagger(el, 60); }
+        else if (type === 'slide-forward') { slide(el, 1, host); stagger(el, 60); }
+        else if (type === 'slide-back') { slide(el, -1, host); stagger(el, 60); }
         else if (type === 'home-unlock') homeUnlock(el);
         else if (type === 'home-return') homeReturn(el);
     }).observe(host, { childList: true });
