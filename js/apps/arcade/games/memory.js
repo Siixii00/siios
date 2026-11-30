@@ -38,7 +38,7 @@ export async function mount(root) {
         <div class="ag-wrap" style="position:relative">
             <div class="lv-bar"><button class="ag-btn" data-act="menu">‹ 選關</button><span>第 ${level} 關 · ${lv.pairs} 對</span></div>
             <div class="ag-bar"><div><span>步數</span><strong>${moves}/${lv.limit}</strong></div><div><span>時間</span><strong id="mm-time">${elapsed}s</strong></div></div>
-            <div class="ag-board memory" style="grid-template-columns:repeat(${cols(lv.pairs)},1fr)">${cards.map((c, i) => {
+            <div class="ag-board memory${cols(lv.pairs) >= 8 ? ' dense' : ''}" style="grid-template-columns:repeat(${cols(lv.pairs)},minmax(0,1fr))">${cards.map((c, i) => {
                 const open = flipped.includes(i) || matched.has(i);
                 return `<button class="mm-card ${open ? 'open' : ''} ${matched.has(i) ? 'done' : ''}" data-i="${i}">${open ? c.face : '❓'}</button>`;
             }).join('')}</div>
