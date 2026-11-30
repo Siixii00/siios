@@ -1397,12 +1397,12 @@ async function renderPlayer(params) {
     }
     
     const externalBtn = createElement('button', 'bili-option-btn primary');
-    externalBtn.innerHTML = '<span class="material-icons">open_in_new</span> 在 B 站觀看';
+    externalBtn.innerHTML = '<span class="material-symbols-outlined">open_in_new</span> 在 B 站觀看';
     externalBtn.onclick = () => openInBilibili(url);
     optionsCard.appendChild(externalBtn);
     
     const embedBtn = createElement('button', 'bili-option-btn');
-    embedBtn.innerHTML = '<span class="material-icons">play_circle</span> 在 PWA 內播放';
+    embedBtn.innerHTML = '<span class="material-symbols-outlined">play_circle</span> 在 PWA 內播放';
     embedBtn.onclick = async () => {
         // 官方嵌入播放器不需要登入；登入（Cookie）只是選用，所以不再擋住播放
         const charSelect = container.querySelector('#char-select');
@@ -1472,9 +1472,9 @@ async function showNativePlayer(container, info, playData, characterId, bvid, ti
     playerInfo.appendChild(titleEl);
     
     const actions = createElement('div', 'bili-player-actions');
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '👍 讚' }));
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '⭐ 收藏' }));
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '📤 分享' }));
+    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '👍 讚', onClick: () => createToast('按讚尚未開放', 'info') }));
+    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '⭐ 收藏', onClick: () => createToast('收藏尚未開放', 'info') }));
+    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '📤 分享', onClick: () => createToast('分享尚未開放', 'info') }));
     playerInfo.appendChild(actions);
     
     container.appendChild(playerInfo);

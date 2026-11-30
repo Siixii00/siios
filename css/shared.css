@@ -194,6 +194,9 @@ body.desktop-mode header[class*="fixed"] {
     padding-top: 46px !important;
 }
 
+/* 上面多了 46px 的狀態列留白，標題列總高 91px；Bilibili 內容也要讓出同樣的高度，搜尋列才不會被蓋住 */
+body.desktop-mode .bili-app { padding-top: 91px; }
+
 body.desktop-mode .ios-bottom-nav,
 body.desktop-mode .bili-bottombar,
 body.desktop-mode .kakao-bottom-nav,

@@ -1278,7 +1278,7 @@ async function renderYouTube(params) {
                         <span class="material-symbols-outlined">share</span>
                         <span>分享</span>
                     </button>
-                    <button class="yt-action-btn">
+                    <button class="yt-action-btn" data-action="player-download">
                         <span class="material-symbols-outlined">download</span>
                         <span>下載</span>
                     </button>
@@ -1606,6 +1606,12 @@ async function renderYouTube(params) {
                 break;
             case 'save-video':
                 if (pendingVideoData) openSaveModal(container, pendingVideoData.id);
+                break;
+            case 'share-video':
+                createToast('分享尚未開放', 'info');
+                break;
+            case 'player-download':
+                createToast('下載尚未開放', 'info');
                 break;
             case 'char-react':
                 if (currentWatchingChar && pendingVideoData) {
