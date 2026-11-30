@@ -416,6 +416,7 @@
     grid-template-rows: auto auto auto auto auto 1fr;
     background: var(--yt-bg);
     z-index: 15;
+    overflow-y: auto; /* 「一起看」面板會隨訊息變長，內容超出螢幕時要能往下捲（外層是 overflow: hidden，不加就永遠捲不到輸入框） */
 }
 
 .yt-player-page[hidden] {

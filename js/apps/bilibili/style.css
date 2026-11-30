@@ -299,6 +299,7 @@
 
 .bili-player-app {
     padding-bottom: 0;
+    overflow-y: auto; /* 「一起看」面板會隨訊息變長，內容超出螢幕時要能往下捲（.bili-app 是 overflow: hidden） */
 }
 
 .bili-player-stage {
