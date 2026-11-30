@@ -6,6 +6,7 @@ import { createEmbeddingClient } from '../../core/embedding/index.js';
 import { EMBEDDING_PRESETS, findPreset } from '../../core/embedding/presets.js';
 import { getSynthConfig } from '../../core/synth-client.js';
 import { memorySettingsFrom } from '../../core/memory-system/index.js';
+import { normalizeApiBase } from '../../core/api-url.js';
 
 let settings = {};
 
@@ -83,7 +84,7 @@ async function renderApiConfig() {
         fetchBtn.disabled = true;
         fetchBtn.textContent = '載入中...';
         try {
-            const resp = await fetch(`${apiUrl.replace(/\/+$/, '')}/v1/models`, {
+            const resp = await fetch(`${normalizeApiBase(apiUrl)}/v1/models`, {
                 headers: { 'Authorization': `Bearer ${apiKey}` }
             });
             if (!resp.ok) {
@@ -119,7 +120,7 @@ async function renderApiConfig() {
         testBtn.disabled = true;
         testBtn.textContent = '測試中...';
         try {
-            const resp = await fetch(`${apiUrl.replace(/\/+$/, '')}/v1/chat/completions`, {
+            const resp = await fetch(`${normalizeApiBase(apiUrl)}/v1/chat/completions`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
                 body: JSON.stringify({ model, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1 })
@@ -348,6 +349,8 @@ async function renderApiConfig() {
     const saveSection = createElement('div', 'mx-4 mt-6 mb-8');
     const saveBtn = createElement('button', 'ios-btn ios-btn-primary w-full py-3', { textContent: '儲存設定' });
     saveBtn.onclick = async () => {
+        // 網址存成乾淨的「主機」那一段（去掉空白、結尾的斜線與 /v1），畫面上的欄位也跟著更新
+        if (settings.api_url) { settings.api_url = normalizeApiBase(settings.api_url); urlInput.value = settings.api_url; }
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',

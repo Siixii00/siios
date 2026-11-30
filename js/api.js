@@ -5,6 +5,7 @@ import { loadWorldInfoContext } from './core/world-info-loader.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty } from './core/api-response.js';
+import { normalizeApiBase } from './core/api-url.js';
 import { buildMemoryFilters } from './core/memory-prefs.js';
 import { loadActivityContext } from './core/activity-context.js';
 import { MEMORY_SOURCES } from './core/memory-sources.js';
@@ -55,7 +56,9 @@ const APIClient = {
     },
     
     async getSettings() {
-        return SettingsDB.getAll();
+        const settings = await SettingsDB.getAll();
+        if (settings.api_url) settings.api_url = normalizeApiBase(settings.api_url); // 舊的設定可能多了斜線或 /v1
+        return settings;
     },
     
     async getCharacterData(chatId) {
