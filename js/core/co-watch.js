@@ -18,8 +18,9 @@ const MULTI_GAP_MS = 1000; // 多條時，每則之間隔約一秒，像真人�
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // 計時、呼叫 API 與存記憶。callbacks.onComment({ text, byUser }) 每說一則就呼叫一次（多條模式會連續呼叫幾次）。
-// getMode() 回傳 'single'｜'multi'，每次說話前才讀，所以中途切換下一則就生效
-export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, intervalSec = 0, getMode, onComment, onError, onBusy }) {
+// getMode() 回傳 'single'｜'multi'，每次說話前才讀，所以中途切換下一則就生效。
+// onTyping(true／false)：角色「想」的時候（等 AI 生成、多條時每則之間）顯示「打字中…」，說出一則之前關掉
+export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, intervalSec = 0, getMode, onComment, onError, onBusy, onTyping }) {
     const startedAt = Date.now();
     const recent = [];
     const log = [];
@@ -27,7 +28,7 @@ export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, 
 
     async function speak(userSaid = '') {
         if (busy || stopped) return null;
-        busy = true; onBusy?.(true);
+        busy = true; onBusy?.(true); onTyping?.(true);
         try {
             const video = getVideo() || {};
             const ctx = await buildAppContext({ characterId, userMessage: [video.title, userSaid].filter(Boolean).join(' ') });
@@ -45,15 +46,16 @@ export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, 
             recent.push(said);
             log.push({ text: said, byUser: !!userSaid, user: userSaid || '', at: hasPlayer ? playerSec : null });
             for (let i = 0; i < parts.length; i++) {
-                if (i) await sleep(MULTI_GAP_MS);
+                if (i) { onTyping?.(true); await sleep(MULTI_GAP_MS); }
                 if (stopped) break;
+                onTyping?.(false);
                 onComment?.({ text: parts[i], byUser: !!userSaid });
             }
             return said;
         } catch (e) {
             onError?.(e);
             return null;
-        } finally { busy = false; onBusy?.(false); }
+        } finally { busy = false; onTyping?.(false); onBusy?.(false); }
     }
 
     function schedule() {
@@ -131,6 +133,11 @@ const CSS = `
 .cw-segbtn{border:none;background:transparent;color:inherit;padding:6px 18px;font-size:13px;cursor:pointer}
 .cw-segbtn.on{background:#007aff;color:#fff}
 .cw-modehint{opacity:.6;font-size:12px}
+.cw-typing{opacity:.75}
+.cw-dots i{font-style:normal;opacity:.2;animation:cwdot 1.2s infinite}
+.cw-dots i:nth-child(2){animation-delay:.2s}
+.cw-dots i:nth-child(3){animation-delay:.4s}
+@keyframes cwdot{0%,60%,100%{opacity:.2}30%{opacity:1}}
 `;
 
 // 共用面板。getVideo() → { title, author, url }；getPlayerTime() → 秒或 null。
@@ -166,14 +173,15 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     const $ = s => el.querySelector(s);
     const charSel = $('.cw-char'), intSel = $('.cw-interval'), feed = $('.cw-feed'), toggle = $('.cw-toggle'), nowBtn = $('.cw-now'), say = $('.cw-say'), send = $('.cw-send'), notes = $('.cw-notes');
     if (initialCharacterId) charSel.value = initialCharacterId;
-    let session = null;
+    let session = null, typingEl = null;
 
     const add = (text, me, who) => {
         const d = document.createElement('div');
         d.className = 'cw-msg' + (me ? ' me' : '');
         if (!me && who) { const s = document.createElement('small'); s.textContent = who; d.appendChild(s); }
         d.appendChild(document.createTextNode(text));
-        feed.appendChild(d); feed.scrollTop = feed.scrollHeight;
+        feed.insertBefore(d, typingEl); // 「打字中…」永遠留在最下面（typingEl 是 null 時就是接在最後）
+        feed.scrollTop = feed.scrollHeight;
     };
     const setRunning = on => {
         toggle.textContent = on ? '結束一起看' : '開始一起看';
@@ -181,6 +189,15 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
         charSel.disabled = on;
     };
     const charName = () => chars.find(c => c.id === charSel.value)?.name || '角色';
+    // 角色在「想」的時候顯示「打字中…」（像聊天軟體），他說出一則之前就收起來
+    const showTyping = on => {
+        typingEl?.remove(); typingEl = null;
+        if (!on) return;
+        typingEl = document.createElement('div');
+        typingEl.className = 'cw-msg cw-typing';
+        typingEl.innerHTML = `<small>${esc(charName())}</small>打字中<span class="cw-dots"><i>.</i><i>.</i><i>.</i></span>`;
+        feed.appendChild(typingEl); feed.scrollTop = feed.scrollHeight;
+    };
 
     function begin() {
         if (!charSel.value) { alert('請先選擇要一起看的角色'); return; }
@@ -191,13 +208,14 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
             intervalSec: Number(intSel.value) || 0,
             getMode: () => mode,
             onComment: ({ text, byUser }) => { add(text, false, charName()); onComment?.({ text, byUser, characterId: charSel.value }); },
+            onTyping: showTyping,
             onError: e => add('（無法取得回應：' + (e?.message || e) + '）', false, '系統'),
             onBusy: b => { nowBtn.disabled = b || !session; send.disabled = b || !session; }
         });
         setRunning(true);
         session.comment();
     }
-    async function end() { const s = session; session = null; setRunning(false); await s?.stop(); }
+    async function end() { const s = session; session = null; setRunning(false); showTyping(false); await s?.stop(); }
 
     toggle.onclick = () => (session ? end() : begin());
     nowBtn.onclick = () => session?.comment();
@@ -223,7 +241,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     return {
         element: el,
         setCharacter(id) { if (!session) charSel.value = id || ''; },
-        reset() { if (session) end(); feed.textContent = ''; notes.value = ''; },
+        reset() { if (session) end(); feed.textContent = ''; typingEl = null; notes.value = ''; },
         destroy() { end(); el.remove(); }
     };
 }
