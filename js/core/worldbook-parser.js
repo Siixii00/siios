@@ -111,7 +111,7 @@ function fromEntryObjects(list) {
 function fromJson(data) {
     if (data && typeof data === 'object' && !Array.isArray(data)) {
         const sx = fromSxios(data);
-        if (getCategoryEntries(data).length) return { format: 'SXIOS 世界書', entries: sx };
+        if (getCategoryEntries(data).length) return { format: 'SIIOS 世界書', entries: sx };
         const st = sillyTavernEntries(data);
         if (st) return { format: 'Lorebook（SillyTavern 等）', entries: fromEntryObjects(st) };
         if (typeof data.content === 'string' || typeof data.text === 'string') return { format: 'JSON 單一條目', entries: fromEntryObjects([data]) };

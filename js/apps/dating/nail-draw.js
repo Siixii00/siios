@@ -160,7 +160,7 @@ export function drawChart(canvas, design, { selected = -1, sheet = null } = {}) 
         ctx.textAlign = 'left'; ctx.fillStyle = '#6b6258'; ctx.font = '24px "Noto Sans TC", system-ui, sans-serif';
         wrap(ctx, describeNails(d), 60, top + maxH + captionH + 60, W - 120, 34, 6, 'left');
         ctx.textAlign = 'center'; ctx.fillStyle = '#9a9186'; ctx.font = '22px "Noto Sans TC", system-ui, sans-serif';
-        ctx.fillText('SXIOS 約會・美甲設計圖（照著上色就能畫在自己的手上）', W / 2, H - 36);
+        ctx.fillText('SIIOS 約會・美甲設計圖（照著上色就能畫在自己的手上）', W / 2, H - 36);
     }
 }
 

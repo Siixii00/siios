@@ -129,7 +129,7 @@ async function renderImportSettings() {
         row.appendChild(createElement('div', 'text-xs text-ios-muted', { textContent: `${p.formatLabel}${found ? '：' + found : ''}` }));
         (p.warnings || []).forEach(w => row.appendChild(createElement('div', 'text-xs', { textContent: '⚠ ' + w })));
         if (p.format === 'ours') {
-            row.appendChild(createElement('div', 'text-sm', { textContent: '這是 SXIOS 自己的備份檔，請用「設定 → 資料備份與還原」還原。' }));
+            row.appendChild(createElement('div', 'text-sm', { textContent: '這是 SIIOS 自己的備份檔，請用「設定 → 資料備份與還原」還原。' }));
         } else if (p.format === 'unknown' && s.text) {
             row.appendChild(createElement('div', 'text-sm', { textContent: '本機認不得這個格式。這份內容是：' }));
             const mk = (label, fn) => { const b = createElement('button', 'ios-btn', { textContent: label }); b.style.cssText = BTN + 'margin:6px 6px 0 0;'; b.onclick = fn; return b; };

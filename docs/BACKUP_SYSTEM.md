@@ -1,8 +1,8 @@
-# SXIOS 資料備份與還原系統
+# SIIOS 資料備份與還原系統
 
 ## 概述
 
-SXIOS 提供完整的資料備份與還原功能，支援三種備份方式：
+SIIOS 提供完整的資料備份與還原功能，支援三種備份方式：
 
 1. **本地 JSON 備份** - 直接下載 JSON 檔案到手機/電腦
 2. **GitHub 雲端備份** - 自動上傳到私人 GitHub 倉庫
@@ -48,7 +48,7 @@ SXIOS 提供完整的資料備份與還原功能，支援三種備份方式：
 1. 前往 [GitHub Settings](https://github.com/settings/tokens)
 2. 建立 Personal Access Token
    - 勾選 `repo` 權限
-3. 在 SXIOS 中輸入 Token
+3. 在 SIIOS 中輸入 Token
 4. 系統會自動建立 `siios-backup` 私人倉庫
 
 #### 備份內容
@@ -67,7 +67,7 @@ SXIOS 提供完整的資料備份與還原功能，支援三種備份方式：
 2. 建立 OAuth 2.0 用戶端 ID
    - 應用程式類型：Web 應用程式
    - 已授權的重新導向 URI：你的 PWA 網址
-3. 在 SXIOS 中使用 Google 帳戶登入或手動輸入 Access Token
+3. 在 SIIOS 中使用 Google 帳戶登入或手動輸入 Access Token
 
 #### 儲存位置
 

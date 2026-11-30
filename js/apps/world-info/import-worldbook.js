@@ -19,7 +19,7 @@ async function renderImportWorldbook() {
     let entries = []; // 已解析、可勾選的條目：{ ...entry, checked }
 
     main.appendChild(createElement('div', 'text-sm text-ios-muted', {
-        textContent: '支援 JSON（SXIOS 世界書、SillyTavern 等 Lorebook、條目陣列）、TXT／Markdown，或直接貼上文字。純文字會依「# 標題」分成多個條目；標題下方第一行寫「關鍵字：甲, 乙」會變成關鍵字觸發條目，沒有標題就整段當一個條目。'
+        textContent: '支援 JSON（SIIOS 世界書、SillyTavern 等 Lorebook、條目陣列）、TXT／Markdown，或直接貼上文字。純文字會依「# 標題」分成多個條目；標題下方第一行寫「關鍵字：甲, 乙」會變成關鍵字觸發條目，沒有標題就整段當一個條目。'
     }));
 
     // ── 選檔 ──

@@ -15,7 +15,7 @@ export const FORMAT_LABELS = {
     claude: 'Claude 匯出的對話',
     transcript: '純文字對話（「名字：內容」）',
     'st-settings': 'SillyTavern 設定檔（使用者人設）',
-    ours: 'SXIOS 備份檔',
+    ours: 'SIIOS 備份檔',
     unknown: '無法辨識的格式'
 };
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseWorldbookText } from '../../js/core/worldbook-parser.js';
 
-test('SXIOS 內建世界書：每一本都能解析，且條目數與檔案一致', () => {
+test('SIIOS 內建世界書：每一本都能解析，且條目數與檔案一致', () => {
     const dir = new URL('../../worldbook/', import.meta.url);
     const files = readdirSync(dir).filter(f => f.endsWith('_worldbook.json'));
     assert.ok(files.length > 20);
@@ -17,11 +17,11 @@ test('SXIOS 內建世界書：每一本都能解析，且條目數與檔案一�
         }
         const r = parseWorldbookText(text, { fileName: f });
         assert.equal(r.entries.length, expected, f);
-        assert.equal(r.format, 'SXIOS 世界書', f);
+        assert.equal(r.format, 'SIIOS 世界書', f);
     }
 });
 
-test('SXIOS：關鍵字類帶入 triggers，思維鏈類放全域前置', () => {
+test('SIIOS：關鍵字類帶入 triggers，思維鏈類放全域前置', () => {
     const r = parseWorldbookText(JSON.stringify({
         sx_worldbook_cot: [{ title: '甲', content: '規則', triggers: ['x'] }],
         sx_worldbook_keywords: [{ title: '乙', content: '設定', triggers: ['劍', '盾'] }],

@@ -372,7 +372,7 @@ class BackupManager {
             body: JSON.stringify({
                 name: GITHUB_REPO_NAME,
                 private: true,
-                description: 'SXIOS 資料備份倉庫 - 請勿手動修改',
+                description: 'SIIOS 資料備份倉庫 - 請勿手動修改',
                 auto_init: true
             })
         });

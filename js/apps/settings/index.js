@@ -216,7 +216,7 @@ async function renderSettings() {
     main.appendChild(devSection);
 
     const footer = createElement('div', 'text-center py-6 text-sm text-ios-muted');
-    footer.appendChild(createElement('p', '', { textContent: 'SXIOS v1.0.0' }));
+    footer.appendChild(createElement('p', '', { textContent: 'SIIOS v1.0.0' }));
     main.appendChild(footer);
 
     container.appendChild(main);
