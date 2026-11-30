@@ -1,326 +1,308 @@
 {
   "metadata": {
-    "last_updated": "2026-11-30T02:29:35.880273",
-    "total_items": 63
+    "last_updated": "2026-11-30T13:02:37.947390",
+    "total_items": 60
   },
   "content": {
     "tech": [
       {
+        "title": "Ask HN: Apple suspended my dev account 69 days ago and no human will respond",
+        "url": "https://news.ycombinator.com/item?id=50697631",
+        "source": "Hacker News",
+        "score": 395
+      },
+      {
+        "title": "People report Claude sabotages any ML-related projects/tasks",
+        "url": "https://www.reddit.com/r/ClaudeCode/comments/1y73h5x/claude_isnt_just_refusing_ml_work_anymore_people/",
+        "source": "Hacker News",
+        "score": 114
+      },
+      {
+        "title": "Nvdriver is a clean-room, open-source Rust Linux kernel driver for Nvidia GPUs",
+        "url": "https://github.com/QuixiAI/nvdriver",
+        "source": "Hacker News",
+        "score": 13
+      },
+      {
+        "title": "Roc version 0.1.0, eight years in the making",
+        "url": "https://rtfeldman.com/roc-0.1.0",
+        "source": "Hacker News",
+        "score": 20
+      },
+      {
+        "title": "Sudoku's Hidden Rule",
+        "url": "https://cyrusjavan.com/posts/solving-with-uniqueness/",
+        "source": "Hacker News",
+        "score": 322
+      },
+      {
+        "title": "The state of Rust allocators in 2026: stabilised",
+        "url": "https://cetra3.github.io/blog/state-of-allocators-2026-finally-stabilised/",
+        "source": "Hacker News",
+        "score": 137
+      },
+      {
+        "title": "Post-quantum encryption adoption",
+        "url": "https://radar.cloudflare.com/post-quantum",
+        "source": "Hacker News",
+        "score": 328
+      },
+      {
         "title": "Claude and I found a dwarf planet candidate",
         "url": "https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate",
         "source": "Hacker News",
-        "score": 148
+        "score": 419
       },
       {
-        "title": "Post-Quantum Encryption Adoption",
-        "url": "https://radar.cloudflare.com/post-quantum",
+        "title": "Universal 3D nanoscale assembly with DNA polycubes",
+        "url": "https://www.science.org/doi/10.1126/scirobotics.aeh7974",
         "source": "Hacker News",
-        "score": 89
-      },
-      {
-        "title": "Cyanobacterium can adapt to simulated Martian conditions",
-        "url": "https://bioengineer.org/simulated-martian-conditions-reshape-cyanobacterial-growth-and-lipid-metabolism-for-space-missions/",
-        "source": "Hacker News",
-        "score": 48
-      },
-      {
-        "title": "Anthropic has made a major breakthrough in theoretical cryptanalysis",
-        "url": "https://twitter.com/AndrewCurran_/status/2127127873802911864",
-        "source": "Hacker News",
-        "score": 231
+        "score": 14
       },
       {
         "title": "If you want failover to work well, use it often",
         "url": "https://bencane.com/posts/2026-11-25-failover-often/",
         "source": "Hacker News",
-        "score": 304
+        "score": 458
       },
       {
-        "title": "Banned from Google?",
-        "url": "https://bannedfromgoogle.com/",
+        "title": "Open-source, GPU-first EM simulation and automated meshing for KiCad",
+        "url": "https://github.com/0xSufi/fieldforge",
         "source": "Hacker News",
-        "score": 277
-      },
-      {
-        "title": "So, I rewrote my game in C3",
-        "url": "https://www.madrigalgames.com/blog/so-i-rewrote-my-game-in-c3/",
-        "source": "Hacker News",
-        "score": 63
-      },
-      {
-        "title": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
-        "url": "https://arxiv.org/abs/2611.27425",
-        "source": "Hacker News",
-        "score": 195
-      },
-      {
-        "title": "Show HN: A 300k-line Zig desktop environment with its own compositor,GUI toolkit",
-        "url": "https://github.com/oxydizer/rediwm",
-        "source": "Hacker News",
-        "score": 52
+        "score": 3
       },
       {
         "title": "Self-hosted software development factory",
         "url": "https://kudmitry.com/articles/self-hosted-software-development-factory/",
         "source": "Hacker News",
-        "score": 45
+        "score": 230
       },
       {
-        "title": "How to Brew Solar Powered Coffee",
-        "url": "https://solar.lowtechmagazine.com/2025/11/how-to-brew-solar-powered-coffee/",
+        "title": "Cloth Simulation with XBPD",
+        "url": "https://ricar.do/2026/11/26/cloth-sim.html",
         "source": "Hacker News",
-        "score": 17
+        "score": 21
       },
       {
-        "title": "Nearly 2B credentials exposed in a publicly accessible database",
-        "url": "https://www.expressvpn.com/research/2billion-credentials-exposed",
+        "title": "Emulator for Symbolics XL-1200 Lisp machine",
+        "url": "https://unya.github.io/xl1200-emu/",
         "source": "Hacker News",
-        "score": 197
+        "score": 60
       },
       {
-        "title": "The US Lock of the Web: Let's Talk about Let's Encrypt",
-        "url": "https://ache.one/notes/the-us-lock-of-the-web",
+        "title": "Cyanobacterium can adapt to simulated Martian conditions",
+        "url": "https://bioengineer.org/simulated-martian-conditions-reshape-cyanobacterial-growth-and-lipid-metabolism-for-space-missions/",
         "source": "Hacker News",
-        "score": 56
-      },
-      {
-        "title": "Mass Destruction of Weapons",
-        "url": "https://computer.rip/2026-11-22-mass-destruction-of-weapons.html",
-        "source": "Hacker News",
-        "score": 26
-      },
-      {
-        "title": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
-        "url": "https://github.com/google-antigravity/antigravity-cli/issues/1890",
-        "source": "Hacker News",
-        "score": 607
+        "score": 116
       }
     ],
     "ai": [
       {
+        "title": "People report Claude sabotages any ML-related projects/tasks",
+        "url": "https://www.reddit.com/r/ClaudeCode/comments/1y73h5x/claude_isnt_just_refusing_ml_work_anymore_people/",
+        "source": "Hacker News AI",
+        "score": 114
+      },
+      {
         "title": "Claude and I found a dwarf planet candidate",
         "url": "https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate",
         "source": "Hacker News AI",
-        "score": 148
-      },
-      {
-        "title": "Anthropic has made a major breakthrough in theoretical cryptanalysis",
-        "url": "https://twitter.com/AndrewCurran_/status/2127127873802911864",
-        "source": "Hacker News AI",
-        "score": 231
+        "score": 419
       },
       {
         "title": "If you want failover to work well, use it often",
         "url": "https://bencane.com/posts/2026-11-25-failover-often/",
         "source": "Hacker News AI",
-        "score": 305
+        "score": 458
       },
       {
         "title": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
         "url": "https://arxiv.org/abs/2611.27425",
         "source": "Hacker News AI",
-        "score": 195
+        "score": 239
+      },
+      {
+        "title": "Anthropic has made a major breakthrough in theoretical cryptanalysis",
+        "url": "https://twitter.com/AndrewCurran_/status/2127127873802911864",
+        "source": "Hacker News AI",
+        "score": 507
       },
       {
         "title": "Why I can't sell you a €1 email inbox",
         "url": "https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/",
         "source": "Hacker News AI",
-        "score": 682
+        "score": 904
       },
       {
-        "title": "Study explains why radiation-triggered failures occur in electronics",
-        "url": "https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/",
+        "title": "New York Ban AI Chatbot Toys for 5 Years",
+        "url": "https://www.governor.ny.gov/news/consumers-begin-their-holiday-shopping-season-governor-hochul-signs-five-year-ban-ai-chatbot",
         "source": "Hacker News AI",
-        "score": 56
+        "score": 189
       },
       {
         "title": "Get a Cable Modem Go to Jail (1999)",
         "url": "http://telecom.csail.mit.edu/judy-sammel.html",
         "source": "Hacker News AI",
-        "score": 199
+        "score": 214
       },
       {
         "title": "So you want to build a mainstream formally verifiable language",
         "url": "https://danilafe.com/blog/verifiable_language/",
         "source": "Hacker News AI",
-        "score": 99
+        "score": 113
       },
       {
-        "title": "Eve's Revenge: What If AI Breaks RSA?",
-        "url": "https://niyikiza.com/posts/eves-revenge/",
+        "title": "Study explains why radiation-triggered failures occur in electronics",
+        "url": "https://news.ncsu.edu/2026/11/why-single-event-burnout-happens/",
         "source": "Hacker News AI",
-        "score": 14
-      },
-      {
-        "title": "Tim Bray: Can AI Be Made Ethical?",
-        "url": "https://www.tbray.org/ongoing/When/202x/2026/11/24/Can-AI-Be-Ethical",
-        "source": "Hacker News AI",
-        "score": 4
-      },
-      {
-        "title": "Rumours about AI lab cracking RSA-2048",
-        "url": "https://tickernews.co/elon-musks-rumours-about-ai-lab-cracking-rsa-2048-remain-unproven/",
-        "source": "Hacker News AI",
-        "score": 4
-      },
-      {
-        "title": "Painting 1990s anime scenes in Python",
-        "url": "https://www.fofr.ai/greenhouse-after-the-typhoon",
-        "source": "Hacker News AI",
-        "score": 23
-      },
-      {
-        "title": "SpaceX denies report Iran used Starlink against U.S. forces, demands retraction",
-        "url": "https://www.cnbc.com/2026/11/29/elon-musk-spacex-starlink-iran-us-military.html",
-        "source": "Hacker News AI",
-        "score": 18
+        "score": 66
       }
     ],
     "news": [
       {
-        "title": "Israeli leadership rivals discuss differences but no more talks planned, reports say",
-        "url": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo?at_medium=RSS&at_campaign=rss",
+        "title": "New Mexico recaptures pregnant inmate who took control of police vehicle",
+        "url": "https://www.bbc.co.uk/news/articles/c6wy9prq22jgo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Switzerland votes to ease strict arms export rules",
-        "url": "https://www.bbc.co.uk/news/articles/cm93r0zgwnreo?at_medium=RSS&at_campaign=rss",
+        "title": "Kim Jong Un to visit China, says state media",
+        "url": "https://www.bbc.co.uk/news/articles/c6zjrp3lk84zo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "North Korean barbecue boom points to cash influx from war and cyber-crime",
-        "url": "https://www.bbc.co.uk/news/articles/c64gn0lkvzq9o?at_medium=RSS&at_campaign=rss",
+        "title": "Modi revives bill to dramatically redraw India's political map",
+        "url": "https://www.bbc.co.uk/news/articles/c3y0xk5488v9o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "About 2,000 migrants arrive in Crete by boat since Friday, Greek officials say",
-        "url": "https://www.bbc.co.uk/news/articles/c60rk0kgxklzo?at_medium=RSS&at_campaign=rss",
+        "title": "More than 100 aftershocks so far recorded after Los Angeles earthquake",
+        "url": "https://www.bbc.co.uk/news/articles/cwp835zjx5d8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "'They just kept killing': Ex-president's murder trial to re-open memories of violent drug war",
-        "url": "https://www.bbc.co.uk/news/articles/cqlym41jnezgo?at_medium=RSS&at_campaign=rss",
+        "title": "Chile arrests 14 French athletes for allegedly desecrating archaeological site",
+        "url": "https://www.bbc.co.uk/news/articles/cwe9kdjzex99o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Harry Styles fan injured after falling from balcony at concert",
-        "url": "https://www.bbc.co.uk/news/articles/c6174pld80rko?at_medium=RSS&at_campaign=rss",
+        "title": "Ghana limits bank withdrawals over cyber-attack targeting financial system ",
+        "url": "https://www.bbc.co.uk/news/articles/ckj05e7gzq6go?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Houthis say they targeted Saudi gas facilities and port of Jeddah",
-        "url": "https://www.bbc.co.uk/news/articles/cmx2rd4glgy0o?at_medium=RSS&at_campaign=rss",
+        "title": "Musetti leads Italy to fourth straight Davis Cup",
+        "url": "https://www.bbc.co.uk/sport/tennis/articles/c6174941dke1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
-        "title": " Cricut’s new Sticker machine is £50 off for a limited time ",
-        "url": "https://www.creativebloq.com/deals/cricuts-new-sticker-machine-is-gbp50-off-for-a-limited-time",
+        "title": " I'm calling it: this is the best iPad Cyber Monday deal of the year ",
+        "url": "https://www.creativebloq.com/news/im-calling-it-this-is-the-best-ipad-cyber-monday-deal-of-the-year",
         "source": "Creative Bloq"
       },
       {
-        "title": " If you’re looking for a 3D printer bargain this Cyber Monday, then we may have hit the jackpot ",
-        "url": "https://www.creativebloq.com/deals/if-youre-looking-for-a-3d-printer-bargain-this-cyber-monday-then-we-may-have-hit-the-jackpot",
+        "title": " I've found the PS5 games I'd buy this Cyber Monday – and they're up to 72% off ",
+        "url": "https://www.creativebloq.com/deals/ive-found-the-ps5-games-id-buy-this-cyber-monday-and-theyre-up-to-72-percent-off",
         "source": "Creative Bloq"
       },
       {
-        "title": " Last chance for Bambu Lab deals: some 3D printers are selling out! ",
-        "url": "https://www.creativebloq.com/deals/last-chance-for-bambu-lab-deals-some-3d-printers-are-selling-out",
+        "title": " McLaren has accused GMA of stealing its supercar design – and the whole dispute is a mess ",
+        "url": "https://www.creativebloq.com/news/mclaren-has-accused-gma-of-stealing-its-supercar-design-and-the-whole-dispute-is-a-mess",
         "source": "Creative Bloq"
       },
       {
-        "title": " I found a dodgy discount on 8BitDo's Pro 3 Tomb Raider 30th Anniversary Edition, but these deals are real ",
-        "url": "https://www.creativebloq.com/deals/i-found-a-dodgy-discount-on-8bitdos-pro-3-tomb-raider-30th-anniversary-edition-but-these-deals-are-real",
+        "title": " These Cyber Monday deals just convinced me to get a smart ring ",
+        "url": "https://www.creativebloq.com/deals/these-cyber-monday-deals-just-convinced-me-to-get-a-smart-ring",
         "source": "Creative Bloq"
       },
       {
-        "title": " Everyone's saying the same thing about the Tesla logo – again ",
-        "url": "https://www.creativebloq.com/news/everyones-saying-the-same-thing-about-the-tesla-logo-again",
+        "title": " LIVE: All the Nintendo Switch Cyber Monday deals you need to know about ",
+        "url": "https://www.creativebloq.com/live/news/cyber-monday-switch-deals-final-day",
         "source": "Creative Bloq"
       },
       {
-        "title": " Toy Story: Retro Roundup! + Toy Story 3 Complete Edition leads the 70% off retro game sale on the Switch 2 ",
-        "url": "https://www.creativebloq.com/deals/toy-story-retro-roundup-toy-story-3-complete-edition-leads-the-70-percent-off-retro-game-sale-on-the-switch-2",
+        "title": " The best Cyber Monday deals LIVE: Creative picks from Apple, Cricut, Wacom, 3D printing, art supplies, Nintendo Switch and more ",
+        "url": "https://www.creativebloq.com/inspiration/live/the-best-cyber-monday-deals-live-creative-picks-from-apple-cricut-wacom-3d-printing-art-supplies-nintendo-switch-and-more",
         "source": "Creative Bloq"
       },
       {
-        "title": " These earplugs are the one essential you should actually buy this Cyber Monday ",
-        "url": "https://www.creativebloq.com/deals/these-earplugs-are-the-one-essential-you-should-actually-buy-this-cyber-monday",
+        "title": " \"PSD files are my sketchbooks\" – Lisanne Koeteeuw reveals how she starts new artwork for a client ",
+        "url": "https://www.creativebloq.com/how-to/psd-files-are-my-sketchbooks-lisanne-koeteeuw-reveals-how-she-starts-new-artwork-for-a-client",
         "source": "Creative Bloq"
       }
     ],
     "science": [
       {
+        "title": "600 years of collective happiness research points to one surprisingly simple secret",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004241.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Vitamin B12 may be far more important for healthy aging than we thought",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004236.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "New pill lowers stubborn high blood pressure and may protect the kidneys",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004232.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A single injection could help stop osteoarthritis in its tracks",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004230.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Scientists challenge a Nobel Prize-winning theory of how we hear",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004227.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "This bullet-stopping metal foam could make cars dramatically safer",
+        "url": "https://www.sciencedaily.com/releases/2026/11/261130004225.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "LSD and psilocybin leave surprisingly different marks on the brain",
         "url": "https://www.sciencedaily.com/releases/2026/11/261129014716.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Earth’s tectonic engine may have switched on 2.5 billion years ago",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128193114.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "New once-daily pill slashes “bad” cholesterol by up to 65%",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128014259.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Scientists may have discovered the hidden root cause of allergies",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128014255.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Early humans collected strange stones 500,000 years ago. Scientists may know why",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128014244.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Yale scientists may have found a shortcut to the anti-aging benefits of eating less",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128010416.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "A single injection could lubricate joints and fight osteoarthritis for weeks",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261128010154.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "37 Years Later, Bart Simpson’s Best Quote is Still an Undeniable Fan Favorite ",
-        "url": "https://www.polygon.com/bart-simpson-best-quote-the-simpsons/",
+        "title": "37 Years Ago, Bill Watterson Sent Stupendous Man On a Battle Against the Evils of Homework",
+        "url": "https://www.polygon.com/calvin-hobbes-best-stupendous-man/",
         "source": "Polygon"
       },
       {
-        "title": "Reacher Star Officially Reveals Why His Favorite Lee Child Book Hasn't Been Adapted",
-        "url": "https://www.polygon.com/reacher-alan-ritchson-lee-child-die-trying-book/",
+        "title": "Red Dead Redemption 2 Hits New Player Record on Steam Amid GTA 6 Frenzy",
+        "url": "https://www.polygon.com/red-dead-redemption-2-rdr-steam-concurrent-player-record-peak/",
         "source": "Polygon"
       },
       {
-        "title": "Canceled EA Star Wars Game Revealed in Huge New Leak",
-        "url": "https://www.polygon.com/star-wars-orca-game-canceled-leaked-footage/",
+        "title": "Simon Pegg Speaks Up for Rings of Power as Fans Split Over the Fantasy Series",
+        "url": "https://www.polygon.com/simon-pegg-defends-ring-of-power/",
         "source": "Polygon"
       },
       {
-        "title": "Chris Pratt and Anya Taylor-Joy's $1B Animated Hit Officially Lands New Streaming Home",
-        "url": "https://www.polygon.com/super-mario-galaxy-movie-streaming-netflix-release-date/",
+        "title": "Apple’s Sci-Fi Thriller Masterpiece Has One of the Best Follow-up Seasons of TV Ever",
+        "url": "https://www.polygon.com/severance-season-2-best-tv-seasons/",
         "source": "Polygon"
       },
       {
-        "title": "7 Must-Play BioWare Games for People With Real-Life Schedules",
-        "url": "https://www.polygon.com/bioware-games-real-life-schedules/",
+        "title": "Fortnite Event Teaser Might Officially Give Away Captain X's True Identity",
+        "url": "https://www.polygon.com/fortnite-event-captain-x-teaser-toronto-drake/",
         "source": "Polygon"
       },
       {
-        "title": "One of the Greatest Historical Epics Ever Made Is Leaving Netflix",
-        "url": "https://www.polygon.com/gladiator-ridley-scott-leaving-netflix/",
+        "title": "57 Years Later, One of John Wayne’s Greatest Westerns Is Streaming for Free",
+        "url": "https://www.polygon.com/true-grit-1969-free-on-streaming/",
         "source": "Polygon"
       },
       {
-        "title": "Immortal Universe Is Made for Vampire: The Masquerade Players who Live for Drama",
-        "url": "https://www.polygon.com/interview-with-the-vampire-ttrpg-interview/",
+        "title": "Mortal Kombat Creators Join Forces to Save a Real 6-Year-Old Boy Named Raiden",
+        "url": "https://www.polygon.com/mortal-kombat-fight4-raiden-charity-auction/",
         "source": "Polygon"
       }
     ],
