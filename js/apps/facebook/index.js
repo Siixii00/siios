@@ -10,6 +10,8 @@ const POSTS_KEY = 'facebook_posts';
 const PREFS_KEY = 'facebook_prefs';
 const PROFILE_KEY = 'facebook_profile';
 const MAX_POSTS = 200;
+const NOTIF_KEY = 'facebook_notifications';
+const MAX_NOTIFS = 100;
 // 圖片（base64）另外一張存一個鍵；貼文清單只留旗標，才不會因為圖片讓每次互動都整包重寫數 MB
 const IMG_PREFIX = 'facebook_img_';
 const REACTIONS = { like: '👍', love: '❤️', haha: '😆', wow: '😮', sad: '😢', angry: '😡' };
@@ -40,6 +42,23 @@ function updatePosts(fn) {
         posts.sort((a, b) => b.createdAt - a.createdAt);
         const kept = posts.slice(0, MAX_POSTS);
         await SettingsDB.set(POSTS_KEY, kept);
+        return kept;
+    });
+    writeQueue = run.catch(() => {});
+    return run;
+}
+
+// 通知存在自己的鍵，和貼文共用同一條寫入隊列，朋友同時回應時才不會互相蓋掉
+async function loadNotifs() {
+    const v = await SettingsDB.get(NOTIF_KEY);
+    return Array.isArray(v) ? v : [];
+}
+function updateNotifs(fn) {
+    const run = writeQueue.then(async () => {
+        const list = await loadNotifs();
+        fn(list);
+        const kept = list.slice(0, MAX_NOTIFS);
+        await SettingsDB.set(NOTIF_KEY, kept);
         return kept;
     });
     writeQueue = run.catch(() => {});
@@ -129,7 +148,8 @@ function postHtml(post, ctx) {
     <article class="fb-card" data-post="${post.id}">
         <header class="fb-post-head">
             ${avatarHtml(post.authorName, post.authorAvatar)}
-            <div class="fb-post-who"><strong>${esc(post.authorName)}</strong><span>${timeAgo(post.createdAt)} · 🌐</span></div>
+            <div class="fb-post-who"><strong>${esc(post.authorName)}</strong><span>${timeAgo(post.createdAt)}${post.edited ? ' · 已編輯' : ''} · 🌐</span></div>
+            ${mine ? `<button class="fb-icon-btn" data-action="edit-post" data-post="${post.id}" title="編輯貼文">✎</button>` : ''}
             <button class="fb-icon-btn" data-action="del-post" data-post="${post.id}" title="${mine ? '刪除貼文' : '移除貼文'}">✕</button>
         </header>
         ${post.text ? `<p class="fb-text">${esc(post.text)}</p>` : ''}
@@ -158,6 +178,8 @@ async function renderFacebook() {
 
     const [characters, profile, prefs] = await Promise.all([CharactersDB.getAll(), loadProfile(), loadPrefs()]);
     let posts = await loadPosts();
+    let notifs = await loadNotifs();
+    let newIds = new Set(); // 打開通知分頁時還沒讀過的通知：已經標成已讀，但在離開這個分頁前仍顯示成「新」
     // 載入圖片；舊版直接嵌在貼文裡的圖片一次性搬到獨立的鍵
     await Promise.all(posts.filter(p => p.imageKey).map(async p => { ctx.images[p.id] = await SettingsDB.get(IMG_PREFIX + p.id); }));
     const legacy = posts.filter(p => typeof p.image === 'string' && p.image.startsWith('data:'));
@@ -169,6 +191,16 @@ async function renderFacebook() {
     const friends = () => characters.filter(c => !prefs.disabledIds.includes(c.id));
 
     const apply = fn => updatePosts(fn).then(p => { posts = p; if (alive) draw(); return p; });
+
+    const unread = () => notifs.filter(n => !n.read).length;
+    const isNew = n => !n.read || newIds.has(n.id);
+    // 朋友的回應記一筆通知；人在其他分頁時，分頁上的紅點會跟著更新
+    const notify = n => updateNotifs(list => list.unshift({ id: uid(), createdAt: Date.now(), read: false, ...n })).then(list => { notifs = list; if (alive) draw(); });
+    function openNotifs() {
+        newIds = new Set(notifs.filter(n => !n.read).map(n => n.id));
+        notifs.forEach(n => { n.read = true; });
+        updateNotifs(list => list.forEach(n => { n.read = true; }));
+    }
 
     function draw() {
         const scroll = container.querySelector('.fb-body')?.scrollTop || 0;
@@ -186,9 +218,9 @@ async function renderFacebook() {
             <button class="fb-icon-btn" data-action="gen" title="讓朋友發文" ${ctx.generating ? 'disabled' : ''}>${ctx.generating ? '…' : '✨'}</button>
         </header>
         <nav class="fb-tabs">
-            ${[['feed', '動態'], ['me', '個人檔案'], ['friends', '朋友']].map(([k, l]) => `<button data-action="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}
+            ${[['feed', '動態'], ['me', '個人檔案'], ['friends', '朋友'], ['notifs', '通知']].map(([k, l]) => `<button data-action="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}${k === 'notifs' && unread() ? `<span class="fb-badge">${unread()}</span>` : ''}</button>`).join('')}
         </nav>
-        <main class="fb-body">${tab === 'feed' ? feedHtml() : tab === 'me' ? meHtml() : friendsHtml()}</main>`;
+        <main class="fb-body">${tab === 'feed' ? feedHtml() : tab === 'me' ? meHtml() : tab === 'notifs' ? notifsHtml() : friendsHtml()}</main>`;
         const draftEl = container.querySelector('#fb-draft');
         if (draftEl) draftEl.value = draft;
         commentDrafts.forEach(([id, v]) => { const i = container.querySelector(`.fb-comment-form[data-post="${id}"] input`); if (i) i.value = v; });
@@ -245,6 +277,21 @@ async function renderFacebook() {
         </section>`;
     }
 
+    function notifsHtml() {
+        if (!notifs.length) return '<div class="fb-empty"><div>🔔</div><p>還沒有通知</p><p class="fb-muted">朋友回應你的貼文或留言時會顯示在這裡。</p></div>';
+        const line = n => n.kind === 'react'
+            ? `${n.count} 位朋友對你的貼文表達了心情`
+            : `<strong>${esc(n.name)}</strong> ${n.kind === 'comment' ? '在你的貼文留言' : '回覆了你的留言'}：「${esc((n.text || '').slice(0, 60))}」`;
+        return `
+        <section class="fb-card fb-notifs">
+            ${notifs.map(n => `
+            <button class="fb-notif ${isNew(n) ? 'new' : ''}" data-action="open-notif" data-post="${n.postId}">
+                ${n.kind === 'react' ? '<span class="fb-avatar fb-avatar-text">👍</span>' : avatarHtml(n.name, n.avatar)}
+                <span class="fb-notif-text">${line(n)}<span class="fb-muted">${timeAgo(n.createdAt)}</span></span>
+            </button>`).join('')}
+        </section>`;
+    }
+
     // 角色以自己的身分發文
     async function generatePosts() {
         if (ctx.generating) return;
@@ -274,6 +321,8 @@ async function renderFacebook() {
         const reactions = {};
         pool.forEach(c => { if (Math.random() < 0.7) reactions[c.id] = Object.keys(REACTIONS)[Math.floor(Math.random() * 3)]; });
         await apply(list => { const p = list.find(x => x.id === postId); if (p) p.charReactions = reactions; });
+        const reacted = Object.keys(reactions).length;
+        if (reacted) notify({ kind: 'react', postId, count: reacted });
         if (!(await apiReady())) return;
         ctx.pending.add(postId); if (alive) draw();
         const commenters = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -281,6 +330,7 @@ async function renderFacebook() {
             try {
                 const { text: reply } = await askCharacter(c.id, `${profile.name} 在 Facebook 發了這則貼文：\n「${text}」\n請以你的身分留一則簡短自然的留言（5~40 字）。`);
                 await apply(list => { const p = list.find(x => x.id === postId); if (p) p.comments.push({ id: uid(), authorType: 'char', characterId: c.id, name: c.name, avatar: c.avatar || '', text: reply, createdAt: Date.now() }); });
+                notify({ kind: 'comment', postId, name: c.name, avatar: c.avatar || '', text: reply });
                 remember(c.id, profile.id, `${profile.name} 在 Facebook 發文：「${text.slice(0, 80)}」，我留言：「${reply.slice(0, 80)}」`);
             } catch (e) { console.warn('[Facebook] 朋友留言失敗', c.name, e); }
         }));
@@ -300,6 +350,7 @@ async function renderFacebook() {
             const thread = (post.comments || []).slice(-6).map(x => `${x.name}：${x.text}`).join('\n');
             const { text: reply } = await askCharacter(c.id, `貼文（${post.authorName}）：「${post.text || '（一張照片）'}」\n留言串：\n${thread}\n${profile.name} 剛留言：「${userText}」\n請以你的身分回覆這則留言（5~40 字）。`);
             await apply(list => { const p = list.find(x => x.id === postId); if (p) p.comments.push({ id: uid(), authorType: 'char', characterId: c.id, name: c.name, avatar: c.avatar || '', text: reply, createdAt: Date.now() }); });
+            notify({ kind: 'reply', postId, name: c.name, avatar: c.avatar || '', text: reply });
             remember(c.id, profile.id, `${profile.name} 在 Facebook 留言「${userText.slice(0, 80)}」，我回覆：「${reply.slice(0, 80)}」`);
         } catch (e) {
             createToast('角色回覆失敗：' + e.message, 'error');
@@ -323,7 +374,11 @@ async function renderFacebook() {
         if (!btn) return;
         const { action, post: postId } = btn.dataset;
         if (action === 'back') return Router.back();
-        if (action === 'tab') { tab = btn.dataset.tab; return draw(); }
+        if (action === 'tab') {
+            if (btn.dataset.tab === 'notifs' && tab !== 'notifs') openNotifs();
+            tab = btn.dataset.tab;
+            return draw();
+        }
         if (action === 'gen') return generatePosts();
         if (action === 'publish') return publish();
         if (action === 'rm-image') { composerImage = ''; return draw(); }
@@ -341,6 +396,23 @@ async function renderFacebook() {
             return apply(list => { const i = list.findIndex(x => x.id === postId); if (i >= 0) list.splice(i, 1); });
         }
         if (action === 'del-comment') return apply(list => { const p = list.find(x => x.id === postId); if (p) p.comments = p.comments.filter(c => c.id !== btn.dataset.comment); });
+        if (action === 'edit-post') {
+            const post = posts.find(x => x.id === postId);
+            if (!post) return;
+            const hasImage = !!(ctx.images[postId] || post.image);
+            const form = await askForm({ title: '編輯貼文', submitLabel: '儲存', fields: [{ key: 'text', label: '內容', type: 'textarea', value: post.text, required: !hasImage }] });
+            if (!form || form.text === post.text) return;
+            return apply(list => { const p = list.find(x => x.id === postId); if (p) { p.text = form.text.slice(0, 2000); p.edited = true; } });
+        }
+        if (action === 'open-notif') {
+            if (!posts.some(p => p.id === postId)) return createToast('這則貼文已經不在了', 'error');
+            tab = 'feed';
+            draw();
+            const card = container.querySelector(`.fb-card[data-post="${postId}"]`);
+            card.scrollIntoView({ block: 'center' });
+            card.classList.add('fb-flash');
+            return;
+        }
         if (action === 'edit-profile') {
             const form = await askForm({ title: '編輯個人檔案', fields: [{ key: 'name', label: '名稱', value: profile.name, required: true }, { key: 'bio', label: '自我介紹', value: profile.bio }] });
             if (!form) return;

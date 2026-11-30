@@ -1,7 +1,7 @@
 import { createElement, createKakaoBottomSheet } from '../components.js';
 
 // 取代瀏覽器的 prompt()：底部面板輸入。fields: [{ key, label, type, placeholder, required }]
-// field 可帶 value（預設值）；type: 'select' 時用 options: [{ value, label }]
+// field 可帶 value（預設值）；type: 'select' 時用 options: [{ value, label }]；type: 'textarea' 是多行輸入（Enter 換行）
 // 回傳 { key: value } 或使用者取消時回傳 null
 export function askForm({ title, fields, submitLabel = '確定', hint }) {
     return new Promise(resolve => {
@@ -15,6 +15,8 @@ export function askForm({ title, fields, submitLabel = '確定', hint }) {
             if (f.type === 'select') {
                 input = createElement('select', 'ios-input');
                 (f.options || []).forEach(o => input.appendChild(createElement('option', '', { value: o.value, textContent: o.label })));
+            } else if (f.type === 'textarea') {
+                input = createElement('textarea', 'ios-input', { placeholder: f.placeholder || '', rows: 4 });
             } else {
                 input = createElement('input', 'ios-input', { type: f.type || 'text', placeholder: f.placeholder || '' });
                 if (f.type === 'number') { input.min = '1'; input.step = '1'; input.inputMode = 'numeric'; }
@@ -49,7 +51,7 @@ export function askForm({ title, fields, submitLabel = '確定', hint }) {
             origClose();
         };
         submit.onclick = submitNow;
-        content.addEventListener('keydown', e => { if (e.key === 'Enter') submitNow(); });
+        content.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') submitNow(); });
         sheet.open();
         Object.values(inputs)[0]?.input.focus();
     });

@@ -93,3 +93,12 @@
 .fb-friend { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--fb-hairline); font-size: 15px; font-weight: 600; }
 .fb-friend span { flex: 1; }
 .fb-friend input { width: 22px; height: 22px; accent-color: var(--fb-primary); }
+.fb-badge { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: var(--fb-critical); color: #fff; font-size: 11px; line-height: 18px; vertical-align: middle; }
+.fb-notifs { padding: 0; overflow: hidden; }
+.fb-notif { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: none; border-top: 1px solid var(--fb-hairline); background: none; font: inherit; font-size: 14px; color: var(--fb-ink); text-align: left; cursor: pointer; }
+.fb-notif:first-child { border-top: none; }
+.fb-notif.new { background: #e7f0fd; }
+.fb-notif-text { flex: 1; min-width: 0; line-height: 1.4; word-break: break-word; }
+.fb-notif-text .fb-muted { display: block; font-size: 12px; }
+@keyframes fb-flash { 0% { box-shadow: 0 0 0 3px var(--fb-blue); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.fb-flash { animation: fb-flash 1.8s ease-out; }
