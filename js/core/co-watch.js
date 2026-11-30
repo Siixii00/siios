@@ -217,6 +217,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     const setOpen = on => {
         winOpen = on; win.hidden = !on; fab.classList.toggle('on', on);
         if (on) { unread = 0; badge.hidden = true; hidePreview(); feed.scrollTop = feed.scrollHeight; }
+        else if (typingEl) { showPreview(charName(), p => p.insertAdjacentHTML('beforeend', dotsHtml)); preview.dataset.typing = '1'; } // 他正在打字時收窗：預覽接著顯示「打字中…」
     };
     const setSetOpen = on => { setBox.hidden = !on; };
     fab.onclick = () => setOpen(!winOpen);
