@@ -35,6 +35,15 @@ test('提示詞：有零用錢、貨架、抽賞、收藏、規則與輸出格�
     assert.match(withProfile[0].content, /還沒有任何收藏/);
 });
 
+test('提示詞：零用錢由月入決定的角色，第一次逛時不再被要求自己決定每週金額', () => {
+    const base = { charName: '小明', shelf, sold: {}, box: newBox(1), collection: [] };
+    const normal = buildVisitMessages({ ...base, state: { balance: 220, weekly: 150, profile: '' } })[0].content;
+    assert.match(normal, /weekly 是你覺得自己每週合理的零用錢（60～400 的整數，依個性與生活習慣），style/);
+    const byIncome = buildVisitMessages({ ...base, state: { balance: 220, weekly: 300, weeklyBy: 'income', profile: '' } })[0].content;
+    assert.match(byIncome, /你的零用錢已經由月入決定，填 300 就好/);
+    assert.ok(byIncome.includes('每週大約補 $300'));
+});
+
 test('她給你的零用錢：只算這個角色、這 7 天內、零用錢與紅包（category allowance）', () => {
     const DAY = 86400000;
     const tx = [

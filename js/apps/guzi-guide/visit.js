@@ -60,7 +60,8 @@ export async function runVisit(charId, focus = 'any', now = Date.now()) {
     await patchChar(charId, cur => ({
         visits: [...(cur.visits || []), record].slice(-MAX_VISITS_KEPT),
         ...(fav ? { favoriteId: fav.id, favoriteWhy: fav.why } : {}),
-        ...(parsed.profile && !cur.profile ? { profile: parsed.profile.style || '隨性的收集家', weekly: parsed.profile.weekly } : {})
+        // 設了月入的角色，每週零用錢由月入的「興趣娛樂」換算（weeklyBy），不採用 AI 這裡自己填的數字
+        ...(parsed.profile && !cur.profile ? { profile: parsed.profile.style || '隨性的收集家', ...(cur.weeklyBy === 'income' ? {} : { weekly: parsed.profile.weekly }) } : {})
     }), now);
 
     const favoriteName = mine.find(i => i.id === (fav?.id || state.favoriteId))?.name || '';

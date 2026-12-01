@@ -4,6 +4,7 @@ import { buildMemoryFilters } from './memory-prefs.js';
 import { getDislikePrompt } from './dislikes.js';
 import { describeRecentShopping } from './gift-ideas.js';
 import { fundPromptFor } from './fund.js';
+import { incomePromptFor } from './char-income.js';
 
 async function buildAppContext(options = {}) {
     const {
@@ -11,7 +12,8 @@ async function buildAppContext(options = {}) {
         userId = null,
         userMessage = '',
         chatId = null,
-        keywordText = '' // 額外拿來比對世界書關鍵字的文字（例如場景、最近的對話），不當作記憶的查詢句
+        keywordText = '', // 額外拿來比對世界書關鍵字的文字（例如場景、最近的對話），不當作記憶的查詢句
+        skipIncome = false // 月入分配自己的提示詞已經說了月入，不要再帶舊的分配
     } = options;
 
     const context = {
@@ -93,6 +95,8 @@ async function buildAppContext(options = {}) {
         if (shopText) context.systemPrompt += '\n\n' + shopText;
         const fundText = fundPromptFor(await SettingsDB.get('shared_funds'), context.character);
         if (fundText) context.systemPrompt += '\n\n' + fundText;
+        const incomeText = skipIncome ? '' : incomePromptFor(await SettingsDB.get('char_income_plans'), context.character);
+        if (incomeText) context.systemPrompt += '\n\n' + incomeText;
     }
     // 用戶討厭的事：不靠檢索，每次都帶，放在最後
     const dislikeText = await getDislikePrompt();

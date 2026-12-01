@@ -9,7 +9,11 @@ export const STAGE_WEEKLY = { close: 200, lover: 500, engaged: 800, married: 800
 export const ENVELOPE_MULT = { user_birthday: 2, anniversary: 1.5, festival: 1 };  // 紅包 = 每週零用錢 × 倍率
 export const CLAIM_WINDOW_DAYS = 3;     // 紅包在當天起 3 天內可以收
 
-export const weeklyFor = stageId => STAGE_WEEKLY[stageId] || 0;
+// 角色設了月入、而且夠高，給的零用錢與紅包多一點（倍率最高 ×1.5：最大的紅包 $1,200 × 2 仍小於上面的每週上限，才收得下來）
+export const INCOME_TIERS = [[120000, 1.5], [60000, 1.25]];
+export const incomeMult = income => (INCOME_TIERS.find(([min]) => income >= min) || [0, 1])[1];
+
+export const weeklyFor = (stageId, income = 0) => Math.round((STAGE_WEEKLY[stageId] || 0) * incomeMult(Number(income) || 0));
 export const isEligible = (c, now) => weeklyFor(c.stageId) > 0 && !!c.lastDate && now - c.lastDate <= RECENT_DATE_DAYS * DAY && now >= c.lastDate - DAY;
 
 export const emptyState = () => ({ next: {}, done: [], paid: [] });
@@ -18,14 +22,14 @@ export const emptyState = () => ({ next: {}, done: [], paid: [] });
 export const paidInWeek = (state, now) => (state.paid || []).filter(p => now - p.at < WEEK && p.at <= now + DAY).reduce((s, p) => s + p.amount, 0);
 export const capLeft = (state, now) => Math.max(0, WEEKLY_CAP - paidInWeek(state, now));
 
-// chars：[{ id, name, stageId, lastDate, occasions }]，occasions 是 gift-ideas.js 的 detectOccasions 結果（只用 type、key、label、diff）
+// chars：[{ id, name, stageId, lastDate, occasions, income }]，occasions 是 gift-ideas.js 的 detectOccasions 結果（只用 type、key、label、diff）；income 是角色設定的月入（沒設 = null）
 // 回傳 { items, state }：items 是現在可以收的（還沒收的）；state 補上第一次看到的角色的計時、清掉不符資格的角色
 export function plan(chars, state, now = Date.now()) {
     const st = { next: { ...(state.next || {}) }, done: [...(state.done || [])], paid: [...(state.paid || [])] };
     const items = [];
     for (const c of chars) {
         if (!isEligible(c, now)) { delete st.next[c.id]; continue; }
-        const weekly = weeklyFor(c.stageId);
+        const weekly = weeklyFor(c.stageId, c.income);
         if (st.next[c.id] === undefined) st.next[c.id] = now + WEEK; // 第一次符合資格：一週後才有第一筆
         else if (now >= st.next[c.id]) {
             const periods = Math.min(MAX_PERIODS, Math.floor((now - st.next[c.id]) / WEEK) + 1);

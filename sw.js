@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v234';
+const CACHE_NAME = 'sxios-v235';
 
 // 外部資源（資料庫函式庫、圖示與字型）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字。
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -254,6 +254,8 @@ const APP_ASSETS = [
   '/siios/js/core/assistive-touch.js',
   '/siios/js/core/backup-manager.js',
   '/siios/js/core/calendar.js',
+  '/siios/js/core/char-income-store.js',
+  '/siios/js/core/char-income.js',
   '/siios/js/core/chat-mcp-handler.js',
   '/siios/js/core/co-watch-prompt.js',
   '/siios/js/core/co-watch.js',

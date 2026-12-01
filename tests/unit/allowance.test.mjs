@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, WEEK, WEEKLY_CAP, MAX_PERIODS, STAGE_WEEKLY, weeklyFor, isEligible, emptyState, paidInWeek, capLeft, plan, claim, lineFor } from '../../js/core/allowance.js';
+import { DAY, WEEK, WEEKLY_CAP, MAX_PERIODS, STAGE_WEEKLY, INCOME_TIERS, incomeMult, weeklyFor, isEligible, emptyState, paidInWeek, capLeft, plan, claim, lineFor } from '../../js/core/allowance.js';
 import { detectOccasions } from '../../js/core/gift-ideas.js';
 
 const T0 = Date.UTC(2026, 11, 1, 12, 0);
@@ -112,4 +112,48 @@ test('零用錢與紅包的記憶：說清楚是誰、什麼場合、多少錢�
     assert.equal(allowanceMemoryText(e), '小栗在「你的生日」給了用戶一個 $1,000 的紅包。');
     assert.ok(allowanceImportance(e) > allowanceImportance(a));
     assert.ok(MEMORY_SOURCE_IDS.includes('allowance'));
+});
+
+test('角色月入高，給你的零用錢與紅包多一點；沒設或不夠高完全不變', () => {
+    for (const income of [undefined, null, 0, 45000, 59999]) assert.equal(weeklyFor('lover', income), 500, String(income));
+    assert.equal(weeklyFor('lover', 60000), 625);
+    assert.equal(weeklyFor('lover', 119999), 625);
+    assert.equal(weeklyFor('lover', 120000), 750);
+    assert.equal(weeklyFor('married', 10000000), 1200);
+    assert.equal(weeklyFor('friend', 10000000), 0, '沒到曖昧還是沒有');
+    assert.equal(incomeMult('abc'), 1);
+    assert.deepEqual(INCOME_TIERS.map(t => t[1]), [1.5, 1.25]);
+});
+
+test('月入的倍率不會讓錢收不下來：最大的紅包與補 2 週的零用錢都小於每週上限，倍率也不能再乘過頭', () => {
+    const top = weeklyFor('married', 1e9);
+    assert.ok(top * 2 <= WEEKLY_CAP, String(top * 2));
+        // 每週上限不變，所以多開高月入角色也不會賺更多
+    const chars = Array.from({ length: 6 }, (_, i) => char('r' + i, 'married', T0, { income: 500000 }));
+    let st = plan(chars, emptyState(), T0).state;
+    const now = T0 + WEEK;
+    const r = plan(chars.map(c => ({ ...c, lastDate: now })), st, now);
+    assert.equal(r.items[0].amount, 1200);
+    let total = 0;
+    for (const item of r.items) { try { const g = claim(st, item, now); st = g.state; total += g.amount; } catch { /* 額度滿了 */ } }
+    assert.ok(total <= WEEKLY_CAP, String(total));
+    assert.ok(total >= WEEKLY_CAP - 1200, '至少收到接近上限');
+});
+
+test('月入的倍率也算在紅包上；沒設月入的角色紅包金額照舊', () => {
+    const now = new Date(2026, 11, 25, 10).getTime();
+    const occasions = detectOccasions({ now: new Date(now), userBirthday: '2000-12-24', anniversaryDate: null });
+    const rich = plan([char('a', 'lover', now - DAY, { occasions, income: 130000 })], { ...emptyState(), next: { a: now + WEEK } }, now).items;
+    assert.equal(rich.find(i => i.label === '聖誕節').amount, 750);
+    assert.equal(rich.find(i => i.label === '你的生日').amount, 1500);
+    const plain = plan([char('a', 'lover', now - DAY, { occasions, income: null })], { ...emptyState(), next: { a: now + WEEK } }, now).items;
+    assert.equal(plain.find(i => i.label === '聖誕節').amount, 500);
+    assert.equal(plain.find(i => i.label === '你的生日').amount, 1000);
+});
+
+test('月入高的角色每週的零用錢也用倍率計算（含補算的週數）', () => {
+    const c = [char('a', 'lover', T0, { income: 80000 })];
+    const st = plan(c, emptyState(), T0).state;
+    const items = plan([char('a', 'lover', T0 + 7 * DAY, { income: 80000 })], st, T0 + 3 * WEEK).items;
+    assert.equal(items[0].amount, 625 * MAX_PERIODS);
 });

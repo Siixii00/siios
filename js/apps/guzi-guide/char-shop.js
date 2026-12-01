@@ -70,7 +70,7 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
         '- favorite：從「你目前的收藏」挑一件最喜歡的（寫它的 id）；也可以挑你這次打算買的貨架商品 id；完全沒有收藏又沒買才填 null。why 用你的口吻說一句為什麼最愛（25 字內）。',
         '- story：用第一人稱寫這次逛店發生的事，一到兩句（60 字內），要有你的個性；mood：此刻心情的一個詞或短語。',
         '- 每個決定的 why 用你的口吻說一句（25 字內）；skip：看上但沒買的東西與原因（沒有就空字串）。',
-        hasProfile ? '' : '- 這是你第一次逛：請順便給 profile：weekly 是你覺得自己每週合理的零用錢（60～400 的整數，依個性與生活習慣），style 是 16 字內的花錢個性。',
+        hasProfile ? '' : `- 這是你第一次逛：請順便給 profile：weekly 是你覺得自己每週合理的零用錢（60～400 的整數，依個性與生活習慣${state.weeklyBy === 'income' ? '；你的零用錢已經由月入決定，填 ' + (state.weekly || DEFAULT_WEEKLY) + ' 就好' : ''}），style 是 16 字內的花錢個性。`,
         `- 這是虛擬的遊戲，不要把「${userName}」的真實金錢扯進來。`,
         '',
         '## 輸出格式（只輸出 JSON 物件，不要其他文字）',

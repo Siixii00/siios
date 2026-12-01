@@ -170,6 +170,15 @@ const App = {
                 } catch (e) { console.warn('[App] 共同基金更新失敗：', e); }
             }, 14000);
 
+            // 角色月入：每個月第一次開 App，幫設了月入的角色請 AI 分配這個月怎麼花（沒設 API 就略過；一次最多 3 個角色）
+            setTimeout(async () => {
+                try {
+                    const { settleAll } = await import('./core/char-income-store.js');
+                    const n = await settleAll();
+                    if (n > 0) createToast('💰 角色這個月的收支安排好了，到「設定 → Char 設定」看看');
+                } catch (e) { console.warn('[App] 角色月入分配失敗：', e); }
+            }, 16000);
+
             console.log('[App] 初始化記憶系統...');
             const memorySystem = new MemorySystem(memorySettingsFrom(mergedSettings));
             this.memorySystem = memorySystem;

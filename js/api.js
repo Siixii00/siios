@@ -13,6 +13,7 @@ import { buildRealWorldContext } from './core/real-world-context.js';
 import { getDislikePrompt } from './core/dislikes.js';
 import { describeRecentShopping, describeGiftMessage, GIFT_REPLY_HINT } from './core/gift-ideas.js';
 import { fundPromptFor } from './core/fund.js';
+import { incomePromptFor } from './core/char-income.js';
 import { PeriodCalculator } from './core/period-calculator.js';
 import { createErrorModal } from './components.js';
 import { mcpManager } from './core/mcp-client.js';
@@ -264,6 +265,8 @@ const APIClient = {
             if (shopText) backMessages.push({ role: 'system', content: shopText });
             const fundText = fundPromptFor(await SettingsDB.get('shared_funds'), characterData);
             if (fundText) backMessages.push({ role: 'system', content: fundText });
+            const incomeText = incomePromptFor(await SettingsDB.get('char_income_plans'), characterData);
+            if (incomeText) backMessages.push({ role: 'system', content: incomeText });
         }
         // 對方現在戴著的美甲（約會的美甲店做的）：聊天室的角色也看得到，可以自然地帶到。只有做過美甲才會載入約會的模組
         if (characterData?.id && !isRestricted('dating')) {

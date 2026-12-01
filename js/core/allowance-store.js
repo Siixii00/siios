@@ -7,6 +7,7 @@ import { detectOccasions } from './gift-ideas.js';
 import { relationStage, emptyRelation } from '../apps/dating/dating-data.js';
 import { plan, claim, weeklyFor, isEligible, capLeft, emptyState, allowanceMemoryText, allowanceImportance } from './allowance.js';
 import { rememberActivity } from './activity-memory.js';
+import { normalizeIncome } from './char-income.js';
 
 const KEY = 'allowance_state';
 let queue = Promise.resolve();
@@ -23,7 +24,7 @@ async function loadChars(now) {
     return chars.filter(c => c.id).map(c => {
         const rel = { ...emptyRelation(), ...(rels[c.id] || {}) };
         return {
-            id: c.id, name: c.name || '角色', stageId: relationStage(rel).id, lastDate: Number(rel.lastDate) || 0,
+            id: c.id, name: c.name || '角色', stageId: relationStage(rel).id, lastDate: Number(rel.lastDate) || 0, income: normalizeIncome(c.monthly_income),
             occasions: detectOccasions({ now: new Date(now), userBirthday: birthday, anniversaryDate: c.anniversary_date || null, charName: c.name || '' })
         };
     });
@@ -35,7 +36,7 @@ export function loadDue(now = Date.now()) {
         const chars = await loadChars(now), before = await loadState();
         const { items, state } = plan(chars, before, now);
         if (JSON.stringify(state.next) !== JSON.stringify(before.next)) await SettingsDB.set(KEY, { ...before, next: state.next });
-        const status = chars.map(c => ({ id: c.id, name: c.name, stageId: c.stageId, weekly: weeklyFor(c.stageId), eligible: isEligible(c, now), next: state.next[c.id] || null }));
+        const status = chars.map(c => ({ id: c.id, name: c.name, stageId: c.stageId, weekly: weeklyFor(c.stageId, c.income), eligible: isEligible(c, now), next: state.next[c.id] || null }));
         return { items, status, capLeft: capLeft(state, now) };
     });
 }

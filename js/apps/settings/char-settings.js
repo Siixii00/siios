@@ -3,6 +3,9 @@ import { createElement, createIcon, createIOSNavBar, createToast } from '../../c
 import { CharactersDB, SettingsDB, UsersDB } from '../../db.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { workerFetch } from '../../core/discord-worker-client.js';
+import { loadPlans, settleChar } from '../../core/char-income-store.js';
+import { normalizeIncome, normalizeOccupation, planRows, monthKey } from '../../core/char-income.js';
+import { INCOME_TIERS } from '../../core/allowance.js';
 
 // 角色卡來源提醒：SillyTavern 的角色卡不能直接當這裡的角色用，要走「匯入其他來源」（會偵測並標示風險）
 function stCardNotice(compact = false) {
@@ -270,6 +273,69 @@ async function renderCharEdit(params) {
     main.appendChild(fundSection);
     main.appendChild(fundGroup);
 
+    // 月入：設了之後每個月 AI 依角色個性決定怎麼運用，聊天、約會、谷子店的角色都會自然知道；空白 = 不使用（這個角色完全不變）
+    const incomeSection = createElement('div', 'mb-2 ml-8 mt-4');
+    incomeSection.appendChild(createElement('p', 'ios-section-header', { textContent: '月入與花費' }));
+    const incomeGroup = createElement('div', 'ios-grouped-list mx-4');
+    const incomeCell = createElement('div', 'p-4');
+    incomeCell.appendChild(createElement('label', 'text-sm text-ios-muted mb-1 block', { textContent: '每月收入（空白 = 不使用這個功能；0 = 沒有收入）' }));
+    const incomeInput = createElement('input', 'ios-input w-full', { type: 'number', inputMode: 'numeric', min: '0', step: '1000', value: char.monthly_income ?? '', placeholder: '例如 45000' });
+    incomeCell.appendChild(incomeInput);
+    incomeCell.appendChild(createElement('label', 'text-sm text-ios-muted mt-3 mb-1 block', { textContent: '職業／處境（選填，沒填 AI 會依角色設定推測）' }));
+    const occupationInput = createElement('input', 'ios-input w-full', { type: 'text', maxLength: 30, value: char.occupation || '', placeholder: '例如：插畫家、大學生、咖啡店老闆' });
+    incomeCell.appendChild(occupationInput);
+    incomeCell.appendChild(createElement('p', 'text-xs text-ios-muted mt-2', {
+        textContent: `設了之後，每個月第一次開 App，AI 會依角色的個性、職業與你們的關係決定怎麼運用這筆錢（每個角色約呼叫 1 次，需要先設定 API）。聊天、約會、谷子店的角色都會自然知道；谷子店的每週零用錢改由「興趣娛樂」換算；月入高的角色給你的零用錢與紅包也會多一點（月入 ${INCOME_TIERS.slice().reverse().map(([min, m]) => `${min.toLocaleString()} 以上 ×${m}`).join('、')}，仍受每週上限）。這是遊戲裡的虛擬金額。`
+    }));
+    let savedIncome = normalizeIncome(char.monthly_income); // 儲存之後頁面不會重新載入，所以自己記著目前存下來的月入
+    const planCard = createElement('div', 'mt-3');
+    const renderPlanCard = async () => {
+        planCard.replaceChildren();
+        if (savedIncome === null) return;
+        const plan = (await loadPlans())[char.id];
+        const box = createElement('div', '');
+        box.style.cssText = 'padding:12px;border-radius:10px;border:1px solid var(--ios-border);';
+        if (!plan || plan.month !== monthKey() || plan.income !== savedIncome) {
+            box.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: '這個月還沒有分配。設定好 API 之後，下次開 App 會自動分配，也可以按下面的「重新分配」。' }));
+        } else if (plan.source === 'none') {
+            box.appendChild(createElement('div', 'text-sm', { textContent: '目前沒有固定收入，沒有可以分配的錢。' }));
+        } else {
+            box.appendChild(createElement('div', 'text-sm font-medium mb-2', { textContent: `${Number(plan.month.slice(5))} 月的安排・月入 ${plan.income.toLocaleString()}` }));
+            for (const r of planRows(plan)) {
+                const row = createElement('div', 'mb-2');
+                const head = createElement('div', 'flex justify-between text-xs');
+                head.appendChild(createElement('span', '', { textContent: r.name }));
+                head.appendChild(createElement('span', '', { textContent: `${r.amount.toLocaleString()}（${Math.round(r.ratio * 100)}%）` }));
+                const track = createElement('div', '');
+                track.style.cssText = 'height:6px;border-radius:3px;background:var(--ios-border);margin-top:3px;overflow:hidden;';
+                const fill = createElement('div', '');
+                fill.style.cssText = `height:100%;width:${Math.max(2, Math.round(r.ratio * 100))}%;background:var(--ios-blue);`;
+                track.appendChild(fill);
+                row.append(head, track);
+                box.appendChild(row);
+            }
+            if (plan.story) box.appendChild(createElement('div', 'text-sm mt-2', { textContent: `「${plan.story}」` }));
+            if (plan.source === 'default') box.appendChild(createElement('div', 'text-xs text-ios-muted mt-2', { textContent: 'AI 這次回得不太對，先用預設比例；可以按「重新分配」再請 AI 決定。' }));
+        }
+        planCard.appendChild(box);
+        const redo = createElement('button', 'ios-btn w-full mt-2 py-2', { textContent: '重新分配' });
+        redo.onclick = async () => {
+            if (normalizeIncome(incomeInput.value) !== savedIncome) { createToast('月入有改動，請先儲存再重新分配'); return; }
+            redo.disabled = true; redo.textContent = 'AI 分配中…';
+            try {
+                const r = await settleChar(char.id, { force: true });
+                createToast(r.status === 'no_api' ? '還沒設定 AI：到「設定 → API 設定」填好之後才能分配' : '已重新分配');
+            } catch (e) { createToast('這次分配失敗：' + (e?.message || e)); }
+            await renderPlanCard();
+        };
+        planCard.appendChild(redo);
+    };
+    await renderPlanCard();
+    incomeCell.appendChild(planCard);
+    incomeGroup.appendChild(incomeCell);
+    main.appendChild(incomeSection);
+    main.appendChild(incomeGroup);
+
     const birthSection = createElement('div', 'mb-2 ml-8 mt-4');
     birthSection.appendChild(createElement('p', 'ios-section-header', { textContent: '出生資訊（紫微斗數分析）' }));
     const birthGroup = createElement('div', 'ios-grouped-list mx-4');
@@ -420,6 +486,8 @@ async function renderCharEdit(params) {
             bound_user_id: boundUserId,
             anniversary_date: annivInput.value || null,
             fund_weekly: fundInput.value === '' ? null : Math.max(0, Math.round(Number(fundInput.value)) || 0),
+            monthly_income: normalizeIncome(incomeInput.value),
+            occupation: normalizeOccupation(occupationInput.value) || null,
             birth_date: birthDateInput.value || null,
             birth_time: birthTimeInput.value || null,
             birth_location: birthLocationInput.value.trim() || null,
@@ -448,7 +516,20 @@ async function renderCharEdit(params) {
             }
         }
 
-        createToast('角色設定已儲存');
+        // 月入有設（或剛清掉）就處理這個月的分配；失敗不影響儲存
+        let incomeNote = '';
+        const newIncome = normalizeIncome(incomeInput.value);
+        if (savedIncome !== null || newIncome !== null) {
+            savedIncome = newIncome;
+            saveBtn.disabled = true; saveBtn.textContent = 'AI 分配中…';
+            try {
+                const r = await settleChar(params.id);
+                incomeNote = r.status === 'planned' ? '，已分配這個月的月入' : r.status === 'no_api' ? '。還沒設定 AI，設好之後下次開 App 會自動分配' : '';
+            } catch (e) { incomeNote = '。月入這次沒有分配成功，下次開 App 會再試'; }
+            saveBtn.disabled = false; saveBtn.textContent = '儲存角色設定';
+            await renderPlanCard();
+        }
+        createToast('角色設定已儲存' + incomeNote);
         Router.navigate('/settings/char/' + params.id);
     };
     saveSection.appendChild(saveBtn);
