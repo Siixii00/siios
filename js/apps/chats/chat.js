@@ -1179,6 +1179,24 @@ async function renderChat(params) {
         main.scrollTop = main.scrollHeight;
     }, 100);
     
+    // 這個角色有開工作時間：補算今天的日常，並在聊天室留一張「今天的行程」卡片（背景進行，不擋畫面；沒開的角色不會載入這段）
+    if (!currentChat.is_group && currentChat.character_id) {
+        const chatForCard = currentChat;
+        CharactersDB.getById(chatForCard.character_id).then(async char => {
+            if (!char?.work?.enabled) return;
+            // 使用者的最後一句還沒被回覆、或正在回覆時不插卡片（會讓那句話在提示詞裡重複），下次進來再給
+            const canPost = () => currentChat === chatForCard && container.isConnected && !awaitingResponse && activeResponseCount === 0;
+            const msg = await (await import('../../core/char-schedule-live.js')).cardForChat(chatForCard, char, canPost);
+            if (!msg || !canPost()) return;
+            messages.push(msg);
+            messageCount = messages.length;
+            const bubble = createKakaoBubble('ai', msg.content, chatForCard.character_avatar, chatForCard.character_name, undefined, 'card', msg.meta);
+            setupBubbleLongPress(bubble, msg.id, 'assistant');
+            main.appendChild(bubble);
+            requestAnimationFrame(() => { main.scrollTop = main.scrollHeight; });
+        }).catch(e => console.warn('[Chat] 角色行程卡片失敗（略過）：', e));
+    }
+
     console.log('[Chat] 聊天界面渲染完成');
     return { element: container, cleanup: null };
     } catch (error) {

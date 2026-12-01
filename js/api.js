@@ -280,6 +280,14 @@ const APIClient = {
                 }
             } catch (e) { console.warn('[Chat] 讀不到美甲資料，略過：', e); }
         }
+        // 角色現在在做什麼（只有使用者開了工作時間的角色才有；用已經排好的行程、不呼叫 AI；沒開的角色不會載入這個模組）
+        if (characterData?.work?.enabled) {
+            try {
+                const { statusPromptFor } = await import('./core/char-schedule-live.js');
+                const workText = await statusPromptFor(characterData);
+                if (workText) backMessages.push({ role: 'system', content: workText });
+            } catch (e) { console.warn('[Chat] 讀不到角色行程，略過：', e); }
+        }
         // 用戶討厭的事：不靠檢索，每次都帶，放在最後
         const dislikeText = await getDislikePrompt();
         if (dislikeText) backMessages.push({ role: 'system', content: dislikeText });

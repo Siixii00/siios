@@ -32,6 +32,7 @@ export const MEMORY_SOURCES = [
     { id: 'gift-shop', name: '禮物商店', icon: 'redeem' },
     { id: 'fund', name: '共同基金', icon: 'savings' },
     { id: 'allowance', name: '零用錢與紅包', icon: 'redeem' },
+    { id: 'char-schedule', name: '角色的日常', icon: 'event_note' },
     { id: 'income', name: '角色月入與花費', icon: 'payments' },
     { id: 'emoji-shop', name: '貼圖商店', icon: 'emoji_emotions' },
     { id: 'theme-shop', name: '主題商店', icon: 'palette' },

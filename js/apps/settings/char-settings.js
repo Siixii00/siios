@@ -3,6 +3,7 @@ import { createElement, createIcon, createIOSNavBar, createToast } from '../../c
 import { CharactersDB, SettingsDB, UsersDB } from '../../db.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { workerFetch } from '../../core/discord-worker-client.js';
+import { buildWorkSection } from './char-work-settings.js';
 import { loadPlans, settleChar } from '../../core/char-income-store.js';
 import { normalizeIncome, normalizeOccupation, planRows, monthKey } from '../../core/char-income.js';
 import { INCOME_TIERS } from '../../core/allowance.js';
@@ -336,6 +337,10 @@ async function renderCharEdit(params) {
     main.appendChild(incomeSection);
     main.appendChild(incomeGroup);
 
+    // 工作時間與日常：預設關閉，沒開的角色完全不變（會花 API 的部分都有開關）
+    const workCtl = buildWorkSection(char);
+    main.appendChild(workCtl.element);
+
     const birthSection = createElement('div', 'mb-2 ml-8 mt-4');
     birthSection.appendChild(createElement('p', 'ios-section-header', { textContent: '出生資訊（紫微斗數分析）' }));
     const birthGroup = createElement('div', 'ios-grouped-list mx-4');
@@ -473,6 +478,8 @@ async function renderCharEdit(params) {
         const boundUserId = userSelect.value || null;
         const discordEnabled = discordToggle.classList.contains('bg-green-500');
         const discordChannelId = discordChannelInput.value.trim();
+        let work;
+        try { work = workCtl.read(); } catch (e) { createToast(e.message); return; }
 
         await CharactersDB.update(params.id, {
             avatar: avatarInput.value.trim(),
@@ -493,6 +500,7 @@ async function renderCharEdit(params) {
             birth_location: birthLocationInput.value.trim() || null,
             birth_calendar_type: calendarSelect.value,
             gender: genderSelect.value || null,
+            ...(work ? { work } : {}),
             discord_enabled: discordEnabled,
             discord_channel_id: discordChannelId || null
         });

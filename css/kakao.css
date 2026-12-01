@@ -308,6 +308,7 @@ body.desktop-mode .kakao-bottom-nav {
 .kakao-bubble-card-desc {
     font-size: 13px;
     opacity: 0.8;
+    white-space: pre-line; /* 「今天的行程」卡片一行一筆 */
 }
 
 .kakao-bubble-card-link {
