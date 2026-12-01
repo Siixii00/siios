@@ -153,7 +153,9 @@ export async function drawDesignTab(page, ctx) {
     // 畫布：依商品比例決定大小，並配合螢幕像素密度
     function redraw() {
         const aspect = aspectOf(draft.design.kind);
-        const w = Math.min($('.gz-stage').clientWidth || 300, 320, 340 * aspect), h = w / aspect, dpr = window.devicePixelRatio || 1;
+        const stage = $('.gz-stage'), cs = getComputedStyle(stage);
+        const avail = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // 扣掉 padding，畫布才不會被容器擠扁
+        const w = Math.min(avail > 0 ? avail : 300, 320, 340 * aspect), h = w / aspect, dpr = window.devicePixelRatio || 1;
         canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
         const c = canvas.getContext('2d');
