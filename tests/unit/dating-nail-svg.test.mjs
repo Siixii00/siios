@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bodySvg, closeupSvg, sideSvg, miniSvg, mix } from '../../js/apps/dating/nail-svg.js';
-import { defaultSalon, defaultDesign, sanitizeDesign, baseOf } from '../../js/apps/dating/nail-salon.js';
+import { defaultSalon, defaultDesign, sanitizeDesign, baseOf, splitSides, forSide } from '../../js/apps/dating/nail-salon.js';
 import { SHAPES, LENGTHS, MATERIALS, BODY_TYPES, SEXES, sexKey } from '../../js/apps/dating/nail-anatomy.js';
 import { PATTERNS, FINISHES, DECORS } from '../../js/apps/dating/nails.js';
 import { SKINS } from '../../js/apps/dating/pixel.js';
@@ -142,4 +142,17 @@ test('左手（腳）是右手（腳）整個左右翻過來：合法、畫面�
     const lip = sanitizeDesign({ part: 'hand', id: 'x', digits: Array.from({ length: 5 }, () => ({ shape: 'lipstick', len: 3, mat: 'gel' })) });
     const salon = salonOf('f', 'hand');
     assert.notEqual(closeupSvg({ part: 'hand', i: 2, design: lip, salon, skin: SKINS[1] }), closeupSvg({ part: 'hand', i: 2, design: lip, salon, skin: SKINS[1], mirror: true }));
+});
+
+test('左右的自然甲不一樣時：用那一隻自己的自然甲畫，畫面合法；游離緣不同，指甲伸出指尖的長度就不同', () => {
+    const salon = salonOf('f', 'hand'); splitSides(salon, 'hand');
+    salon.hand.left.natural = salon.hand.left.natural.map(() => ({ bed: 2, free: 3, curve: 1 }));
+    const d = designOf('hand', 2);
+    const right = bodySvg({ part: 'hand', design: d, salon: forSide(salon, 'hand', 'right'), skin: SKINS[1], side: 'right' });
+    const left = bodySvg({ part: 'hand', design: d, salon: forSide(salon, 'hand', 'left'), skin: SKINS[1], side: 'left' });
+    assert.deepEqual(problems(right), []); assert.deepEqual(problems(left), []);
+    const rb = baseOf(forSide(salon, 'hand', 'right'), 'hand', 2), lb = baseOf(forSide(salon, 'hand', 'left'), 'hand', 2);
+    assert.ok(lb.free > rb.free && lb.bedL > rb.bedL);
+    assert.deepEqual(problems(closeupSvg({ part: 'hand', i: 2, design: d, salon: forSide(salon, 'hand', 'left'), skin: SKINS[1], mirror: true })), []);
+    assert.deepEqual(problems(sideSvg({ part: 'hand', i: 2, design: d, salon: forSide(salon, 'hand', 'left') })), []);
 });

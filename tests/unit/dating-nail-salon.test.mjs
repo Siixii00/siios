@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     SALON_KEY, MAX_DESIGNS, defaultDigit, sanitizeDigit, defaultDesign, sanitizeDesign, defaultSalon, sanitizeSalon, loadSalon, saveSalon, baseOf, plansOf, costOf, fitDesign, designSig,
-    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone, sameExtension, keptDigits, extensionStatus, hasExtension, removeExtension, SIDES, sideKey, sideName, sideState, isSplit, splitSides, mergeSides,
+    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone, sameExtension, keptDigits, extensionStatus, hasExtension, removeExtension, SIDES, sideKey, sideName, sideState, isSplit, splitSides, mergeSides, forSide,
     fallbackRecommendation, buildRecommendPrompt, parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion
 } from '../../js/apps/dating/nail-salon.js';
 import { defaultDesign as oldDefault, SHAPES as OLD_SHAPES, PATTERNS, FINISHES, DECORS, PALETTE } from '../../js/apps/dating/nails.js';
-import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice, lifeDays, bodyOf } from '../../js/apps/dating/nail-anatomy.js';
+import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice, lifeDays, bodyOf, defaultNatural } from '../../js/apps/dating/nail-anatomy.js';
 import { STAGES } from '../../js/apps/dating/dating-data.js';
 import { SKINS, SKIN_NAMES } from '../../js/apps/dating/pixel.js';
 
@@ -391,7 +391,7 @@ test('左右：預設同款（沒有 left）；左邊的狀態就是右邊的；
     wearing(s, d, T0);
     splitSides(s, 'hand');
     assert.equal(isSplit(s, 'hand'), true);
-    assert.deepEqual(s.hand.left, { worn: d, wornAt: T0 }, '分開時左邊先複製右邊戴的');
+    assert.deepEqual(s.hand.left, { worn: d, wornAt: T0, natural: s.natural.hand }, '分開時左邊先複製右邊戴的與自然甲');
     assert.notEqual(s.hand.left.worn, s.hand.worn, '是複製，不是同一份');
     assert.equal(isSplit(s, 'foot'), false, '手和腳各自決定要不要分開');
     sideState(s, 'hand', 'left').worn = null;
@@ -401,7 +401,7 @@ test('左右：預設同款（沒有 left）；左邊的狀態就是右邊的；
     assert.equal(sanitizeSalon({ ...s, hand: { ...s.hand, left: 'x' } }).hand.left, null, '壞資料就當成同款');
     assert.equal(sanitizeSalon({ ...s, hand: { ...s.hand, left: { worn: { ...d, part: 'foot' }, wornAt: 5 } } }).hand.left.worn, null, '左手戴的不能是腳的設計');
     const bad = sanitizeSalon({ ...defaultSalon(), foot: { designs: [], worn: null, wornAt: 0, left: { worn: null, wornAt: 'abc' } } });
-    assert.deepEqual(bad.foot.left, { worn: null, wornAt: 0 });
+    assert.deepEqual(bad.foot.left, { worn: null, wornAt: 0, natural: Array.from({ length: 5 }, () => defaultNatural('foot')) });
 });
 
 test('左右：合併時以指定的那一邊為準，另一邊丟掉；沒分開就什麼都不做', () => {
@@ -413,7 +413,7 @@ test('左右：合併時以指定的那一邊為準，另一邊丟掉；沒分�
     mergeSides(s, 'hand', 'left');
     assert.equal(s.hand.left, null); assert.equal(s.hand.worn.digits[0].mat, 'acrylic'); assert.equal(s.hand.wornAt, T0 + DAY);
     const same = defaultSalon(); mergeSides(same, 'hand', 'left'); splitSides(same, 'foot');
-    assert.deepEqual(same.hand, defaultSalon().hand); assert.deepEqual(same.foot.left, { worn: null, wornAt: 0 });
+    assert.deepEqual(same.hand, defaultSalon().hand); assert.deepEqual(same.foot.left, { worn: null, wornAt: 0, natural: defaultSalon().natural.foot });
 });
 
 test('左右：結帳只算做的那幾隻——同款算兩隻、分開只算一隻；延甲計時各隻各算', () => {
@@ -451,4 +451,59 @@ test('左右：給角色與聊天室的描述——同款一句話「左右同�
     assert.equal(wornNailsText(Object.assign(defaultSalon(), { hand: { designs: [], worn: null, wornAt: 0, left: { worn: null, wornAt: 0 } } })), '', '分開了但兩邊都沒戴就沒東西');
     assert.ok(nailsPromptFor(s).includes('左手（標準手）'));
     assert.equal(nailColorOf(s), '#8f2f3f', '小人手上的顏色看右手');
+});
+
+// ───── 自然甲也分左右 ─────
+test('自然甲分左右：同款時共用；分開時左邊另外存（先複製右邊），改一邊不影響另一邊；forSide 回傳那一邊的資料', () => {
+    const s = defaultSalon();
+    assert.equal(forSide(s, 'hand', 'left'), s, '同款時就是自己');
+    splitSides(s, 'hand');
+    assert.deepEqual(s.hand.left.natural, s.natural.hand);
+    assert.notEqual(s.hand.left.natural, s.natural.hand, '是複製，不是同一份');
+    assert.equal(s.foot.left, null, '腳沒分開，自然甲照樣共用');
+    const L = forSide(s, 'hand', 'left'), R = forSide(s, 'hand', 'right');
+    assert.equal(R, s); assert.equal(L.natural.hand, s.hand.left.natural, '回傳的是原本那份陣列（改了就改到存檔的資料）');
+    assert.equal(L.sex, s.sex); assert.equal(L.types, s.types); assert.equal(L.hand, s.hand); assert.equal(L.natural.foot, s.natural.foot);
+    // 左手的中指：咬過的短甲、高弧
+    L.natural.hand[2] = { bed: 0, free: 0, curve: 2 };
+    assert.deepEqual(s.natural.hand[2], defaultNatural('hand'), '右手不變');
+    assert.ok(baseOf(L, 'hand', 2).bedL < baseOf(R, 'hand', 2).bedL && baseOf(L, 'hand', 2).free === 0 && baseOf(L, 'hand', 2).curve > baseOf(R, 'hand', 2).curve);
+    // 同一組設計，兩邊做不做得到不一樣：左手中指甲床太短，凝膠延長 7 mm 做不到
+    const d = longSet('hand', 'gel');
+    assert.equal(plansOf(R, d)[2].ok, true);
+    assert.equal(plansOf(L, d)[2].ok, false);
+    assert.equal(plansOf(L, d)[1].ok, true, '左手其他指頭沒事');
+    assert.ok(fitDesign(L, d).digits[2].len < 3 || fitDesign(L, d).digits[2].mat !== 'gel', '修正時也看這一隻的自然甲');
+});
+
+test('自然甲分左右：延甲狀態、描述、提示詞都用那一隻自己的自然甲；合併時自然甲也以留下的那一邊為準', () => {
+    const s = defaultSalon(), d = longSet('hand', 'gel', 2); // 中（4 mm）
+    wearing(s, d, T0); splitSides(s, 'hand');
+    s.hand.left.worn = structuredClone(d); s.hand.left.wornAt = T0;
+    s.hand.left.natural = s.hand.left.natural.map(() => ({ bed: 1, free: 3, curve: 1 })); // 左手自己養長了（游離緣 6 mm）
+    assert.equal(hasExtension(s, 'hand', 'right'), true, '右手的自然甲短，要延甲');
+    assert.equal(hasExtension(s, 'hand', 'left'), false, '左手自己養長了，同樣的長度不用延甲');
+    assert.equal(extensionStatus(s, 'hand', T0 + DAY, 'right').state, 'ok');
+    assert.equal(extensionStatus(s, 'hand', T0 + DAY, 'left'), null);
+    const t = wornNailsText(s);
+    assert.ok(/右手（標準手）：[^；]*用凝膠延長接長/.test(t) && /左手（標準手）：[^；]*自己的指甲/.test(t), t);
+    assert.ok(naturalText(forSide(s, 'hand', 'left'), 'hand').includes('游離緣養長了'));
+    assert.ok(naturalText(s, 'hand').includes('游離緣短'));
+    const keepL = structuredClone(s); mergeSides(keepL, 'hand', 'left');
+    assert.equal(keepL.hand.left, null); assert.ok(keepL.natural.hand.every(n => n.free === 3), '留左邊：自然甲也變成左邊的');
+    const keepR = structuredClone(s); mergeSides(keepR, 'hand', 'right');
+    assert.equal(keepR.hand.left, null); assert.ok(keepR.natural.hand.every(n => n.free === 1), '留右邊：自然甲不變');
+});
+
+test('自然甲分左右：存檔整理——左邊的自然甲沒存就先跟右邊一樣，壞值回預設，整理過再整理一次不變', () => {
+    const s = defaultSalon(); s.natural.hand = s.natural.hand.map(() => ({ bed: 2, free: 2, curve: 0 }));
+    const raw = { ...s, hand: { designs: [], worn: null, wornAt: 0, left: { worn: null, wornAt: 0 } } };
+    const a = sanitizeSalon(raw);
+    assert.deepEqual(a.hand.left.natural, a.natural.hand, '舊資料（沒有存左邊的自然甲）先跟右邊一樣');
+    const b = sanitizeSalon({ ...raw, hand: { ...raw.hand, left: { worn: null, wornAt: 0, natural: [{ bed: 0 }, null, { bed: 99, free: 'x' }] } } });
+    assert.equal(b.hand.left.natural.length, 5);
+    assert.equal(b.hand.left.natural[0].bed, 0);
+    assert.deepEqual(b.hand.left.natural[1], a.natural.hand[1], '沒寫的那根跟右邊一樣');
+    assert.equal(b.hand.left.natural[2].bed, 1, '壞值用預設');
+    assert.deepEqual(sanitizeSalon(b), b);
 });

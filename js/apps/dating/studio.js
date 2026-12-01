@@ -9,7 +9,7 @@ import {
 import {
     loadSalon, saveSalon, defaultDesign, sanitizeDesign, baseOf, plansOf, costOf, designSig, describeDesign, nailColorOf, OCCASIONS, occasionOf, fallbackRecommendation, buildRecommendPrompt,
     parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion, newDesignId, MAX_DESIGNS, keptDigits, extensionStatus, hasExtension, removeExtension,
-    SIDES, sideName, sideState, isSplit, splitSides, mergeSides
+    SIDES, sideName, sideState, isSplit, splitSides, mergeSides, forSide
 } from './nail-salon.js';
 import { parseOpinion } from './nails.js';
 import { bodySvg, closeupSvg, sideSvg, miniSvg } from './nail-svg.js';
@@ -29,6 +29,8 @@ const draftKey = () => N.part + (N.side === 'left' && split() ? 'L' : '');
 const D = () => N.drafts[draftKey()];
 const setD = d => { N.drafts[draftKey()] = d; };
 const ST = () => sideState(N.salon, N.part, N.side); // 這一邊現在戴著的 { worn, wornAt }
+// 換成「現在這一隻」的自然甲的資料：算長度、畫畫面、寫提示詞都用它（左右分開時左右的自然甲可以不一樣）
+const S = () => forSide(N.salon, N.part, N.side);
 const who = () => (split() ? sideName(N.part, N.side) : PART_NAME[N.part]); // 稱呼：「右手」（分開時）或「手」（同款時）
 const scope = () => (split() ? sideName(N.part, N.side) : `左右${PART_NAME[N.part]}`); // 這次會動到哪裡
 const anyDue = p => SIDES.some(side => extensionStatus(N.salon, p, Date.now(), side)?.state === 'due');
@@ -69,16 +71,16 @@ function paintTop(root, ctx) {
     root.querySelector('.nl-sides').innerHTML = `<div class="nl-sidebar">${SIDES.map(sd => chip('nside', sd, sideName(part, sd), N.side === sd)).join('')}<button class="dt-act-btn" data-nsplit>${split() ? '合併成左右同款' : '左右分開設計'}</button></div>
     <p class="dt-muted nl-sidehint">${split() ? `左右分開：現在改的是${sideName(part, N.side)}，另一隻不受影響。` : `左右同款：改一隻，另一隻跟著變（${sideName(part, 'left')}是${sideName(part, 'right')}的鏡像）。`}</p>`;
     root.querySelector('.nl-maint-slot').innerHTML = maintHtml(ctx);
-    root.querySelector('.nl-box').innerHTML = bodySvg({ part, design: D(), salon: N.salon, skin: ctx.skin(), sel: N.sel, side: N.side });
-    const i = N.sel, plan = planDigit(part, baseOf(N.salon, part, i), D().digits[i]);
-    const svg = N.zoom === 'side' ? sideSvg({ part, i, design: D(), salon: N.salon }) : closeupSvg({ part, i, design: D(), salon: N.salon, skin: ctx.skin(), mirror: N.side === 'left' });
+    root.querySelector('.nl-box').innerHTML = bodySvg({ part, design: D(), salon: S(), skin: ctx.skin(), sel: N.sel, side: N.side });
+    const i = N.sel, plan = planDigit(part, baseOf(S(), part, i), D().digits[i]);
+    const svg = N.zoom === 'side' ? sideSvg({ part, i, design: D(), salon: S() }) : closeupSvg({ part, i, design: D(), salon: S(), skin: ctx.skin(), mirror: N.side === 'left' });
     root.querySelector('.nl-chips').innerHTML = `<div class="nl-fingers">${DIGIT_NAMES[part].map((n, k) => chip('nf', k, n, k === i)).join('')}</div>`;
     root.querySelector('.nl-zoom').innerHTML = `${svg}
     <div class="nl-capbar"><p class="dt-muted nl-cap">${esc(digitLine(part, i, plan, D().digits[i]))}</p>${chip('nzoom', N.zoom === 'side' ? 'close' : 'side', N.zoom === 'side' ? '看特寫' : '看側面', false)}</div>`;
 }
 
 function controls(ctx) {
-    const part = N.part, d = D(), i = N.sel, x = d.digits[i], salon = N.salon, c = ctx.c, rel = ctx.rel(), today = ctx.dayKey(), inSalon = !!ctx.salon;
+    const part = N.part, d = D(), i = N.sel, x = d.digits[i], salon = S(), c = ctx.c, rel = ctx.rel(), today = ctx.dayKey(), inSalon = !!ctx.salon;
     const base = baseOf(salon, part, i), plans = plansOf(salon, d), plan = plans[i], opts = lengthOptions(part, base, x.mat);
     const want = Math.max(0, LENGTHS[part][x.len].free - base.free), needExt = want >= 1;
     const colors = kind => `<div class="nl-sws">${PALETTE.map(p => swatch(kind, p.hex, p.name, x[kind].toLowerCase() === p.hex)).join('')}<input type="color" class="nl-pick" data-ncustom="${kind}" value="${x[kind]}" aria-label="自訂顏色"></div>`;
@@ -95,6 +97,7 @@ function controls(ctx) {
       <div class="nl-row"><span>${part === 'hand' ? '手型' : '足型'}</span><div class="dt-look-opts">${BODY_TYPES[part].map(t => chip('ntype', t.id, t.name, salon.types[part] === t.id)).join('')}</div></div>
       <p class="dt-muted">${esc(typeOf(part, salon.types[part]).desc)}</p>
       <div class="nl-row"><span>常見</span><div class="dt-look-opts">${NATURAL_PRESETS.map(p => chip('npreset', p.id, p.name, false)).join('')}</div></div>
+      <p class="dt-muted">${split() ? `現在設定的是${sideName(part, N.side)}的自然甲，另一隻不受影響。` : '左右同款：自然甲左右共用。想讓左右不一樣（例如左手斷了一根指甲），先按「左右分開設計」。'}</p>
       <h4 class="nl-h">${DIGIT_NAMES[part][i]}的自然甲：甲板約 ${base.w} × ${base.plateL} mm</h4>
       <div class="nl-row"><span>甲床</span><div class="dt-look-opts">${BED_LEVELS.map((l, k) => chip('nbed', k, l.name, nat.bed === k)).join('')}</div></div>
       <div class="nl-row"><span>游離緣</span><div class="dt-look-opts">${FREE_LEVELS[part].map((l, k) => chip('nfree', k, l.name, nat.free === k)).join('')}</div></div>
@@ -165,7 +168,7 @@ function sayHtml(ctx) {
     const s = N.say;
     if (!s) return '';
     if (s.kind === 'rec') {
-        const cost = ctx.salon ? costOf(N.salon, s.design, ST().worn, split() ? 1 : 2) : null;
+        const cost = ctx.salon ? costOf(S(), s.design, ST().worn, split() ? 1 : 2) : null;
         return `<div class="dt-bubble nl-say">${renderNarration(s.line)}
         <ul class="nl-reasons"><li><b>甲型</b>${esc(s.reasons.shape)}</li><li><b>長度</b>${esc(s.reasons.length)}</li><li><b>顏色</b>${esc(s.reasons.color)}</li></ul>
         <div class="dt-muted nl-note">「${esc(s.design.name)}」${cost?.total ? `・預估 ${formatMoney(cost.total)}` : ''}</div>
@@ -200,7 +203,7 @@ function setDigit(patch) {
 
 // 選了比較長的長度，目前的材料做不到的話，換成做得到的
 function fixMaterial() {
-    const part = N.part, x = D().digits[N.sel], base = baseOf(N.salon, part, N.sel), want = LENGTHS[part][x.len].free - base.free;
+    const part = N.part, x = D().digits[N.sel], base = baseOf(S(), part, N.sel), want = LENGTHS[part][x.len].free - base.free;
     if (want >= 1 && maxExtension(x.mat, part, base.bedL) < want) setDigit({ mat: bestMaterial(part, base.bedL, want) });
 }
 
@@ -241,18 +244,19 @@ async function onClick(e, root, ctx) {
     else if (d.ncopy) {
         const keys = { all: null, form: ['shape', 'len', 'mat'], look: ['base', 'accent', 'pattern', 'finish', 'decor'] }[d.ncopy], src = D().digits[N.sel];
         D().digits = D().digits.map(x => (keys ? { ...x, ...Object.fromEntries(keys.map(k => [k, src[k]])) } : { ...src }));
-        if (d.ncopy !== 'look') for (let k = 0; k < 5; k++) { const x = D().digits[k], b = baseOf(salon, part, k), want = LENGTHS[part][x.len].free - b.free; if (want >= 1 && maxExtension(x.mat, part, b.bedL) < want) x.mat = bestMaterial(part, b.bedL, want); }
+        if (d.ncopy !== 'look') for (let k = 0; k < 5; k++) { const x = D().digits[k], b = baseOf(S(), part, k), want = LENGTHS[part][x.len].free - b.free; if (want >= 1 && maxExtension(x.mat, part, b.bedL) < want) x.mat = bestMaterial(part, b.bedL, want); }
         N.say = N.say?.kind === 'op' ? null : N.say;
     }
     else if (d.nsex) { salon.sex = d.nsex; await save(ctx); }
     else if (d.ntype) { salon.types[part] = d.ntype; await save(ctx); }
-    else if (d.npreset) { const p = NATURAL_PRESETS.find(y => y.id === d.npreset); salon.natural[part] = salon.natural[part].map(() => p.pick(part)); await save(ctx); }
+    else if (d.npreset) { const p = NATURAL_PRESETS.find(y => y.id === d.npreset), arr = S().natural[part]; arr.splice(0, 5, ...arr.map(() => p.pick(part))); await save(ctx); } // 直接改陣列（左右分開時它是這一隻自己的那份）
     else if (d.nbed !== undefined || d.nfree !== undefined || d.ncurve !== undefined) {
         const key = d.nbed !== undefined ? 'bed' : d.nfree !== undefined ? 'free' : 'curve';
-        salon.natural[part][N.sel] = sanitizeNatural({ ...salon.natural[part][N.sel], [key]: Number(d['n' + key]) }, part);
+        const arr = S().natural[part];
+        arr[N.sel] = sanitizeNatural({ ...arr[N.sel], [key]: Number(d['n' + key]) }, part);
         await save(ctx);
     }
-    else if (d.nnatall !== undefined) { const src = salon.natural[part][N.sel]; salon.natural[part] = salon.natural[part].map(() => ({ ...src })); await save(ctx); }
+    else if (d.nnatall !== undefined) { const arr = S().natural[part], src = arr[N.sel]; arr.splice(0, 5, ...arr.map(() => ({ ...src }))); await save(ctx); }
     else if (d.nocc) N.occasion = d.nocc;
     else if (d.nnew !== undefined) { setD(defaultDesign(part)); N.say = null; N.sel = part === 'hand' ? 2 : 0; }
     else if (d.nlib) { const y = salon[part].designs.find(z => z.id === d.nlib); if (y) { setD(sanitizeDesign(y)); N.say = null; } }
@@ -268,7 +272,7 @@ async function onClick(e, root, ctx) {
     else if (d.nremove !== undefined) {
         if (!ctx.salon || !ST().worn) return;
         if (!(await ctx.confirm('卸掉延甲後，長度會回到你自己的指甲，甲型與顏色不變。\n要卸甲嗎？', { title: '卸甲', confirmLabel: '卸甲' }))) return;
-        ST().worn = removeExtension(salon, ST().worn);
+        ST().worn = removeExtension(S(), ST().worn);
         ST().wornAt = 0;
         await save(ctx);
         ctx.toast('已卸甲');
@@ -293,7 +297,7 @@ async function saveDraft(ctx) {
 
 // 戴上：做不到的擋下、先確認收藏放得下、再結帳（錢只在最後一步才扣），做好之後記下來，並換小人手上的顏色
 async function wear(root, ctx) {
-    const part = N.part, salon = N.salon, d = sanitizeDesign(D()), plans = plansOf(salon, d), st = ST(), pairs = split() ? 1 : 2;
+    const part = N.part, salon = S(), d = sanitizeDesign(D()), plans = plansOf(salon, d), st = ST(), pairs = split() ? 1 : 2;
     const badAt = plans.findIndex(p => !p.ok);
     if (badAt >= 0) return ctx.toast(`${DIGIT_NAMES[part][badAt]}：${plans[badAt].issues[0]}`, 'error');
     if (!ctx.salon && plans.some(p => p.need)) return ctx.toast('想延長得到美甲店才能做（約會 → 美甲店）', 'info');
@@ -320,7 +324,7 @@ async function wear(root, ctx) {
 // 設計圖：整隻手（腳）加上文字說明，可以照著畫在自己的手上
 async function download(ctx) {
     const part = N.part, d = sanitizeDesign(D()), W = 900;
-    let svg = bodySvg({ part, design: d, salon: N.salon, skin: ctx.skin(), sel: -1, side: N.side });
+    let svg = bodySvg({ part, design: d, salon: S(), skin: ctx.skin(), sel: -1, side: N.side });
     const vb = /viewBox="([-\d. ]+)"/.exec(svg)[1].split(' ').map(Number), iw = 760, ih = Math.round(iw * vb[3] / vb[2]);
     svg = svg.replace('<svg ', `<svg width="${iw}" height="${ih}" `);
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -329,7 +333,7 @@ async function download(ctx) {
         const lines = [];
         const cv = document.createElement('canvas'), g = cv.getContext('2d');
         const wrap = (text, font, maxW) => { g.font = font; const out = []; let cur = ''; for (const ch of String(text)) { if (g.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; };
-        const text = wrap(describeDesign(d, N.salon), '24px "Noto Sans TC", system-ui, sans-serif', W - 120);
+        const text = wrap(describeDesign(d, S()), '24px "Noto Sans TC", system-ui, sans-serif', W - 120);
         for (const l of text) lines.push(l);
         cv.width = W; cv.height = 190 + ih + 40 + lines.length * 36 + 90;
         g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, cv.height);
@@ -360,15 +364,15 @@ async function recommend(root, ctx) {
     try {
         const touched = designSig(D()) !== designSig(defaultDesign(part));
         const raw = await ctx.askAI(buildRecommendPrompt({
-            charName: c.name, userName: ctx.userName, part, salon: N.salon, draftText: touched ? describeDesign(D(), N.salon) : '', occasionId: N.occasion, skinName: SKIN_NAMES[look.skin] || '',
+            charName: c.name, userName: ctx.userName, part, salon: S(), draftText: touched ? describeDesign(D(), S()) : '', occasionId: N.occasion, skinName: SKIN_NAMES[look.skin] || '',
             stage, dates: ctx.dates(), userLook: ctx.userLookText(), season: season()
         }), '請替我挑吧。', { maxTokens: 800 });
-        const fb = fallbackRecommendation({ part, salon: N.salon, charId: c.id, personality: c.personality, charName: c.name, userName: ctx.userName, day, stageId: stage.id, occasionId: N.occasion, skinHex });
-        const ai = raw ? parseRecommendation(raw, { part, salon: N.salon }) : null;
+        const fb = fallbackRecommendation({ part, salon: S(), charId: c.id, personality: c.personality, charName: c.name, userName: ctx.userName, day, stageId: stage.id, occasionId: N.occasion, skinHex });
+        const ai = raw ? parseRecommendation(raw, { part, salon: S() }) : null;
         const res = ai ? { ...ai, reasons: { ...fb.reasons, ...Object.fromEntries(Object.entries(ai.reasons).filter(([, v]) => v)) }, line: ai.line || fb.line } : fb;
         await ctx.markDone(key);
         N.say = { kind: 'rec', ...res };
-        ctx.memory(`${c.name}在美甲店依你的膚色、${PART_NAME[part]}型與「${occasionOf(N.occasion).name}」，替${ctx.userName || '對方'}挑了${PART_NAME[part]}的美甲「${res.design.name}」：${describeDesign(res.design, N.salon)}`, `替${ctx.userName || '對方'}挑了${PART_NAME[part]}的美甲「${res.design.name}」`, 0.55);
+        ctx.memory(`${c.name}在美甲店依你的膚色、${PART_NAME[part]}型與「${occasionOf(N.occasion).name}」，替${ctx.userName || '對方'}挑了${PART_NAME[part]}的美甲「${res.design.name}」：${describeDesign(res.design, S())}`, `替${ctx.userName || '對方'}挑了${PART_NAME[part]}的美甲「${res.design.name}」`, 0.55);
     } finally { N.busy = false; ctx.wait(false); }
     if (root.isConnected) refresh(root, ctx);
 }
@@ -380,9 +384,9 @@ async function askOpinion(root, ctx) {
     if (rel.perk?.[key] === day) return ctx.toast(`今天已經問過${c.name}對${PART_NAME[part]}的意見了，明天再來吧`, 'info');
     N.busy = true; ctx.wait(true, `${c.name}正在看你的設計…`);
     try {
-        const design = sanitizeDesign(D()), text = describeDesign(design, N.salon);
-        const raw = await ctx.askAI(buildSalonOpinionPrompt({ charName: c.name, userName: ctx.userName, design, salon: N.salon, occasionId: N.occasion, stage, dates: ctx.dates() }), '你覺得怎麼樣？', { maxTokens: 500 });
-        const fb = fallbackSalonOpinion({ personality: c.personality, design, salon: N.salon, charName: c.name, stageId: stage.id, skinHex: ctx.skin() });
+        const design = sanitizeDesign(D()), text = describeDesign(design, S());
+        const raw = await ctx.askAI(buildSalonOpinionPrompt({ charName: c.name, userName: ctx.userName, design, salon: S(), occasionId: N.occasion, stage, dates: ctx.dates() }), '你覺得怎麼樣？', { maxTokens: 500 });
+        const fb = fallbackSalonOpinion({ personality: c.personality, design, salon: S(), charName: c.name, stageId: stage.id, skinHex: ctx.skin() });
         const ai = raw ? parseOpinion(raw) : null;
         const line = ai?.line || fb.line, score = ai?.line ? (ai.score ?? fb.score) : fb.score;
         await ctx.markDone(key);
