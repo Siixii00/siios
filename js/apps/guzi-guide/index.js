@@ -5,8 +5,9 @@ import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
 import { loadItems, saveItems, loadCharMap, charStateOf } from './store.js';
 import { chipRow, charCard, drawShop, drawKuji, rarityChip } from './ui-shop.js';
+import { drawDesignTab, openDraft } from './ui-design.js';
 
-const TABS = [['album', '圖鑑'], ['shop', '谷子店'], ['kuji', '抽賞']];
+const TABS = [['album', '圖鑑'], ['shop', '谷子店'], ['kuji', '抽賞'], ['design', '設計']];
 
 let tab = 'album';
 let filter = 'all';
@@ -47,8 +48,15 @@ async function drawAlbum(page, ctx) {
   shown.forEach(item => {
     const row = createElement('div', 'item-row');
     const isFav = !mine && item.id === state.favoriteId;
+    if (item.thumb) row.insertAdjacentHTML('afterbegin', `<img class="gz-thumb" src="${item.thumb}" alt="">`);
     row.append(createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name }), createElement('span', 'item-cat', { textContent: item.category }));
     if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
+    if (item.design) {
+      const edit = createElement('button', 'item-del', { textContent: '再編輯', 'aria-label': '再編輯：' + item.name });
+      edit.style.color = 'var(--guzi-accent)';
+      edit.onclick = () => { openDraft(item); ctx.go('design'); };
+      row.appendChild(edit);
+    }
     if (mine) {
       const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
       del.onclick = async () => {
@@ -101,10 +109,11 @@ async function renderGuziGuide() {
     get who() { return who; },
     setWho: id => { who = id; },
     refresh: () => Router.handleRoute(),
+    go: (t, id) => { tab = t; if (id) who = id; Router.handleRoute(); },
     char: () => characters.find(c => c.id === who) || characters[0] || null
   };
   const page = container.querySelector('.page');
-  await ({ album: drawAlbum, shop: drawShop, kuji: drawKuji }[tab] || drawAlbum)(page, ctx);
+  await ({ album: drawAlbum, shop: drawShop, kuji: drawKuji, design: drawDesignTab }[tab] || drawAlbum)(page, ctx);
   return { element: container, cleanup: null };
 }
 

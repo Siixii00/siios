@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyShop, rollShop, applyPurchase, applyKuji, collected } from '../../js/apps/guzi-guide/shop-core.js';
+import { emptyShop, rollShop, applyPurchase, applyKuji, applyCommission, collected } from '../../js/apps/guzi-guide/shop-core.js';
+import { designCost } from '../../js/apps/guzi-guide/design.js';
 import { shelfOf, weekKey, CATALOG, CATEGORIES, KINDS } from '../../js/apps/guzi-guide/data.js';
 import { newBox, remainingTickets, TICKET_PRICE, lastOnePrize } from '../../js/apps/guzi-guide/kuji.js';
 import { seededRng } from '../../js/core/seeded.js';
@@ -103,6 +104,24 @@ test('一次抽超過剩餘張數，只會抽到整組抽完為止', () => {
     assert.equal(r.results.length, 3);
     assert.equal(r.spent, TICKET_PRICE * 3);
     assert.equal(r.items.length, 4);
+});
+
+test('applyCommission：按種類與工藝扣零用錢，做出獨一無二的（稀有）收藏，帶著設計稿；不夠就不做', () => {
+    const design = { v: 1, kind: 'standee', finish: 'laser', bg: '#ffffff', layers: [] };
+    const price = designCost(design);
+    const r = applyCommission(ctx({ balance: price + 7, tickAt: NOW }), { design, name: '晚安月亮'.repeat(5), thumb: 'data:image/png;base64,AA' }, 'c1', NOW);
+    assert.ok(r.ok);
+    assert.equal(r.price, price);
+    assert.equal(r.char.balance, 7);
+    assert.deepEqual([r.item.owner, r.item.source, r.item.rarity, r.item.kind, r.item.finish], ['c1', 'design', 'rare', 'standee', 'laser']);
+    assert.equal(r.item.category, '立牌');
+    assert.equal(r.item.name.length, 14);
+    assert.equal(r.item.design, design);
+    assert.equal(r.item.thumb, 'data:image/png;base64,AA');
+    assert.equal(r.items.length, 1);
+    const poor = applyCommission(ctx({ balance: price - 1, tickAt: NOW }), { design, name: 'x' }, 'c1', NOW);
+    assert.equal(poor.ok, false);
+    assert.match(poor.reason, /零用錢不夠（要 \$\d+，只有 \$\d+）/);
 });
 
 test('collected：id 不重複；沒有分類的種類落到「其他」；不改傳入物件', () => {

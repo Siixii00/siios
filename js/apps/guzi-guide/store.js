@@ -1,8 +1,8 @@
 // 谷子圖鑑的資料存取（需要瀏覽器）：收藏、商店狀態（每週貨架銷量與抽賞箱）、各角色的零用錢與逛店紀錄。
 // 規則在 shop-core.js，這裡只負責「讀 → 套規則 → 存」，並把所有變動排成單一佇列，避免連點時互相覆蓋。
 import { SettingsDB } from '../../db.js';
-import { tickAllowance, DEFAULT_WEEKLY } from './data.js';
-import { rollShop, applyPurchase, applyKuji } from './shop-core.js';
+import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
+import { rollShop, applyPurchase, applyKuji, applyCommission } from './shop-core.js';
 
 const ITEMS_KEY = 'guzi_items';
 const SHOP_KEY = 'guzi_shop';
@@ -44,6 +44,18 @@ async function transact(charId, fn, now) {
 
 export const buyFor = (charId, itemId, now = Date.now()) => transact(charId, s => applyPurchase(s, itemId, charId, now), now);
 export const kujiFor = (charId, tickets, rng = Math.random, now = Date.now()) => transact(charId, s => applyKuji(s, charId, tickets, rng, now), now);
+
+export const commissionFor = (charId, work, now = Date.now()) => transact(charId, s => applyCommission(s, work, charId, now), now);
+
+// 使用者自己設計的谷子存進自己的圖鑑（不花錢，沒有擁有者欄位）
+export function addMyDesign({ name, design, thumb = '' }, now = Date.now()) {
+    return serial(async () => {
+        const items = await loadItems();
+        const item = { id: now, name: String(name || '我的設計').slice(0, 14), category: KINDS[design.kind]?.category || '其他', kind: design.kind, finish: design.finish, source: 'design', design, thumb, addedAt: new Date(now).toISOString() };
+        await saveItems([...items, item]);
+        return item;
+    });
+}
 
 // 更新角色狀態的欄位（最愛、花錢個性、逛店紀錄…）；順便把補發的零用錢存起來
 export function patchChar(charId, patchFn, now = Date.now()) {

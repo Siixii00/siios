@@ -89,7 +89,7 @@ export const ENTRIES = [
     { id: 'music', cat: 'tools', name: '音樂', path: '/music', what: '匯入歌單、播放，也可以選角色一起聽；還有 AI 旋律生成。', how: ['可匯入 Spotify／Apple Music 歌單。'], tips: [] },
     { id: 'phone', cat: 'tools', name: '電話', path: '/phone', what: '鍵盤撥號、通話紀錄、常用聯絡人、錄音。', how: [], tips: [] },
     { id: 'health', cat: 'tools', name: '健康', path: '/health', what: '記錄經期、症狀與用藥，綁定的角色會自然地關心你。', how: ['要先建立 User 面具。', '可以設定提前幾天讓角色在聊天室提醒。'], tips: ['資料只存在這台裝置。'] },
-    { id: 'guzi-guide', cat: 'tools', name: '谷子圖鑑', path: '/guzi-guide', what: '收藏圖鑑：徽章、立牌、海報、吊卡等。', how: ['按「新增收藏」記錄。'], tips: [] },
+    { id: 'guzi-guide', cat: 'tools', name: '谷子圖鑑', path: '/guzi-guide', what: '收藏圖鑑：記錄你的徽章、立牌、色紙等；角色會自己逛谷子店、抽賞、挑最愛的收藏，也能設計谷子。', how: ['圖鑑：上方切換「我」或角色，看各自的收藏；按「新增收藏」記錄自己的。', '谷子店、抽賞：選角色，按「去逛逛」或「抽抽看」，她會依個性決定買什麼、抽幾張。', '設計：選商品、工藝與底色，加文字、貼圖、形狀、頭像或圖片，拖曳排版即時預覽；存進圖鑑或匯出圖片。也可以讓角色設計草稿，你微調後讓她訂製。'], tips: ['角色花的是她自己的零用錢（每週補發），不會動你的錢包。', '隱藏款只有抽賞抽得到；限定款每週限量。', '角色逛店、設計需要先在「設定 → API 設定」填好 AI。'] },
     { id: 'passkey', cat: 'tools', name: 'Passkey', path: '/passkey', what: '建立與管理 App 內使用的金鑰。', how: ['金鑰只存在這台裝置上，不會上傳。'], tips: [] },
     { id: 'widget', cat: 'tools', name: '小工具', path: '/widget', what: '選擇主畫面要顯示的小工具（天氣、時鐘、行事曆、音樂、備忘錄、健康）。', how: ['點一下加入或移除，回主畫面就會看到。'], tips: [] },
     { id: 'touch', cat: 'tools', name: '輔助觸控', path: '/touch', what: '畫面上的浮動按鈕，點開有快捷動作（主畫面、返回、鎖定…）。', how: ['開啟後可拖曳，會自動吸附到左右邊。'], tips: [] },

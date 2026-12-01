@@ -2,6 +2,7 @@
 // 不管是 AI 決定的還是畫面上點的，都只能經過這裡改資料（AI 只能「提議」，超過零用錢或庫存就做不到）。
 import { KINDS, shelfOf, stockLeft, spendAllowance, weekKey } from './data.js';
 import { newBox, drawMany, isSoldOut, remainingTickets } from './kuji.js';
+import { designCost } from './design.js';
 
 // shop：{ week, sold: { 商品id: 本週賣出份數 }, box: 目前的抽賞箱 }
 export const emptyShop = () => ({ week: null, sold: {}, box: newBox(1) });
@@ -37,6 +38,21 @@ export function applyPurchase({ char, shop, items }, itemId, owner, now = Date.n
         ok: true, char: paid, price: product.price, item, items: [...items, item],
         shop: product.stock ? { ...s, sold: { ...s.sold, [product.id]: (s.sold[product.id] || 0) + 1 } } : s
     };
+}
+
+// 角色訂製自己設計的谷子：費用看種類與工藝（designCost），從零用錢扣；做出來是獨一無二的，算「稀有」。
+// 成功回傳 { ok, char, shop, items, item, price }；零用錢不夠回傳 { ok: false, reason }
+export function applyCommission({ char, shop, items }, { design, name, thumb = '' }, owner, now = Date.now()) {
+    const price = designCost(design);
+    const paid = spendAllowance(char, price);
+    if (!paid) return { ok: false, reason: `零用錢不夠（要 $${price}，只有 $${char?.balance || 0}）` };
+    const item = {
+        id: `g${now.toString(36)}d${Math.random().toString(36).slice(2, 5)}`,
+        name: String(name || '無題').slice(0, 14), category: KINDS[design.kind]?.category || '其他',
+        kind: design.kind, finish: design.finish, rarity: 'rare', source: 'design', owner, price, design, thumb,
+        addedAt: new Date(now).toISOString()
+    };
+    return { ok: true, char: paid, price, item, shop, items: [...items, item] };
 }
 
 // 抽 tickets 張（受零用錢限制，最多抽到整組抽完）。成功回傳 { ok, char, shop, items, results, spent, finishedBox }；

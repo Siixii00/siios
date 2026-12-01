@@ -1,0 +1,312 @@
+// 設計分頁：圖層編輯器（排版＋即時預覽），使用者和角色共用。
+// 使用者自己設計 → 存進自己的圖鑑；角色設計的草稿（AI 產生）→ 可以微調，再決定讓她訂製（花她的零用錢）。
+import { createElement, createToast } from '../../components.js';
+import { askConfirm } from '../../core/dialogs.js';
+import { KINDS, FINISHES } from './data.js';
+import {
+    emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
+    aspectOf, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
+} from './design.js';
+import { drawDesign } from './canvas-render.js';
+import { loadCharMap, charStateOf, addMyDesign } from './store.js';
+import { runDesign, commission } from './design-run.js';
+import { chipRow } from './ui-shop.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SWATCHES = ['#fff8f0', '#fde8d8', '#f4d9a6', '#e8f1f8', '#e3f0ee', '#ece8f6', '#f6e3ea', '#2f2a26'];
+const EMOJIS = ['🌙', '⭐', '🌸', '🍓', '🐰', '🐱', '🍵', '☁️', '🎀', '🔮', '🦋', '🍀', '💫', '🎧', '📖', '🧸'];
+const TYPE_LABEL = { text: '文字', emoji: '貼圖', shape: '形狀', avatar: '頭像', image: '圖片' };
+const SHAPE_LABEL = { circle: '圓', heart: '愛心', star: '星星', square: '方' };
+
+// 草稿：切換分頁不會消失。by 是設計者（'me' 或角色 id）
+const fresh = () => ({ design: emptyDesign('badge'), name: '', by: 'me', why: '', selected: null });
+let draft = fresh();
+let designing = false;
+const imageCache = new Map();
+let redrawHook = null;
+
+// 從圖鑑的設計作品「再編輯」：當成新草稿打開（存檔會是新的一筆）
+export function openDraft(item) { draft = { design: normalizeDesign(item.design), name: item.name, by: 'me', why: '', selected: null }; }
+
+function imageGetter(characters) {
+    return layer => {
+        const src = layer.type === 'avatar' ? characters.find(c => c.id === layer.ref)?.avatar : layer.src;
+        if (!src) return null;
+        let img = imageCache.get(src);
+        if (!img) {
+            img = new Image();
+            if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
+            img.onload = () => redrawHook?.();
+            img.src = src;
+            imageCache.set(src, img);
+        }
+        return img.complete && img.naturalWidth ? img : null;
+    };
+}
+
+function renderTo(design, width, getImage) {
+    const c = document.createElement('canvas');
+    c.width = width; c.height = Math.round(width / aspectOf(design.kind));
+    drawDesign(c.getContext('2d'), design, c.width, c.height, { getImage });
+    return c;
+}
+
+// 上傳的圖縮小成 data URL（越縮越小直到夠小），設計稿只收小圖
+function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            for (const [max, q] of [[480, 0.82], [360, 0.72], [260, 0.62], [180, 0.55]]) {
+                const k = Math.min(1, max / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+                const x = c.getContext('2d');
+                x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+                const d = c.toDataURL('image/jpeg', q);
+                if (d.length <= MAX_IMAGE_CHARS) return resolve(d);
+            }
+            reject(new Error('這張圖太大了，換一張小一點的'));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('讀不到這張圖')); };
+        img.src = url;
+    });
+}
+
+const layerLabel = l => (l.type === 'text' || l.type === 'emoji' ? `${TYPE_LABEL[l.type]}・${l.text}` : l.type === 'shape' ? `形狀・${SHAPE_LABEL[l.shape]}` : TYPE_LABEL[l.type]);
+
+export async function drawDesignTab(page, ctx) {
+    const { characters } = ctx;
+    const map = await loadCharMap();
+    const designer = ctx.char();
+    const by = draft.by !== 'me' ? characters.find(c => c.id === draft.by) : null;
+    if (draft.by !== 'me' && !by) draft.by = 'me'; // 設計者（角色）已經不在了
+    const getImage = imageGetter(characters);
+
+    // ── 請角色設計 ──
+    if (designer) {
+        const card = createElement('div', 'gz-card');
+        const ask = createElement('button', 'gz-btn gz-big', { textContent: `讓 ${designer.name} 設計一個` });
+        ask.style.marginBottom = '0';
+        ask.onclick = async () => {
+            if (designing) return;
+            designing = true; ask.disabled = true; ask.textContent = `${designer.name} 構思中…`;
+            try { const r = await runDesign(designer.id); draft = { design: r.design, name: r.name, by: designer.id, why: r.why, selected: null }; }
+            catch (e) { createToast(e?.message || '沒有成功', 'error'); designing = false; ask.disabled = false; ask.textContent = `讓 ${designer.name} 設計一個`; return; }
+            designing = false;
+            ctx.refresh();
+        };
+        card.append(chipRow(ctx), createElement('div', 'gz-muted', { textContent: `${designer.name} 的零用錢 $${charStateOf(map, designer.id).balance}・設計是草稿，訂製才會花她的錢` }), ask);
+        page.appendChild(card);
+    }
+
+    // ── 角色草稿的橫幅（改了工藝或種類，訂製費會跟著變）──
+    let updateBanner = () => {};
+    if (by) {
+        const bal = charStateOf(map, by.id).balance;
+        const banner = createElement('div', 'gz-card gz-banner');
+        banner.innerHTML = `<strong>${esc(by.name)} 設計了「${esc(draft.name)}」</strong>${draft.why ? `<p class="gz-story">「${esc(draft.why)}」</p>` : ''}`;
+        const costLine = createElement('div', 'gz-muted');
+        banner.appendChild(costLine);
+        const row = createElement('div', 'gz-actions');
+        const order = createElement('button', 'gz-btn', { textContent: `讓 ${by.name} 訂製` });
+        updateBanner = () => {
+            const cost = designCost(draft.design);
+            costLine.textContent = `訂製費 $${cost}（${by.name} 的零用錢 $${bal}）${cost > bal ? '・不夠，換便宜一點的工藝或種類吧' : ''}`;
+            order.disabled = cost > bal;
+        };
+        updateBanner();
+        order.onclick = async () => {
+            order.disabled = true;
+            try {
+                await commission(by.id, { design: draft.design, name: draft.name, thumb: renderTo(draft.design, 160, getImage).toDataURL('image/png') });
+            } catch (e) { createToast(e?.message || '沒有成功', 'error'); order.disabled = false; return; }
+            createToast(`${by.name} 訂製了「${draft.name}」`);
+            const id = by.id;
+            draft = fresh();
+            ctx.go('album', id);
+        };
+        const drop = createElement('button', 'gz-btn gz-ghost', { textContent: '放棄草稿' });
+        drop.onclick = () => { draft = fresh(); ctx.refresh(); };
+        row.append(order, drop);
+        banner.appendChild(row);
+        page.appendChild(banner);
+    }
+
+    // ── 編輯器 ──
+    const ed = createElement('div', 'gz-editor');
+    ed.innerHTML = `
+      <div class="gz-chips" data-kinds></div>
+      <div class="gz-stage"><canvas class="gz-canvas"></canvas></div>
+      <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
+      <div class="gz-label">底色</div><div class="gz-swatches" data-swatches></div>
+      <div class="gz-label">加圖層<small data-count></small></div><div class="gz-chips" data-add></div>
+      <div class="gz-card gz-panel" data-panel></div>
+      <div class="gz-layers" data-layers></div>
+      <input class="gz-name" data-name type="text" maxlength="14" placeholder="作品名稱">
+      <div class="gz-actions"><button class="gz-btn" data-save>存進我的圖鑑</button><button class="gz-btn gz-ghost" data-export>匯出圖片</button><button class="gz-btn gz-ghost" data-clear>清空</button></div>
+      <input type="file" accept="image/*" data-file hidden>`;
+    page.appendChild(ed);
+    const $ = sel => ed.querySelector(sel);
+    const canvas = $('canvas');
+
+    // 畫布：依商品比例決定大小，並配合螢幕像素密度
+    function redraw() {
+        const aspect = aspectOf(draft.design.kind);
+        const w = Math.min($('.gz-stage').clientWidth || 300, 320, 340 * aspect), h = w / aspect, dpr = window.devicePixelRatio || 1;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        const c = canvas.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawDesign(c, draft.design, w, h, { getImage, selectedId: draft.selected });
+    }
+    redrawHook = redraw;
+
+    const chips = (host, entries, current, onPick) => {
+        host.replaceChildren();
+        entries.forEach(([id, label]) => {
+            const b = createElement('button', 'gz-chip' + (id === current ? ' on' : ''), { textContent: label });
+            b.onclick = () => { onPick(id); };
+            host.appendChild(b);
+        });
+    };
+    const setDesign = patch => { draft.design = { ...draft.design, ...patch }; redraw(); renderStatic(); updateBanner(); };
+
+    function renderStatic() {
+        chips($('[data-kinds]'), Object.entries(KINDS).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => setDesign({ kind: id }));
+        chips($('[data-finishes]'), Object.entries(FINISHES).map(([id, f]) => [id, f.mult === 1 ? f.name : `${f.name} ×${f.mult}`]), draft.design.finish, id => setDesign({ finish: id }));
+        const sw = $('[data-swatches]');
+        sw.replaceChildren();
+        SWATCHES.forEach(c => {
+            const b = createElement('button', 'gz-swatch' + (c === draft.design.bg ? ' on' : ''), { 'aria-label': '底色 ' + c });
+            b.style.background = c; b.onclick = () => setDesign({ bg: c });
+            sw.appendChild(b);
+        });
+        const pick = createElement('input', 'gz-colorpick', { type: 'color', value: draft.design.bg, 'aria-label': '自訂底色' });
+        pick.oninput = () => { draft.design = { ...draft.design, bg: pick.value }; redraw(); };
+        sw.appendChild(pick);
+        $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
+        $('[data-name]').value = draft.name;
+        $('[data-save]').textContent = by ? '改存進我的圖鑑' : '存進我的圖鑑';
+    }
+
+    function select(id) { draft.selected = id; redraw(); renderPanel(); }
+    const patch = p => { draft.design = updateLayer(draft.design, draft.selected, p); redraw(); };
+    const sel = () => draft.design.layers.find(l => l.id === draft.selected);
+
+    function renderPanel() {
+        const panel = $('[data-panel]'), layers = $('[data-layers]'), l = sel();
+        panel.replaceChildren(); layers.replaceChildren();
+        $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
+        [...draft.design.layers].reverse().forEach(x => {
+            const b = createElement('button', 'gz-layer' + (x.id === draft.selected ? ' on' : ''), { textContent: layerLabel(x) });
+            b.onclick = () => select(x.id);
+            layers.appendChild(b);
+        });
+        if (!l) { panel.appendChild(createElement('div', 'gz-muted', { textContent: '點畫布上的圖層，或用上面的按鈕新增，就能調整它。拖曳可以移動位置。' })); return; }
+        const body = createElement('div', 'gz-props');
+        if (l.type === 'text' || l.type === 'emoji') {
+            const t = createElement('input', 'gz-name', { type: 'text', value: l.text, maxlength: l.type === 'text' ? 12 : 4, placeholder: l.type === 'text' ? '文字' : 'emoji' });
+            t.oninput = () => patch({ text: t.value });
+            body.appendChild(t);
+        }
+        if (l.type === 'emoji') {
+            const row = createElement('div', 'gz-emojis');
+            EMOJIS.forEach(e => { const b = createElement('button', 'gz-emoji', { textContent: e }); b.onclick = () => { patch({ text: e }); renderPanel(); }; row.appendChild(b); });
+            body.appendChild(row);
+        }
+        if (l.type === 'shape') chips(body.appendChild(createElement('div', 'gz-chips')), SHAPES.map(s => [s, SHAPE_LABEL[s]]), l.shape, s => { patch({ shape: s }); renderPanel(); });
+        if (l.type === 'avatar') {
+            const s = createElement('select', 'gz-select');
+            s.innerHTML = characters.map(c => `<option value="${esc(c.id)}"${c.id === l.ref ? ' selected' : ''}>${esc(c.name)}${c.avatar ? '' : '（沒有頭像）'}</option>`).join('');
+            s.onchange = () => patch({ ref: s.value });
+            body.appendChild(s);
+        }
+        if (l.type === 'text' || l.type === 'shape') {
+            const c = createElement('input', 'gz-colorpick', { type: 'color', value: l.color, 'aria-label': '顏色' });
+            c.oninput = () => patch({ color: c.value });
+            body.appendChild(createElement('label', 'gz-slider')).append(createElement('span', '', { textContent: '顏色' }), c);
+        }
+        [['大小', 'scale', 0.2, 4, 0.05, v => v.toFixed(2) + '×'], ['旋轉', 'rot', -180, 180, 1, v => v + '°'], ['透明度', 'opacity', 0.1, 1, 0.05, v => Math.round(v * 100) + '%']].forEach(([label, key, min, max, step, fmt]) => {
+            const row = createElement('label', 'gz-slider');
+            const input = createElement('input', '', { type: 'range', min, max, step, value: l[key] });
+            const out = createElement('output', '', { textContent: fmt(l[key]) });
+            input.oninput = () => { patch({ [key]: +input.value }); out.textContent = fmt(+input.value); };
+            row.append(createElement('span', '', { textContent: label }), input, out);
+            body.appendChild(row);
+        });
+        const acts = createElement('div', 'gz-actions');
+        [['上移', () => { draft.design = moveLayer(draft.design, l.id, 'up'); }], ['下移', () => { draft.design = moveLayer(draft.design, l.id, 'down'); }],
+            ['複製', () => { try { const r = duplicateLayer(draft.design, l.id); draft.design = r.design; draft.selected = r.layer.id; } catch (e) { createToast(e.message, 'error'); } }],
+            ['刪除', () => { draft.design = removeLayer(draft.design, l.id); draft.selected = null; }]].forEach(([label, fn]) => {
+            const b = createElement('button', 'gz-btn gz-ghost', { textContent: label });
+            b.onclick = () => { fn(); redraw(); renderPanel(); };
+            acts.appendChild(b);
+        });
+        panel.append(body, acts);
+    }
+
+    function add(partial) {
+        try { const r = addLayer(draft.design, partial); draft.design = r.design; select(r.layer.id); }
+        catch (e) { createToast(e.message, 'error'); }
+    }
+    const addRow = $('[data-add]');
+    [['文字', () => add({ type: 'text', text: '文字', y: 0.78 })], ['貼圖', () => add({ type: 'emoji', text: '⭐', scale: 1.6 })],
+        ['形狀', () => add({ type: 'shape', shape: 'circle', color: '#f4d9a6', scale: 2, opacity: 0.7 })],
+        ['頭像', () => add({ type: 'avatar', ref: designer?.id || characters[0]?.id || '', scale: 2 })],
+        ['圖片', () => $('[data-file]').click()]].forEach(([label, fn]) => {
+        const b = createElement('button', 'gz-chip', { textContent: '＋ ' + label });
+        b.onclick = fn;
+        addRow.appendChild(b);
+    });
+    $('[data-file]').onchange = async e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try { add({ type: 'image', src: await fileToDataUrl(file), scale: 2 }); } catch (err) { createToast(err.message, 'error'); }
+    };
+
+    // 拖曳移動：點到哪個圖層就選它，拖就移動；沒點到圖層就取消選取
+    let drag = null;
+    const norm = e => { const r = canvas.getBoundingClientRect(); return { nx: (e.clientX - r.left) / r.width, ny: (e.clientY - r.top) / r.height }; };
+    canvas.addEventListener('pointerdown', e => {
+        const { nx, ny } = norm(e), id = hitLayer(draft.design, nx, ny);
+        if (id !== draft.selected) select(id);
+        if (id) { const l = sel(); drag = { dx: l.x - nx, dy: l.y - ny }; canvas.setPointerCapture(e.pointerId); }
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const { nx, ny } = norm(e);
+        patch({ x: Math.min(1, Math.max(0, nx + drag.dx)), y: Math.min(1, Math.max(0, ny + drag.dy)) });
+    });
+    const end = () => { drag = null; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+
+    // 名稱、儲存、匯出、清空
+    $('[data-name]').oninput = e => { draft.name = e.target.value; };
+    $('[data-save]').onclick = async () => {
+        const name = draft.name.trim() || '我的設計', summary = describeDesign(draft.design); // 草稿等一下會重設，描述要先算好
+        await addMyDesign({ name, design: draft.design, thumb: renderTo(draft.design, 160, getImage).toDataURL('image/png') });
+        import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'guzi-guide', content: `用戶在谷子圖鑑設計了谷子「${name}」（${summary}）`, importance: 0.4 })).catch(() => {});
+        createToast(`已存進圖鑑：${name}`);
+        draft = fresh();
+        ctx.go('album', 'me');
+    };
+    $('[data-export]').onclick = () => {
+        try {
+            renderTo(draft.design, 1024, getImage).toBlob(blob => {
+                if (!blob) { createToast('匯出失敗', 'error'); return; }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = (draft.name.trim() || 'guzi') + '.png';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            }, 'image/png');
+        } catch (_) { createToast('這份設計含有外部圖片，沒辦法匯出', 'error'); }
+    };
+    $('[data-clear]').onclick = async () => { if (await askConfirm('清空這份設計？')) { draft = fresh(); ctx.refresh(); } };
+
+    renderStatic();
+    renderPanel();
+    requestAnimationFrame(redraw);
+}

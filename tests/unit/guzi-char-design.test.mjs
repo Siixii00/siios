@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildDesignMessages, parseDesignReply, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
+import { KINDS, FINISHES, priceOf } from '../../js/apps/guzi-guide/data.js';
+import { MAX_LAYERS, designCost } from '../../js/apps/guzi-guide/design.js';
+
+const good = {
+    name: '晚安月亮', why: '睡前想看見的東西', kind: 'standee', finish: 'glitter', bg: '#FFF1E0',
+    layers: [{ type: 'shape', shape: 'circle', x: 0.5, y: 0.45, scale: 3, color: '#f4d9a6', opacity: 0.6 }, { type: 'emoji', text: '🌙', x: 0.5, y: 0.4, scale: 2 }, { type: 'text', text: '晚安', x: 0.5, y: 0.8, rot: -6 }]
+};
+
+test('提示詞：有零用錢、價格表、座標規則、輸出格式；沒有頭像就叫她不要用 avatar', () => {
+    const noAvatar = buildDesignMessages({ systemPrompt: '你是小明。', charName: '小明', state: { balance: 180 }, hasAvatar: false });
+    const sys = noAvatar[0].content;
+    assert.match(sys, /你是小明。/);
+    assert.match(sys, /零用錢 \$180/);
+    for (const [id, k] of Object.entries(KINDS)) assert.ok(sys.includes(`${id}（${k.name}）$${k.base}`), id);
+    for (const [id, f] of Object.entries(FINISHES)) assert.ok(sys.includes(`${id}（${f.name}）×${f.mult}`), id);
+    assert.match(sys, new RegExp(`最多 ${MAX_LAYERS} 個圖層`));
+    assert.match(sys, /你沒有設定頭像，不要用 avatar 圖層/);
+    assert.match(sys, /不要把「用戶」的真實金錢/);
+    assert.match(sys, /"layers"/);
+    const withAvatar = buildDesignMessages({ charName: '小明', state: { balance: 180 }, hasAvatar: true, theme: '雨天' });
+    assert.match(withAvatar[0].content, /放上你自己的頭像/);
+    assert.match(withAvatar[0].content, /靈感提示：雨天/);
+    assert.equal(withAvatar[1].role, 'user');
+});
+
+test('parseDesignReply：正常的草稿整理成合法設計（包在說明文字與 ``` 裡也行）', () => {
+    const r = parseDesignReply('好的\n```json\n' + JSON.stringify(good) + '\n```', {});
+    assert.equal(r.name, '晚安月亮');
+    assert.equal(r.why, '睡前想看見的東西');
+    assert.equal(r.design.kind, 'standee');
+    assert.equal(r.design.finish, 'glitter');
+    assert.equal(r.design.bg, '#fff1e0');
+    assert.deepEqual(r.design.layers.map(l => l.type), ['shape', 'emoji', 'text']);
+});
+
+test('parseDesignReply：avatar 圖層——沒頭像就丟掉；有頭像一律指向這個角色；圖片圖層一律丟掉', () => {
+    const raw = { ...good, layers: [...good.layers, { type: 'avatar', ref: 'someone-else', x: 0.5, y: 0.5 }, { type: 'image', src: 'data:image/png;base64,iVBORw0KGgo=' }] };
+    assert.equal(parseDesignReply(JSON.stringify(raw), { hasAvatar: false }).design.layers.length, 3);
+    const r = parseDesignReply(JSON.stringify(raw), { hasAvatar: true, avatarRef: 'c1' });
+    assert.equal(r.design.layers.length, 4);
+    assert.equal(r.design.layers[3].type, 'avatar');
+    assert.equal(r.design.layers[3].ref, 'c1');
+    assert.ok(!r.design.layers.some(l => l.type === 'image'));
+});
+
+test('parseDesignReply：亂寫的欄位被整理掉；讀不出來或沒有任何合法圖層回傳 null', () => {
+    const r = parseDesignReply(JSON.stringify({ name: 'x'.repeat(40), kind: 'dragon', finish: 'lava', layers: [{ type: 'emoji', text: '⭐', x: 9, scale: 99 }] }));
+    assert.equal(r.name.length, 14);
+    assert.equal(r.design.kind, 'badge');
+    assert.equal(r.design.finish, 'plain');
+    assert.equal(r.design.layers[0].x, 1);
+    assert.equal(r.design.layers[0].scale, 4);
+    for (const bad of ['', '沒有 JSON', '[1]', null, undefined, JSON.stringify({ name: 'a', layers: [] }), JSON.stringify({ layers: [{ type: 'text', text: '' }] })]) assert.equal(parseDesignReply(bad), null);
+    assert.equal(parseDesignReply(JSON.stringify({ layers: [{ type: 'emoji', text: '⭐' }] })).name, '無題');
+});
+
+test('costOf：費用看種類與工藝；比較零用錢', () => {
+    const d = parseDesignReply(JSON.stringify(good)).design;
+    const cost = priceOf('standee', 'glitter', 'common');
+    assert.equal(designCost(d), cost);
+    assert.deepEqual(costOf(d, cost), { price: cost, affordable: true });
+    assert.deepEqual(costOf(d, cost - 1), { price: cost, affordable: false });
+});
+
+test('designMemoryText：說得出作品名、工藝、種類與花費', () => {
+    const d = parseDesignReply(JSON.stringify(good)).design;
+    assert.equal(designMemoryText('小明', '晚安月亮', d, 63), '小明自己設計並訂製了谷子「晚安月亮」（閃粉立牌，花 $63）。');
+});

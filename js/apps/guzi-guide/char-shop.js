@@ -136,7 +136,7 @@ export function visitRecord({ now, parsed, bought = [], failed = [], drew = null
 export function visitMemoryText(charName, v, favoriteName = '') {
     const parts = [];
     if (v.bought.length) parts.push(`買了${v.bought.map(b => `「${b.name}」（$${b.price}）`).join('、')}`);
-    if (v.drew) parts.push(`抽賞抽了 ${v.drew.tickets} 張（花 $${v.drew.spent}），抽到${v.drew.prizes.map(p => `${p.tier} 賞`).join('、')}${v.drew.lastOne ? `，還拿到 Last One 賞「${v.drew.lastOne}」` : ''}`);
+    if (v.drew) parts.push(`抽賞抽了 ${v.drew.tickets} 張（花 $${v.drew.spent}），抽到 ${v.drew.prizes.map(p => `${p.tier} 賞`).join('、')}${v.drew.lastOne ? `，還拿到 Last One 賞「${v.drew.lastOne}」` : ''}`);
     if (!parts.length) parts.push(v.skip ? `什麼都沒買（${v.skip}）` : '只是逛逛，什麼都沒買');
     return `${charName}逛了谷子店：${parts.join('；')}。${v.story ? '心裡想的是：' + v.story : ''}${favoriteName ? `最近最愛的收藏是「${favoriteName}」。` : ''}`.slice(0, 300);
 }

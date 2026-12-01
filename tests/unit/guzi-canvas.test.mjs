@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { drawDesign } from '../../js/apps/guzi-guide/canvas-render.js';
+import { KINDS, FINISHES } from '../../js/apps/guzi-guide/data.js';
+import { normalizeDesign, emptyDesign, addLayer, SHAPES } from '../../js/apps/guzi-guide/design.js';
+
+// 假的 2D context：記下每個方法呼叫與屬性設定，漸層物件只需要 addColorStop
+function fakeCtx({ conic = true } = {}) {
+    const calls = [], sets = [];
+    const gradient = () => ({ addColorStop() {} });
+    const target = {};
+    return {
+        calls, sets,
+        ctx: new Proxy(target, {
+            get(t, prop) {
+                if (prop === 'createConicGradient' && !conic) return undefined;
+                if (/^create(Linear|Radial|Conic)Gradient$/.test(prop)) return (...a) => { calls.push([prop, a]); return gradient(); };
+                if (prop in t) return t[prop];
+                return (...a) => { calls.push([prop, a]); };
+            },
+            set(t, prop, v) { t[prop] = v; sets.push([prop, v]); return true; }
+        })
+    };
+}
+const names = f => f.calls.map(c => c[0]);
+const allLayers = () => {
+    let d = emptyDesign();
+    d = addLayer(d, { type: 'text', text: '早安', x: 0.5, y: 0.8 }).design;
+    d = addLayer(d, { type: 'emoji', text: '🌙', x: 0.5, y: 0.3 }).design;
+    for (const shape of SHAPES) d = addLayer(d, { type: 'shape', shape, x: 0.3, y: 0.3 }).design;
+    d = addLayer(d, { type: 'avatar', ref: 'c1' }).design;
+    d = addLayer(d, { type: 'image', src: 'data:image/png;base64,iVBORw0KGgo=' }).design;
+    return d;
+};
+
+test('每一種商品 × 每一種工藝 × 每一種圖層都能畫，不會丟錯', () => {
+    for (const kind of Object.keys(KINDS)) for (const finish of Object.keys(FINISHES)) {
+        const f = fakeCtx();
+        const d = { ...allLayers(), kind, finish };
+        assert.doesNotThrow(() => drawDesign(f.ctx, d, 320, 320, { selectedId: d.layers[0].id }), `${kind}/${finish}`);
+        assert.ok(names(f).includes('clip'), '圖層要裁在商品外形裡');
+    }
+});
+
+test('沒有 createConicGradient 的瀏覽器：雙閃改用線性漸層，不會壞', () => {
+    const f = fakeCtx({ conic: false });
+    assert.doesNotThrow(() => drawDesign(f.ctx, { ...emptyDesign(), finish: 'holo' }, 200, 200));
+    assert.ok(names(f).includes('createLinearGradient'));
+});
+
+test('文字與 emoji 圖層會畫出對應的字；順序照圖層順序（後面的在上面）', () => {
+    const f = fakeCtx();
+    let d = emptyDesign();
+    d = addLayer(d, { type: 'text', text: 'AAA' }).design;
+    d = addLayer(d, { type: 'text', text: 'BBB' }).design;
+    d = addLayer(d, { type: 'emoji', text: '🌙' }).design;
+    drawDesign(f.ctx, d, 300, 300);
+    const texts = f.calls.filter(c => c[0] === 'fillText').map(c => c[1][0]);
+    assert.deepEqual(texts, ['AAA', 'BBB', '🌙']);
+    assert.deepEqual(f.calls.filter(c => c[0] === 'strokeText').map(c => c[1][0]), ['AAA', 'BBB'], '文字有白邊');
+});
+
+test('頭像／圖片：有圖就畫圖，沒圖畫灰色位置；圖層的位置與旋轉用 translate／rotate 套用', () => {
+    let d = emptyDesign();
+    d = addLayer(d, { type: 'avatar', ref: 'c1', x: 0.25, y: 0.75, rot: 90 }).design;
+    const noImg = fakeCtx();
+    drawDesign(noImg.ctx, d, 400, 400, { getImage: () => null });
+    assert.ok(!names(noImg).includes('drawImage'));
+    const withImg = fakeCtx();
+    drawDesign(withImg.ctx, d, 400, 400, { getImage: () => ({ naturalWidth: 100, naturalHeight: 50 }) });
+    const di = withImg.calls.find(c => c[0] === 'drawImage');
+    assert.ok(di, '有圖要畫');
+    assert.deepEqual(withImg.calls.find(c => c[0] === 'translate' && c[1][0] === 100)?.[1], [100, 300], '中心在 (0.25, 0.75) × 畫布大小');
+    assert.ok(withImg.calls.some(c => c[0] === 'rotate' && Math.abs(c[1][0] - Math.PI / 2) < 1e-9));
+});
+
+test('選取框：只有傳 selectedId 才畫（匯出與縮圖不傳）', () => {
+    const { design } = addLayer(emptyDesign(), { type: 'emoji', text: '🌙' });
+    const a = fakeCtx(), b = fakeCtx(), c = fakeCtx();
+    drawDesign(a.ctx, design, 300, 300);
+    drawDesign(b.ctx, design, 300, 300, { selectedId: design.layers[0].id });
+    drawDesign(c.ctx, design, 300, 300, { selectedId: 'nope' });
+    assert.equal(names(a).filter(n => n === 'strokeRect').length, 0);
+    assert.equal(names(b).filter(n => n === 'strokeRect').length, 1);
+    assert.equal(names(c).filter(n => n === 'strokeRect').length, 0);
+});
+
+test('底色用設計稿的 bg；閃粉每次畫的位置一樣（用固定種子）', () => {
+    const d = normalizeDesign({ kind: 'badge', finish: 'glitter', bg: '#aabbcc' });
+    const a = fakeCtx(), b = fakeCtx();
+    drawDesign(a.ctx, d, 300, 300); drawDesign(b.ctx, d, 300, 300);
+    assert.ok(a.sets.some(s => s[0] === 'fillStyle' && s[1] === '#aabbcc'));
+    assert.deepEqual(a.calls.filter(c => c[0] === 'arc'), b.calls.filter(c => c[0] === 'arc'));
+});
