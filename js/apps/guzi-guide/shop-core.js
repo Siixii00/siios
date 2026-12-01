@@ -4,6 +4,9 @@ import { KINDS, shelfOf, stockLeft, spendAllowance, weekKey } from './data.js';
 import { newBox, drawMany, isSoldOut, remainingTickets } from './kuji.js';
 import { designCost } from './design.js';
 
+// 使用者自己買、抽的時候，錢在錢包裡（由 wallet.js 扣），這裡只檢查庫存與抽賞箱，所以給無限的「零用錢」
+export const PAID_BY_WALLET = Object.freeze({ balance: Infinity });
+
 // shop：{ week, sold: { 商品id: 本週賣出份數 }, box: 目前的抽賞箱 }
 export const emptyShop = () => ({ week: null, sold: {}, box: newBox(1) });
 
@@ -19,7 +22,7 @@ export function collected(src, owner, now = Date.now(), seq = 0) {
     return {
         id: `g${now.toString(36)}${seq}${Math.random().toString(36).slice(2, 5)}`,
         name: src.name, category: KINDS[src.kind]?.category || '其他',
-        kind: src.kind, finish: src.finish, rarity: src.rarity, source: src.source, owner,
+        kind: src.kind, finish: src.finish, rarity: src.rarity, source: src.source, ...(owner ? { owner } : {}), // 沒有擁有者＝使用者自己的
         ...(src.id ? { ref: src.id } : {}), ...(src.tier ? { tier: src.tier } : {}), ...(src.price ? { price: src.price } : {}),
         addedAt: new Date(now).toISOString()
     };

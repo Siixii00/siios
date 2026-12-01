@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyShop, rollShop, applyPurchase, applyKuji, applyCommission, collected } from '../../js/apps/guzi-guide/shop-core.js';
+import { emptyShop, rollShop, applyPurchase, applyKuji, applyCommission, collected, PAID_BY_WALLET } from '../../js/apps/guzi-guide/shop-core.js';
 import { designCost } from '../../js/apps/guzi-guide/design.js';
 import { shelfOf, weekKey, CATALOG, CATEGORIES, KINDS } from '../../js/apps/guzi-guide/data.js';
 import { newBox, remainingTickets, TICKET_PRICE, lastOnePrize } from '../../js/apps/guzi-guide/kuji.js';
@@ -122,6 +122,32 @@ test('applyCommission：按種類與工藝扣零用錢，做出獨一無二的�
     const poor = applyCommission(ctx({ balance: price - 1, tickAt: NOW }), { design, name: 'x' }, 'c1', NOW);
     assert.equal(poor.ok, false);
     assert.match(poor.reason, /零用錢不夠（要 \$\d+，只有 \$\d+）/);
+});
+
+test('使用者自己買、抽（錢由錢包扣）：只檢查庫存與抽賞箱，收藏沒有 owner 欄位＝自己的', () => {
+    const bought = applyPurchase({ char: PAID_BY_WALLET, shop: rollShop(null, NOW), items: [] }, limited.id, null, NOW);
+    assert.ok(bought.ok);
+    assert.ok(!('owner' in bought.item), '使用者的收藏不帶 owner');
+    assert.equal(bought.price, limited.price);
+    assert.equal(bought.shop.sold[limited.id], 1, '庫存與角色共用');
+    // 角色把限定款買完之後，使用者也買不到
+    let state = ctx();
+    for (let i = 0; i < limited.stock; i++) { const r = applyPurchase(state, limited.id, 'c1', NOW); state = { char: r.char, shop: r.shop, items: r.items }; }
+    const late = applyPurchase({ char: PAID_BY_WALLET, shop: state.shop, items: state.items }, limited.id, null, NOW);
+    assert.equal(late.ok, false);
+    assert.match(late.reason, /賣完/);
+    // 抽賞：不受零用錢限制，只抽到整組抽完為止；獎品也沒有 owner
+    const k = applyKuji({ char: PAID_BY_WALLET, shop: rollShop(null, NOW), items: [] }, null, 5, seededRng(3), NOW);
+    assert.ok(k.ok);
+    assert.equal(k.results.length, 5);
+    assert.equal(k.spent, TICKET_PRICE * 5);
+    assert.ok(k.items.every(i => !('owner' in i) && i.source === 'kuji'));
+    assert.equal(remainingTickets(k.shop.box), 35);
+    const nearEnd = { ...newBox(1), remaining: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 2 } };
+    const all = applyKuji({ char: PAID_BY_WALLET, shop: { ...rollShop(null, NOW), box: nearEnd }, items: [] }, null, 99, Math.random, NOW);
+    assert.equal(all.results.length, 2);
+    assert.ok(all.items.some(i => i.tier === 'LAST' && !('owner' in i)));
+    assert.equal(all.shop.box.no, 2);
 });
 
 test('collected：id 不重複；沒有分類的種類落到「其他」；不改傳入物件', () => {

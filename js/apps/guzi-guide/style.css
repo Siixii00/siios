@@ -124,3 +124,4 @@
 .gz-layer.on { border-color: var(--guzi-accent); background: #fff6ee; }
 .gz-editor > .gz-actions { margin: 8px 0 24px; }
 .gz-slider input[type=range] { color-scheme: light; }
+.gz-tile .gz-btn { padding: 8px; font-size: 13px; margin-top: 2px; }

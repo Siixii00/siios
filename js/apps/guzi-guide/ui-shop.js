@@ -2,12 +2,16 @@
 import { createElement, createToast } from '../../components.js';
 import { KINDS, FINISHES, RARITIES, shelfOf, stockLeft } from './data.js';
 import { boxPrizes, lastOnePrize, remainingTickets } from './kuji.js';
-import { loadItems, loadShop, loadCharMap, charStateOf } from './store.js';
+import { askConfirm } from '../../core/dialogs.js';
+import { getBalance, formatMoney } from '../../core/wallet.js';
+import { loadItems, loadShop, loadCharMap, charStateOf, buyForUser, kujiForUser } from './store.js';
 import { runVisit } from './visit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = at => new Date(at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 let visiting = false;
+let spending = false; // 使用者自己買、抽的時候，避免連點重複扣款
+let lastDraw = null;  // 使用者剛抽到的（只在下一次畫面更新時顯示一次）
 
 export const rarityChip = r => `<span class="gz-rar gz-rar-${esc(r)}">${esc(RARITIES[r]?.name || '常見')}</span>`;
 
@@ -42,6 +46,10 @@ export function charCard(char, state, items) {
     return card;
 }
 
+// 抽到的獎品一排（prizes：[{ tier, name, rarity }]；lastOne：Last One 賞的名稱或 null）
+const prizeChips = (prizes, lastOne) => `<div class="gz-drew">${prizes.map(p => `<span class="gz-prize gz-rar-${esc(p.rarity)}"><i>${esc(p.tier)}</i>${esc(p.name)}</span>`).join('')}
+          ${lastOne ? `<span class="gz-prize gz-rar-hidden"><i>LAST</i>${esc(lastOne)}</span>` : ''}</div>`;
+
 // 一次逛店的紀錄
 export function visitCard(v, name) {
     const card = createElement('div', 'gz-card gz-visit');
@@ -49,8 +57,7 @@ export function visitCard(v, name) {
     if (v.bought?.length) parts.push(`<div class="gz-line">🛍 買了 ${v.bought.map(b => `<b>${esc(b.name)}</b> $${b.price}${rarityChip(b.rarity)}${b.why ? `<small>「${esc(b.why)}」</small>` : ''}`).join('<br>')}</div>`);
     if (v.drew) {
         parts.push(`<div class="gz-line">🎟 抽了 ${v.drew.tickets} 張（$${v.drew.spent}）${v.drew.why ? `<small>「${esc(v.drew.why)}」</small>` : ''}
-          <div class="gz-drew">${v.drew.prizes.map(p => `<span class="gz-prize gz-rar-${esc(p.rarity)}"><i>${esc(p.tier)}</i>${esc(p.name)}</span>`).join('')}
-          ${v.drew.lastOne ? `<span class="gz-prize gz-rar-hidden"><i>LAST</i>${esc(v.drew.lastOne)}</span>` : ''}</div></div>`);
+          ${prizeChips(v.drew.prizes, v.drew.lastOne)}</div>`);
     }
     if (!v.bought?.length && !v.drew) parts.push(`<div class="gz-line gz-muted">這次什麼都沒買${v.skip ? '：' + esc(v.skip) : ''}</div>`);
     else if (v.skip) parts.push(`<div class="gz-line gz-muted">沒買：${esc(v.skip)}</div>`);
@@ -71,6 +78,31 @@ function visitButton(ctx, char, focus, label) {
         ctx.refresh();
     };
     return b;
+}
+
+// 使用者自己買貨架上的東西（用錢包），買到的放進「我」的圖鑑
+async function buyItem(ctx, p) {
+    if (spending) return;
+    spending = true;
+    try {
+        if (!await askConfirm(`購買「${p.name}」？\n價格 ${formatMoney(p.price)}，錢包餘額 ${formatMoney(await getBalance())}\n買到的會放進「我」的圖鑑`)) return;
+        const r = await buyForUser(p.id);
+        createToast(r.ok ? `已購買「${p.name}」` : r.reason, r.ok ? undefined : 'error');
+        ctx.refresh();
+    } finally { spending = false; }
+}
+
+// 使用者自己抽幾張（用錢包），獎品放進「我」的圖鑑
+async function drawTickets(ctx, n, ticket) {
+    if (spending) return;
+    spending = true;
+    try {
+        if (!await askConfirm(`抽 ${n} 張？共 ${formatMoney(n * ticket)}，錢包餘額 ${formatMoney(await getBalance())}\n抽到的會放進「我」的圖鑑`)) return;
+        const r = await kujiForUser(n);
+        if (r.ok) lastDraw = r;
+        createToast(r.ok ? `抽了 ${r.results.length} 張` : r.reason, r.ok ? undefined : 'error');
+        ctx.refresh();
+    } finally { spending = false; }
 }
 
 const noChars = page => { page.appendChild(createElement('div', 'empty-items', { textContent: '請先建立角色，她才能逛谷子店' })); };
@@ -96,6 +128,10 @@ export async function drawShop(page, ctx) {
           <div class="gz-tile-name">${esc(p.name)}</div>
           <div class="gz-tags">${rarityChip(p.rarity)}<span class="gz-tag">${esc(FINISHES[p.finish].name)}${esc(KINDS[p.kind].name)}</span></div>
           <div class="gz-tile-foot"><b>$${p.price}</b><small>${left === null ? '' : left === 0 ? '已賣完' : `限定剩 ${left}`}${has ? (left === null ? '' : '・') + '已收藏' : ''}</small></div>`;
+        const buy = createElement('button', 'gz-btn', { textContent: left === 0 ? '已賣完' : '我要買' });
+        buy.disabled = left === 0;
+        buy.onclick = () => buyItem(ctx, p);
+        tile.appendChild(buy);
         grid.appendChild(tile);
     });
     page.append(head, grid, createElement('p', 'gz-hint', { textContent: '隱藏款不在貨架上，只有抽賞才抽得到。' }));
@@ -122,7 +158,22 @@ export async function drawKuji(page, ctx) {
           <span class="gz-row-name">Last One・${esc(last.name.split('・').slice(1).join('・'))}<small>${box.lastOne ? '抽到最後一張的人才拿得到' : '已被抽走'}</small></span>
           <span class="gz-row-left">${box.lastOne ? '1/1' : '0/1'}</span></div>
       </div>`;
-    page.append(charCard(char, state, items), board, visitButton(ctx, char, 'kuji', `陪 ${char.name} 抽抽看`));
+    if (lastDraw) { // 使用者剛抽到的（只顯示一次）
+        const got = createElement('div', 'gz-card');
+        got.innerHTML = `<strong>你抽到了</strong><small class="gz-muted">（花 ${formatMoney(lastDraw.spent)}）</small>${prizeChips(lastDraw.results.map(r => r.prize), lastDraw.results.find(r => r.lastOne)?.lastOne?.name || null)}`;
+        page.appendChild(got);
+        lastDraw = null;
+    }
+    const mine = createElement('div', 'gz-card');
+    mine.innerHTML = `<div class="gz-board-head"><strong>我也來抽</strong><small>錢包 ${formatMoney(await getBalance())}</small></div>`;
+    const mineRow = createElement('div', 'gz-actions');
+    [1, 5].forEach(n => {
+        const b = createElement('button', 'gz-btn', { textContent: `抽 ${n} 張（$${n * box.ticket}）` });
+        b.onclick = () => drawTickets(ctx, n, box.ticket);
+        mineRow.appendChild(b);
+    });
+    mine.appendChild(mineRow);
+    page.append(charCard(char, state, items), board, visitButton(ctx, char, 'kuji', `陪 ${char.name} 抽抽看`), mine);
     const lastDrew = (state.visits || []).slice().reverse().find(v => v.drew);
     if (lastDrew) page.appendChild(visitCard(lastDrew, char.name));
     page.appendChild(createElement('p', 'gz-hint', { textContent: '機率＝該賞剩餘張數 ÷ 剩餘總張數：小獎被抽走後，大獎的機率會越來越高。' }));
