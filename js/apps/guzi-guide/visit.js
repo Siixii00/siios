@@ -3,10 +3,11 @@
 import { CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
+import { getTransactions } from '../../core/wallet.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { shelfOf, itemById } from './data.js';
 import { loadItems, loadShop, loadCharMap, charStateOf, buyFor, kujiFor, patchChar } from './store.js';
-import { buildVisitMessages, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance, MAX_VISITS_KEPT } from './char-shop.js';
+import { buildVisitMessages, givenThisWeek, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance, MAX_VISITS_KEPT } from './char-shop.js';
 
 export class NoApiError extends Error {
     constructor() { super('還沒設定 AI：到「設定 → API 設定」填好之後，角色才能自己逛店'); this.code = 'no_api'; }
@@ -26,7 +27,8 @@ export async function runVisit(charId, focus = 'any', now = Date.now()) {
     const ctx = await buildAppContext({ characterId: charId, userMessage: '去谷子店逛逛' });
     const messages = buildVisitMessages({
         systemPrompt: ctx.systemPrompt, charName: char.name, userName: ctx.user?.name || '用戶', focus,
-        state, shelf, sold: shop.sold, box: shop.box, collection, recent: state.visits || []
+        state, shelf, sold: shop.sold, box: shop.box, collection, recent: state.visits || [],
+        gave: givenThisWeek(await getTransactions(), charId, now)
     });
 
     let parsed = null;

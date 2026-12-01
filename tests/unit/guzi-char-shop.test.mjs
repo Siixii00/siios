@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    buildVisitMessages, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance,
+    buildVisitMessages, givenThisWeek, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance,
     describeCollection, describeShelf, describeBox, MAX_BUY, MAX_TICKETS
 } from '../../js/apps/guzi-guide/char-shop.js';
 import { shelfOf, weekKey, DEFAULT_WEEKLY } from '../../js/apps/guzi-guide/data.js';
@@ -33,6 +33,31 @@ test('提示詞：有零用錢、貨架、抽賞、收藏、規則與輸出格�
     assert.doesNotMatch(withProfile[0].content, /"profile"/);
     assert.match(withProfile[0].content, /節儉的收集家/);
     assert.match(withProfile[0].content, /還沒有任何收藏/);
+});
+
+test('她給你的零用錢：只算這個角色、這 7 天內、零用錢與紅包（category allowance）', () => {
+    const DAY = 86400000;
+    const tx = [
+        { type: 'receive', amount: 200, desc: 'a', date: NOW - DAY, category: 'allowance', ref: 'c1' },
+        { type: 'receive', amount: 300, desc: 'b', date: NOW - 6 * DAY, category: 'allowance', ref: 'c1' },
+        { type: 'receive', amount: 500, desc: '超過 7 天', date: NOW - 8 * DAY, category: 'allowance', ref: 'c1' },
+        { type: 'receive', amount: 800, desc: '別的角色', date: NOW - DAY, category: 'allowance', ref: 'c2' },
+        { type: 'receive', amount: 900, desc: '不是零用錢', date: NOW - DAY, category: 'adjust' },
+        { type: 'send', amount: 40, desc: '買谷子', date: NOW - DAY, category: 'guzi', ref: 'c1' }
+    ];
+    assert.equal(givenThisWeek(tx, 'c1', NOW), 500);
+    assert.equal(givenThisWeek(tx, 'c2', NOW), 800);
+    assert.equal(givenThisWeek([], 'c1', NOW), 0);
+    assert.equal(givenThisWeek(undefined, 'c1', NOW), 0);
+});
+
+test('提示詞：這週給過你零用錢才會告訴她，而且不扣她自己的零用錢', () => {
+    const base = { charName: '小明', userName: '阿花', state: { balance: 220, weekly: 150, profile: '節儉的收集家' }, shelf, sold: {}, box: newBox(1), collection: [] };
+    const told = buildVisitMessages({ ...base, gave: 700 })[0].content;
+    assert.match(told, /這 7 天你已經給了「阿花」\$700 的零用錢和紅包/);
+    assert.match(told, /不影響你自己的零用錢/);
+    assert.match(told, /零用錢：\$220/, '她自己的餘額不變');
+    assert.doesNotMatch(buildVisitMessages(base)[0].content, /這 7 天你已經給了/);
 });
 
 test('提示詞：專程抽賞時不列貨架', () => {

@@ -3,6 +3,7 @@
 import { extractJson } from '../../core/json-extract.js';
 import { KINDS, FINISHES, RARITIES, rarityRank, stockLeft, clampWeekly, DEFAULT_WEEKLY } from './data.js';
 import { boxPrizes, lastOnePrize, remainingTickets } from './kuji.js';
+import { WEEK } from '../../core/allowance.js';
 
 export const MAX_BUY = 2;
 export const MAX_TICKETS = 5;
@@ -39,14 +40,18 @@ export function describeBox(box) {
     ].join('\n');
 }
 
-// 逛店提示詞。state：{ balance, weekly, profile, favorite }
-export function buildVisitMessages({ systemPrompt = '', charName = '角色', userName = '用戶', focus = 'any', state, shelf, sold, box, collection, recent = [] }) {
+// 這 7 天她給了使用者多少零用錢與紅包。資料來自錢包交易紀錄（經濟系統入帳時記了 category 'allowance' 與 ref＝角色 id）
+export const givenThisWeek = (transactions, charId, now) =>
+    (transactions || []).filter(t => t.category === 'allowance' && t.ref === charId && now - t.date < WEEK).reduce((sum, t) => sum + t.amount, 0);
+
+// 逛店提示詞。state：{ balance, weekly, profile, favorite }；gave：這 7 天她給了使用者的零用錢與紅包（只讓她知道，不影響她自己的零用錢）
+export function buildVisitMessages({ systemPrompt = '', charName = '角色', userName = '用戶', focus = 'any', state, shelf, sold, box, collection, recent = [], gave = 0 }) {
     const hasProfile = !!state.profile;
     const rules = [
         '# 逛谷子店',
         `你是「${charName}」，現在在一家虛擬的谷子店（徽章、立牌、掛件、色紙、卡貼、痛包這類周邊）。這是你自己的休閒，用你自己的零用錢，不是用戶的錢。`,
         FOCUS[focus] || FOCUS.any,
-        `你的零用錢：$${state.balance}（每週大約補 $${state.weekly || DEFAULT_WEEKLY}，花不完最多存 4 週）。${hasProfile ? `你的花錢個性：${state.profile}。` : ''}`,
+        `你的零用錢：$${state.balance}（每週大約補 $${state.weekly || DEFAULT_WEEKLY}，花不完最多存 4 週）。${hasProfile ? `你的花錢個性：${state.profile}。` : ''}${gave > 0 ? `這 7 天你已經給了「${userName}」$${gave} 的零用錢和紅包（那是你送的心意，不影響你自己的零用錢）；要不要因此省著點，看你的個性。` : ''}`,
         recent.length ? `最近幾次逛店：${recent.slice(-3).map(v => clip(v.story, 40)).join('／')}` : '',
         '',
         '## 你目前的收藏（最愛要從這裡挑）',
