@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v224';
+const CACHE_NAME = 'sxios-v225';
 
 // 外部資源（資料庫函式庫、圖示與字型）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字。
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -126,10 +126,13 @@ const APP_ASSETS = [
   '/siios/js/apps/instagram/index.js',
   '/siios/js/apps/instagram/style.css',
   '/siios/js/apps/invest/index.js',
+  '/siios/js/apps/invest/market.js',
   '/siios/js/apps/invest/style.css',
   '/siios/js/apps/invest/world-events.js',
+  '/siios/js/apps/kakaopay/allowance-ui.js',
   '/siios/js/apps/kakaopay/fund-ui.js',
   '/siios/js/apps/kakaopay/index.js',
+  '/siios/js/apps/kakaopay/savings-ui.js',
   '/siios/js/apps/kakaopay/style.css',
   '/siios/js/apps/lofter/index.js',
   '/siios/js/apps/lofter/style.css',
@@ -211,6 +214,8 @@ const APP_ASSETS = [
   '/siios/js/apps/weverse/style.css',
   '/siios/js/apps/widget/index.js',
   '/siios/js/apps/widget/style.css',
+  '/siios/js/apps/work/index.js',
+  '/siios/js/apps/work/style.css',
   '/siios/js/apps/world-info/builtin-worldbooks.js',
   '/siios/js/apps/world-info/entry-editor.js',
   '/siios/js/apps/world-info/global-forbidden-list.js',
@@ -230,6 +235,8 @@ const APP_ASSETS = [
   '/siios/js/core/age-core.js',
   '/siios/js/core/age-gate.js',
   '/siios/js/core/age-restricted.js',
+  '/siios/js/core/allowance-store.js',
+  '/siios/js/core/allowance.js',
   '/siios/js/core/android-chrome.js',
   '/siios/js/core/api-response.js',
   '/siios/js/core/api-url.js',
@@ -268,6 +275,7 @@ const APP_ASSETS = [
   '/siios/js/core/importers/ai-assist.js',
   '/siios/js/core/importers/apply.js',
   '/siios/js/core/importers/parse.js',
+  '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
   '/siios/js/core/local-tools.js',
   '/siios/js/core/mcp-client.js',
@@ -292,9 +300,12 @@ const APP_ASSETS = [
   '/siios/js/core/research-config.js',
   '/siios/js/core/research-core.js',
   '/siios/js/core/research.js',
+  '/siios/js/core/savings-store.js',
+  '/siios/js/core/savings.js',
   '/siios/js/core/seeded.js',
   '/siios/js/core/shopping-store.js',
   '/siios/js/core/synth-client.js',
+  '/siios/js/core/wallet-limits.js',
   '/siios/js/core/wallet.js',
   '/siios/js/core/wallpapers.js',
   '/siios/js/core/widget-layout.js',
