@@ -68,6 +68,7 @@ async function loadApps() {
         import('./daily-recipe/index.js'),
         import('./taobao/index.js'),
         import('./kakaopay/index.js'),
+        import('./work/index.js'),
         import('./payment-code/index.js'),
         import('./timetree/index.js'),
         import('./home/index.js'),

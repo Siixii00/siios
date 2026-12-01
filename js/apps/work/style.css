@@ -1,0 +1,36 @@
+/* 打工：全部限定在 .wk-app。底色與主色跟著使用者的外觀設定（--sx-*），沒設定時用預設 */
+.wk-app {
+    --wk-bg: var(--sx-bg, #f6f3ee); --wk-card: var(--sx-card, #fff); --wk-ink: var(--sx-ink, #2b2620); --wk-muted: #7b746a; --wk-line: #e7e1d8;
+    --wk-accent: var(--sx-accent, #c9772b); --wk-on: var(--sx-on-accent, #fff);
+    display: flex; flex-direction: column; height: var(--app-h, 100vh); min-height: 0; background: var(--wk-bg); color: var(--wk-ink);
+    box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+}
+.wk-app * { box-sizing: border-box; }
+.wk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 46px 12px 10px; background: var(--wk-card); }
+.wk-top h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 800; }
+.wk-icon { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--wk-bg); font-size: 20px; cursor: pointer; color: var(--wk-ink); }
+.wk-bal { font-size: 14px; font-weight: 700; color: var(--wk-accent); }
+.wk-body { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+.wk-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; background: var(--wk-card); border: 1px solid var(--wk-line); border-radius: 16px; margin-bottom: 12px; }
+.wk-summary div { display: flex; flex-direction: column; gap: 2px; }
+.wk-summary span { font-size: 12px; color: var(--wk-muted); }
+.wk-summary strong { font-size: 15px; }
+.wk-h { margin: 16px 2px 8px; font-size: 13px; font-weight: 700; color: var(--wk-muted); }
+.wk-job, .wk-now { background: var(--wk-card); border: 1px solid var(--wk-line); border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+.wk-job { display: flex; align-items: center; gap: 12px; }
+.wk-ic { flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--wk-bg); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.wk-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-info span { font-size: 12px; color: var(--wk-muted); }
+.wk-info .wk-meta { color: var(--wk-ink); font-weight: 600; }
+.wk-go, .wk-claim { border: none; border-radius: 100px; background: var(--wk-accent); color: var(--wk-on); font-weight: 800; padding: 10px 18px; cursor: pointer; }
+.wk-go:disabled, .wk-claim:disabled { opacity: .4; cursor: default; }
+.wk-now { border-color: var(--wk-accent); }
+.wk-now-head { display: flex; align-items: center; gap: 12px; }
+.wk-now-head > div { flex: 1; display: flex; flex-direction: column; }
+.wk-now-head span:not(.wk-ic) { font-size: 12px; color: var(--wk-muted); }
+.wk-clock { font-size: 22px; font-variant-numeric: tabular-nums; color: var(--wk-accent); }
+.wk-bar { height: 8px; border-radius: 100px; background: var(--wk-bg); margin: 12px 0; overflow: hidden; }
+.wk-bar i { display: block; height: 100%; background: var(--wk-accent); transition: width .9s linear; }
+.wk-claim { width: 100%; padding: 14px; font-size: 16px; }
+.wk-giveup { display: block; margin: 0 auto; border: none; background: none; color: var(--wk-muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.wk-note { margin: 16px 4px 0; font-size: 12px; line-height: 1.6; color: var(--wk-muted); }
