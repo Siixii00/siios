@@ -20,7 +20,8 @@ import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
 import { homeFactsFor } from '../home/house.js';
-import { sanitizeNailLib, describeNails, pickStyle } from './nails.js';
+import { pickStyle } from './nails.js';
+import { loadSalon, wornNailsText } from './nail-salon.js';
 import { playsFor, openPlay } from './scene-ui.js';
 import { COLS, ROWS, TILE, BUILDINGS, SIGN, START, TINTS, drawTown, tileTarget, findPath, standNear, buildingById } from './town.js';
 
@@ -492,10 +493,12 @@ async function equipItem(container, key, index) {
 }
 
 // 設計器要用的工具（studio.js 不直接碰別的資料）
-function studioCtx(container) {
+function studioCtx(container, { salon = false } = {}) {
     const c = st.character, persona = st.persona;
     return {
-        c, personaKey: persona?.id || 'me', userName: persona?.name || '',
+        c, personaKey: persona?.id || 'me', userName: persona?.name || '', salon, // salon：在約會的美甲店（可以延甲、要付費）；衣櫥裡是在家自己弄
+        confirm: (message, opts) => askConfirm(message, opts),
+        charge: async (amount, label) => { try { await charge(amount, label, { category: 'dating' }); return true; } catch (e) { createToast(e?.message || '付款失敗', 'error'); return false; } },
         rel: () => relOf(c.id), stage: () => relationStage(relOf(c.id)), dates: () => relOf(c.id).dates, dayKey,
         db: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
         askAI, toast: createToast,
@@ -547,12 +550,12 @@ async function mountStudio(container) {
 }
 
 // 有設定 AI 就問 AI；沒設定或失敗回傳空字串，由呼叫端用備用台詞
-async function askAI(task, userText) {
+async function askAI(task, userText, { maxTokens = 400 } = {}) {
     try {
         const settings = await SettingsDB.getAll();
         if (!settings.api_url || !settings.api_key) return '';
         const ctx = await buildAppContext({ characterId: st.character.id, userId: st.persona?.id });
-        return await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, task].filter(Boolean).join('\n\n') }, { role: 'user', content: userText }], { temperature: 0.9, maxTokens: 400 });
+        return await APIClient.complete([{ role: 'system', content: [ctx.systemPrompt, task].filter(Boolean).join('\n\n') }, { role: 'user', content: userText }], { temperature: 0.9, maxTokens });
     } catch (e) {
         console.warn('[Dating] 衣櫥的 AI 請求失敗，改用備用台詞：', e);
         return '';
@@ -885,9 +888,8 @@ async function startDate(container, go, scene) {
 async function appearanceText(persona) {
     const parts = [describeLook(lookOf(persona))];
     try {
-        const lib = sanitizeNailLib(((await SettingsDB.get('dating_nails')) || {})[persona?.id || 'me']);
-        const cur = lib.designs.find(d => d.id === lib.current);
-        if (cur) parts.push('美甲：' + describeNails(cur));
+        const nails = wornNailsText(await loadSalon({ get: k => SettingsDB.get(k) }, persona?.id || 'me'));
+        if (nails) parts.push('美甲：' + nails);
         const worn = await wornAppearance({ get: k => SettingsDB.get(k) }, persona?.id || 'me');
         if (worn) parts.push(worn);
     } catch { /* 沒有美甲、妝容、飾品的資料就算了 */ }
@@ -913,7 +915,7 @@ function sceneCtx(container, playId = '') {
 // 美甲店、百貨公司：在約會裡直接開設計器，做好之後告訴角色現在的樣子
 const DESIGN_DONE = { nails: '做好了新的美甲，把手伸給對方看', outfit: '換上新衣服，轉了一圈', jewelry: '戴上新的飾品', makeup: '補好了妝' };
 async function openDesignSheet(container, tab) {
-    const spec = SPECS[tab], ctx = studioCtx(container);
+    const spec = SPECS[tab], ctx = studioCtx(container, { salon: true });
     const sheet = openSheet(container, '<div class="sc-design">載入中…</div><button class="dt-primary" data-designdone>完成，繼續約會</button>', '先不要');
     await (spec ? designerInit(spec, ctx) : nailsInit(ctx));
     const host = sheet.querySelector('.sc-design');

@@ -259,8 +259,25 @@
 .nl-prev { background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); padding: 10px; }
 .nl-viewtabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .nl-box { min-height: 120px; }
-.nl-chart { width: 100%; display: block; cursor: pointer; }
-.nl-stage { width: 100%; height: 300px; border-radius: 12px; background: var(--dt-soft); display: grid; place-items: center; color: var(--dt-muted); font-size: 13px; overflow: hidden; }
+.nl-body { width: 100%; height: min(58vh, 400px); display: block; }
+.nl-closeup { width: 100%; height: min(24vh, 200px); display: block; }
+.nl-side { width: 100%; display: block; }
+.nl-sticky { position: sticky; top: 0; z-index: 3; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); padding: 8px 10px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+.nl-capbar { display: flex; align-items: center; gap: 8px; }
+.nl-capbar .dt-act-btn { flex: none; padding: 5px 10px; font-size: 12px; }
+.nl-cap { flex: 1; margin: 0; font-size: 12px; line-height: 1.5; }
+.nl-parts { margin-bottom: 2px; }
+.nl .dt-act-btn:disabled { opacity: 0.4; }
+.nl-nat { border: 1px dashed var(--dt-line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+.nl-nat summary { cursor: pointer; font-size: 13.5px; color: var(--dt-text); }
+.nl-notes { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--dt-muted); }
+.nl-notes .nl-bad, p.nl-bad { color: #c0392b; }
+p.nl-bad { margin: 0; font-size: 12.5px; }
+.nl-cost { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--dt-soft); font-size: 12.5px; color: var(--dt-muted); }
+.nl-cost b { font-size: 15px; color: var(--dt-text); }
+.nl-reasons { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.nl-reasons b { margin-right: 6px; color: var(--dt-primary); }
+.nl-thumb svg { width: 100%; display: block; }
 .nl-ctl { display: flex; flex-direction: column; gap: 10px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); padding: 12px 14px; }
 .nl-fingers { display: flex; gap: 6px; flex-wrap: wrap; }
 .nl-row { display: flex; align-items: flex-start; gap: 8px; }
@@ -277,7 +294,6 @@
 .nl-lib { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .nl-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--dt-line); border-radius: 12px; background: var(--dt-bg); }
 .nl-card.on { border-color: var(--dt-primary); }
-.nl-card canvas { width: 100%; display: block; }
 .nl-cname { font-size: 12.5px; color: var(--dt-text); }
 .nl-cbtn { display: flex; gap: 6px; }
 .nl-cbtn .dt-act-btn { flex: 1; justify-content: center; padding: 5px 6px; font-size: 12px; }
