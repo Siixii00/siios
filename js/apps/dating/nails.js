@@ -44,7 +44,7 @@ export function matchName(list, v, d = 0) {
     return part >= 0 ? part : d;
 }
 // 顏色接受色碼或調色盤裡的名字
-const toHex = (v, d) => isHex(v) ? v.toLowerCase() : (PALETTE.find(p => String(v ?? '').includes(p.name))?.hex || d);
+export const toHex = (v, d) => isHex(v) ? v.toLowerCase() : (PALETTE.find(p => String(v ?? '').includes(p.name))?.hex || d);
 
 export const defaultFinger = () => ({ base: '#f2b8b0', accent: '#fbf7f0', pattern: 0, finish: 0, decor: 0 });
 export const defaultDesign = () => ({ id: '', name: '我的美甲', shape: 3, length: 1, by: 'me', note: '', fingers: FINGERS.map(defaultFinger) });
