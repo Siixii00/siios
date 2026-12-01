@@ -14,7 +14,7 @@ const TIERS = [
     { id: 'E', count: 9, kind: 'badge', finish: 'laser', rarity: 'common', label: '鐳射', motif: 1 },
     { id: 'F', count: 18, kind: 'card', finish: 'plain', rarity: 'common', label: '日常', motif: 2 }
 ];
-const LAST_ONE = { id: 'LAST', kind: 'standee', finish: 'holo', rarity: 'hidden', label: 'Last One・特別色', motif: 0 };
+const LAST_ONE = { id: 'LAST', kind: 'standee', finish: 'holo', rarity: 'hidden', label: '特別色', motif: 0 };
 export const TIER_IDS = TIERS.map(t => t.id);
 
 function prizeOf(series, tier) {

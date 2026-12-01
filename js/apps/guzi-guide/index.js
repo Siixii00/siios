@@ -1,38 +1,37 @@
 import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
-import { SettingsDB } from '../../db.js';
+import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
+import { CATEGORIES } from './data.js';
+import { loadItems, saveItems, loadCharMap, charStateOf } from './store.js';
+import { chipRow, charCard, drawShop, drawKuji, rarityChip } from './ui-shop.js';
 
-const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
-const ITEMS_KEY = 'guzi_items';
+const TABS = [['album', '圖鑑'], ['shop', '谷子店'], ['kuji', '抽賞']];
 
+let tab = 'album';
 let filter = 'all';
+let who = 'me'; // 圖鑑看誰的收藏（'me' 是自己，其他是角色 id）；谷子店與抽賞分頁也用它選角色
 
-async function loadItems() {
-  const list = await SettingsDB.get(ITEMS_KEY);
-  return Array.isArray(list) ? list : [];
-}
+// 圖鑑：自己或某個角色的收藏
+async function drawAlbum(page, ctx) {
+  const all = await loadItems();
+  const mine = who === 'me';
+  const items = all.filter(i => (mine ? !i.owner : i.owner === who));
+  if (ctx.characters.length) page.appendChild(chipRow(ctx, { includeMe: true }));
+  const char = mine ? null : ctx.char();
+  const state = char ? charStateOf(await loadCharMap(), char.id) : null;
+  if (char) page.appendChild(charCard(char, state, all));
 
-const saveItems = items => SettingsDB.set(ITEMS_KEY, items);
-
-async function renderGuziGuide() {
-  const items = await loadItems();
-  const container = createElement('div', 'app-container guzi-app');
-  container.innerHTML = `
-    <header class="ios-header">
-      <button class="ios-back-btn"><i class="fas fa-chevron-left"></i> 返回</button>
-      <h1 class="menu-title">谷子圖鑑</h1>
-    </header>
-    <div class="page">
+  const body = createElement('div');
+  body.innerHTML = `
       <div class="stats-grid"></div>
       <div class="total-count"><span>總計</span><span class="total">${items.length} 件</span></div>
       <div class="item-list"></div>
-      <button class="add-btn"><i class="fas fa-plus"></i> 新增收藏</button>
-    </div>`;
-  container.querySelector('.ios-back-btn').onclick = () => Router.back();
+      ${mine ? '<button class="add-btn"><i class="fas fa-plus"></i> 新增收藏</button>' : ''}`;
+  page.appendChild(body);
 
   // 分類統計同時是篩選器：點一下只看該分類，再點一次取消
-  const stats = container.querySelector('.stats-grid');
+  const stats = body.querySelector('.stats-grid');
   CATEGORIES.forEach(c => {
     const card = createElement('button', 'stat-card' + (filter === c ? ' active' : ''));
     card.append(createElement('span', 'stat-label', { textContent: c }), createElement('span', 'stat-value', { textContent: String(items.filter(i => i.category === c).length) }));
@@ -40,26 +39,31 @@ async function renderGuziGuide() {
     stats.appendChild(card);
   });
 
-  const list = container.querySelector('.item-list');
+  const list = body.querySelector('.item-list');
   const shown = items.filter(i => filter === 'all' || i.category === filter).slice().reverse();
   if (shown.length === 0) {
-    list.appendChild(createElement('div', 'empty-items', { textContent: items.length ? '這個分類還沒有收藏' : '尚無收藏' }));
+    list.appendChild(createElement('div', 'empty-items', { textContent: items.length ? '這個分類還沒有收藏' : (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') }));
   }
   shown.forEach(item => {
     const row = createElement('div', 'item-row');
-    row.append(createElement('span', 'item-name', { textContent: item.name }), createElement('span', 'item-cat', { textContent: item.category }));
-    const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
-    del.onclick = async () => {
-      if (!await askConfirm('刪除「' + item.name + '」？')) return;
-      await saveItems((await loadItems()).filter(x => x.id !== item.id));
-      createToast('已刪除');
-      Router.handleRoute();
-    };
-    row.appendChild(del);
+    const isFav = !mine && item.id === state.favoriteId;
+    row.append(createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name }), createElement('span', 'item-cat', { textContent: item.category }));
+    if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
+    if (mine) {
+      const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
+      del.onclick = async () => {
+        if (!await askConfirm('刪除「' + item.name + '」？')) return;
+        await saveItems((await loadItems()).filter(x => x.id !== item.id));
+        createToast('已刪除');
+        Router.handleRoute();
+      };
+      row.appendChild(del);
+    }
     list.appendChild(row);
   });
 
-  container.querySelector('.add-btn').onclick = async () => {
+  if (!mine) return;
+  body.querySelector('.add-btn').onclick = async () => {
     const form = await askForm({
       title: '新增收藏',
       fields: [
@@ -69,13 +73,38 @@ async function renderGuziGuide() {
       submitLabel: '新增'
     });
     if (!form) return;
-    const all = await loadItems();
-    all.push({ name: form.name, category: form.category, id: Date.now(), addedAt: new Date().toISOString() });
-    await saveItems(all);
+    const current = await loadItems();
+    current.push({ name: form.name, category: form.category, id: Date.now(), addedAt: new Date().toISOString() });
+    await saveItems(current);
     import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'guzi-guide', content: `用戶在谷子圖鑑新增了收藏「${form.name}」（${form.category}）`, importance: 0.4 })).catch(() => {});
     createToast('已新增「' + form.name + '」');
     Router.handleRoute();
   };
+}
+
+async function renderGuziGuide() {
+  const characters = await CharactersDB.getAll();
+  if (who !== 'me' && !characters.some(c => c.id === who)) who = 'me';
+  const container = createElement('div', 'app-container guzi-app');
+  container.innerHTML = `
+    <header class="ios-header">
+      <button class="ios-back-btn"><i class="fas fa-chevron-left"></i> 返回</button>
+      <h1 class="menu-title">谷子圖鑑</h1>
+    </header>
+    <div class="gz-tabs">${TABS.map(([id, label]) => `<button data-tab="${id}" class="${id === tab ? 'active' : ''}">${label}</button>`).join('')}</div>
+    <div class="page"></div>`;
+  container.querySelector('.ios-back-btn').onclick = () => Router.back();
+  container.querySelectorAll('.gz-tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.tab; Router.handleRoute(); }; });
+
+  const ctx = {
+    characters,
+    get who() { return who; },
+    setWho: id => { who = id; },
+    refresh: () => Router.handleRoute(),
+    char: () => characters.find(c => c.id === who) || characters[0] || null
+  };
+  const page = container.querySelector('.page');
+  await ({ album: drawAlbum, shop: drawShop, kuji: drawKuji }[tab] || drawAlbum)(page, ctx);
   return { element: container, cleanup: null };
 }
 
