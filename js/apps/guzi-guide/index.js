@@ -3,7 +3,7 @@ import { createElement, createToast } from '../../components.js';
 import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
-import { loadItems, saveItems, loadCharMap, charStateOf } from './store.js';
+import { loadItems, addItem, removeItem, loadCharMap, charStateOf } from './store.js';
 import { chipRow, charCard, drawShop, drawKuji, rarityChip } from './ui-shop.js';
 import { drawDesignTab, openDraft } from './ui-design.js';
 
@@ -48,7 +48,7 @@ async function drawAlbum(page, ctx) {
   shown.forEach(item => {
     const row = createElement('div', 'item-row');
     const isFav = !mine && item.id === state.favoriteId;
-    if (item.thumb) row.insertAdjacentHTML('afterbegin', `<img class="gz-thumb" src="${item.thumb}" alt="">`);
+    if (item.thumb) row.append(Object.assign(document.createElement('img'), { className: 'gz-thumb', alt: '', src: item.thumb }));
     row.append(createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name }), createElement('span', 'item-cat', { textContent: item.category }));
     if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
     if (item.design) {
@@ -61,7 +61,7 @@ async function drawAlbum(page, ctx) {
       const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
       del.onclick = async () => {
         if (!await askConfirm('刪除「' + item.name + '」？')) return;
-        await saveItems((await loadItems()).filter(x => x.id !== item.id));
+        await removeItem(item.id);
         createToast('已刪除');
         Router.handleRoute();
       };
@@ -81,9 +81,7 @@ async function drawAlbum(page, ctx) {
       submitLabel: '新增'
     });
     if (!form) return;
-    const current = await loadItems();
-    current.push({ name: form.name, category: form.category, id: Date.now(), addedAt: new Date().toISOString() });
-    await saveItems(current);
+    await addItem({ name: form.name, category: form.category, id: Date.now(), addedAt: new Date().toISOString() });
     import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'guzi-guide', content: `用戶在谷子圖鑑新增了收藏「${form.name}」（${form.category}）`, importance: 0.4 })).catch(() => {});
     createToast('已新增「' + form.name + '」');
     Router.handleRoute();

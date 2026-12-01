@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyShop, rollShop, applyPurchase, applyKuji, applyCommission, collected, PAID_BY_WALLET } from '../../js/apps/guzi-guide/shop-core.js';
+import { emptyShop, rollShop, applyPurchase, applyKuji, applyCommission, collected, userBuyText, userKujiText, PAID_BY_WALLET } from '../../js/apps/guzi-guide/shop-core.js';
 import { designCost } from '../../js/apps/guzi-guide/design.js';
 import { shelfOf, weekKey, CATALOG, CATEGORIES, KINDS } from '../../js/apps/guzi-guide/data.js';
 import { newBox, remainingTickets, TICKET_PRICE, lastOnePrize } from '../../js/apps/guzi-guide/kuji.js';
@@ -148,6 +148,19 @@ test('使用者自己買、抽（錢由錢包扣）：只檢查庫存與抽賞�
     assert.equal(all.results.length, 2);
     assert.ok(all.items.some(i => i.tier === 'LAST' && !('owner' in i)));
     assert.equal(all.shop.box.no, 2);
+});
+
+test('使用者自己買、抽之後，留給角色的記憶文字：買了什麼、抽了幾張抽到哪幾賞、拿到 Last One', () => {
+    const bought = applyPurchase({ char: PAID_BY_WALLET, shop: rollShop(null, NOW), items: [] }, limited.id, null, NOW);
+    assert.equal(userBuyText(bought.item, bought.price), `用戶在谷子店買了「${limited.name}」（限定，$${limited.price}）`);
+    const k = applyKuji({ char: PAID_BY_WALLET, shop: rollShop(null, NOW), items: [] }, null, 3, seededRng(3), NOW);
+    const text = userKujiText(k.results, k.spent);
+    assert.ok(text.includes(`抽了 3 張（花 $${TICKET_PRICE * 3}）`));
+    assert.ok(k.results.every(r => text.includes(`${r.prize.tier} 賞`)));
+    assert.ok(!text.includes('Last One'), '沒抽完整組就沒有 Last One');
+    const nearEnd = { ...newBox(1), remaining: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 1 } };
+    const last = applyKuji({ char: PAID_BY_WALLET, shop: { ...rollShop(null, NOW), box: nearEnd }, items: [] }, null, 1, Math.random, NOW);
+    assert.ok(userKujiText(last.results, last.spent).includes(`Last One 賞「${lastOnePrize(nearEnd).name}」`));
 });
 
 test('collected：id 不重複；沒有分類的種類落到「其他」；不改傳入物件', () => {

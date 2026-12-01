@@ -1,6 +1,6 @@
 // 谷子店的狀態轉換：角色買東西、抽賞。純函式，不碰資料庫；錢、庫存、換組的規則都集中在這裡，
 // 不管是 AI 決定的還是畫面上點的，都只能經過這裡改資料（AI 只能「提議」，超過零用錢或庫存就做不到）。
-import { KINDS, shelfOf, stockLeft, spendAllowance, weekKey } from './data.js';
+import { KINDS, RARITIES, shelfOf, stockLeft, spendAllowance, weekKey } from './data.js';
 import { newBox, drawMany, isSoldOut, remainingTickets } from './kuji.js';
 import { designCost } from './design.js';
 
@@ -26,6 +26,13 @@ export function collected(src, owner, now = Date.now(), seq = 0) {
         ...(src.id ? { ref: src.id } : {}), ...(src.tier ? { tier: src.tier } : {}), ...(src.price ? { price: src.price } : {}),
         addedAt: new Date(now).toISOString()
     };
+}
+
+// 使用者自己買、抽之後，留給角色（共用記憶）的一句話
+export const userBuyText = (item, price) => `用戶在谷子店買了「${item.name}」（${RARITIES[item.rarity]?.name || '常見'}，$${price}）`;
+export function userKujiText(results, spent) {
+    const lastOne = results.find(r => r.lastOne)?.lastOne;
+    return `用戶去谷子店抽賞，抽了 ${results.length} 張（花 $${spent}），抽到 ${results.map(r => `${r.prize.tier} 賞`).join('、')}${lastOne ? `，還拿到 Last One 賞「${lastOne.name}」` : ''}`;
 }
 
 // 買貨架上的東西。成功回傳 { ok, char, shop, items, item, price }；失敗回傳 { ok: false, reason }

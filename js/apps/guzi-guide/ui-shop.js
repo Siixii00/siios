@@ -5,6 +5,7 @@ import { boxPrizes, lastOnePrize, remainingTickets } from './kuji.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { getBalance, formatMoney } from '../../core/wallet.js';
 import { loadItems, loadShop, loadCharMap, charStateOf, buyForUser, kujiForUser } from './store.js';
+import { userBuyText, userKujiText } from './shop-core.js';
 import { runVisit } from './visit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -80,6 +81,9 @@ function visitButton(ctx, char, focus, label) {
     return b;
 }
 
+// 使用者自己買、抽的事留給角色知道（共用記憶；失敗不影響買賣）
+const remember = content => import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'guzi-guide', content, importance: 0.4 })).catch(() => {});
+
 // 使用者自己買貨架上的東西（用錢包），買到的放進「我」的圖鑑
 async function buyItem(ctx, p) {
     if (spending) return;
@@ -87,6 +91,7 @@ async function buyItem(ctx, p) {
     try {
         if (!await askConfirm(`購買「${p.name}」？\n價格 ${formatMoney(p.price)}，錢包餘額 ${formatMoney(await getBalance())}\n買到的會放進「我」的圖鑑`)) return;
         const r = await buyForUser(p.id);
+        if (r.ok) remember(userBuyText(r.item, r.price));
         createToast(r.ok ? `已購買「${p.name}」` : r.reason, r.ok ? undefined : 'error');
         ctx.refresh();
     } finally { spending = false; }
@@ -99,7 +104,7 @@ async function drawTickets(ctx, n, ticket) {
     try {
         if (!await askConfirm(`抽 ${n} 張？共 ${formatMoney(n * ticket)}，錢包餘額 ${formatMoney(await getBalance())}\n抽到的會放進「我」的圖鑑`)) return;
         const r = await kujiForUser(n);
-        if (r.ok) lastDraw = r;
+        if (r.ok) { lastDraw = r; remember(userKujiText(r.results, r.spent)); }
         createToast(r.ok ? `抽了 ${r.results.length} 張` : r.reason, r.ok ? undefined : 'error');
         ctx.refresh();
     } finally { spending = false; }

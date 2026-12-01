@@ -73,6 +73,10 @@ export async function kujiForUser(tickets, rng = Math.random, now = Date.now()) 
 
 export const commissionFor =(charId, work, now = Date.now()) => transact(charId, s => applyCommission(s, work, charId, now), now);
 
+// 圖鑑自己的新增、刪除也排進同一個佇列，才不會跟買、抽同時讀寫時互相覆蓋
+export const addItem = item => serial(async () => { await saveItems([...await loadItems(), item]); });
+export const removeItem = id => serial(async () => { await saveItems((await loadItems()).filter(x => x.id !== id)); });
+
 // 使用者自己設計的谷子存進自己的圖鑑（不花錢，沒有擁有者欄位）
 export function addMyDesign({ name, design, thumb = '' }, now = Date.now()) {
     return serial(async () => {
