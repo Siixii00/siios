@@ -1,4 +1,4 @@
-﻿import { minorSafetyPrompt } from './core/age-gate.js';
+﻿import { minorSafetyPrompt, isRestricted } from './core/age-gate.js';
 import Router from './router.js';
 import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } from './db.js';
 import { loadWorldInfoContext } from './core/world-info-loader.js';
@@ -264,6 +264,17 @@ const APIClient = {
             if (shopText) backMessages.push({ role: 'system', content: shopText });
             const fundText = fundPromptFor(await SettingsDB.get('shared_funds'), characterData);
             if (fundText) backMessages.push({ role: 'system', content: fundText });
+        }
+        // 對方現在戴著的美甲（約會的美甲店做的）：聊天室的角色也看得到，可以自然地帶到。只有做過美甲才會載入約會的模組
+        if (characterData?.id && !isRestricted('dating')) {
+            try {
+                const key = userData?.id || 'me';
+                if ((await SettingsDB.get('dating_nailsalon'))?.[key] || (await SettingsDB.get('dating_nails'))?.[key]) {
+                    const { loadSalon, nailsPromptFor } = await import('./apps/dating/nail-salon.js');
+                    const nailText = nailsPromptFor(await loadSalon({ get: k => SettingsDB.get(k) }, key));
+                    if (nailText) backMessages.push({ role: 'system', content: nailText });
+                }
+            } catch (e) { console.warn('[Chat] 讀不到美甲資料，略過：', e); }
         }
         // 用戶討厭的事：不靠檢索，每次都帶，放在最後
         const dislikeText = await getDislikePrompt();
