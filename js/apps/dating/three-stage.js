@@ -1,6 +1,5 @@
 // 3D 預覽：Three.js 用到才從 CDN 載入（鎖定版本；service worker 會快取 jsdelivr，第一次載入後離線也能用）。
 // 提供舞台（光、相機、拖曳旋轉）和幾種模型的做法。載入或 WebGL 失敗時，呼叫端要退回平面預覽。
-import { drawNailTexture } from './nail-draw.js';
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 let loading = null;
@@ -83,42 +82,4 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
         show(obj) { for (const c of [...root.children]) { root.remove(c); disposeTree(c); } root.add(obj); },
         resetView() { sway = true; userY = 0; root.rotation.x = 0; }
     };
-}
-
-// ───── 手：從手背看，手指朝上，指甲面向你 ─────
-// canvases 沒給的話就不貼指甲。design 是 nails.js 的設計
-const FINGER_SPEC = [ // 拇指、食指、中指、無名指、小指：[底部 x, y, 總長, 半徑, 往外傾斜]
-    [-1.2, -0.9, 1.25, 0.27, 0.75], [-0.82, 0.55, 1.75, 0.225, 0.06], [-0.28, 0.7, 1.95, 0.23, 0], [0.27, 0.65, 1.8, 0.22, -0.04], [0.78, 0.45, 1.4, 0.19, -0.14]
-];
-const LEN_SCALE = [0.8, 1, 1.28];
-
-export function buildHand(THREE, design, skin = '#f3cfae') {
-    const hand = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), skinMat); palm.scale.set(1.28, 1.4, 0.5); palm.position.set(0, -0.5, 0); hand.add(palm);
-    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.74, 1.8, 20), skinMat); wrist.position.set(0, -2.3, -0.02); wrist.scale.z = 0.62; hand.add(wrist);
-    FINGER_SPEC.forEach(([x, y, len, r, tilt], i) => {
-        const finger = new THREE.Group(); finger.position.set(x, y, 0); finger.rotation.z = tilt; hand.add(finger);
-        let parent = finger;
-        const segs = [0.36, 0.3, 0.34];
-        segs.forEach((frac, k) => {
-            const segLen = len * frac;
-            const joint = new THREE.Group(); if (k > 0) joint.rotation.x = -0.12; parent.add(joint);
-            const cap = new THREE.Mesh(new THREE.CapsuleGeometry(r * (1 - k * 0.04), segLen, 6, 14), skinMat); cap.position.y = segLen / 2; joint.add(cap);
-            const next = new THREE.Group(); next.position.y = segLen; joint.add(next); parent = next;
-            if (k === 2 && design) {
-                const arc = 2.3, rr = r * (1 - k * 0.04) * 1.018, arcLen = rr * arc;
-                const nh = arcLen * 1.18 * LEN_SCALE[design.length] * 1.15;
-                const canvas = document.createElement('canvas');
-                drawNailTexture(canvas, design.fingers[i], design.shape, nh / arcLen, i + 1);
-                const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-                const fin = design.fingers[i].finish;
-                const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.04, roughness: fin === 1 ? 0.85 : fin === 3 ? 0.12 : 0.22, metalness: fin === 3 ? 0.55 : 0.04 });
-                const nail = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, nh, 28, 1, true, -arc / 2, arc), mat);
-                nail.position.y = segLen - nh / 2 + r * 0.3; joint.add(nail);
-            }
-        });
-    });
-    hand.position.y = 0.1;
-    return hand;
 }
