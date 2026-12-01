@@ -275,6 +275,8 @@
 p.nl-bad { margin: 0; font-size: 12.5px; }
 .nl-cost { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--dt-soft); font-size: 12.5px; color: var(--dt-muted); }
 .nl-cost b { font-size: 15px; color: var(--dt-text); }
+.nl-sidebar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nl-sidehint { margin: 2px 0 0; }
 .nl-maint { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--dt-soft); font-size: 12.5px; line-height: 1.55; color: var(--dt-muted); border: 1px solid transparent; }
 .nl-maint b { font-size: 13.5px; color: var(--dt-text); }
 .nl-maint.nl-soon { border-color: var(--dt-primary); }

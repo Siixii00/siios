@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     SALON_KEY, MAX_DESIGNS, defaultDigit, sanitizeDigit, defaultDesign, sanitizeDesign, defaultSalon, sanitizeSalon, loadSalon, saveSalon, baseOf, plansOf, costOf, fitDesign, designSig,
-    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone, sameExtension, keptDigits, extensionStatus, hasExtension, removeExtension,
+    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone, sameExtension, keptDigits, extensionStatus, hasExtension, removeExtension, SIDES, sideKey, sideName, sideState, isSplit, splitSides, mergeSides,
     fallbackRecommendation, buildRecommendPrompt, parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion
 } from '../../js/apps/dating/nail-salon.js';
 import { defaultDesign as oldDefault, SHAPES as OLD_SHAPES, PATTERNS, FINISHES, DECORS, PALETTE } from '../../js/apps/dating/nails.js';
@@ -57,7 +57,7 @@ test('美甲店資料：沒有資料就是預設；舊版收藏會轉成手部�
     assert.deepEqual(s.hand.designs.map(d => d.id), ['a', 'b']);
     assert.equal(s.hand.worn.id, 'b');
     assert.equal(s.hand.worn.part, 'hand');
-    assert.deepEqual(s.foot, { designs: [], worn: null, wornAt: 0 });
+    assert.deepEqual(s.foot, { designs: [], worn: null, wornAt: 0, left: null });
     assert.equal(sanitizeSalon(null, { designs: [{ ...oldDefault(), id: 'a' }], current: 'zzz' }).hand.worn, null, '戴著的那組要真的存在');
 });
 
@@ -378,4 +378,77 @@ test('性別：預設還沒選（先用女性畫、描述裡也不提）；選�
     const long = sanitizeDesign({ part: 'hand', id: 'x', digits: Array.from({ length: 5 }, () => ({ shape: 'square', len: 3, mat: 'gel' })) });
     assert.equal(plansOf(m, long)[2].ext, plansOf(s, long)[2].ext);
     assert.ok(plansOf(m, long)[2].maxExt >= plansOf(s, long)[2].maxExt);
+});
+
+// ───── 左右手（腳）─────
+test('左右：預設同款（沒有 left）；左邊的狀態就是右邊的；分開之後左邊另外存一份，壞資料整理好', () => {
+    const s = defaultSalon();
+    assert.equal(s.hand.left, null); assert.equal(isSplit(s, 'hand'), false);
+    assert.equal(sideState(s, 'hand', 'left'), s.hand, '同款時左邊就是右邊');
+    assert.equal(sideState(s, 'hand', 'right'), s.hand);
+    assert.equal(sideKey('left'), 'left'); assert.equal(sideKey('x'), 'right'); assert.equal(sideName('hand', 'left'), '左手'); assert.equal(sideName('foot', 'right'), '右腳');
+    const d = longSet('hand', 'gel');
+    wearing(s, d, T0);
+    splitSides(s, 'hand');
+    assert.equal(isSplit(s, 'hand'), true);
+    assert.deepEqual(s.hand.left, { worn: d, wornAt: T0 }, '分開時左邊先複製右邊戴的');
+    assert.notEqual(s.hand.left.worn, s.hand.worn, '是複製，不是同一份');
+    assert.equal(isSplit(s, 'foot'), false, '手和腳各自決定要不要分開');
+    sideState(s, 'hand', 'left').worn = null;
+    const back = sanitizeSalon(s);
+    assert.equal(back.hand.left.worn, null); assert.equal(back.hand.left.wornAt, 0); assert.ok(back.hand.worn, '右邊還在');
+    assert.deepEqual(sanitizeSalon(back), back);
+    assert.equal(sanitizeSalon({ ...s, hand: { ...s.hand, left: 'x' } }).hand.left, null, '壞資料就當成同款');
+    assert.equal(sanitizeSalon({ ...s, hand: { ...s.hand, left: { worn: { ...d, part: 'foot' }, wornAt: 5 } } }).hand.left.worn, null, '左手戴的不能是腳的設計');
+    const bad = sanitizeSalon({ ...defaultSalon(), foot: { designs: [], worn: null, wornAt: 0, left: { worn: null, wornAt: 'abc' } } });
+    assert.deepEqual(bad.foot.left, { worn: null, wornAt: 0 });
+});
+
+test('左右：合併時以指定的那一邊為準，另一邊丟掉；沒分開就什麼都不做', () => {
+    const s = defaultSalon(), a = longSet('hand', 'gel'), b = longSet('hand', 'acrylic');
+    wearing(s, a, T0); splitSides(s, 'hand');
+    sideState(s, 'hand', 'left').worn = b; sideState(s, 'hand', 'left').wornAt = T0 + DAY;
+    const keepRight = structuredClone(s); mergeSides(keepRight, 'hand', 'right');
+    assert.equal(keepRight.hand.left, null); assert.equal(keepRight.hand.worn.digits[0].mat, 'gel'); assert.equal(keepRight.hand.wornAt, T0);
+    mergeSides(s, 'hand', 'left');
+    assert.equal(s.hand.left, null); assert.equal(s.hand.worn.digits[0].mat, 'acrylic'); assert.equal(s.hand.wornAt, T0 + DAY);
+    const same = defaultSalon(); mergeSides(same, 'hand', 'left'); splitSides(same, 'foot');
+    assert.deepEqual(same.hand, defaultSalon().hand); assert.deepEqual(same.foot.left, { worn: null, wornAt: 0 });
+});
+
+test('左右：結帳只算做的那幾隻——同款算兩隻、分開只算一隻；延甲計時各隻各算', () => {
+    const s = defaultSalon(), d = longSet('hand', 'gel');
+    const both = costOf(s, d), one = costOf(s, d, null, 1);
+    assert.ok(one.ext > 0 && both.ext === one.ext * 2 && both.decor === one.decor * 2 && both.total === one.total * 2);
+    assert.deepEqual(costOf(s, d, null, 2), both);
+    // 延甲計時：右邊 30 天前做的、左邊昨天做的
+    wearing(s, d, T0 - 30 * DAY); splitSides(s, 'hand');
+    sideState(s, 'hand', 'left').wornAt = T0 - DAY;
+    assert.equal(extensionStatus(s, 'hand', T0, 'right').state, 'due');
+    assert.equal(extensionStatus(s, 'hand', T0, 'left').state, 'ok');
+    assert.equal(extensionStatus(s, 'hand', T0).state, 'due', '沒指定就是右邊');
+    assert.equal(hasExtension(s, 'hand', 'left'), true);
+    sideState(s, 'hand', 'left').worn = defaultDesign('hand');
+    assert.equal(hasExtension(s, 'hand', 'left'), false); assert.equal(hasExtension(s, 'hand', 'right'), true);
+    assert.equal(extensionStatus(s, 'hand', T0, 'left'), null, '左手沒有延甲');
+    const synced = wearing(defaultSalon(), d, T0 - 30 * DAY);
+    assert.equal(extensionStatus(synced, 'hand', T0, 'left').state, 'due', '同款時左邊跟右邊一樣');
+});
+
+test('左右：給角色與聊天室的描述——同款一句話「左右同款」；分開就寫右手、左手各是什麼，沒戴的說沒有', () => {
+    const s = defaultSalon(), a = defaultDesign('hand'); a.digits.forEach(x => { x.base = '#8f2f3f'; });
+    wearing(s, a, 0);
+    assert.ok(wornNailsText(s).startsWith('手（標準手，左右同款）：') && !wornNailsText(s).includes('右手'));
+    splitSides(s, 'hand');
+    sideState(s, 'hand', 'left').worn = null;
+    let t = wornNailsText(s);
+    assert.ok(t.startsWith('右手（標準手）：') && t.includes('酒紅') && t.includes('左手沒有特別的美甲') && !t.includes('左右同款'), t);
+    const b = defaultDesign('hand'); b.digits.forEach(x => { x.base = '#4a5a9a'; });
+    sideState(s, 'hand', 'left').worn = b;
+    t = wornNailsText(s);
+    assert.ok(t.includes('右手（標準手）：') && t.includes('左手（標準手）：') && t.includes('星空藍'), t);
+    assert.ok(describeDesign(a, s, '右手').startsWith('右手（標準手）：'));
+    assert.equal(wornNailsText(Object.assign(defaultSalon(), { hand: { designs: [], worn: null, wornAt: 0, left: { worn: null, wornAt: 0 } } })), '', '分開了但兩邊都沒戴就沒東西');
+    assert.ok(nailsPromptFor(s).includes('左手（標準手）'));
+    assert.equal(nailColorOf(s), '#8f2f3f', '小人手上的顏色看右手');
 });

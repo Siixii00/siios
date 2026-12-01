@@ -122,3 +122,24 @@ test('檢查器本身要抓得到問題（不然「全部通過」沒有意義�
     assert.ok(problems(ok.replace('0 0 10 10', '0 0 0 10')).some(x => x.includes('viewBox')));
     assert.ok(problems('<svg viewBox="0 0 1 1"><g></svg>').length > 0);
 });
+
+test('左手（腳）是右手（腳）整個左右翻過來：合法、畫面範圍的寬高一樣只是 x 反過來；特寫的鏡像也合法', () => {
+    const vb = svg => /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number);
+    for (const part of ['hand', 'foot']) for (const sex of ['f', 'm']) {
+        const salon = salonOf(sex, part);
+        for (let k = 0; k < 4; k++) {
+            const d = designOf(part, k);
+            const r = bodySvg({ part, design: d, salon, skin: SKINS[1], sel: k, side: 'right' }), l = bodySvg({ part, design: d, salon, skin: SKINS[1], sel: k, side: 'left' });
+            assert.deepEqual(problems(l), [], `${part} ${sex} 左 ${k}`);
+            const [rx, ry, rw, rh] = vb(r), [lx, ly, lw, lh] = vb(l);
+            assert.ok(Math.abs(lx + (rx + rw)) < 0.02 && ly === ry && lw === rw && lh === rh, `${part} ${sex}：左的畫面範圍是右的鏡像`);
+            assert.ok(l.includes('scale(-1 1)') && !r.includes('scale(-1 1)'));
+            assert.equal((l.match(/data-d="/g) || []).length, 5);
+            for (let i = 0; i < 5; i++) assert.deepEqual(problems(closeupSvg({ part, i, design: d, salon, skin: SKINS[2], mirror: true })), [], `特寫鏡像 ${part} ${i}`);
+        }
+    }
+    // 唇膏形的斜面：左手要和右手相反
+    const lip = sanitizeDesign({ part: 'hand', id: 'x', digits: Array.from({ length: 5 }, () => ({ shape: 'lipstick', len: 3, mat: 'gel' })) });
+    const salon = salonOf('f', 'hand');
+    assert.notEqual(closeupSvg({ part: 'hand', i: 2, design: lip, salon, skin: SKINS[1] }), closeupSvg({ part: 'hand', i: 2, design: lip, salon, skin: SKINS[1], mirror: true }));
+});

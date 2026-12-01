@@ -119,16 +119,17 @@ function footLayout(toes, male) {
     return { tubes, extras: [], palmD, order: [4, 3, 2, 1, 0], cut: -96 };
 }
 
-// 整隻手或腳。design 是新版設計、salon 是這個人的資料（性別、手型、自然甲）；sel＝選中的那一根（-1＝沒有）；回傳 SVG 字串（可以點每一根指頭，data-d）。
+// 整隻手或腳。design 是新版設計、salon 是這個人的資料（性別、手型、自然甲）；sel＝選中的那一根（-1＝沒有）；side＝'right'（預設）或 'left'：
+// 左手（腳）是右手（腳）整個左右翻過來，拇指（大趾）在右邊；回傳 SVG 字串（可以點每一根指頭，data-d）。
 // 畫面範圍依「最長的延甲」固定，改長度時整隻手不會縮放
-export function bodySvg({ part, design, salon, skin, sel = -1 }) {
+export function bodySvg({ part, design, salon, skin, sel = -1, side = 'right' }) {
     const id = 'nb' + (++seq), male = sexKey(salon.sex) === 'm', fingers = bodyOf(part, salon.types[part], salon.sex);
     const L = part === 'hand' ? handLayout(fingers, male) : footLayout(fingers, male);
     const dark = mix(skin, '#5a2f22', 0.28), light = mix(skin, '#ffffff', 0.2), edge = mix(skin, '#5a2f22', 0.45);
     const maxExt = LENGTHS[part].at(-1).free - 1.5, pad = 7;
     const pts = L.tubes.flatMap(t => [tipOf(t, t.T + maxExt), tipOf(t)].map(([x, y]) => [x - t.f.width, x + t.f.width, y]));
     const minX = Math.min(...pts.map(p => p[0])) - pad, maxX = Math.max(...pts.map(p => p[1])) + pad, topUp = Math.max(...pts.map(p => p[2])) + pad;
-    const vb = [f2(minX), f2(-topUp), f2(maxX - minX), f2(topUp + L.cut)];
+    const left = side === 'left', vb = [f2(left ? -maxX : minX), f2(-topUp), f2(maxX - minX), f2(topUp + L.cut)];
     const all = [...L.extras, ...L.tubes];
     const defs = `<linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
 <mask id="${id}k" maskUnits="userSpaceOnUse" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${f2(vb[3] * 0.78)}" fill="#fff"/><rect x="${vb[0]}" y="${f2(vb[1] + vb[3] * 0.78)}" width="${vb[2]}" height="${f2(vb[3] * 0.22)}" fill="url(#${id}m)"/></mask>
@@ -154,11 +155,11 @@ export function bodySvg({ part, design, salon, skin, sel = -1 }) {
     }).join('');
     // 底部（手腕、腳踝）淡出，避免看起來被切掉
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb.join(' ')}" class="nl-body" role="img" aria-label="${PART_NAME[part]}的美甲預覽"><defs>${defs}</defs>
-<g mask="url(#${id}k)"><g fill="${edge}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${fills}${details}</g></svg>`;
+<g mask="url(#${id}k)"><g${left ? ' transform="scale(-1 1)"' : ''}><g fill="${edge}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${fills}${details}</g></g></svg>`;
 }
 
 // ───── 單根指甲的特寫：標出各個部位 ─────
-export function closeupSvg({ part, i, design, salon, skin }) {
+export function closeupSvg({ part, i, design, salon, skin, mirror = false }) {
     const id = 'nc' + (++seq), f = bodyOf(part, salon.types[part], salon.sex)[i], dg = design.digits[i], bs = baseOf(salon, part, i), plan = planDigit(part, bs, dg);
     const n = nailSvg({ d: dg, base: bs, plan, skin, id, seed: i + 1 }), L = n.L, w = bs.w, hw = f.width / 2;
     const tipY = -(plan.free - 1.5), top = tipY - 6, bottom = tipY + L + 9, vw = Math.max(f.width * 1.5, 30) + 26, x0 = -vw / 2 + 5;
@@ -169,7 +170,7 @@ export function closeupSvg({ part, i, design, salon, skin }) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f2(x0)} ${f2(top)} ${f2(vw)} ${f2(bottom - top)}" class="nl-closeup" role="img" aria-label="${DIGIT_NAMES[part][i]}的指甲特寫">
 <defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dark}" stop-opacity=".2"/><stop offset=".35" stop-color="${dark}" stop-opacity="0"/><stop offset=".65" stop-color="${dark}" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity=".2"/></linearGradient></defs>
 <path d="${tube}" transform="translate(0 120)" fill="${edge}" stroke="${edge}" stroke-width="1.5"/><path d="${tube}" transform="translate(0 120)" fill="${light}"/><path d="${tube}" transform="translate(0 120)" fill="url(#${id}s)"/>
-<g transform="translate(0 ${f2(tipY)})">${n.svg}</g>
+<g transform="translate(0 ${f2(tipY)})${mirror ? ' scale(-1 1)' : ''}">${n.svg}</g>
 <ellipse cx="0" cy="${f2(lunY)}" rx="${f2(w * 0.3)}" ry="${f2(Math.min(2.2, bs.bedL * 0.17))}" fill="none" style="stroke:${MUTED}" stroke-opacity=".55" stroke-width=".18" stroke-dasharray=".5 .4"/>
 ${note(tipY + L + 1.3, '甲上皮（死皮）', 1)}${note(lunY - 1.4, '半月', 1)}${note(tipY + plan.free + bs.bedL * 0.5, `甲床 ${bs.bedL} mm`, 1)}${note(tipY + Math.max(0.6, plan.free * 0.5), `游離緣 ${plan.free} mm`, 1, plan.need ? ACCENT : MUTED)}${note(tipY + L * 0.55, '側壁', -1)}</svg>`;
 }

@@ -7,10 +7,19 @@ import { stageGroup } from './wardrobe.js';
 import { extractJson } from '../../core/json-extract.js';
 import {
     PART_NAME, DIGIT_NAMES, LENGTHS, MATERIALS, SHAPES, BED_LEVELS, FREE_LEVELS, CURVE_LEVELS, BODY_TYPES, defaultType, typeOf, sanitizeNatural, defaultNatural, nailBase, shapeId, shapeOf,
-    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen, lengthOptions, lifeDays, sexKey, SEXES
+    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen, lengthOptions, lifeDays, sexKey, SEXES, PAIR
 } from './nail-anatomy.js';
 
 export { newDesignId, sexKey };
+
+// ───── 左右 ─────
+// 預設左右同款：左邊就是右邊的鏡像（改一邊兩邊都改）。「左右分開」之後左邊另外存一份（salon[part].left）；右邊（或同款時的兩邊）存在 salon[part] 本身
+export const SIDES = ['right', 'left'];
+export const sideKey = v => (v === 'left' ? 'left' : 'right');
+export const sideName = (part, side) => `${sideKey(side) === 'left' ? '左' : '右'}${PART_NAME[part]}`;
+export const isSplit = (salon, part) => !!salon[part].left;
+// 這一邊現在戴著的 { worn, wornAt }（同款時左邊就是右邊；回傳的是原物件，可以直接改）
+export const sideState = (salon, part, side = 'right') => (sideKey(side) === 'left' && salon[part].left ? salon[part].left : salon[part]);
 export const SALON_KEY = 'dating_nailsalon'; // { [使用者 id 或 'me']: 美甲店的資料（見 sanitizeSalon） }
 const OLD_KEY = 'dating_nails';              // 舊版美甲設計器的收藏：第一次打開時轉成新版
 export const MAX_DESIGNS = 20;               // 手、腳各自最多收藏幾組
@@ -52,18 +61,32 @@ export function sanitizeDesign(raw, part = 'hand') {
 
 // ───── 美甲店的資料（每個使用者一份）─────
 // sex：'f' 女性、'm' 男性、'' 還沒選（先用女性的比例畫，描述裡也不提）；types：手型與足型；natural：每根指（趾）的自然甲狀況；hand／foot：{ designs 收藏, worn 現在戴著的（做好之後的快照，改收藏裡的原件不會讓它變）,
-// wornAt 延甲做好（或補甲）的時間，沒有延甲就是 0 }
+// wornAt 延甲做好（或補甲）的時間，沒有延甲就是 0, left 左右分開時左邊的 { worn, wornAt }，同款時是 null }
 export const defaultSalon = () => ({
     v: 2, sex: '', types: { hand: defaultType('hand'), foot: defaultType('foot') },
     natural: { hand: Array.from({ length: 5 }, () => defaultNatural('hand')), foot: Array.from({ length: 5 }, () => defaultNatural('foot')) },
-    hand: { designs: [], worn: null, wornAt: 0 }, foot: { designs: [], worn: null, wornAt: 0 }
+    hand: { designs: [], worn: null, wornAt: 0, left: null }, foot: { designs: [], worn: null, wornAt: 0, left: null }
 });
 
 function sanitizePart(raw, part) {
     const designs = (Array.isArray(raw?.designs) ? raw.designs : []).slice(0, MAX_DESIGNS).map(d => sanitizeDesign(d, part)).filter(d => d.id && d.part === part);
     const worn = raw?.worn ? sanitizeDesign(raw.worn, part) : null;
-    const ok = worn && worn.part === part ? worn : null, at = Number(raw?.wornAt);
-    return { designs, worn: ok, wornAt: ok && Number.isFinite(at) && at > 0 ? at : 0 };
+    const own = (w, a) => { const ok = w && w.part === part ? w : null, at = Number(a); return { worn: ok, wornAt: ok && Number.isFinite(at) && at > 0 ? at : 0 }; };
+    const out = { designs, ...own(worn, raw?.wornAt), left: null };
+    if (raw?.left && typeof raw.left === 'object') out.left = own(raw.left.worn ? sanitizeDesign(raw.left.worn, part) : null, raw.left.wornAt); // 有 left 就是左右分開（左邊可以什麼都沒戴）
+    return out;
+}
+
+// 左右分開：左邊先複製右邊現在戴的；合併：以 keep 那一邊為準，另一邊丟掉
+export function splitSides(salon, part) {
+    const L = salon[part];
+    if (!L.left) L.left = { worn: L.worn ? sanitizeDesign(L.worn, part) : null, wornAt: L.wornAt };
+}
+export function mergeSides(salon, part, keep = 'right') {
+    const L = salon[part];
+    if (!L.left) return;
+    if (sideKey(keep) === 'left') { L.worn = L.left.worn; L.wornAt = L.left.wornAt; }
+    L.left = null;
 }
 
 // legacy：舊版 dating_nails 裡這個人的收藏（{ designs, current }），沒有新版資料時才用
@@ -73,7 +96,7 @@ export function sanitizeSalon(raw, legacy = null) {
     out.sex = src?.sex === 'm' || src?.sex === 'f' ? src.sex : '';
     if (!src) {
         const old = (Array.isArray(legacy?.designs) ? legacy.designs : []).slice(0, MAX_DESIGNS).map(migrateOld).filter(d => d.id);
-        out.hand = { designs: old, worn: old.find(d => d.id === legacy?.current) || null, wornAt: 0 };
+        out.hand = { designs: old, worn: old.find(d => d.id === legacy?.current) || null, wornAt: 0, left: null };
         return out;
     }
     for (const part of ['hand', 'foot']) {
@@ -105,22 +128,23 @@ export function keptDigits(salon, design, owned) {
     const had = owned && owned.part === design.part ? plansOf(salon, owned) : [];
     return plansOf(salon, design).map((p, i) => p.need && !!had[i]?.need && sameExtension(owned.digits[i], design.digits[i]));
 }
-export function costOf(salon, design, owned = null) {
+// pairs：做幾隻（左右同款 2，左右分開只做一隻 1）
+export function costOf(salon, design, owned = null, pairs = PAIR) {
     const kept = keptDigits(salon, design, owned);
-    return designCost(plansOf(salon, design).map((plan, i) => ({ plan: kept[i] ? null : plan, decor: design.digits[i].decor })));
+    return designCost(plansOf(salon, design).map((plan, i) => ({ plan: kept[i] ? null : plan, decor: design.digits[i].decor })), pairs);
 }
 
 // ───── 延甲的維持時間（真實日期）、補甲、卸甲 ─────
 const DAY = 86400000;
 // 現在戴著的延甲狀態：沒有延甲（或還不知道是哪天做的）是 null。state：ok 還久、soon 3 天內到期、due 已經過了建議的維持時間（只提醒，不會自己脫落）。
 // 一組延甲一起做的，所以用最先到期的那一種材料算
-export function extensionStatus(salon, part, now = Date.now()) {
-    const L = salon[part], plans = L.worn ? plansOf(salon, L.worn).filter(p => p.need) : [];
+export function extensionStatus(salon, part, now = Date.now(), side = 'right') {
+    const L = sideState(salon, part, side), plans = L.worn ? plansOf(salon, L.worn).filter(p => p.need) : [];
     if (!plans.length || !L.wornAt) return null;
     const life = Math.min(...plans.map(p => lifeDays(p.material.id, part))), days = Math.max(0, Math.floor((now - L.wornAt) / DAY)), left = life - days;
     return { days, life, left, state: left <= 0 ? 'due' : left <= 3 ? 'soon' : 'ok', materials: [...new Set(plans.map(p => p.material.name))] };
 }
-export const hasExtension = (salon, part) => !!salon[part].worn && plansOf(salon, salon[part].worn).some(p => p.need);
+export const hasExtension = (salon, part, side = 'right') => { const w = sideState(salon, part, side).worn; return !!w && plansOf(salon, w).some(p => p.need); };
 
 // 卸甲：把延甲卸掉，長度回到自然甲能做到的最長，甲型、顏色與款式不變（回傳新的設計）
 export function removeExtension(salon, raw) {
@@ -157,19 +181,27 @@ function group(part, items, textOf) {
     return [...map].map(([t, ix]) => `${ix.length === 5 ? (part === 'hand' ? '五指' : '五趾') : ix.map(i => names[i]).join('、')}是${t}`);
 }
 
-export function describeDesign(raw, salon) {
+// who＝「右手」「左腳」這樣的稱呼（左右分開時用）；沒給就是「左右同款」
+export function describeDesign(raw, salon, who = null) {
     const d = sanitizeDesign(raw), part = d.part, plans = plansOf(salon, d);
     const form = group(part, d.digits, (x, i) => {
         const p = plans[i];
         return `${shapeOf(x.shape).name}・${LENGTHS[part][x.len].name}（游離緣約 ${p.free} mm${p.need ? `，用${p.material.name}接長 ${p.ext} mm` : '，自己的指甲'}）`;
     });
     const color = group(part, d.digits, colorText);
-    return `${PART_NAME[part]}（${bodyLabel(salon, part)}，左右同款）：${form.join('；')}；${color.join('；')}${d.note ? `（設計想法：${d.note}）` : ''}`;
+    return `${who || PART_NAME[part]}（${bodyLabel(salon, part)}${who ? '' : '，左右同款'}）：${form.join('；')}；${color.join('；')}${d.note ? `（設計想法：${d.note}）` : ''}`;
 }
 
 // 現在戴著的美甲（手、腳）；什麼都沒戴是空字串
 export function wornNailsText(salon) {
-    return ['hand', 'foot'].filter(p => salon[p].worn).map(p => describeDesign(salon[p].worn, salon)).join('；');
+    const out = [];
+    for (const part of ['hand', 'foot']) {
+        const L = salon[part];
+        if (!L.left) { if (L.worn) out.push(describeDesign(L.worn, salon)); continue; }
+        if (!L.worn && !L.left.worn) continue;
+        for (const side of SIDES) { const w = sideState(salon, part, side).worn; out.push(w ? describeDesign(w, salon, sideName(part, side)) : `${sideName(part, side)}沒有特別的美甲`); }
+    }
+    return out.join('；');
 }
 // 聊天室的提示詞（角色在聊天室也知道你現在的指甲）；沒有戴著的美甲就不加
 export function nailsPromptFor(salon) {

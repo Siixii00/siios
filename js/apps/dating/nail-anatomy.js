@@ -251,12 +251,12 @@ export function lengthOptions(part, base, mat) {
     });
 }
 
-// 這組設計的費用：digits＝[{ plan, decor }]（decor 是裝飾的編號）；延甲費＋貼飾費，兩邊（PAIR）都算
-export function designCost(digits) {
+// 這組設計的費用：digits＝[{ plan, decor }]（decor 是裝飾的編號）；延甲費＋貼飾費。pairs＝要做幾隻（左右同款是 2，左右分開只做一隻是 1）
+export function designCost(digits, pairs = PAIR) {
     let ext = 0, decor = 0;
     for (const d of digits) {
         if (d.plan?.need) ext += extPrice(d.plan.material.id, d.plan.ext);
         decor += DECOR_PRICE[d.decor] || 0;
     }
-    return { ext: ext * PAIR, decor: decor * PAIR, total: (ext + decor) * PAIR };
+    return { ext: ext * pairs, decor: decor * pairs, total: (ext + decor) * pairs };
 }
