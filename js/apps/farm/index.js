@@ -6,7 +6,7 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { getBalance, charge, credit, formatMoney, WalletError } from '../../core/wallet.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, rollGolden, visitorOffer, migrateSaved, DAILY_GOALS, dailyReward, dailyFor, dailyDone, rollStreak } from './game.js';
+import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, rollGolden, visitorOffer, migrateSaved, DAILY_GOALS, dailyReward, dailyFor, dailyDone, rollStreak, marketCap, marketFor, marketLeft, unitsWithin, planSellAll, payoutWithin } from './game.js';
 import { sfx, soundOn, setSound } from './sfx.js';
 
 // 農場：場景式畫面（俯視的像素農場，白天夜晚與雨天會變色、作物分階段生長、牧場動物會走動）。
@@ -74,7 +74,7 @@ function nightFor(h) {
 }
 
 function defaultState() {
-  return { plots: Array(START_PLOTS).fill(null), level: 1, xp: 0, inv: {}, animals: [], orders: { date: '', list: [] }, harvested: 0, mastery: {}, luck: 0, visitor: { date: '', choice: null }, daily: { date: '', progress: {}, claimed: false }, streak: { last: '', n: 0 }, lastSeen: 0 };
+  return { plots: Array(START_PLOTS).fill(null), level: 1, xp: 0, inv: {}, animals: [], orders: { date: '', list: [] }, harvested: 0, mastery: {}, luck: 0, visitor: { date: '', choice: null }, daily: { date: '', progress: {}, claimed: false }, market: { date: '', sold: 0 }, streak: { last: '', n: 0 }, lastSeen: 0 };
 }
 
 async function loadState() {
@@ -128,6 +128,7 @@ async function renderFarm() {
   if (st.visitor.date !== today()) st.visitor = { date: today(), choice: null };
   st.streak = rollStreak(st.streak, today(), yesterday());
   st.daily = dailyFor(st.daily, today());
+  st.market = marketFor(st.market, today());
   let balance = await getBalance();
   const save = () => SettingsDB.set(FARM_KEY, st);
   if (st.refund) { // 像素版改版：下架作物的退款
@@ -276,16 +277,16 @@ async function renderFarm() {
       return `<div class="stock-row"><span class="st-name">${iconOf(id)} ${it.name} × ${st.inv[id]}</span><span class="st-price ${m >= 1 ? 'up' : 'down'}">${formatMoney(p)} ${m >= 1 ? '▲' : '▼'}</span>
         <button class="fm-btn" data-act="sell" data-id="${id}">賣出</button><button class="fm-btn alt" data-act="gift" data-id="${id}">送禮</button></div>`;
     }).join('');
-    const total = Object.keys(st.inv).reduce((s, id) => s + priceOf(id) * st.inv[id], 0);
-    return `<h3>📦 倉庫</h3>${rows || '<p class="fm-muted center">倉庫是空的，收成後的作物與動物產品會放在這裡。</p>'}
-      ${rows ? `<button class="fm-primary" data-act="sellall">全部賣出（約 ${formatMoney(total)}）</button>` : ''}
-      <p class="farm-hint">每天的行情不同（▲ 高於基本價、▼ 低於基本價），可以等行情好再賣，也可以拿去交訂單。</p>`;
+    const plan = planSellAll(st.inv, priceOf, marketRoom());
+    return `<h3>📦 倉庫</h3><p class="farm-hint">今天市集還收購 ${formatMoney(marketRoom())}／${formatMoney(marketCap(st.plots.length))}（賣出、訂單、旅行商人合計；農地越多額度越高）</p>${rows || '<p class="fm-muted center">倉庫是空的，收成後的作物與動物產品會放在這裡。</p>'}
+      ${rows ? `<button class="fm-primary" data-act="sellall" ${plan.sells.length ? '' : 'disabled'}>全部賣出（約 ${formatMoney(plan.total)}）</button>` : ''}
+      <p class="farm-hint">每天的行情不同（▲ 高於基本價、▼ 低於基本價），可以等行情好再賣，也可以拿去交訂單。額度用完的貨會留到明天。</p>`;
   }
   function dailyHtml() {
     const rows = DAILY_GOALS.map(g => { const n = Math.min(st.daily.progress[g.id] || 0, g.goal); return `<div class="stock-row"><span class="st-name">${n >= g.goal ? '✅' : '⬜'} ${g.text}</span><b>${n}/${g.goal}</b></div>`; }).join('');
     const claim = st.daily.claimed ? '<p class="fm-muted center">今天的獎勵領過了，明天再來。</p>'
       : `<button class="fm-primary" data-act="dailyclaim" ${dailyDone(st.daily) ? '' : 'disabled'}>領取今日獎勵 ${formatMoney(dailyReward(st.streak.n))} ＋ 10 XP</button>`;
-    return `<h4>今日清單<small class="fm-muted">　連續 ${st.streak.n} 天</small></h4>${rows}${claim}<p class="farm-hint">每天有三件事；連續開農場的天數越多，獎金越高（連續到第 7 天之後不再增加）。</p><h4>訂單</h4>`;
+    return `<h4>今日清單<small class="fm-muted">　連續 ${st.streak.n} 天</small></h4>${rows}${claim}<p class="farm-hint">每天有三件事；連續開農場的天數越多，獎金越高（連續到第 7 天之後不再增加）。</p><h4>訂單<small class="fm-muted">　今天市集還收購 ${formatMoney(marketRoom())}</small></h4>`;
   }
   function ordersHtml() {
     return '<h3>📋 今日</h3>' + dailyHtml() + st.orders.list.map(o => {
@@ -325,7 +326,7 @@ async function renderFarm() {
     if (o.kind === 'gift') return `<h3>🧑‍🌾 旅行商人</h3><p>商人看你的倉庫幾乎是空的，送你一個幸運符：接下來 ${LUCK_HARVESTS} 次收成，出現「金色作物」（產量 ×3）的機會大增。</p><button class="fm-primary" data-act="visit" data-choice="gift">收下</button>`;
     const it = itemOf(o.item);
     return `<h3>🧑‍🌾 旅行商人</h3><p>商人看上了你倉庫裡的 ${iconOf(o.item)}${it.name}，你打算怎麼做？</p>
-      <button class="shop-row" data-act="visit" data-choice="sell"><span>賣給他 ${o.qty} 個<small>比今天的行情高 50%</small></span><b>${formatMoney(o.pay)}</b></button>
+      <button class="shop-row" data-act="visit" data-choice="sell" ${marketRoom() > 0 ? '' : 'disabled'}><span>賣給他 ${o.qty} 個<small>比今天的行情高 50%${marketRoom() < o.pay ? '；市集額度只剩 ' + formatMoney(marketRoom()) + '，只會付這麼多' : ''}</small></span><b>${formatMoney(payoutWithin(marketRoom(), o.pay))}</b></button>
       <button class="shop-row" data-act="visit" data-choice="luck"><span>換幸運符（給他 ${o.swap} 個）<small>接下來 ${LUCK_HARVESTS} 次收成，金色作物（×3）機率大增</small></span><b>🍀</b></button>
       <button class="shop-row" data-act="visit" data-choice="decline"><span>婉拒<small>他明天會再來</small></span><b></b></button>`;
   }
@@ -339,6 +340,9 @@ async function renderFarm() {
     sheetHost.innerHTML = `<div class="fm-sheet-bg" data-act="closesheet"><div class="fm-sheet">${body}<button class="fm-primary alt" data-act="closesheet">關閉</button></div></div>`;
   }
 
+  // 市集每日收購額度（賣出、訂單、旅行商人合計）：用完的貨留到明天
+  const marketRoom = () => marketLeft(st.market, st.plots.length);
+  const marketFull = () => '今天市集的收購額度 ' + formatMoney(marketCap(st.plots.length)) + ' 用完了，貨留到明天再賣（農地越多額度越高）';
   async function spend(amount, desc) { await charge(amount, desc, { category: 'farm' }); balance = await getBalance(); }
   async function earn(amount, desc) { await credit(amount, desc, { category: 'farm' }); balance = await getBalance(); }
 
@@ -436,7 +440,11 @@ async function renderFarm() {
     if (act === 'visit') return run(async () => {
       const o = visitorOffer(st.inv, priceOf), choice = el.dataset.choice;
       if (st.visitor.choice) return;
-      if (choice === 'sell' && o.kind === 'trade') { await earn(o.pay, '賣給旅行商人：' + itemOf(o.item).name + ' ×' + o.qty); addInv(o.item, -o.qty); }
+      if (choice === 'sell' && o.kind === 'trade') {
+        const pay = payoutWithin(marketRoom(), o.pay);
+        if (pay <= 0) return createToast(marketFull(), 'error');
+        await earn(pay, '賣給旅行商人：' + itemOf(o.item).name + ' ×' + o.qty); st.market.sold += pay; addInv(o.item, -o.qty);
+      }
       else if (choice === 'luck' && o.kind === 'trade') { addInv(o.item, -o.swap); st.luck = LUCK_HARVESTS; }
       else if (choice === 'gift' && o.kind === 'gift') st.luck = LUCK_HARVESTS;
       else if (choice !== 'decline') return;
@@ -468,25 +476,31 @@ async function renderFarm() {
 
     if (act === 'sell') return run(async () => {
       const n = invCount(id); if (!n) return;
-      const amount = priceOf(id) * n;
-      await earn(amount, '賣出' + itemOf(id).name + ' ×' + n);
-      addInv(id, -n);
+      const fit = unitsWithin(marketRoom(), priceOf(id), n);
+      if (!fit) return createToast(marketFull(), 'error');
+      const amount = priceOf(id) * fit;
+      await earn(amount, '賣出' + itemOf(id).name + ' ×' + fit);
+      addInv(id, -fit); st.market.sold += amount;
       fx('+' + formatMoney(amount), $('.coins'), 'gain'); sfx('coin');
+      if (fit < n) createToast('今天的收購額度用完了，剩下 ' + (n - fit) + ' 個留到明天');
     });
     if (act === 'sellall') return run(async () => {
-      const ids = Object.keys(st.inv); let amount = 0;
-      ids.forEach(k => { amount += priceOf(k) * st.inv[k]; });
-      if (!amount) return;
-      await earn(amount, '賣出倉庫全部商品');
-      ids.forEach(k => delete st.inv[k]);
-      fx('+' + formatMoney(amount), $('.coins'), 'gain'); sfx('coin');
+      const { sells, total } = planSellAll(st.inv, priceOf, marketRoom());
+      if (!total) return createToast(Object.keys(st.inv).length ? marketFull() : '倉庫是空的', 'error');
+      await earn(total, '賣出倉庫商品');
+      sells.forEach(s => addInv(s.id, -s.qty)); st.market.sold += total;
+      fx('+' + formatMoney(total), $('.coins'), 'gain'); sfx('coin');
+      if (Object.keys(st.inv).length) createToast('今天的收購額度用完了，剩下的貨留到明天');
     });
     if (act === 'order') return run(async () => {
       const o = st.orders.list.find(x => x.id === id);
       if (!o || o.done || invCount(o.item) < o.qty) return;
-      await earn(o.reward, '完成訂單：' + itemOf(o.item).name + ' ×' + o.qty);
+      const pay = payoutWithin(marketRoom(), o.reward);
+      if (pay < o.reward && !await askConfirm('今天市集的收購額度只剩 ' + formatMoney(pay) + '，這張訂單只會付 ' + formatMoney(pay) + '（貨會全部交出去，經驗照拿，今日清單照算）。要交貨嗎？', { title: '額度不足', confirmLabel: '交貨' })) return;
+      if (pay > 0) await earn(pay, '完成訂單：' + itemOf(o.item).name + ' ×' + o.qty);
+      st.market.sold += pay;
       addInv(o.item, -o.qty); o.done = true; addXp(o.xp); bump('order'); sfx('coin');
-      createToast('訂單完成！+' + formatMoney(o.reward), 'success');
+      createToast('訂單完成！+' + formatMoney(pay), 'success');
     });
 
     if (act === 'dailyclaim') return run(async () => {
@@ -543,6 +557,7 @@ async function renderFarm() {
       st.visitor = { date: today(), choice: null };
       st.streak = rollStreak(st.streak, today(), yesterday());
       st.daily = dailyFor(st.daily, today());
+      st.market = marketFor(st.market, today());
       st.orders = { date: today(), list: makeOrders(st.level) };
       rainy = isRainy();
       world.classList.toggle('rainy', rainy);

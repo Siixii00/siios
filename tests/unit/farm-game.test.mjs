@@ -90,3 +90,66 @@ test('連續天數：昨天來過 +1、今天已記過不變、中斷從 1 重�
     assert.equal(dailyReward(0), 100);
     assert.equal(dailyReward(undefined), 100);
 });
+
+// ───── 市集每日收購額度 ─────
+import { MARKET_CAP_PER_PLOT, marketCap, marketFor, marketLeft, unitsWithin, planSellAll, payoutWithin, dailyReward as dailyRewardFor } from '../../js/apps/farm/game.js';
+
+test('市集額度：每塊農地 $250（6 塊 $1,500、12 塊 $3,000）；換天歸零、同一天保留已賣的錢', () => {
+    assert.equal(MARKET_CAP_PER_PLOT, 250);
+    assert.equal(marketCap(6), 1500);
+    assert.equal(marketCap(12), 3000);
+    assert.deepEqual(marketFor(null, '2026-12-1'), { date: '2026-12-1', sold: 0 });
+    assert.deepEqual(marketFor({ date: '2026-12-1', sold: 400 }, '2026-12-1'), { date: '2026-12-1', sold: 400 });
+    assert.deepEqual(marketFor({ date: '2026-11-30', sold: 1500 }, '2026-12-1'), { date: '2026-12-1', sold: 0 });
+    assert.equal(marketLeft({ date: 'x', sold: 400 }, 6), 1100);
+    assert.equal(marketLeft({ date: 'x', sold: 9999 }, 6), 0);
+    assert.equal(marketLeft(null, 7), 1750);
+});
+
+test('額度內最多能賣幾個：不夠一個就是 0，不會賣超過', () => {
+    assert.equal(unitsWithin(1000, 300, 10), 3);
+    assert.equal(unitsWithin(1000, 50, 10), 10);
+    assert.equal(unitsWithin(299, 300, 10), 0);
+    assert.equal(unitsWithin(0, 1, 5), 0);
+});
+
+test('全部賣出：價錢高的先賣、額度用完為止，沒賣完的貨留在倉庫', () => {
+    const price = { c1: 50, c8: 400, p2: 130 };
+    const inv = { c1: 20, c8: 3, p2: 4 };
+    const full = planSellAll(inv, id => price[id], 1e9);
+    assert.equal(full.total, 20 * 50 + 3 * 400 + 4 * 130);
+    assert.deepEqual(full.sells.map(s => s.id), ['c8', 'p2', 'c1']);
+    const part = planSellAll(inv, id => price[id], 1500);
+    assert.deepEqual(part.sells, [{ id: 'c8', qty: 3, amount: 1200 }, { id: 'p2', qty: 2, amount: 260 }]);
+    assert.equal(part.total, 1460);
+    assert.ok(part.total <= 1500);
+    assert.deepEqual(planSellAll(inv, id => price[id], 0), { sells: [], total: 0 });
+    assert.deepEqual(planSellAll({}, id => price[id], 1000), { sells: [], total: 0 });
+});
+
+test('訂單與商人的報酬固定，額度不夠就只付剩下的', () => {
+    assert.equal(payoutWithin(1500, 970), 970);
+    assert.equal(payoutWithin(300, 970), 300);
+    assert.equal(payoutWithin(0, 970), 0);
+});
+
+test('狂點也賺不到更多：連續 3 小時每 90 秒收成賣掉，一天的收入不會超過額度', () => {
+    let m = marketFor(null, 'd'), earned = 0;
+    const inv = {};
+    for (let i = 0; i < 3 * 40; i++) { // 6 塊地的番茄：每 90 秒收成 6 個，立刻全部賣掉
+        inv.c1 = (inv.c1 || 0) + 6;
+        const { sells, total } = planSellAll(inv, () => 48, marketLeft(m, 6));
+        sells.forEach(s => { inv[s.id] -= s.qty; });
+        m = { ...m, sold: m.sold + total }; earned += total;
+    }
+    assert.ok(earned <= marketCap(6), String(earned));
+    assert.ok(earned >= marketCap(6) - 48); // 額度幾乎用滿
+    assert.ok(inv.c1 > 0, '賣不掉的留在倉庫');
+});
+
+test('數字檢查：農場一天的上限（額度＋今日清單獎金）和其他管道同一個量級', () => {
+    const maxDay = marketCap(12) + dailyRewardFor(7);
+    assert.equal(maxDay, 3000 + 280);
+    assert.ok(maxDay < 3500, '不超過主動玩家在其他管道的上限（約 $3,500）');
+    assert.ok(marketCap(6) < 2000, '6 塊地的休閒玩家和輕度玩家的新增收入（約 $2,000）差不多');
+});

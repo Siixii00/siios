@@ -48,6 +48,28 @@ export const dailyFor = (daily, date) => daily?.date === date
   : { date, progress: {}, claimed: false };
 export const dailyDone = daily => DAILY_GOALS.every(g => (daily?.progress?.[g.id] || 0) >= g.goal);
 
+// ───── 市集每日收購額度 ─────
+// 賣出、訂單、旅行商人換來的錢合計，每天最多 $250 × 農地塊數（6 塊 $1,500、12 塊 $3,000），超過的貨留到明天再賣。
+// 價格不動，早期玩法不受影響；擋住的是狂點與高階作物的無限收入。作物精通與今日清單的獎金不算（各有自己的上限）。
+export const MARKET_CAP_PER_PLOT = 250;
+export const marketCap = plots => MARKET_CAP_PER_PLOT * plots;
+export const marketFor = (m, date) => (m?.date === date ? { date, sold: Math.max(0, m.sold || 0) } : { date, sold: 0 });
+export const marketLeft = (m, plots) => Math.max(0, marketCap(plots) - (m?.sold || 0));
+// 額度內最多能賣幾個
+export const unitsWithin = (left, unitPrice, qty) => Math.max(0, Math.min(qty, Math.floor(left / unitPrice)));
+// 全部賣出：價錢高的先賣，額度用完為止（沒賣完的貨留在倉庫）。回傳 { sells: [{ id, qty, amount }], total }
+export function planSellAll(inv, priceOf, left) {
+  const sells = [];
+  let total = 0;
+  for (const id of Object.keys(inv).sort((a, b) => priceOf(b) - priceOf(a))) {
+    const qty = unitsWithin(left - total, priceOf(id), inv[id]);
+    if (qty > 0) { const amount = qty * priceOf(id); sells.push({ id, qty, amount }); total += amount; }
+  }
+  return { sells, total };
+}
+// 訂單、商人的報酬是固定的，額度不夠就只付剩下的
+export const payoutWithin = (left, reward) => Math.max(0, Math.min(left, reward));
+
 // 連續天數：昨天來過就 +1；今天已經記過不變；中斷了從 1 重來
 export function rollStreak(streak, today, yesterday) {
   if (streak?.last === today) return { last: today, n: Math.max(1, streak.n || 1) };
