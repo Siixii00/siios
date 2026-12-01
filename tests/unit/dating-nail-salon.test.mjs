@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     SALON_KEY, MAX_DESIGNS, defaultDigit, sanitizeDigit, defaultDesign, sanitizeDesign, defaultSalon, sanitizeSalon, loadSalon, saveSalon, baseOf, plansOf, costOf, fitDesign, designSig,
-    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone,
+    colorText, describeDesign, wornNailsText, nailsPromptFor, nailColorOf, naturalText, OCCASIONS, occasionOf, skinTone, sameExtension, keptDigits, extensionStatus, hasExtension, removeExtension,
     fallbackRecommendation, buildRecommendPrompt, parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion
 } from '../../js/apps/dating/nail-salon.js';
 import { defaultDesign as oldDefault, SHAPES as OLD_SHAPES, PATTERNS, FINISHES, DECORS, PALETTE } from '../../js/apps/dating/nails.js';
-import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice } from '../../js/apps/dating/nail-anatomy.js';
+import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice, lifeDays } from '../../js/apps/dating/nail-anatomy.js';
 import { STAGES } from '../../js/apps/dating/dating-data.js';
 import { SKINS, SKIN_NAMES } from '../../js/apps/dating/pixel.js';
 
@@ -57,7 +57,7 @@ test('美甲店資料：沒有資料就是預設；舊版收藏會轉成手部�
     assert.deepEqual(s.hand.designs.map(d => d.id), ['a', 'b']);
     assert.equal(s.hand.worn.id, 'b');
     assert.equal(s.hand.worn.part, 'hand');
-    assert.deepEqual(s.foot, { designs: [], worn: null });
+    assert.deepEqual(s.foot, { designs: [], worn: null, wornAt: 0 });
     assert.equal(sanitizeSalon(null, { designs: [{ ...oldDefault(), id: 'a' }], current: 'zzz' }).hand.worn, null, '戴著的那組要真的存在');
 });
 
@@ -262,4 +262,95 @@ test('問角色的意見：提示詞帶設計與自然甲的文字；備案有�
     assert.ok(low.score < 4 && low.line.includes('做不到'), low.line);
     const good = { ...d, digits: d.digits.map(x => ({ ...x, base: '#2b2830' })) };
     assert.ok(fallbackSalonOpinion({ personality: '冷靜理性', design: good, salon: s, charName: '小夜', stageId: 'lover', skinHex: SKINS[1] }).score >= 4, '顏色合角色風格、合膚色、做得到');
+});
+
+// ───── 延甲的維持時間、補甲、卸甲 ─────
+const DAY = 86400000, T0 = Date.UTC(2026, 11, 1, 12);
+const longSet = (part = 'hand', mat = 'gel', len = 3) => sanitizeDesign({ part, id: 'x', name: '長', digits: Array.from({ length: 5 }, () => ({ shape: 'almond', len, mat, base: '#8f2f3f', pattern: 1, decor: 2 })) });
+const wearing = (salon, design, at = T0) => { salon[design.part] = { designs: [], worn: design, wornAt: at }; return salon; };
+
+test('延甲能維持幾天：貼片約 2 週、凝膠約 3 週半、水晶約 4 週；腳趾甲長得慢，是手的兩倍', () => {
+    assert.deepEqual(MATERIALS.map(m => lifeDays(m.id, 'hand')), [14, 25, 28]);
+    assert.deepEqual(MATERIALS.map(m => lifeDays(m.id, 'foot')), [28, 50, 56]);
+    assert.ok(lifeDays('tip', 'hand') < lifeDays('gel', 'hand') && lifeDays('gel', 'hand') < lifeDays('acrylic', 'hand'));
+});
+
+test('做延甲的時間存起來：沒戴東西就是 0，壞值也是 0；整理過再整理一次不變', () => {
+    const s = defaultSalon();
+    wearing(s, longSet(), T0);
+    assert.equal(sanitizeSalon(s).hand.wornAt, T0);
+    s.hand.wornAt = 'abc'; assert.equal(sanitizeSalon(s).hand.wornAt, 0);
+    s.hand.wornAt = -5; assert.equal(sanitizeSalon(s).hand.wornAt, 0);
+    const none = defaultSalon(); none.hand.wornAt = T0;
+    assert.equal(sanitizeSalon(none).hand.wornAt, 0, '沒有戴著的設計就沒有時間');
+    assert.equal(sanitizeSalon(wearing(defaultSalon(), longSet(), T0)).foot.wornAt, 0);
+    const again = sanitizeSalon(wearing(defaultSalon(), longSet(), T0));
+    assert.deepEqual(sanitizeSalon(again), again);
+});
+
+test('延甲狀態：用真實日期算，3 天內到期是 soon，過了維持時間是 due；沒有延甲、不知道哪天做的就是 null', () => {
+    const s = wearing(defaultSalon(), longSet('hand', 'gel'), T0);
+    const at = days => extensionStatus(s, 'hand', T0 + days * DAY + 3600000);
+    assert.deepEqual([at(0).days, at(0).life, at(0).left, at(0).state], [0, 25, 25, 'ok']);
+    assert.equal(at(21).state, 'ok'); assert.equal(at(22).state, 'soon'); assert.equal(at(24).state, 'soon');
+    assert.deepEqual([at(25).state, at(25).left], ['due', 0]);
+    assert.deepEqual([at(40).state, at(40).left, at(40).days], ['due', -15, 40], '過期只提醒，天數照算');
+    assert.equal(extensionStatus(s, 'hand', T0 - DAY).days, 0, '時間倒退不會變負的');
+    assert.equal(extensionStatus(s, 'foot', T0), null, '腳沒戴東西');
+    assert.equal(extensionStatus(wearing(defaultSalon(), longSet('hand', 'gel', 1), T0), 'hand', T0 + 99 * DAY), null, '自然甲長度沒有延甲，不會過期');
+    assert.equal(extensionStatus(wearing(defaultSalon(), longSet(), 0), 'hand', T0), null);
+    assert.deepEqual(extensionStatus(s, 'hand', T0).materials, ['凝膠延長']);
+});
+
+test('延甲狀態：材料不同用最先到期的；腳的維持時間是兩倍', () => {
+    const mixed = longSet('hand', 'acrylic'); mixed.digits[1].mat = 'tip';
+    const st = extensionStatus(wearing(defaultSalon(), mixed, T0), 'hand', T0 + 15 * DAY);
+    assert.equal(st.life, 14); assert.equal(st.state, 'due'); assert.deepEqual([...st.materials].sort(), ['水晶延長', '貼片']);
+    const foot = wearing(defaultSalon(), sanitizeDesign({ part: 'foot', id: 'f', digits: Array.from({ length: 5 }, () => ({ shape: 'squoval', len: 3, mat: 'acrylic' })) }), T0);
+    assert.equal(hasExtension(foot, 'foot'), true);
+    assert.equal(extensionStatus(foot, 'foot', T0 + 30 * DAY).state, 'ok');
+    assert.equal(extensionStatus(foot, 'foot', T0 + 30 * DAY).life, 56);
+    assert.equal(hasExtension(defaultSalon(), 'hand'), false);
+    assert.equal(hasExtension(wearing(defaultSalon(), defaultDesign('hand')), 'hand'), false);
+});
+
+test('改顏色與款式不用再付一次延甲費；甲型、長度、材料有變才算新的延甲；貼飾照算', () => {
+    const s = defaultSalon(), owned = longSet('hand', 'gel');
+    const full = costOf(s, owned);
+    assert.ok(full.ext > 0);
+    const recolor = structuredClone(owned); recolor.digits.forEach(d => { d.base = '#cfe3f3'; d.pattern = 3; d.finish = 2; });
+    assert.equal(costOf(s, recolor, owned).ext, 0, '只改顏色：延甲已經有了');
+    assert.equal(costOf(s, recolor, owned).decor, full.decor, '貼飾還是照算');
+    const noDecor = structuredClone(recolor); noDecor.digits.forEach(d => { d.decor = 0; });
+    assert.equal(costOf(s, noDecor, owned).total, 0);
+    const oneChanged = structuredClone(recolor); oneChanged.digits[2].shape = 'ballerina';
+    assert.equal(costOf(s, oneChanged, owned).ext, extPrice('gel', plansOf(s, oneChanged)[2].ext) * 2, '只有改了甲型的那一根要重做');
+    const otherMat = structuredClone(recolor); otherMat.digits[0].mat = 'acrylic';
+    assert.ok(costOf(s, otherMat, owned).ext > 0 && costOf(s, otherMat, owned).ext < full.ext, '換材料的那一根要重做');
+    const longer = structuredClone(recolor); longer.digits[4].len = 4;
+    assert.ok(costOf(s, longer, owned).ext > 0, '更長要重做');
+    assert.deepEqual(keptDigits(s, recolor, owned), [true, true, true, true, true]);
+    assert.deepEqual(keptDigits(s, recolor, null), [false, false, false, false, false]);
+    assert.deepEqual(keptDigits(s, recolor, longSet('foot')), [false, false, false, false, false], '腳的延甲不能抵手的');
+    assert.equal(sameExtension(owned.digits[0], recolor.digits[0]), true);
+    assert.equal(sameExtension(null, owned.digits[0]), false);
+});
+
+test('卸甲：長度回到自然甲能做到的最長，甲型、顏色、款式都留著；本來就沒延甲的不動；再卸一次不變', () => {
+    const s = defaultSalon(), d = longSet('hand', 'gel');
+    d.digits[2].len = 1; // 這一根本來就是自然甲長度
+    d.digits[1].mat = 'acrylic';
+    const r = removeExtension(s, d);
+    assert.ok(plansOf(s, r).every(p => !p.need && p.ok));
+    assert.equal(r.digits[0].len, 1, '預設自然甲的游離緣 1.5 mm：最長能做「短」');
+    assert.equal(r.digits[2].len, 1);
+    for (let i = 0; i < 5; i++) { assert.equal(r.digits[i].shape, 'almond'); assert.equal(r.digits[i].base, '#8f2f3f'); assert.equal(r.digits[i].decor, 2); assert.equal(r.digits[i].pattern, 1); }
+    assert.deepEqual(removeExtension(s, r), r);
+    assert.equal(r.name, d.name); assert.equal(r.part, 'hand');
+    const grown = salonWith('hand', { free: 3 }); // 自己養長了：游離緣 6 mm
+    const g = removeExtension(grown, longSet('hand', 'gel', 5));
+    assert.ok(plansOf(grown, g).every(p => !p.need));
+    assert.equal(LENGTHS.hand[g.digits[0].len].free, 4, '游離緣 6 mm 的人，卸甲後最長是「中」（4 mm），不會超過自己的指甲');
+    const foot = removeExtension(defaultSalon(), sanitizeDesign({ part: 'foot', id: 'f', digits: Array.from({ length: 5 }, () => ({ shape: 'squoval', len: 4, mat: 'gel' })) }));
+    assert.ok(plansOf(defaultSalon(), foot).every(p => !p.need));
 });

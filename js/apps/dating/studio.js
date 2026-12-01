@@ -4,11 +4,11 @@
 import { PATTERNS, FINISHES, DECORS, PALETTE } from './nails.js';
 import {
     PART_NAME, DIGIT_NAMES, SHAPES, LENGTHS, MATERIALS, BODY_TYPES, BED_LEVELS, FREE_LEVELS, CURVE_LEVELS, NATURAL_PRESETS, DECOR_PRICE, extPrice, shapeOf, lengthOptions, planDigit,
-    maxExtension, bestMaterial, sanitizeNatural, materialOf, typeOf
+    maxExtension, bestMaterial, sanitizeNatural, materialOf, typeOf, lifeDays
 } from './nail-anatomy.js';
 import {
     loadSalon, saveSalon, defaultDesign, sanitizeDesign, baseOf, plansOf, costOf, designSig, describeDesign, nailColorOf, OCCASIONS, occasionOf, fallbackRecommendation, buildRecommendPrompt,
-    parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion, newDesignId, MAX_DESIGNS
+    parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion, newDesignId, MAX_DESIGNS, keptDigits, extensionStatus, hasExtension, removeExtension
 } from './nail-salon.js';
 import { parseOpinion } from './nails.js';
 import { bodySvg, closeupSvg, sideSvg, miniSvg } from './nail-svg.js';
@@ -29,6 +29,9 @@ export async function nailsInit(ctx) {
     const salon = await loadSalon(ctx.db, ctx.personaKey);
     if (!N || N.key !== ctx.personaKey) N = { key: ctx.personaKey, part: 'hand', sel: 2, zoom: 'close', say: null, busy: false, occasion: 'date', drafts: {}, natOpen: false };
     N.salon = salon;
+    const unstamped = ['hand', 'foot'].filter(p => hasExtension(salon, p) && !salon[p].wornAt);
+    for (const p of unstamped) salon[p].wornAt = Date.now(); // 還沒記下是哪天做的延甲，從現在開始算維持時間
+    if (unstamped.length) await saveSalon(ctx.db, ctx.personaKey, salon);
     // 草稿是複製一份：直接指向收藏或戴著的那份，邊改就改到原件了
     for (const p of ['hand', 'foot']) if (!N.drafts[p]) N.drafts[p] = salon[p].worn ? sanitizeDesign(salon[p].worn) : defaultDesign(p);
 }
@@ -36,6 +39,7 @@ const save = ctx => saveSalon(ctx.db, ctx.personaKey, N.salon);
 
 export const nailsHtml = () => `<div class="nl nl-salon">
   <div class="nl-parts dt-ltabs"></div>
+  <div class="nl-maint-slot"></div>
   <div class="nl-prev"><div class="nl-box"></div></div>
   <div class="nl-sticky"><div class="nl-chips"></div><div class="nl-zoom"></div></div>
   <div class="nl-ctl"></div>
@@ -48,7 +52,8 @@ const digitLine = (part, i, plan, d) => {
 
 function paintTop(root, ctx) {
     const part = N.part;
-    root.querySelector('.nl-parts').innerHTML = ['hand', 'foot'].map(p => `<button class="dt-ltab${p === part ? ' on' : ''}" data-npart="${p}">${PART_NAME[p]}</button>`).join('');
+    root.querySelector('.nl-parts').innerHTML = ['hand', 'foot'].map(p => `<button class="dt-ltab${p === part ? ' on' : ''}" data-npart="${p}">${PART_NAME[p]}${extensionStatus(N.salon, p)?.state === 'due' ? ' ⚠' : ''}</button>`).join('');
+    root.querySelector('.nl-maint-slot').innerHTML = maintHtml(ctx);
     root.querySelector('.nl-box').innerHTML = bodySvg({ part, design: D(), salon: N.salon, skin: ctx.skin(), sel: N.sel });
     const i = N.sel, plan = planDigit(part, baseOf(N.salon, part, i), D().digits[i]);
     const svg = N.zoom === 'side' ? sideSvg({ part, i, design: D(), salon: N.salon }) : closeupSvg({ part, i, design: D(), salon: N.salon, skin: ctx.skin() });
@@ -63,7 +68,7 @@ function controls(ctx) {
     const want = Math.max(0, LENGTHS[part][x.len].free - base.free), needExt = want >= 1;
     const colors = kind => `<div class="nl-sws">${PALETTE.map(p => swatch(kind, p.hex, p.name, x[kind].toLowerCase() === p.hex)).join('')}<input type="color" class="nl-pick" data-ncustom="${kind}" value="${x[kind]}" aria-label="自訂顏色"></div>`;
     const nat = salon.natural[part][i];
-    const cost = costOf(salon, d), bad = plans.map((p, k) => (p.ok ? null : k)).filter(k => k !== null);
+    const cost = costOf(salon, d, salon[part].worn), bad = plans.map((p, k) => (p.ok ? null : k)).filter(k => k !== null);
     const notes = [...plan.issues.map(t => `<li class="nl-bad">${esc(t)}</li>`), ...plan.tips.map(t => `<li>${esc(t)}</li>`)];
     if (needExt && !inSalon) notes.unshift('<li class="nl-bad">想延長得到美甲店才能做（約會 → 美甲店）</li>');
     const lib = salon[part].designs, wornSig = designSig(salon[part].worn);
@@ -85,7 +90,7 @@ function controls(ctx) {
     <p class="dt-muted">${esc(shapeOf(x.shape).en)}：${esc(shapeOf(x.shape).desc)}</p>
     <div class="nl-row"><span>長度</span><div class="dt-look-opts">${opts.map(o => chip('nlen', o.i, `${o.name}${o.need ? `（延 +${o.ext}）` : ''}`, x.len === o.i, !o.ok || (o.need && !inSalon))).join('')}</div></div>
     ${needExt ? `<div class="nl-row"><span>延甲</span><div class="dt-look-opts">${MATERIALS.map(m => chip('nmat', m.id, `${m.name}${inSalon ? ` $${extPrice(m.id, want)}` : ''}`, x.mat === m.id, maxExtension(m.id, part, base.bedL) < want || !inSalon)).join('')}</div></div>
-    <p class="dt-muted">${esc(materialOf(x.mat).full)}：${esc(materialOf(x.mat).how)}${inSalon ? ` 價格是每一片的價錢（左右${PART_NAME[part]}各一片，結帳時算兩邊）。` : ''}</p>` : ''}
+    <p class="dt-muted">${esc(materialOf(x.mat).full)}：${esc(materialOf(x.mat).how)} 在${PART_NAME[part]}上約能維持 ${lifeDays(x.mat, part)} 天，到期要回美甲店補甲（免費）。${inSalon ? ` 價格是每一片的價錢（左右${PART_NAME[part]}各一片，結帳時算兩邊）。` : ''}</p>` : ''}
     ${notes.length ? `<ul class="nl-notes">${notes.map(n => (n.startsWith('<li') ? n : `<li>${esc(n)}</li>`)).join('')}</ul>` : ''}
     <h4 class="nl-h">${DIGIT_NAMES[part][i]}的款式</h4>
     <div class="nl-row"><span>底色</span>${colors('base')}</div>
@@ -128,11 +133,22 @@ function controls(ctx) {
     <button class="dt-act-btn" data-nnew><i class="fas fa-plus"></i> 新的空白設計</button>`;
 }
 
+// 延甲的維持時間：只提醒，不會自己脫落；補甲與卸甲在約會的美甲店做，免費
+function maintHtml(ctx) {
+    const part = N.part, st = extensionStatus(N.salon, part);
+    if (!st) return '';
+    const names = st.materials.join('、');
+    const msg = st.state === 'due' ? `${names}已經戴了 ${st.days} 天，超過建議的 ${st.life} 天，該補甲了（再放下去會越來越容易翹起）。`
+        : st.state === 'soon' ? `${names}戴了 ${st.days} 天，再 ${st.left} 天就該補甲了。` : `${names}戴了 ${st.days} 天，大約還能維持 ${st.left} 天。`;
+    const acts = ctx.salon ? `<div class="nl-actions"><button class="dt-act-btn${st.state === 'due' ? ' dt-pick' : ''}" data-nrefill><i class="fas fa-redo"></i> 補甲（免費）</button><button class="dt-act-btn" data-nremove><i class="fas fa-eraser"></i> 卸甲（免費）</button></div>` : '<span>補甲、卸甲要到約會的美甲店才能做。</span>';
+    return `<div class="nl-maint nl-${st.state}"><b>${PART_NAME[part]}的延甲</b><span>${esc(msg)}</span>${acts}</div>`;
+}
+
 function sayHtml(ctx) {
     const s = N.say;
     if (!s) return '';
     if (s.kind === 'rec') {
-        const cost = ctx.salon ? costOf(N.salon, s.design) : null;
+        const cost = ctx.salon ? costOf(N.salon, s.design, N.salon[N.part].worn) : null;
         return `<div class="dt-bubble nl-say">${renderNarration(s.line)}
         <ul class="nl-reasons"><li><b>甲型</b>${esc(s.reasons.shape)}</li><li><b>長度</b>${esc(s.reasons.length)}</li><li><b>顏色</b>${esc(s.reasons.color)}</li></ul>
         <div class="dt-muted nl-note">「${esc(s.design.name)}」${cost?.total ? `・預估 ${formatMoney(cost.total)}` : ''}</div>
@@ -148,6 +164,8 @@ function refresh(root, ctx, { controlsToo = true } = {}) {
 
 export function nailsMount(root, ctx) {
     refresh(root, ctx);
+    const due = ['hand', 'foot'].filter(p => extensionStatus(N.salon, p)?.state === 'due');
+    if (due.length) ctx.toast(`${due.map(p => PART_NAME[p]).join('、')}的延甲該補甲了`, 'info');
     root.addEventListener('click', e => onClick(e, root, ctx));
     root.addEventListener('input', e => {
         const t = e.target;
@@ -205,6 +223,20 @@ async function onClick(e, root, ctx) {
     else if (d.ndel) { salon[part].designs = salon[part].designs.filter(y => y.id !== d.ndel); if (D().id === d.ndel) D().id = ''; await save(ctx); }
     else if (d.nsave !== undefined) { if (await saveDraft(ctx)) ctx.toast('已存進收藏'); }
     else if (d.nwear !== undefined) return wear(root, ctx);
+    else if (d.nrefill !== undefined) {
+        if (!ctx.salon) return;
+        salon[part].wornAt = Date.now();
+        await save(ctx);
+        ctx.toast(`已補甲，延甲又能維持約 ${extensionStatus(salon, part)?.life ?? ''} 天`);
+    }
+    else if (d.nremove !== undefined) {
+        if (!ctx.salon || !salon[part].worn) return;
+        if (!(await ctx.confirm('卸掉延甲後，長度會回到你自己的指甲，甲型與顏色不變。\n要卸甲嗎？', { title: '卸甲', confirmLabel: '卸甲' }))) return;
+        salon[part].worn = removeExtension(salon, salon[part].worn);
+        salon[part].wornAt = 0;
+        await save(ctx);
+        ctx.toast('已卸甲');
+    }
     else if (d.ndl !== undefined) return download(ctx);
     else if (d.nuse !== undefined) { if (N.say?.kind === 'rec') { N.drafts[part] = sanitizeDesign({ ...N.say.design, id: '' }); N.sel = featureAt(part); N.say = null; ctx.toast('已經換成推薦的款式，可以再調整'); } }
     else if (d.nrec !== undefined) return recommend(root, ctx);
@@ -231,13 +263,17 @@ async function wear(root, ctx) {
     if (!ctx.salon && plans.some(p => p.need)) return ctx.toast('想延長得到美甲店才能做（約會 → 美甲店）', 'info');
     if (designSig(d) === designSig(salon[part].worn)) return ctx.toast('現在戴著的就是這一組', 'info');
     if (!salon[part].designs.some(x => x.id === d.id) && salon[part].designs.length >= MAX_DESIGNS) return ctx.toast(`收藏滿了（最多 ${MAX_DESIGNS} 組），先刪掉一些再戴上`, 'error');
-    const cost = ctx.salon ? costOf(salon, d) : { total: 0 };
+    const owned = salon[part].worn, kept = keptDigits(salon, d, owned);
+    const cost = ctx.salon ? costOf(salon, d, owned) : { total: 0 };
     if (cost.total > 0) {
         if (!(await ctx.confirm(`延甲 ${formatMoney(cost.ext)}、貼飾 ${formatMoney(cost.decor)}，共 ${formatMoney(cost.total)}（左右${PART_NAME[part]}各一份）。\n要結帳嗎？`, { title: '結帳', confirmLabel: '結帳' }))) return;
         if (!(await ctx.charge(cost.total, `美甲店：${PART_NAME[part]}的${cost.ext ? '延甲' : ''}${cost.ext && cost.decor ? '與' : ''}${cost.decor ? '貼飾' : ''}`))) return;
     }
     const copy = await saveDraft(ctx);
+    // 延甲有新做或改過的就重新計時；只是改顏色與款式（延甲沒動）就接著算；沒有延甲就沒有時間
+    const fresh = plans.some((p, i) => p.need && !kept[i]), prevAt = salon[part].wornAt;
     salon[part].worn = sanitizeDesign(copy);
+    salon[part].wornAt = plans.some(p => p.need) ? (fresh || !prevAt ? Date.now() : prevAt) : 0;
     await save(ctx);
     await ctx.setNailColor(nailColorOf(salon));
     if (ctx.salon) ctx.memory(`${ctx.userName || '對方'}在美甲店做了${PART_NAME[part]}的美甲「${copy.name}」：${describeDesign(copy, salon)}`, `在美甲店做了${PART_NAME[part]}的美甲「${copy.name}」`, 0.5);

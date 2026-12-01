@@ -92,22 +92,25 @@ export const LENGTHS = {
 export const defaultLen = () => 1; // 預設是自然甲長度（短），不用延甲
 
 // ───── 延甲的材料 ─────
-// minBed＝甲床至少要多長才有足夠的接合面；ratio＝最多能延長到甲床長度的幾倍；cap＝這種材料在手／腳最多延長幾毫米；price＝每一片（base）加每多一毫米（perMm）
+// minBed＝甲床至少要多長才有足夠的接合面；ratio＝最多能延長到甲床長度的幾倍；cap＝這種材料在手／腳最多延長幾毫米；price＝每一片（base）加每多一毫米（perMm）；
+// days＝在手上大約能維持幾天（真實日期；貼片約 2 週、凝膠約 3 週半、水晶約 4 週），之後要補甲
 export const MATERIALS = [
     {
-        id: 'tip', name: '貼片', full: '貼片延長（軟凝膠甲片）', minBed: 4, ratio: 1.2, cap: { hand: 14, foot: 5 }, price: { base: 90, perMm: 15 },
+        id: 'tip', name: '貼片', full: '貼片延長（軟凝膠甲片）', minBed: 4, ratio: 1.2, cap: { hand: 14, foot: 5 }, price: { base: 90, perMm: 15 }, days: 14,
         how: '整片預先做好的軟凝膠甲片貼在指甲上，再照燈定型。最快、長度靠甲片尺寸，不太吃甲床；但接合處比較脆，撞到容易掉。'
     },
     {
-        id: 'gel', name: '凝膠延長', full: '凝膠延長（紙托塑形）', minBed: 6, ratio: 0.9, cap: { hand: 10, foot: 4 }, price: { base: 120, perMm: 20 },
+        id: 'gel', name: '凝膠延長', full: '凝膠延長（紙托塑形）', minBed: 6, ratio: 0.9, cap: { hand: 10, foot: 4 }, price: { base: 120, perMm: 20 }, days: 25,
         how: '指尖貼上紙托，把延長用的硬式（厚）凝膠一層層塑成指甲的樣子，每層照燈。形狀自由、看起來自然；但凝膠偏軟，延長超過約 1 公分就容易彎、斷。'
     },
     {
-        id: 'acrylic', name: '水晶延長', full: '水晶延長（紙托塑形）', minBed: 5, ratio: 1.7, cap: { hand: 20, foot: 8 }, price: { base: 150, perMm: 18 },
+        id: 'acrylic', name: '水晶延長', full: '水晶延長（紙托塑形）', minBed: 5, ratio: 1.7, cap: { hand: 20, foot: 8 }, price: { base: 150, perMm: 18 }, days: 28,
         how: '用液態單體沾水晶粉，在紙托上塑形，自然風乾變硬。最堅固，適合長甲與尖形、芭蕾形；要磨出 C 弧並把最厚的地方放在壓力點上。'
     }
 ];
 export const materialOf = id => MATERIALS.find(m => m.id === id) || MATERIALS[1];
+// 這種延甲在手（腳）上大約能維持幾天：腳趾甲長得慢（約手指甲的三分之一），所以是手的兩倍
+export const lifeDays = (matId, part) => materialOf(matId).days * (part === 'foot' ? 2 : 1);
 
 // 這個甲床、這種材料，最多能再延長幾毫米（甲床短到不夠接合就是 0）
 export function maxExtension(matId, part, bedL) {

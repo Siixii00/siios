@@ -7,7 +7,7 @@ import { stageGroup } from './wardrobe.js';
 import { extractJson } from '../../core/json-extract.js';
 import {
     PART_NAME, DIGIT_NAMES, LENGTHS, MATERIALS, SHAPES, BED_LEVELS, FREE_LEVELS, CURVE_LEVELS, BODY_TYPES, defaultType, typeOf, sanitizeNatural, defaultNatural, nailBase, shapeId, shapeOf,
-    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen
+    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen, lengthOptions, lifeDays
 } from './nail-anatomy.js';
 
 export { newDesignId };
@@ -51,17 +51,19 @@ export function sanitizeDesign(raw, part = 'hand') {
 }
 
 // ───── 美甲店的資料（每個使用者一份）─────
-// types：手型與足型；natural：每根指（趾）的自然甲狀況；hand／foot：{ designs 收藏, worn 現在戴著的（做好之後的快照，改收藏裡的原件不會讓它變）}
+// types：手型與足型；natural：每根指（趾）的自然甲狀況；hand／foot：{ designs 收藏, worn 現在戴著的（做好之後的快照，改收藏裡的原件不會讓它變）,
+// wornAt 延甲做好（或補甲）的時間，沒有延甲就是 0 }
 export const defaultSalon = () => ({
     v: 2, types: { hand: defaultType('hand'), foot: defaultType('foot') },
     natural: { hand: Array.from({ length: 5 }, () => defaultNatural('hand')), foot: Array.from({ length: 5 }, () => defaultNatural('foot')) },
-    hand: { designs: [], worn: null }, foot: { designs: [], worn: null }
+    hand: { designs: [], worn: null, wornAt: 0 }, foot: { designs: [], worn: null, wornAt: 0 }
 });
 
 function sanitizePart(raw, part) {
     const designs = (Array.isArray(raw?.designs) ? raw.designs : []).slice(0, MAX_DESIGNS).map(d => sanitizeDesign(d, part)).filter(d => d.id && d.part === part);
     const worn = raw?.worn ? sanitizeDesign(raw.worn, part) : null;
-    return { designs, worn: worn && worn.part === part ? worn : null };
+    const ok = worn && worn.part === part ? worn : null, at = Number(raw?.wornAt);
+    return { designs, worn: ok, wornAt: ok && Number.isFinite(at) && at > 0 ? at : 0 };
 }
 
 // legacy：舊版 dating_nails 裡這個人的收藏（{ designs, current }），沒有新版資料時才用
@@ -70,7 +72,7 @@ export function sanitizeSalon(raw, legacy = null) {
     const out = defaultSalon();
     if (!src) {
         const old = (Array.isArray(legacy?.designs) ? legacy.designs : []).slice(0, MAX_DESIGNS).map(migrateOld).filter(d => d.id);
-        out.hand = { designs: old, worn: old.find(d => d.id === legacy?.current) || null };
+        out.hand = { designs: old, worn: old.find(d => d.id === legacy?.current) || null, wornAt: 0 };
         return out;
     }
     for (const part of ['hand', 'foot']) {
@@ -94,7 +96,38 @@ export async function saveSalon(db, key, salon) {
 
 export const baseOf = (salon, part, i) => nailBase(part, salon.types[part], i, salon.natural[part][i]);
 export const plansOf = (salon, design) => design.digits.map((d, i) => planDigit(design.part, baseOf(salon, design.part, i), d));
-export const costOf = (salon, design) => designCost(plansOf(salon, design).map((plan, i) => ({ plan, decor: design.digits[i].decor })));
+// 延甲的結構一樣（甲型、長度、材料都沒變）就是已經有的，改顏色與款式不用再付一次延甲費。owned＝現在戴著的同一個部位的設計
+export const sameExtension = (a, b) => !!a && !!b && a.shape === b.shape && a.len === b.len && a.mat === b.mat;
+export function keptDigits(salon, design, owned) {
+    const had = owned && owned.part === design.part ? plansOf(salon, owned) : [];
+    return plansOf(salon, design).map((p, i) => p.need && !!had[i]?.need && sameExtension(owned.digits[i], design.digits[i]));
+}
+export function costOf(salon, design, owned = null) {
+    const kept = keptDigits(salon, design, owned);
+    return designCost(plansOf(salon, design).map((plan, i) => ({ plan: kept[i] ? null : plan, decor: design.digits[i].decor })));
+}
+
+// ───── 延甲的維持時間（真實日期）、補甲、卸甲 ─────
+const DAY = 86400000;
+// 現在戴著的延甲狀態：沒有延甲（或還不知道是哪天做的）是 null。state：ok 還久、soon 3 天內到期、due 已經過了建議的維持時間（只提醒，不會自己脫落）。
+// 一組延甲一起做的，所以用最先到期的那一種材料算
+export function extensionStatus(salon, part, now = Date.now()) {
+    const L = salon[part], plans = L.worn ? plansOf(salon, L.worn).filter(p => p.need) : [];
+    if (!plans.length || !L.wornAt) return null;
+    const life = Math.min(...plans.map(p => lifeDays(p.material.id, part))), days = Math.max(0, Math.floor((now - L.wornAt) / DAY)), left = life - days;
+    return { days, life, left, state: left <= 0 ? 'due' : left <= 3 ? 'soon' : 'ok', materials: [...new Set(plans.map(p => p.material.name))] };
+}
+export const hasExtension = (salon, part) => !!salon[part].worn && plansOf(salon, salon[part].worn).some(p => p.need);
+
+// 卸甲：把延甲卸掉，長度回到自然甲能做到的最長，甲型、顏色與款式不變（回傳新的設計）
+export function removeExtension(salon, raw) {
+    const d = sanitizeDesign(raw), part = d.part;
+    d.digits = d.digits.map((x, i) => {
+        const opts = lengthOptions(part, baseOf(salon, part, i), x.mat);
+        return opts[x.len]?.need ? { ...x, len: opts.filter(o => !o.need).at(-1)?.i ?? 0 } : x;
+    });
+    return d;
+}
 // 這組設計實際會戴出去的樣子：做不到的長度與材料先修正成做得到的（給角色挑的、舊資料用）
 export function fitDesign(salon, raw) {
     const d = sanitizeDesign(raw), part = d.part;

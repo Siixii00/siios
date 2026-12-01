@@ -275,6 +275,11 @@
 p.nl-bad { margin: 0; font-size: 12.5px; }
 .nl-cost { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--dt-soft); font-size: 12.5px; color: var(--dt-muted); }
 .nl-cost b { font-size: 15px; color: var(--dt-text); }
+.nl-maint { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--dt-soft); font-size: 12.5px; line-height: 1.55; color: var(--dt-muted); border: 1px solid transparent; }
+.nl-maint b { font-size: 13.5px; color: var(--dt-text); }
+.nl-maint.nl-soon { border-color: var(--dt-primary); }
+.nl-maint.nl-due { border-color: #c0392b; }
+.nl-maint.nl-due b { color: #c0392b; }
 .nl-reasons { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .nl-reasons b { margin-right: 6px; color: var(--dt-primary); }
 .nl-thumb svg { width: 100%; display: block; }
