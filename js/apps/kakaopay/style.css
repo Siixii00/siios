@@ -34,3 +34,11 @@
 .fund-ledger { margin-top: 10px; }
 .fund-box .action-buttons { margin: 12px 0; }
 .fund-box .action-btn { flex: 1 1 0 !important; background: #fff9db; border: 1px solid #ffe066; border-radius: 10px; padding: 10px 0; font-weight: 600; color: var(--pay-text); }
+:where(body[data-app="kakaopay"]) .savings-box .action-btn:disabled { opacity: .45; }
+:where(body[data-app="kakaopay"]) .sv-fixed { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #eee; }
+:where(body[data-app="kakaopay"]) .sv-fixed small { display: block; color: var(--pay-muted); font-size: 12px; }
+:where(body[data-app="kakaopay"]) .sv-fixed button { border: 1px solid #ddd; background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+:where(body[data-app="kakaopay"]) .al-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+:where(body[data-app="kakaopay"]) .al-item small { display: block; color: var(--pay-muted); font-size: 12px; margin-top: 2px; }
+:where(body[data-app="kakaopay"]) .al-item button { border: none; background: var(--pay-accent); color: #3b2f00; border-radius: 100px; padding: 8px 14px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+:where(body[data-app="kakaopay"]) .al-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--pay-muted); }

@@ -1,12 +1,16 @@
 import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
-import { getBalance, getTransactions, charge, credit, setBalance, formatMoney, WalletError } from '../../core/wallet.js';
+import { getBalance, getTransactions, charge, creditFree, setBalance, getFreeLeft, formatMoney, WalletError } from '../../core/wallet.js';
 import { askForm } from '../../core/dialogs.js';
+import { FREE_DAILY_CAP } from '../../core/wallet-limits.js';
 import { renderFundSection } from './fund-ui.js';
+import { renderSavingsSection } from './savings-ui.js';
+import { renderAllowanceSection } from './allowance-ui.js';
 
 const CATEGORY_LABELS = {
   shopping: '購物', delivery: '外送', gift: '禮物', theme: '主題', sticker: '貼圖',
-  transfer: '轉帳', farm: '農場', topup: '儲值', adjust: '調整', pub: '酒館', invest: '投資', arcade: '街機', fund: '共同基金', home: '宅家', dating: '約會'
+  transfer: '轉帳', farm: '農場', topup: '儲值', adjust: '調整', pub: '酒館', invest: '投資', arcade: '街機', fund: '共同基金', home: '宅家', dating: '約會',
+  work: '打工', interest: '利息', savings: '零錢罐', allowance: '零用錢', dividend: '配息'
 };
 
 function fmtDate(ts) {
@@ -33,6 +37,8 @@ async function renderKakaopay(params) {
         <button class="action-btn topup"><i class="fas fa-plus-circle"></i> 儲值</button>
         <button class="action-btn adjust"><i class="fas fa-sliders-h"></i> 設定餘額</button>
       </div>
+      <div class="allowance-slot"></div>
+      <div class="savings-slot"></div>
       <div class="fund-slot"></div>
       <div class="transaction-list">
         <h3>交易紀錄</h3>
@@ -55,6 +61,9 @@ async function renderKakaopay(params) {
     });
   }
   container.querySelector('.ios-back-btn').onclick = () => Router.back();
+  const refreshBalance = async () => { container.querySelector('.balance-amount').textContent = formatMoney(await getBalance()); };
+  renderAllowanceSection(refreshBalance).then(el => container.querySelector('.allowance-slot').appendChild(el)).catch(() => {});
+  renderSavingsSection(refreshBalance).then(el => container.querySelector('.savings-slot').appendChild(el)).catch(() => {});
   renderFundSection(async () => {
     container.querySelector('.balance-amount').textContent = formatMoney(await getBalance());
   }).then(el => container.querySelector('.fund-slot').appendChild(el)).catch(() => {});
@@ -63,7 +72,7 @@ async function renderKakaopay(params) {
     const isSend = kind === 'send';
     const form = await askForm({
       title: isSend ? '轉帳' : '收款',
-      hint: '目前餘額 ' + formatMoney(balance),
+      hint: '目前餘額 ' + formatMoney(balance) + (isSend ? '' : '。收款算在每日額度裡：今天還能收 ' + formatMoney(await getFreeLeft())),
       fields: [
         { key: 'amount', label: '金額', type: 'number', required: true, placeholder: '輸入金額' },
         { key: 'note', label: '備註（選填）', placeholder: isSend ? '轉帳支出' : '收款入帳' }
@@ -73,7 +82,7 @@ async function renderKakaopay(params) {
     if (!form) return;
     try {
       const desc = form.note || (isSend ? '轉帳支出' : '收款入帳');
-      await (isSend ? charge : credit)(form.amount, desc, { category: 'transfer' });
+      await (isSend ? charge : creditFree)(form.amount, desc, { category: 'transfer' });
       createToast(isSend ? '已轉出 ' + formatMoney(form.amount) : '已收款 ' + formatMoney(form.amount));
       Router.handleRoute();
     } catch (e) {
@@ -83,13 +92,13 @@ async function renderKakaopay(params) {
   async function topup() {
     const form = await askForm({
       title: '儲值',
-      hint: '虛擬錢包，自己填多少就加多少（沒有真實金流）。目前餘額 ' + formatMoney(balance),
-      fields: [{ key: 'amount', label: '儲值金額', type: 'number', required: true, placeholder: '例如 5000' }],
+      hint: '虛擬錢包，沒有真實金流。為了讓賺錢有意義，每天最多儲值 ' + formatMoney(FREE_DAILY_CAP) + '（今天還能儲 ' + formatMoney(await getFreeLeft()) + '）。目前餘額 ' + formatMoney(balance),
+      fields: [{ key: 'amount', label: '儲值金額', type: 'number', required: true, placeholder: '例如 200' }],
       submitLabel: '儲值'
     });
     if (!form) return;
     try {
-      await credit(form.amount, '儲值', { category: 'topup' });
+      await creditFree(form.amount, '儲值', { category: 'topup' });
       createToast('已儲值 ' + formatMoney(form.amount));
       Router.handleRoute();
     } catch (e) {
@@ -99,7 +108,7 @@ async function renderKakaopay(params) {
   async function adjust() {
     const form = await askForm({
       title: '設定餘額',
-      hint: '直接把餘額改成指定數字，可以是 0。目前餘額 ' + formatMoney(balance),
+      hint: '把餘額改成指定數字，調低不限；調高算在每日儲值額度裡（今天還能加 ' + formatMoney(await getFreeLeft()) + '）。目前餘額 ' + formatMoney(balance),
       fields: [{ key: 'amount', label: '新的餘額', type: 'text', required: true, value: balance }],
       submitLabel: '設定'
     });
