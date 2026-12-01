@@ -60,6 +60,13 @@ async function renderSettings() {
             path: '/help'
         },
         {
+            icon: 'waving_hand',
+            iconBg: 'bg-emerald-500',
+            title: '新手引導',
+            desc: '一步一步：捏好自己的形象、綁定角色、設定 AI 服務（都能略過）',
+            action: async () => { await (await import('../../core/onboarding.js')).startOnboarding({ replay: true }); }
+        },
+        {
             icon: 'smart_toy',
             iconBg: 'bg-purple-500',
             title: 'Char 設定',

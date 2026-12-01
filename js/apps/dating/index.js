@@ -15,7 +15,8 @@ import {
     emptyRelation, finishDate, localSummary,
     moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
-import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, LOOK_GROUPS, SKINS } from './pixel.js';
+import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS } from './pixel.js';
+import { lookTabs, lookRows, lookBox } from './look-editor.js';
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
@@ -357,11 +358,6 @@ function arrive(container, go, spotId) {
 }
 
 // ───── 捏小人與匯入 ─────
-const lookTabs = (active, attr = 'ltab') => `<div class="dt-ltabs">${LOOK_GROUPS.map((g, i) => `<button class="dt-ltab${i === active ? ' on' : ''}" data-${attr}="${i}">${g.name}</button>`).join('')}</div>`;
-const lookRows = (look, attr = 'opt', tab = 0) => LOOK_GROUPS[tab].fields.map(([key, label, list, names]) => `<div class="dt-look-row"><span>${label}</span><div class="dt-look-opts">${list.map((v, i) => v.startsWith('#')
-      ? `<button class="dt-sw${look[key] === i ? ' on' : ''}" data-${attr}="${key}" data-i="${i}" style="background:${v}" aria-label="${names?.[i] || label + (i + 1)}" title="${names?.[i] || ''}"></button>`
-      : `<button class="dt-act-btn${look[key] === i ? ' dt-pick' : ''}" data-${attr}="${key}" data-i="${i}">${esc(v)}</button>`).join('')}</div></div>`).join('');
-const lookBox = (look, tab = 0) => `<div class="dt-look-prev">${spriteHtml(look, { scale: 3.5 })}</div>${lookTabs(tab)}${lookRows(look, 'opt', tab)}`;
 
 function openLookEditor(container, go) {
     let look = lookOf(st.persona), tab = 0;

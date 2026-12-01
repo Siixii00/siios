@@ -98,6 +98,10 @@ const App = {
             await loadBirthdate();
             if (!hasBirthdate()) await showAgeGate();
 
+            // 第一次使用：全新的使用者會看到一次可以略過的引導（形象、綁定、AI 服務）；舊使用者不受影響
+            try { await (await import('./core/onboarding.js')).runFirstTimeOnboarding(); }
+            catch (e) { console.warn('[App] 新手引導失敗（略過）：', e); }
+
             console.log('[App] 檢查並注入默認禁止詞...');
             const existingForbidden = await GlobalForbiddenDB.getAll();
             const existingNames = new Set((existingForbidden || []).map(f => f.name));
