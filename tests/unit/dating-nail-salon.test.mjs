@@ -6,7 +6,7 @@ import {
     fallbackRecommendation, buildRecommendPrompt, parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion
 } from '../../js/apps/dating/nail-salon.js';
 import { defaultDesign as oldDefault, SHAPES as OLD_SHAPES, PATTERNS, FINISHES, DECORS, PALETTE } from '../../js/apps/dating/nails.js';
-import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice, lifeDays } from '../../js/apps/dating/nail-anatomy.js';
+import { LENGTHS, MATERIALS, SHAPES, DECOR_PRICE, extPrice, lifeDays, bodyOf } from '../../js/apps/dating/nail-anatomy.js';
 import { STAGES } from '../../js/apps/dating/dating-data.js';
 import { SKINS, SKIN_NAMES } from '../../js/apps/dating/pixel.js';
 
@@ -353,4 +353,29 @@ test('卸甲：長度回到自然甲能做到的最長，甲型、顏色、款�
     assert.equal(LENGTHS.hand[g.digits[0].len].free, 4, '游離緣 6 mm 的人，卸甲後最長是「中」（4 mm），不會超過自己的指甲');
     const foot = removeExtension(defaultSalon(), sanitizeDesign({ part: 'foot', id: 'f', digits: Array.from({ length: 5 }, () => ({ shape: 'squoval', len: 4, mat: 'gel' })) }));
     assert.ok(plansOf(defaultSalon(), foot).every(p => !p.need));
+});
+
+test('性別：預設還沒選（先用女性畫、描述裡也不提）；選了存起來，壞值回到沒選；手腳共用；影響指甲尺寸、描述與提示詞', () => {
+    const s = defaultSalon();
+    assert.equal(s.sex, '');
+    assert.equal(sanitizeSalon({ ...s, sex: 'm' }).sex, 'm'); assert.equal(sanitizeSalon({ ...s, sex: 'f' }).sex, 'f');
+    for (const bad of ['x', 1, null, 'M', {}]) assert.equal(sanitizeSalon({ ...s, sex: bad }).sex, '', String(bad));
+    assert.equal(sanitizeSalon(null, { designs: [], current: '' }).sex, '');
+    const m = sanitizeSalon({ ...s, sex: 'm' });
+    assert.deepEqual(sanitizeSalon(m), m);
+    // 尺寸：男性的甲寬、甲床比較大；沒選就是女性
+    assert.ok(baseOf(m, 'hand', 2).w > baseOf(s, 'hand', 2).w);
+    assert.equal(baseOf(m, 'foot', 0).finger.width, bodyOf('foot', 'egypt', 'm')[0].width);
+    assert.deepEqual(baseOf(s, 'hand', 2), baseOf(sanitizeSalon({ ...s, sex: 'f' }), 'hand', 2));
+    // 描述與提示詞
+    const d = defaultDesign('hand');
+    assert.ok(describeDesign(d, s).startsWith('手（標準手，左右同款）：'), '沒選性別就不提');
+    assert.ok(describeDesign(d, m).startsWith('手（男性標準手，左右同款）：'));
+    assert.ok(describeDesign(defaultDesign('foot'), sanitizeSalon({ ...s, sex: 'f' })).startsWith('腳（女性埃及型腳，左右同款）：'));
+    assert.ok(naturalText(m, 'hand').startsWith('男性標準手；自然甲：'));
+    assert.ok(naturalText(s, 'hand').startsWith('標準手；自然甲：'));
+    // 男性的甲床比較長，同一種延甲能延長的上限比較高；要延幾毫米只看自然游離緣，所以一樣
+    const long = sanitizeDesign({ part: 'hand', id: 'x', digits: Array.from({ length: 5 }, () => ({ shape: 'square', len: 3, mat: 'gel' })) });
+    assert.equal(plansOf(m, long)[2].ext, plansOf(s, long)[2].ext);
+    assert.ok(plansOf(m, long)[2].maxExt >= plansOf(s, long)[2].maxExt);
 });

@@ -4,7 +4,7 @@
 import { PATTERNS, FINISHES, DECORS, PALETTE } from './nails.js';
 import {
     PART_NAME, DIGIT_NAMES, SHAPES, LENGTHS, MATERIALS, BODY_TYPES, BED_LEVELS, FREE_LEVELS, CURVE_LEVELS, NATURAL_PRESETS, DECOR_PRICE, extPrice, shapeOf, lengthOptions, planDigit,
-    maxExtension, bestMaterial, sanitizeNatural, materialOf, typeOf, lifeDays
+    maxExtension, bestMaterial, sanitizeNatural, materialOf, typeOf, lifeDays, SEXES
 } from './nail-anatomy.js';
 import {
     loadSalon, saveSalon, defaultDesign, sanitizeDesign, baseOf, plansOf, costOf, designSig, describeDesign, nailColorOf, OCCASIONS, occasionOf, fallbackRecommendation, buildRecommendPrompt,
@@ -27,7 +27,7 @@ const featureAt = part => (part === 'hand' ? 3 : 0); // 無名指、大趾：放
 
 export async function nailsInit(ctx) {
     const salon = await loadSalon(ctx.db, ctx.personaKey);
-    if (!N || N.key !== ctx.personaKey) N = { key: ctx.personaKey, part: 'hand', sel: 2, zoom: 'close', say: null, busy: false, occasion: 'date', drafts: {}, natOpen: false };
+    if (!N || N.key !== ctx.personaKey) N = { key: ctx.personaKey, part: 'hand', sel: 2, zoom: 'close', say: null, busy: false, occasion: 'date', drafts: {}, natOpen: !salon.sex }; // 還沒選性別時，一開始就展開讓你選
     N.salon = salon;
     const unstamped = ['hand', 'foot'].filter(p => hasExtension(salon, p) && !salon[p].wornAt);
     for (const p of unstamped) salon[p].wornAt = Date.now(); // 還沒記下是哪天做的延甲，從現在開始算維持時間
@@ -74,7 +74,9 @@ function controls(ctx) {
     const lib = salon[part].designs, wornSig = designSig(salon[part].worn);
     const key = part === 'hand' ? '' : 'Foot';
     return `
-    <details class="nl-nat"${N.natOpen ? ' open' : ''}><summary>我的${PART_NAME[part]}與指甲狀況（會影響能做的款式）</summary>
+    <details class="nl-nat"${N.natOpen ? ' open' : ''}><summary>我的${PART_NAME[part]}與指甲狀況（性別、${part === 'hand' ? '手型' : '足型'}、甲床，會影響能做的款式）</summary>
+      <div class="nl-row"><span>性別</span><div class="dt-look-opts">${SEXES.map(x => chip('nsex', x.id, x.name, salon.sex === x.id)).join('')}</div></div>
+      <p class="dt-muted">${salon.sex ? '男女的手指長短粗細、指甲大小、掌心寬窄都不一樣；手和腳共用這個選擇。' : '還沒選：先用女性的比例來畫。選了之後，手和腳都會照你的性別畫。'}</p>
       <div class="nl-row"><span>${part === 'hand' ? '手型' : '足型'}</span><div class="dt-look-opts">${BODY_TYPES[part].map(t => chip('ntype', t.id, t.name, salon.types[part] === t.id)).join('')}</div></div>
       <p class="dt-muted">${esc(typeOf(part, salon.types[part]).desc)}</p>
       <div class="nl-row"><span>常見</span><div class="dt-look-opts">${NATURAL_PRESETS.map(p => chip('npreset', p.id, p.name, false)).join('')}</div></div>
@@ -209,6 +211,7 @@ async function onClick(e, root, ctx) {
         if (d.ncopy !== 'look') for (let k = 0; k < 5; k++) { const x = D().digits[k], b = baseOf(salon, part, k), want = LENGTHS[part][x.len].free - b.free; if (want >= 1 && maxExtension(x.mat, part, b.bedL) < want) x.mat = bestMaterial(part, b.bedL, want); }
         N.say = N.say?.kind === 'op' ? null : N.say;
     }
+    else if (d.nsex) { salon.sex = d.nsex; await save(ctx); }
     else if (d.ntype) { salon.types[part] = d.ntype; await save(ctx); }
     else if (d.npreset) { const p = NATURAL_PRESETS.find(y => y.id === d.npreset); salon.natural[part] = salon.natural[part].map(() => p.pick(part)); await save(ctx); }
     else if (d.nbed !== undefined || d.nfree !== undefined || d.ncurve !== undefined) {

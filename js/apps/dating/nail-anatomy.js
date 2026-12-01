@@ -22,6 +22,15 @@ const HAND = [
     { len: 62.5, width: 13.2, nailW: 9.0, nailL: 11.9 },
     { len: 50.2, width: 11.6, nailW: 7.4, nailL: 9.8 }
 ];
+// 男性（同一份 2017 年實測，男 18 人）：拇指、食指、中指的指甲長×寬 13.7×13.6、12.3×10.6、13.4×11.4，遠端指間關節寬 19.7、15.4、15.6；
+// 無名指、小指依女性的比例推算。指長是用 2024 年研究的「合計」與「女性」數據反推男性（推算值）：比女性長約 8–10%。
+const HAND_M = [
+    { len: 50.7, width: 19.7, nailW: 13.6, nailL: 13.7 },
+    { len: 66.8, width: 15.4, nailW: 10.6, nailL: 12.3 },
+    { len: 75.4, width: 15.6, nailW: 11.4, nailL: 13.4 },
+    { len: 70.5, width: 14.7, nailW: 10.4, nailL: 12.4 },
+    { len: 58.6, width: 12.9, nailW: 8.6, nailL: 10.2 }
+];
 const FOOT = [
     { len: 46, width: 22, nailW: 14.5, nailL: 13 },
     { len: 41, width: 14.5, nailW: 8.6, nailL: 8.4 },
@@ -29,6 +38,12 @@ const FOOT = [
     { len: 32, width: 12.5, nailW: 7, nailL: 6.6 },
     { len: 27, width: 11.5, nailW: 5.6, nailL: 5.4 }
 ];
+
+// 男性的腳沒有公開的量測，全部依女性放大約一成（腳長約 26 cm）。
+const FOOT_M = FOOT.map(d => ({ len: d.len, width: r1(d.width * 1.1), nailW: r1(d.nailW * 1.1), nailL: r1(d.nailL * 1.1) }));
+
+export const SEXES = [{ id: 'f', name: '女性' }, { id: 'm', name: '男性' }];
+export const sexKey = v => (v === 'm' ? 'm' : 'f'); // 還沒選就當女性來畫
 
 // 手型：指長與指寬的整體比例。足型：五個趾頭的長度（埃及型大趾最長、希臘型二趾最長、羅馬型前三趾差不多長）
 export const BODY_TYPES = {
@@ -39,19 +54,19 @@ export const BODY_TYPES = {
     ],
     foot: [
         { id: 'egypt', name: '埃及型', desc: '大趾最長，往小趾一路變短', lens: [46, 41, 36, 32, 27] },
-        { id: 'greek', name: '希臘型', desc: '二趾比大趾長', lens: [43, 47, 37, 32, 27] },
-        { id: 'roman', name: '羅馬型', desc: '前三趾差不多長', lens: [44, 43, 41, 32, 27] }
+        { id: 'greek', name: '希臘型', desc: '二趾比大趾長', lens: [42, 51, 37, 32, 27] },
+        { id: 'roman', name: '羅馬型', desc: '前三趾差不多長', lens: [45, 47, 44, 33, 27] }
     ]
 };
 export const defaultType = part => BODY_TYPES[part][0].id;
 export const typeOf = (part, id) => BODY_TYPES[part].find(t => t.id === id) || BODY_TYPES[part][0];
 
-// 這個人的五根指（趾）：回傳 [{ len, width, nailW, nailL }]
-export function bodyOf(part, typeId) {
-    const t = typeOf(part, typeId), base = part === 'hand' ? HAND : FOOT;
+// 這個人的五根指（趾）：回傳 [{ len, width, nailW, nailL }]；sex 是 'm' 或 'f'（沒給就是女性）
+export function bodyOf(part, typeId, sex = 'f') {
+    const t = typeOf(part, typeId), m = sexKey(sex) === 'm', base = part === 'hand' ? (m ? HAND_M : HAND) : (m ? FOOT_M : FOOT);
     return base.map((d, i) => part === 'hand'
         ? { len: r1(d.len * t.len), width: r1(d.width * t.wid), nailW: r1(d.nailW * t.wid), nailL: r1(d.nailL * Math.sqrt(t.len)) }
-        : { ...d, len: t.lens[i] });
+        : { ...d, len: r1(t.lens[i] * (m ? 1.1 : 1)) });
 }
 
 // ───── 自然甲的狀況（影響能做什麼）─────
@@ -77,8 +92,8 @@ export function sanitizeNatural(raw, part) {
 }
 
 // 某一根指（趾）的自然甲：{ w 甲寬, bedL 甲床長, free 游離緣長, curve C 弧, plateL 甲板總長, finger 這根指的尺寸 }
-export function nailBase(part, typeId, i, nat) {
-    const n = sanitizeNatural(nat, part), f = bodyOf(part, typeId)[i];
+export function nailBase(part, typeId, i, nat, sex = 'f') {
+    const n = sanitizeNatural(nat, part), f = bodyOf(part, typeId, sex)[i];
     const bedL = r1(f.nailL * BED_LEVELS[n.bed].k), free = FREE_LEVELS[part][n.free].mm;
     return { w: f.nailW, bedL, free, curve: CURVE_LEVELS[n.curve].c, plateL: r1(bedL + free), finger: f };
 }

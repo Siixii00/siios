@@ -7,10 +7,10 @@ import { stageGroup } from './wardrobe.js';
 import { extractJson } from '../../core/json-extract.js';
 import {
     PART_NAME, DIGIT_NAMES, LENGTHS, MATERIALS, SHAPES, BED_LEVELS, FREE_LEVELS, CURVE_LEVELS, BODY_TYPES, defaultType, typeOf, sanitizeNatural, defaultNatural, nailBase, shapeId, shapeOf,
-    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen, lengthOptions, lifeDays
+    materialOf, maxExtension, bestMaterial, planDigit, designCost, defaultLen, lengthOptions, lifeDays, sexKey, SEXES
 } from './nail-anatomy.js';
 
-export { newDesignId };
+export { newDesignId, sexKey };
 export const SALON_KEY = 'dating_nailsalon'; // { [使用者 id 或 'me']: 美甲店的資料（見 sanitizeSalon） }
 const OLD_KEY = 'dating_nails';              // 舊版美甲設計器的收藏：第一次打開時轉成新版
 export const MAX_DESIGNS = 20;               // 手、腳各自最多收藏幾組
@@ -51,10 +51,10 @@ export function sanitizeDesign(raw, part = 'hand') {
 }
 
 // ───── 美甲店的資料（每個使用者一份）─────
-// types：手型與足型；natural：每根指（趾）的自然甲狀況；hand／foot：{ designs 收藏, worn 現在戴著的（做好之後的快照，改收藏裡的原件不會讓它變）,
+// sex：'f' 女性、'm' 男性、'' 還沒選（先用女性的比例畫，描述裡也不提）；types：手型與足型；natural：每根指（趾）的自然甲狀況；hand／foot：{ designs 收藏, worn 現在戴著的（做好之後的快照，改收藏裡的原件不會讓它變）,
 // wornAt 延甲做好（或補甲）的時間，沒有延甲就是 0 }
 export const defaultSalon = () => ({
-    v: 2, types: { hand: defaultType('hand'), foot: defaultType('foot') },
+    v: 2, sex: '', types: { hand: defaultType('hand'), foot: defaultType('foot') },
     natural: { hand: Array.from({ length: 5 }, () => defaultNatural('hand')), foot: Array.from({ length: 5 }, () => defaultNatural('foot')) },
     hand: { designs: [], worn: null, wornAt: 0 }, foot: { designs: [], worn: null, wornAt: 0 }
 });
@@ -70,6 +70,7 @@ function sanitizePart(raw, part) {
 export function sanitizeSalon(raw, legacy = null) {
     const src = raw && typeof raw === 'object' ? raw : null;
     const out = defaultSalon();
+    out.sex = src?.sex === 'm' || src?.sex === 'f' ? src.sex : '';
     if (!src) {
         const old = (Array.isArray(legacy?.designs) ? legacy.designs : []).slice(0, MAX_DESIGNS).map(migrateOld).filter(d => d.id);
         out.hand = { designs: old, worn: old.find(d => d.id === legacy?.current) || null, wornAt: 0 };
@@ -94,7 +95,9 @@ export async function saveSalon(db, key, salon) {
     await db.set(SALON_KEY, all);
 }
 
-export const baseOf = (salon, part, i) => nailBase(part, salon.types[part], i, salon.natural[part][i]);
+export const baseOf = (salon, part, i) => nailBase(part, salon.types[part], i, salon.natural[part][i], salon.sex);
+// 「男性標準手」這樣的稱呼；還沒選性別就只有「標準手」
+export const bodyLabel = (salon, part) => `${SEXES.find(s => s.id === salon.sex)?.name || ''}${typeOf(part, salon.types[part]).name}${PART_NAME[part]}`;
 export const plansOf = (salon, design) => design.digits.map((d, i) => planDigit(design.part, baseOf(salon, design.part, i), d));
 // 延甲的結構一樣（甲型、長度、材料都沒變）就是已經有的，改顏色與款式不用再付一次延甲費。owned＝現在戴著的同一個部位的設計
 export const sameExtension = (a, b) => !!a && !!b && a.shape === b.shape && a.len === b.len && a.mat === b.mat;
@@ -161,7 +164,7 @@ export function describeDesign(raw, salon) {
         return `${shapeOf(x.shape).name}・${LENGTHS[part][x.len].name}（游離緣約 ${p.free} mm${p.need ? `，用${p.material.name}接長 ${p.ext} mm` : '，自己的指甲'}）`;
     });
     const color = group(part, d.digits, colorText);
-    return `${PART_NAME[part]}（${typeOf(part, salon.types[part]).name}${PART_NAME[part]}，左右同款）：${form.join('；')}；${color.join('；')}${d.note ? `（設計想法：${d.note}）` : ''}`;
+    return `${PART_NAME[part]}（${bodyLabel(salon, part)}，左右同款）：${form.join('；')}；${color.join('；')}${d.note ? `（設計想法：${d.note}）` : ''}`;
 }
 
 // 現在戴著的美甲（手、腳）；什麼都沒戴是空字串
@@ -180,7 +183,7 @@ export function naturalText(salon, part) {
     const levelOf = (list, key) => { const c = {}; for (const n of salon.natural[part]) c[n[key]] = (c[n[key]] || 0) + 1; return list[+Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]].name; };
     const i = part === 'hand' ? 2 : 0, b = baseOf(salon, part, i);
     const ext = MATERIALS.map(m => `${m.name}最多 ${maxExtension(m.id, part, b.bedL)} mm`).join('、');
-    return `${typeOf(part, salon.types[part]).name}${PART_NAME[part]}；自然甲：甲床${levelOf(BED_LEVELS, 'bed')}（${DIGIT_NAMES[part][i]}約 ${b.bedL} mm）、游離緣${levelOf(FREE_LEVELS[part], 'free')}、C 弧${levelOf(CURVE_LEVELS, 'curve')}；${DIGIT_NAMES[part][i]}可延長：${ext}`;
+    return `${bodyLabel(salon, part)}；自然甲：甲床${levelOf(BED_LEVELS, 'bed')}（${DIGIT_NAMES[part][i]}約 ${b.bedL} mm）、游離緣${levelOf(FREE_LEVELS[part], 'free')}、C 弧${levelOf(CURVE_LEVELS, 'curve')}；${DIGIT_NAMES[part][i]}可延長：${ext}`;
 }
 
 // ───── 場合 ─────

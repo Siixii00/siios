@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     PARTS, DIGIT_NAMES, PAIR, bodyOf, BODY_TYPES, nailBase, sanitizeNatural, defaultNatural, NATURAL_PRESETS, LENGTHS, MATERIALS, maxExtension, bestMaterial, extPrice, DECOR_PRICE,
-    SHAPES, shapeOf, shapeId, nailGeometry, nailOutline, stressZone, planDigit, lengthOptions, designCost
+    SHAPES, shapeOf, shapeId, nailGeometry, nailOutline, stressZone, planDigit, lengthOptions, designCost, SEXES, sexKey
 } from '../../js/apps/dating/nail-anatomy.js';
 import { DECORS } from '../../js/apps/dating/nails.js';
 
@@ -229,4 +229,31 @@ test('長度選項：每個長度現在做不做得到，需要延幾毫米；�
     assert.equal(acrylic[5].ok, true);
     assert.equal(lengthOptions('hand', base('hand', 2, { bed: 0, free: 0 }), 'gel')[3].ok, false, '甲床太短的人，凝膠不能延長');
     assert.equal(lengthOptions('foot', base('foot', 0), 'acrylic').length, LENGTHS.foot.length);
+});
+
+test('男女：男性的手指比較長、比較粗、指甲比較大；男性拇指、食指、中指的指甲與指寬是實測值；沒指定就是女性', () => {
+    assert.deepEqual(SEXES.map(s => s.id), ['f', 'm']);
+    assert.equal(sexKey('m'), 'm'); assert.equal(sexKey('f'), 'f'); assert.equal(sexKey(''), 'f'); assert.equal(sexKey(undefined), 'f');
+    const f = bodyOf('hand', 'std', 'f'), m = bodyOf('hand', 'std', 'm');
+    assert.deepEqual(bodyOf('hand', 'std'), f, '沒指定就是女性');
+    // 2017 年實測，男 18 人：甲長×甲寬 13.7×13.6、12.3×10.6、13.4×11.4；遠端指間關節寬 19.7、15.4、15.6
+    assert.deepEqual(m.slice(0, 3).map(d => [d.nailL, d.nailW, d.width]), [[13.7, 13.6, 19.7], [12.3, 10.6, 15.4], [13.4, 11.4, 15.6]]);
+    for (let i = 0; i < 5; i++) {
+        assert.ok(m[i].len > f[i].len && m[i].width > f[i].width && m[i].nailW > f[i].nailW, DIGIT_NAMES.hand[i]);
+        const r = m[i].nailW / m[i].width; assert.ok(r > 0.55 && r < 0.78, `男性 ${DIGIT_NAMES.hand[i]} 甲寬／指寬 ${r}`);
+    }
+    assert.ok(m[2].len > m[3].len && m[3].len > m[1].len - 1 && m[1].len > m[4].len, '男性也是中指最長、小指最短');
+    const ff = bodyOf('foot', 'egypt', 'f'), fm = bodyOf('foot', 'egypt', 'm');
+    for (let i = 0; i < 5; i++) assert.ok(fm[i].len > ff[i].len && fm[i].width > ff[i].width && fm[i].nailW > ff[i].nailW, DIGIT_NAMES.foot[i]);
+    assert.ok(fm[1].nailW < m[1].nailW && fm[4].nailW < m[4].nailW, '男性二～小趾的趾甲也比手指甲小');
+    // 手型、足型照樣疊在性別上
+    assert.ok(bodyOf('hand', 'slim', 'm')[2].len > m[2].len && bodyOf('hand', 'round', 'm')[2].width > m[2].width);
+    const argmax = a => a.indexOf(Math.max(...a));
+    assert.equal(argmax(bodyOf('foot', 'greek', 'm').map(t => t.len)), 1);
+    assert.equal(argmax(bodyOf('foot', 'egypt', 'm').map(t => t.len)), 0);
+    // 指甲：男性的甲床、甲寬都比較大；規則（材料上限）照樣用甲床長度算
+    const bf = nailBase('hand', 'std', 2, {}, 'f'), bm = nailBase('hand', 'std', 2, {}, 'm');
+    assert.ok(bm.w > bf.w && bm.bedL > bf.bedL && bm.finger.width > bf.finger.width);
+    assert.deepEqual(nailBase('hand', 'std', 2, {}), bf, '沒指定性別就是女性');
+    assert.ok(maxExtension('gel', 'hand', bm.bedL) >= maxExtension('gel', 'hand', bf.bedL));
 });

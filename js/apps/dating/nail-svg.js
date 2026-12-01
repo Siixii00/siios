@@ -1,7 +1,7 @@
 // 美甲的 2D 向量圖：整隻手／腳（依真實比例）、單根指甲的特寫（標出甲上皮、半月、甲床、側壁、游離緣）、側面剖面（延甲的結構）、收藏用的縮圖。
 // 全部回傳 SVG 字串，座標單位是毫米（viewBox 就是真實尺寸），沒有碰 DOM，所以可以在 Node 裡檢查。尺寸與規則在 nail-anatomy.js。
 import { seeded } from './nails.js';
-import { DIGIT_NAMES, PART_NAME, bodyOf, nailGeometry, nailOutline, stressZone, planDigit, materialOf } from './nail-anatomy.js';
+import { DIGIT_NAMES, PART_NAME, LENGTHS, bodyOf, nailGeometry, nailOutline, stressZone, planDigit, materialOf, sexKey } from './nail-anatomy.js';
 import { baseOf } from './nail-salon.js';
 
 let seq = 0;
@@ -10,6 +10,9 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => clamp(Math.round(v + (B[i] - v) * t), 0, 255).toString(16).padStart(2, '0')).join(''); };
 const poly = pts => 'M' + pts.map(([x, y]) => `${f2(x)} ${f2(y)}`).join('L') + 'Z';
+// 主題色（深色模式會跟著換）。SVG 的 fill／stroke 屬性不一定吃 var()（iPhone 的 Safari 不保證），所以一律放在 style 裡
+const MUTED = 'var(--dt-muted,#6b6258)', ACCENT = 'var(--dt-primary,#b4503f)';
+const paint = (prop, c) => (c.startsWith('var(') ? `style="${prop}:${c}"` : `${prop}="${c}"`);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ───── 一片指甲（指甲座標：u 往右、v 從指尖往甲根）─────
@@ -76,72 +79,99 @@ function nailSvg({ d, base, plan, skin, id, seed = 1, cuticle = true }) {
 }
 
 // ───── 手指（腳趾）的外形 ─────
-function tubePts(T, width) {
-    const cap = width * 0.5, body = Math.max(1, T - cap), hw = t => width / 2 * (1.22 - 0.22 * t * t), pts = [];
+// 一根指（趾）：底座在 (0, 0)、往 −y 長出 T，指尖是半橢圓；底座比指尖粗（base 倍），手指約 1.3、腳趾約 1.12
+function tubePts(T, width, base = 1.3) {
+    const cap = width * 0.5, body = Math.max(1, T - cap), hw = t => width / 2 * (base - (base - 1) * t * t), pts = [];
     for (let k = 0; k <= 16; k++) pts.push([hw(k / 16), -body * k / 16]);
     for (let k = 1; k <= 12; k++) { const a = Math.PI / 2 * k / 12; pts.push([hw(1) * Math.cos(a), -body - cap * Math.sin(a)]); }
     return [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()];
 }
 
-// 手：（以公分算的毫米）掌心從手腕（y=0）往上，指尖的 y 是負的。手指底座位置依指寬排開、略微外展；拇指從掌側斜出去
-function handLayout(fingers) {
-    const gap = 0.8, widths = fingers.slice(1).map(f => f.width * 1.22), total = widths.reduce((a, b) => a + b, 0) + gap * 3;
-    let x = -3 - total / 2;
-    const rest = widths.map((w, k) => { const c = x + w / 2; x += w + gap; return { x: c, y: [94, 96, 94, 88][k], rot: [-2.5, -0.5, 1.5, 5][k] }; });
-    return [{ x: -31, y: 36, rot: -33, extra: 22 }, ...rest.map(r => ({ ...r, extra: 8 }))];
-}
-// 掌心的上緣沿著四根手指的底座走（高出底座 4 mm，蓋住接縫）；腳背也一樣沿著五個趾根
-const palmPath = (lay, fingers) => {
-    const f = lay.slice(1), l = f[0].x - fingers[1].width * 0.61, r = f[3].x + fingers[4].width * 0.61;
-    return `M-26 0C-30 15-38 30-41 48C-42 68 ${f2(l - 1)} 84 ${f2(l)} ${f[0].y + 4}L${f.map(t => `${f2(t.x)} ${t.y + 4}`).join('L')}L${f2(r)} ${f[3].y + 4}C${f2(r + 2)} 70 ${f2(r + 1)} 60 31 45C29 30 28 15 27 0Z`;
-};
-const FOOT_TOES = [{ x: -30, y: 172, rot: 0 }, { x: -12, y: 168, rot: 1 }, { x: 3, y: 163, rot: 3 }, { x: 17, y: 157, rot: 5 }, { x: 30, y: 148, rot: 8 }];
-const FOOT_BODY = 'M-26 -10L28 -10C30 30 33 70 37 105C40 125 41 140 40 150L39 152L30 154L17 163L3 169L-12 174L-30 178L-41 176C-44 150-38 125-32 100C-28 70-26 30-26 -10Z';
+// 座標：x 往右、y 往上（手腕、腳踝是 0）；rot 是順時針的角度。t 是 { x, y 底座, rot, T 長度 }
+const rad = d => d * Math.PI / 180;
+const tipOf = (t, T = t.T) => [t.x + T * Math.sin(rad(t.rot)), t.y + T * Math.cos(rad(t.rot))];
 
-// 整隻手或腳。design 是新版設計、salon 是這個人的資料（自然甲與手型）；sel＝選中的那一根（-1＝沒有）；回傳 SVG 字串（可以點每一根指頭，data-d）
+// 手（右手的手背，手指朝上，拇指在左）：掌背 82 mm（男性 88）接著手指；指根的高度中指最高、小指最低；
+// 手指緊靠在一起、只有微微外展；拇指是一段掌骨（從手腕旁斜出去）加兩節指節
+const HAND_KNUCKLE = [80, 83, 80, 72], HAND_FAN = [-2, 0, 1.5, 4];
+function handLayout(fingers, male) {
+    const wrist = male ? 64 : 56, palm = male ? 6 : 0, gap = 0.4;
+    const widths = fingers.slice(1).map(f => f.width * 1.3), total = widths.reduce((a, b) => a + b, 0) + gap * 3;
+    let x = -total / 2;
+    const four = widths.map((w, k) => { const c = x + w / 2; x += w + gap; return { x: c, y: HAND_KNUCKLE[k] + palm - 4, rot: HAND_FAN[k], T: fingers[k + 1].len + 21, f: fingers[k + 1], base: 1.3 }; });
+    const meta = { x: -wrist / 2 + 10, y: 6, rot: -42, T: 44, f: { width: fingers[0].width * 1.35 }, base: 1.3 }; // 掌骨比指節粗，尖端的圓蓋剛好蓋住指節的底座（那就是拇指的關節）
+    const [mx, my] = tipOf(meta, meta.T - meta.f.width * 0.5); // 掌骨圓蓋的圓心＝拇指的關節
+    const thumb = { x: mx, y: my, rot: -28, T: fingers[0].len + 10, f: fingers[0], base: 1.3 };
+    const top = four.map(t => t.y + 8), xl = four[0].x - widths[0] / 2, xr = four[3].x + widths[3] / 2;
+    const palmD = `M${f2(-wrist / 2 - 2)} 0C${f2(-wrist / 2 - 4)} 20 ${f2(xl - 3)} 45 ${f2(xl)} ${top[0]}L${four.map((t, k) => `${f2(t.x)} ${top[k]}`).join('L')}L${f2(xr)} ${top[3]}C${f2(xr + 2)} 60 ${f2(wrist / 2 + 4)} 20 ${f2(wrist / 2 - 2)} 0Z`;
+    return { tubes: [thumb, ...four], extras: [meta], palmD, order: [0, 1, 2, 3, 4], cut: -6 };
+}
+
+// 腳（右腳的腳背，腳趾朝上，大趾在左）：趾頭短而擠，大趾又粗又大；趾根排成一道弧，腳背的上緣沿著趾根走
+const TOE_BASE_Y = [178, 177, 172, 166, 158], TOE_ROT = [0, 1, 3, 5, 8];
+function footLayout(toes, male) {
+    const gap = 0.4, widths = toes.map(f => f.width * 1.12), total = widths.reduce((a, b) => a + b, 0) + gap * 4, a = male ? 30 : 27;
+    let x = -total / 2;
+    const tubes = widths.map((w, i) => { const c = x + w / 2; x += w + gap; return { x: c, y: TOE_BASE_Y[i], rot: TOE_ROT[i], T: toes[i].len * 0.9 + (i === 0 ? 10 : 6), f: toes[i], base: 1.12 }; });
+    const xl = tubes[0].x - widths[0] / 2, xr = tubes[4].x + widths[4] / 2;
+    const edge = [...tubes].reverse().map(t => `${f2(t.x)} ${t.y + 4}`).join('L');
+    const palmD = `M${-a} -10L${a} -10C${a + 3} 30 ${a + 6} 70 ${f2(xr - 8)} 105C${f2(xr - 4)} 128 ${f2(xr)} 140 ${f2(xr)} ${TOE_BASE_Y[4]}L${edge}L${f2(xl)} ${TOE_BASE_Y[0] + 2}C${f2(xl - 2)} 150 ${-a - 6} 125 ${-a - 2} 100C${-a - 1} 70 ${-a} 30 ${-a} -10Z`;
+    return { tubes, extras: [], palmD, order: [4, 3, 2, 1, 0], cut: -96 };
+}
+
+// 整隻手或腳。design 是新版設計、salon 是這個人的資料（性別、手型、自然甲）；sel＝選中的那一根（-1＝沒有）；回傳 SVG 字串（可以點每一根指頭，data-d）。
+// 畫面範圍依「最長的延甲」固定，改長度時整隻手不會縮放
 export function bodySvg({ part, design, salon, skin, sel = -1 }) {
-    const id = 'nb' + (++seq), fingers = bodyOf(part, salon.types[part]).map((f, i) => (part === 'hand' && i === 0 ? { ...f, width: f.width * 1.1 } : f)); // 拇指的指節比較粗
-    const lay = part === 'hand' ? handLayout(fingers) : FOOT_TOES.map(t => ({ ...t, extra: 8 }));
+    const id = 'nb' + (++seq), male = sexKey(salon.sex) === 'm', fingers = bodyOf(part, salon.types[part], salon.sex);
+    const L = part === 'hand' ? handLayout(fingers, male) : footLayout(fingers, male);
     const dark = mix(skin, '#5a2f22', 0.28), light = mix(skin, '#ffffff', 0.2), edge = mix(skin, '#5a2f22', 0.45);
-    const tubes = lay.map((p, i) => ({ ...p, f: fingers[i], T: fingers[i].len + p.extra }));
-    const shade = (n, o) => `<linearGradient id="${id}${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dark}" stop-opacity="${o}"/><stop offset=".35" stop-color="${dark}" stop-opacity="0"/><stop offset=".65" stop-color="${dark}" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity="${o}"/></linearGradient>`;
-    const defs = `${shade('s', 0.2)}${shade('b', 0.14)}
-<linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<path id="${id}p" d="${part === 'hand' ? palmPath(lay, fingers) : FOOT_BODY}"/>${tubes.map((t, i) => `<path id="${id}t${i}" d="${poly(tubePts(t.T, t.f.width))}"/>`).join('')}`;
+    const maxExt = LENGTHS[part].at(-1).free - 1.5, pad = 7;
+    const pts = L.tubes.flatMap(t => [tipOf(t, t.T + maxExt), tipOf(t)].map(([x, y]) => [x - t.f.width, x + t.f.width, y]));
+    const minX = Math.min(...pts.map(p => p[0])) - pad, maxX = Math.max(...pts.map(p => p[1])) + pad, topUp = Math.max(...pts.map(p => p[2])) + pad;
+    const vb = [f2(minX), f2(-topUp), f2(maxX - minX), f2(topUp + L.cut)];
+    const all = [...L.extras, ...L.tubes];
+    const defs = `<linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="${id}k" maskUnits="userSpaceOnUse" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${f2(vb[3] * 0.78)}" fill="#fff"/><rect x="${vb[0]}" y="${f2(vb[1] + vb[3] * 0.78)}" width="${vb[2]}" height="${f2(vb[3] * 0.22)}" fill="url(#${id}m)"/></mask>
+<path id="${id}p" d="${L.palmD}"/>${all.map((t, k) => `<path id="${id}t${k}" d="${poly(tubePts(t.T, t.f.width, t.base))}"/>`).join('')}`;
     const place = (t, inner) => `<g transform="translate(${f2(t.x)} ${f2(-t.y)}) rotate(${t.rot})">${inner}</g>`;
-    const order = part === 'hand' ? [0, 1, 2, 3, 4] : [4, 3, 2, 1, 0];
-    const outline = order.map(i => place(tubes[i], `<use href="#${id}t${i}"/>`)).join('') + `<use href="#${id}p" transform="scale(1 -1)"/>`;
-    // 先畫每一根的底色與陰影，最後才畫掌心（蓋住指根）；陰影放在掌心底下，才不會把拇指的根部透出來
-    const fills = `${order.map(i => place(tubes[i], `<use href="#${id}t${i}" fill="${light}"/><use href="#${id}t${i}" fill="url(#${id}s)"/>`)).join('')}<use href="#${id}p" transform="scale(1 -1)" fill="${light}"/><use href="#${id}p" transform="scale(1 -1)" fill="url(#${id}b)"/>`;
-    const details = tubes.map((t, i) => {
+    const ref = k => `<use href="#${id}t${k}" xlink:href="#${id}t${k}"`;
+    const palm = attrs => `<use href="#${id}p" xlink:href="#${id}p" transform="scale(1 -1)"${attrs}/>`;
+    const nExtra = L.extras.length, idx = i => i + nExtra;
+    // 手：先畫拇指的指節，再畫掌骨（它圓圓的尖端蓋住指節的底座，變成關節），最後是四根手指
+    const draw = part === 'hand' ? [idx(0), ...L.extras.map((_, k) => k), idx(1), idx(2), idx(3), idx(4)] : L.order.map(idx);
+    const outline = draw.map(k => place(all[k], `${ref(k)}/>`)).join('') + palm('');
+    // 全部同一個平塗的膚色（不疊陰影，疊了會在指根出現接縫），最後才畫掌心蓋住指根，所以接合處看不出線
+    const fills = draw.map(k => place(all[k], `${ref(k)} fill="${light}"/>`)).join('') + palm(` fill="${light}"`);
+    const details = L.tubes.map((t, i) => {
         const dg = design.digits[i], bs = baseOf(salon, part, i), plan = planDigit(part, bs, dg), n = nailSvg({ d: dg, base: bs, plan, skin, id: `${id}n${i}`, seed: i + 1 });
-        const hw = t.f.width / 2, pip = -t.T * 0.5, dip = -(t.T - t.f.width * 0.5 - 4);
-        const crease = y => `<path d="M${f2(-hw * 0.75)} ${f2(y)}Q0 ${f2(y + 0.9)} ${f2(hw * 0.75)} ${f2(y)}" fill="none" stroke="${dark}" stroke-opacity=".28" stroke-width=".35" stroke-linecap="round"/>`;
-        const tipY = -t.T - (plan.free - 1.5);
-        const mark = i === sel ? `<use href="#${id}t${i}" fill="none" stroke="var(--dt-primary, #b4503f)" stroke-width="1" stroke-opacity=".75"/>` : '';
-        return `<g class="nl-dg" data-d="${i}" style="cursor:pointer">${place(t, `<use href="#${id}t${i}" fill="#000" fill-opacity="0"/>${crease(pip)}${crease(dip)}<g transform="translate(0 ${f2(tipY)})">${n.svg}</g>${mark}`)}</g>`;
+        const tipY = -t.T - (plan.free - 1.5), cuticle = tipY + bs.bedL + plan.free; // 甲上皮的位置（局部座標，y 往下為正）
+        const hw = t.f.width / 2, crease = y => `<path d="M${f2(-hw * 0.75)} ${f2(y)}Q0 ${f2(y + 0.9)} ${f2(hw * 0.75)} ${f2(y)}" fill="none" stroke="${dark}" stroke-opacity=".28" stroke-width=".35" stroke-linecap="round"/>`;
+        const dip = cuticle + 4, pip = -t.T * 0.5 + 6; // 遠端、近端指節的橫紋：一定在指甲下面，短的趾頭就只有一條
+        const lines = (dip < -6 ? crease(dip) : '') + (part === 'hand' && pip > dip + 14 ? crease(pip) : '');
+        // 選取框只畫指尖那一段（底部的平切口不該露出來）
+        const mark = i === sel ? `<clipPath id="${id}h${i}"><rect x="-40" y="${f2(-t.T - 40)}" width="80" height="${f2(t.T * 0.62 + 40)}"/></clipPath>${ref(i + nExtra)} fill="none" style="stroke:var(--dt-primary,#b4503f)" stroke-width="1" stroke-opacity=".75" clip-path="url(#${id}h${i})"/>` : '';
+        return `<g class="nl-dg" data-d="${i}" style="cursor:pointer">${place(t, `${ref(i + nExtra)} fill="#000" fill-opacity="0"/>${lines}<g transform="translate(0 ${f2(tipY)})">${n.svg}</g>${mark}`)}</g>`;
     }).join('');
     // 底部（手腕、腳踝）淡出，避免看起來被切掉
-    const vb = part === 'hand' ? [-82, -195, 132, 200] : [-52, -250, 112, 160];
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" class="nl-body" role="img" aria-label="${PART_NAME[part]}的美甲預覽"><defs>${defs}<mask id="${id}k" maskUnits="userSpaceOnUse" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3] * 0.8}" fill="#fff"/><rect x="${vb[0]}" y="${vb[1] + vb[3] * 0.8}" width="${vb[2]}" height="${vb[3] * 0.2}" fill="url(#${id}m)"/></mask></defs>
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb.join(' ')}" class="nl-body" role="img" aria-label="${PART_NAME[part]}的美甲預覽"><defs>${defs}</defs>
 <g mask="url(#${id}k)"><g fill="${edge}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${fills}${details}</g></svg>`;
 }
 
 // ───── 單根指甲的特寫：標出各個部位 ─────
 export function closeupSvg({ part, i, design, salon, skin }) {
-    const id = 'nc' + (++seq), f = bodyOf(part, salon.types[part])[i], dg = design.digits[i], bs = baseOf(salon, part, i), plan = planDigit(part, bs, dg);
+    const id = 'nc' + (++seq), f = bodyOf(part, salon.types[part], salon.sex)[i], dg = design.digits[i], bs = baseOf(salon, part, i), plan = planDigit(part, bs, dg);
     const n = nailSvg({ d: dg, base: bs, plan, skin, id, seed: i + 1 }), L = n.L, w = bs.w, hw = f.width / 2;
     const tipY = -(plan.free - 1.5), top = tipY - 6, bottom = tipY + L + 9, vw = Math.max(f.width * 1.5, 30) + 26, x0 = -vw / 2 + 5;
     const dark = mix(skin, '#5a2f22', 0.28), light = mix(skin, '#ffffff', 0.2), edge = mix(skin, '#5a2f22', 0.45);
     const tube = poly(tubePts(120, f.width));
-    const note = (y, text, side, c = 'var(--dt-muted, #6b6258)') => { const x = side > 0 ? hw + 1.5 : -hw - 1.5; return `<line x1="${f2(side > 0 ? Math.min(w / 2, hw * 0.8) : -Math.min(w / 2, hw * 0.8))}" y1="${f2(y)}" x2="${f2(x)}" y2="${f2(y)}" stroke="${c}" stroke-width=".18" stroke-dasharray=".6 .5"/><text x="${f2(x + side * 0.5)}" y="${f2(y + 0.55)}" font-size="1.75" fill="${c}" text-anchor="${side > 0 ? 'start' : 'end'}">${esc(text)}</text>`; };
+    const note = (y, text, side, c = MUTED) => { const x = side > 0 ? hw + 1.5 : -hw - 1.5; return `<line x1="${f2(side > 0 ? Math.min(w / 2, hw * 0.8) : -Math.min(w / 2, hw * 0.8))}" y1="${f2(y)}" x2="${f2(x)}" y2="${f2(y)}" ${paint('stroke', c)} stroke-width=".18" stroke-dasharray=".6 .5"/><text x="${f2(x + side * 0.5)}" y="${f2(y + 0.55)}" font-size="1.75" ${paint('fill', c)} text-anchor="${side > 0 ? 'start' : 'end'}">${esc(text)}</text>`; };
     const lunY = tipY + L - Math.min(2.2, bs.bedL * 0.17) * 0.6;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f2(x0)} ${f2(top)} ${f2(vw)} ${f2(bottom - top)}" class="nl-closeup" role="img" aria-label="${DIGIT_NAMES[part][i]}的指甲特寫">
 <defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dark}" stop-opacity=".2"/><stop offset=".35" stop-color="${dark}" stop-opacity="0"/><stop offset=".65" stop-color="${dark}" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity=".2"/></linearGradient></defs>
 <path d="${tube}" transform="translate(0 120)" fill="${edge}" stroke="${edge}" stroke-width="1.5"/><path d="${tube}" transform="translate(0 120)" fill="${light}"/><path d="${tube}" transform="translate(0 120)" fill="url(#${id}s)"/>
 <g transform="translate(0 ${f2(tipY)})">${n.svg}</g>
-<ellipse cx="0" cy="${f2(lunY)}" rx="${f2(w * 0.3)}" ry="${f2(Math.min(2.2, bs.bedL * 0.17))}" fill="none" stroke="var(--dt-muted, #6b6258)" stroke-opacity=".55" stroke-width=".18" stroke-dasharray=".5 .4"/>
-${note(tipY + L + 1.3, '甲上皮（死皮）', 1)}${note(lunY - 1.4, '半月', 1)}${note(tipY + plan.free + bs.bedL * 0.5, `甲床 ${bs.bedL} mm`, 1)}${note(tipY + Math.max(0.6, plan.free * 0.5), `游離緣 ${plan.free} mm`, 1, plan.need ? 'var(--dt-primary, #b4503f)' : 'var(--dt-muted, #6b6258)')}${note(tipY + L * 0.55, '側壁', -1)}</svg>`;
+<ellipse cx="0" cy="${f2(lunY)}" rx="${f2(w * 0.3)}" ry="${f2(Math.min(2.2, bs.bedL * 0.17))}" fill="none" style="stroke:${MUTED}" stroke-opacity=".55" stroke-width=".18" stroke-dasharray=".5 .4"/>
+${note(tipY + L + 1.3, '甲上皮（死皮）', 1)}${note(lunY - 1.4, '半月', 1)}${note(tipY + plan.free + bs.bedL * 0.5, `甲床 ${bs.bedL} mm`, 1)}${note(tipY + Math.max(0.6, plan.free * 0.5), `游離緣 ${plan.free} mm`, 1, plan.need ? ACCENT : MUTED)}${note(tipY + L * 0.55, '側壁', -1)}</svg>`;
 }
 
 // ───── 側面剖面：自然甲、延甲、壓力點 ─────
@@ -156,15 +186,15 @@ export function sideSvg({ part, i, design, salon }) {
     const natPlate = `<rect x="0" y="${-0.55 * Y}" width="${f2(nat)}" height="${0.55 * Y}" fill="#fbf1ea" stroke="#8a6a60" stroke-width=".12"/>`;
     const polish = `<path d="${'M' + xs.map(x => `${f2(x)} ${f2(plan.need ? top(x) : -0.55 * Y)}`).join('L')}" fill="none" stroke="${dg.base}" stroke-width=".35"/>`;
     const finger = `M-9 0L${f2(tipX - 4)} 0C${f2(tipX - 1)} 0 ${f2(tipX)} 2 ${f2(tipX)} 4.6C${f2(tipX)} 7.2 ${f2(tipX - 1)} 9.5 ${f2(tipX - 4)} 9.5L-9 9.5Z`;
-    const bracket = (xa, xb, y, text, c) => `<path d="M${f2(xa)} ${y - 0.5}L${f2(xa)} ${y}L${f2(xb)} ${y}L${f2(xb)} ${y - 0.5}" fill="none" stroke="${c}" stroke-width=".18"/><text x="${f2((xa + xb) / 2)}" y="${y + 1.9}" font-size="1.55" fill="${c}" text-anchor="middle">${esc(text)}</text>`;
+    const bracket = (xa, xb, y, text, c) => `<path d="M${f2(xa)} ${y - 0.5}L${f2(xa)} ${y}L${f2(xb)} ${y}L${f2(xb)} ${y - 0.5}" fill="none" ${paint('stroke', c)} stroke-width=".18"/><text x="${f2((xa + xb) / 2)}" y="${y + 1.9}" font-size="1.55" ${paint('fill', c)} text-anchor="middle">${esc(text)}</text>`;
     const span = Math.max(L, tipX) + 6;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.5 -9.5 ${f2(span + 10)} 34" class="nl-side" role="img" aria-label="${DIGIT_NAMES[part][i]}的側面剖面">
-<rect x="${f2(z0)}" y="-7.5" width="${f2(z1 - z0)}" height="7" fill="var(--dt-primary, #b4503f)" fill-opacity=".1" stroke="var(--dt-primary, #b4503f)" stroke-opacity=".5" stroke-width=".12" stroke-dasharray=".5 .4"/>
-<text x="${f2(apex)}" y="-8.2" font-size="1.45" fill="var(--dt-primary, #b4503f)" text-anchor="middle">壓力點（最厚處放這裡）</text>
+<rect x="${f2(z0)}" y="-7.5" width="${f2(z1 - z0)}" height="7" style="fill:${ACCENT};stroke:${ACCENT}" fill-opacity=".1" stroke-opacity=".5" stroke-width=".12" stroke-dasharray=".5 .4"/>
+<text x="${f2(apex)}" y="-8.2" font-size="1.45" ${paint('fill', ACCENT)} text-anchor="middle">壓力點（最厚處放這裡）</text>
 <path d="${finger}" fill="#f1c8aa" stroke="#8a6a60" stroke-width=".15"/>
 <rect x="0" y="0" width="${f2(bs.bedL)}" height=".7" fill="#ee9aa0"/>${natPlate}${overlay}${polish}
 <ellipse cx="-.2" cy="${-0.5 * Y}" rx="1.2" ry=".9" fill="#f1c8aa" stroke="#8a6a60" stroke-width=".12"/>
-${bracket(0, bs.bedL, 12, `甲床 ${bs.bedL} mm`, 'var(--dt-muted, #6b6258)')}${bracket(bs.bedL, Math.max(nat, bs.bedL + 0.4), 16.2, `自然游離緣 ${bs.free} mm`, 'var(--dt-muted, #6b6258)')}${plan.need ? bracket(nat, L, 20.4, `${m.name} +${plan.ext} mm`, 'var(--dt-primary, #b4503f)') : ''}
+${bracket(0, bs.bedL, 12, `甲床 ${bs.bedL} mm`, MUTED)}${bracket(bs.bedL, Math.max(nat, bs.bedL + 0.4), 16.2, `自然游離緣 ${bs.free} mm`, MUTED)}${plan.need ? bracket(nat, L, 20.4, `${m.name} +${plan.ext} mm`, ACCENT) : ''}
 </svg>`;
 }
 
