@@ -60,3 +60,7 @@
 .iv-en { margin: 6px 0; line-height: 1.5; }
 .iv-event a { color: var(--iv-accent); font-weight: 700; }
 .iv-related { margin: 12px 0; } .iv-related > strong { display: block; margin-bottom: 8px; }
+.iv-group { margin: 14px 2px 8px; font-size: 13px; font-weight: 700; color: var(--iv-muted); }
+.iv-group:first-child { margin-top: 2px; }
+.iv-badge { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 100px; background: #eceff3; color: var(--iv-muted); }
+.iv-info { margin: 6px 0 10px; padding: 8px 12px; font-size: 12px; line-height: 1.6; background: var(--iv-card); border: 1px solid var(--iv-line); border-radius: 12px; color: var(--iv-muted); }
