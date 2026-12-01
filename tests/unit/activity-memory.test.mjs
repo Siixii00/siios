@@ -19,3 +19,13 @@ test('錢包扣款的各個 category 要嘛有對應的記憶來源，要嘛該 
     const unhandled = [...used].filter(c => !(c in SPEND_CATEGORY_TO_SOURCE) && !selfRemembering.has(c));
     assert.deepEqual(unhandled, [], '有消費分類既沒有對應的記憶來源，也沒有自己記憶：' + unhandled.join(', '));
 });
+
+test('打工與零用錢領錢時要寫進角色記憶：用已登記的來源呼叫 rememberActivity，零用錢只記在給錢的那個角色', () => {
+    const work = readFileSync(new URL('../../js/apps/work/index.js', import.meta.url), 'utf8');
+    const allow = readFileSync(new URL('../../js/core/allowance-store.js', import.meta.url), 'utf8');
+    const used = [...(work + allow).matchAll(/rememberActivity\(\{[^}]*sourceApp:\s*'([a-z-]+)'/g)].map(m => m[1]);
+    assert.deepEqual(used.sort(), ['allowance', 'work']);
+    for (const id of used) assert.ok(MEMORY_SOURCE_IDS.includes(id), id);
+    assert.match(allow, /rememberActivity\(\{ sourceApp: 'allowance', characterId: item\.charId/);
+    assert.doesNotMatch(work, /characterId/);
+});

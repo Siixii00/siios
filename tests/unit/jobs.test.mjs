@@ -61,3 +61,12 @@ test('數字檢查：短班時薪最高、長班時薪最低；打工一天最�
     assert.equal(maxDailyPay(), 2800);
     assert.ok(JOBS.every(j => j.lines.length >= 3 && j.icon && j.name));
 });
+
+import { workMemoryText } from '../../js/core/jobs.js';
+import { MEMORY_SOURCE_IDS } from '../../js/core/memory-sources.js';
+
+test('打工的記憶：寫出做了什麼、多久、領多少；記憶來源已登記', () => {
+    assert.equal(workMemoryText(jobById('books'), 1400), '用戶打工：書店店員，做了 4 小時，領了 $1,400 的薪水。');
+    assert.equal(workMemoryText(jobById('flyer'), 300), '用戶打工：發傳單，做了 30 分鐘，領了 $300 的薪水。');
+    assert.ok(MEMORY_SOURCE_IDS.includes('work'));
+});

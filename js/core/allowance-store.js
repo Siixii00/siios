@@ -5,7 +5,8 @@ import { credit } from './wallet.js';
 import { loadBirthdate, getBirthdate, isRestricted } from './age-gate.js';
 import { detectOccasions } from './gift-ideas.js';
 import { relationStage, emptyRelation } from '../apps/dating/dating-data.js';
-import { plan, claim, weeklyFor, isEligible, capLeft, emptyState } from './allowance.js';
+import { plan, claim, weeklyFor, isEligible, capLeft, emptyState, allowanceMemoryText, allowanceImportance } from './allowance.js';
+import { rememberActivity } from './activity-memory.js';
 
 const KEY = 'allowance_state';
 let queue = Promise.resolve();
@@ -46,6 +47,7 @@ export function claimItem(item, now = Date.now()) {
         await SettingsDB.set(KEY, r.state);
         const desc = item.kind === 'envelope' ? `${item.name} 的紅包（${item.label}）` : `${item.name} 給的零用錢`;
         await credit(r.amount, desc, { category: 'allowance', ref: item.charId });
+        rememberActivity({ sourceApp: 'allowance', characterId: item.charId, content: allowanceMemoryText(item), importance: allowanceImportance(item) });
         return r;
     });
 }

@@ -22,6 +22,8 @@ const SOURCE_LABELS = {
     'invest': '投資模擬器',
     'farm': '農場',
     'home': '宅家',
+    'work': '打工',
+    'allowance': '零用錢與紅包',
     'chrome': 'Chrome',
     'dating': '約會',
     'bubbles': 'Bubbles',

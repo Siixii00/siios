@@ -54,6 +54,12 @@ export function claim(state, item, now = Date.now()) {
     return { state: st, amount: item.amount };
 }
 
+// 收下之後寫進那個角色的記憶（只有給錢的角色記得）
+export const allowanceMemoryText = item => (item.kind === 'envelope'
+    ? `${item.name}在「${item.label}」給了用戶一個 $${item.amount.toLocaleString()} 的紅包。`
+    : `${item.name}給了用戶「${item.label}」$${item.amount.toLocaleString()}。`);
+export const allowanceImportance = item => (item.kind === 'envelope' ? 0.6 : 0.35);
+
 // 收下時角色說的一句話（固定的幾句，不呼叫 AI，也不花 API 額度）
 const LINES = {
     allowance: ['這週也辛苦了，拿去買點好吃的。', '給你，不准說不要。', '收好，想買什麼就買。'],

@@ -101,3 +101,15 @@ test('數字檢查：每週零用錢加紅包的上限，遠小於打工與農�
     assert.ok(Math.max(...Object.values(STAGE_WEEKLY)) * 2 < WEEKLY_CAP);
     assert.ok(lineFor('allowance', 1).length > 0 && lineFor('envelope', 7).length > 0);
 });
+
+import { allowanceMemoryText, allowanceImportance } from '../../js/core/allowance.js';
+import { MEMORY_SOURCE_IDS } from '../../js/core/memory-sources.js';
+
+test('零用錢與紅包的記憶：說清楚是誰、什麼場合、多少錢；紅包比零用錢重要；記憶來源已登記', () => {
+    const a = { kind: 'allowance', name: '小栗', label: '這週的零用錢', amount: 500 };
+    const e = { kind: 'envelope', name: '小栗', label: '你的生日', amount: 1000 };
+    assert.equal(allowanceMemoryText(a), '小栗給了用戶「這週的零用錢」$500。');
+    assert.equal(allowanceMemoryText(e), '小栗在「你的生日」給了用戶一個 $1,000 的紅包。');
+    assert.ok(allowanceImportance(e) > allowanceImportance(a));
+    assert.ok(MEMORY_SOURCE_IDS.includes('allowance'));
+});

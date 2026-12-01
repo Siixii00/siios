@@ -51,5 +51,8 @@ export function abandonShift(state) {
     return { ...state, current: null };
 }
 
+// 領薪水之後寫進記憶的一句話（所有角色都看得到，讓聊天時知道你去打工了）
+export const workMemoryText = (job, pay) => `用戶打工：${job.name}，做了 ${job.minutes >= 60 ? job.minutes / 60 + ' 小時' : job.minutes + ' 分鐘'}，領了 $${pay.toLocaleString()} 的薪水。`;
+
 // 一天最多能靠打工賺多少（給測試與說明用）
 export const maxDailyPay = () => Math.max(...JOBS.map(j => j.pay)) * DAILY_SHIFTS;

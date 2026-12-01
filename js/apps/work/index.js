@@ -3,7 +3,7 @@ import { createElement, createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import { getBalance, credit, formatMoney } from '../../core/wallet.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { JOBS, DAILY_SHIFTS, emptyWork, shiftsLeft, startShift, shiftStatus, claimShift, abandonShift } from '../../core/jobs.js';
+import { JOBS, DAILY_SHIFTS, emptyWork, shiftsLeft, startShift, shiftStatus, claimShift, abandonShift, workMemoryText } from '../../core/jobs.js';
 
 // 打工：選一份工開工，真實時間倒數（沒開 App 也照算），回來領薪水。純邏輯在 core/jobs.js。
 const KEY = 'work_state';
@@ -80,6 +80,7 @@ async function renderWork() {
                 state = r.state;
                 await save(); // 先記下「已領」，再入帳，連點才不會領兩次
                 await credit(r.pay, '打工：' + r.job.name, { category: 'work' });
+                import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'work', content: workMemoryText(r.job, r.pay), importance: 0.3 })).catch(() => {});
                 balance = await getBalance();
                 createToast(`${r.job.lines[Math.floor(Math.random() * r.job.lines.length)]}　+${formatMoney(r.pay)}`, 'success');
             } else if (act === 'giveup') {
