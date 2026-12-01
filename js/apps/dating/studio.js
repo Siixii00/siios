@@ -7,8 +7,8 @@ import {
     maxExtension, bestMaterial, sanitizeNatural, materialOf, typeOf, lifeDays, SEXES
 } from './nail-anatomy.js';
 import {
-    loadSalon, saveSalon, defaultDesign, sanitizeDesign, baseOf, plansOf, costOf, designSig, describeDesign, nailColorOf, OCCASIONS, occasionOf, fallbackRecommendation, buildRecommendPrompt,
-    parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion, newDesignId, MAX_DESIGNS, keptDigits, extensionStatus, hasExtension, removeExtension,
+    loadSalon, saveSalon, defaultDesign, sanitizeDesign, baseOf, plansOf, costOf, designSig, addToLibrary, wearDesign, describeDesign, nailColorOf, OCCASIONS, occasionOf, fallbackRecommendation, buildRecommendPrompt,
+    parseRecommendation, buildSalonOpinionPrompt, fallbackSalonOpinion, MAX_DESIGNS, extensionStatus, hasExtension, removeExtension,
     SIDES, sideName, sideState, isSplit, splitSides, mergeSides, forSide
 } from './nail-salon.js';
 import { parseOpinion } from './nails.js';
@@ -286,38 +286,31 @@ async function onClick(e, root, ctx) {
 }
 
 async function saveDraft(ctx) {
-    const part = N.part, L = N.salon[part], copy = sanitizeDesign({ ...D(), id: D().id || newDesignId() });
-    const i = L.designs.findIndex(x => x.id === copy.id);
-    if (i < 0 && L.designs.length >= MAX_DESIGNS) { ctx.toast(`收藏滿了（最多 ${MAX_DESIGNS} 組），先刪掉一些`, 'error'); return null; }
-    if (i >= 0) L.designs[i] = copy; else L.designs.unshift(copy);
-    D().id = copy.id;
+    const copy = addToLibrary(N.salon, N.part, D());
+    if (!copy) { ctx.toast(`收藏滿了（最多 ${MAX_DESIGNS} 組），先刪掉一些`, 'error'); return null; }
     await save(ctx);
     return copy;
 }
 
-// 戴上：做不到的擋下、先確認收藏放得下、再結帳（錢只在最後一步才扣），做好之後記下來，並換小人手上的顏色
+// 戴上：流程（檢查、確認、存檔、結帳、失敗還原）在 nail-salon.js 的 wearDesign；這裡只負責問使用者、付款、提示、換小人手上的顏色。
+// 所有會用到的狀態一開始就抓好：確認與付款的過程中就算切換了手腳或左右，也不會寫到別的地方
 async function wear(root, ctx) {
-    const part = N.part, salon = S(), d = sanitizeDesign(D()), plans = plansOf(salon, d), st = ST(), pairs = split() ? 1 : 2;
-    const badAt = plans.findIndex(p => !p.ok);
-    if (badAt >= 0) return ctx.toast(`${DIGIT_NAMES[part][badAt]}：${plans[badAt].issues[0]}`, 'error');
-    if (!ctx.salon && plans.some(p => p.need)) return ctx.toast('想延長得到美甲店才能做（約會 → 美甲店）', 'info');
-    if (designSig(d) === designSig(st.worn)) return ctx.toast('現在戴著的就是這一組', 'info');
-    if (!salon[part].designs.some(x => x.id === d.id) && salon[part].designs.length >= MAX_DESIGNS) return ctx.toast(`收藏滿了（最多 ${MAX_DESIGNS} 組），先刪掉一些再戴上`, 'error');
-    const owned = st.worn, kept = keptDigits(salon, d, owned);
-    const cost = ctx.salon ? costOf(salon, d, owned, pairs) : { total: 0 };
-    if (cost.total > 0) {
-        if (!(await ctx.confirm(`延甲 ${formatMoney(cost.ext)}、貼飾 ${formatMoney(cost.decor)}，共 ${formatMoney(cost.total)}（${scope()}）。\n要結帳嗎？`, { title: '結帳', confirmLabel: '結帳' }))) return;
-        if (!(await ctx.charge(cost.total, `美甲店：${who()}的${cost.ext ? '延甲' : ''}${cost.ext && cost.decor ? '與' : ''}${cost.decor ? '貼飾' : ''}`))) return;
+    const part = N.part, side = N.side, salon = N.salon, draft = D(), label = who(), sc = scope(), spl = split();
+    const res = await wearDesign(salon, part, side, draft, { inSalon: !!ctx.salon, io: {
+        confirm: c => ctx.confirm(`延甲 ${formatMoney(c.ext)}、貼飾 ${formatMoney(c.decor)}，共 ${formatMoney(c.total)}（${sc}）。
+要結帳嗎？`, { title: '結帳', confirmLabel: '結帳' }),
+        charge: c => ctx.charge(c.total, `美甲店：${label}的${c.ext ? '延甲' : ''}${c.ext && c.decor ? '與' : ''}${c.decor ? '貼飾' : ''}`),
+        save: () => save(ctx)
+    } });
+    if (res.kind === 'error' || res.kind === 'info') return ctx.toast(res.text, res.kind);
+    if (res.kind === 'cancel') return;
+    const { copy, cost, renamed } = res;
+    if (renamed) ctx.toast(`已改名為「${copy.name}」`);
+    else {
+        await ctx.setNailColor(nailColorOf(salon));
+        if (ctx.salon) ctx.memory(`${ctx.userName || '對方'}在美甲店做了${label}的美甲「${copy.name}」：${describeDesign(copy, forSide(salon, part, side), spl ? label : null)}`, `在美甲店做了${label}的美甲「${copy.name}」`, 0.5);
+        ctx.toast(cost.total ? `已結帳，戴上「${copy.name}」` : `已經戴上「${copy.name}」`);
     }
-    const copy = await saveDraft(ctx);
-    // 延甲有新做或改過的就重新計時；只是改顏色與款式（延甲沒動）就接著算；沒有延甲就沒有時間
-    const fresh = plans.some((p, i) => p.need && !kept[i]), prevAt = st.wornAt;
-    st.worn = sanitizeDesign(copy);
-    st.wornAt = plans.some(p => p.need) ? (fresh || !prevAt ? Date.now() : prevAt) : 0;
-    await save(ctx);
-    await ctx.setNailColor(nailColorOf(salon));
-    if (ctx.salon) ctx.memory(`${ctx.userName || '對方'}在美甲店做了${who()}的美甲「${copy.name}」：${describeDesign(copy, salon, split() ? who() : null)}`, `在美甲店做了${who()}的美甲「${copy.name}」`, 0.5);
-    ctx.toast(cost.total ? `已結帳，戴上「${copy.name}」` : `已經戴上「${copy.name}」`);
     if (root.isConnected) refresh(root, ctx);
 }
 

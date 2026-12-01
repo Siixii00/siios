@@ -21,10 +21,16 @@ export const isSplit = (salon, part) => !!salon[part].left;
 // 這一邊現在戴著的 { worn, wornAt }（同款時左邊就是右邊；回傳的是原物件，可以直接改）
 export const sideState = (salon, part, side = 'right') => (sideKey(side) === 'left' && salon[part].left ? salon[part].left : salon[part]);
 // 換成那一邊的自然甲的資料：左右分開時，左邊的自然甲另外存，其他（性別、手型、收藏）都一樣。算長度、畫畫面、寫提示詞都傳這個進去就對了；
-// 回傳的自然甲陣列是原本那一份（直接改會改到存檔的資料），同款時就是 salon 本身
+// 回傳的自然甲陣列是原本那一份（要改請就地改，例如 splice；直接 view.natural[part] = … 會寫到拷貝裡而不會存檔，所以那樣寫會丟錯）；同款時就是 salon 本身
 export function forSide(salon, part, side = 'right') {
     const L = salon[part].left;
-    return sideKey(side) === 'left' && L ? { ...salon, natural: { ...salon.natural, [part]: L.natural } } : salon;
+    if (sideKey(side) !== 'left' || !L) return salon;
+    const natural = {};
+    for (const p of Object.keys(salon.natural)) {
+        const arr = p === part ? L.natural : salon.natural[p];
+        Object.defineProperty(natural, p, { enumerable: true, get: () => arr, set() { throw new Error('forSide 的結果是唯讀的檢視：要改自然甲請就地改陣列（splice），不要整個換掉'); } });
+    }
+    return { ...salon, natural };
 }
 export const SALON_KEY = 'dating_nailsalon'; // { [使用者 id 或 'me']: 美甲店的資料（見 sanitizeSalon） }
 const OLD_KEY = 'dating_nails';              // 舊版美甲設計器的收藏：第一次打開時轉成新版
@@ -178,6 +184,44 @@ export function fitDesign(salon, raw) {
 // 戴上去的快照要不要重做：內容一樣就不算
 export const designSig = d => JSON.stringify([d?.part, (d?.digits || []).map(x => [x.shape, x.len, x.mat, x.base, x.accent, x.pattern, x.finish, x.decor])]);
 
+// 存進收藏（同一個 id 就覆蓋；沒有 id 就配一個，並寫回 draft.id）。收藏滿了回傳 null，什麼都不動
+export function addToLibrary(salon, part, draft) {
+    const L = salon[part], copy = sanitizeDesign({ ...draft, id: draft.id || newDesignId() }), i = L.designs.findIndex(x => x.id === copy.id);
+    if (i < 0 && L.designs.length >= MAX_DESIGNS) return null;
+    if (i >= 0) L.designs[i] = copy; else L.designs.unshift(copy);
+    draft.id = copy.id;
+    return copy;
+}
+
+// 戴上一組設計的整個流程：檢查 → 確認 → 存檔 → 結帳。io＝{ confirm(cost), charge(cost), save() }，都回傳 Promise（confirm、charge 回 boolean）。
+// 先存檔再扣款：存檔失敗就不會扣到錢；扣款失敗（餘額不足等）就把剛存的還原。salon、side、draft 都由呼叫端在一開始就抓好傳進來，中間畫面切換也不會寫到別的地方。
+// 回傳 { kind: 'error' | 'info', text }（沒戴成）、{ kind: 'cancel' }（使用者取消或付不出來）、{ kind: 'done', copy, cost, renamed }
+export async function wearDesign(salon, part, side, draft, { inSalon, io, now = Date.now() }) {
+    const view = forSide(salon, part, side), st = sideState(salon, part, side), L = salon[part], d = sanitizeDesign(draft);
+    const plans = plansOf(view, d), badAt = plans.findIndex(p => !p.ok);
+    if (badAt >= 0) return { kind: 'error', text: `${DIGIT_NAMES[part][badAt]}：${plans[badAt].issues[0]}` };
+    if (!inSalon && plans.some(p => p.need)) return { kind: 'info', text: '想延長得到美甲店才能做（約會 → 美甲店）' };
+    // 延甲只有在美甲店才能卸：在家換成沒有延甲的款式，等於悄悄把付過錢的延甲免費卸掉
+    if (!inSalon && hasExtension(salon, part, side)) return { kind: 'info', text: '現在戴著延甲，在家不能換掉；要先到約會的美甲店卸甲（免費）' };
+    const same = designSig(d) === designSig(st.worn);
+    if (same && d.name === st.worn.name) return { kind: 'info', text: '現在戴著的就是這一組' };
+    if (!L.designs.some(x => x.id === d.id) && L.designs.length >= MAX_DESIGNS) return { kind: 'error', text: `收藏滿了（最多 ${MAX_DESIGNS} 組），先刪掉一些再戴上` };
+    const kept = keptDigits(view, d, st.worn);
+    // 只改了名字：不是新做一次美甲，不收費、不重新計時
+    const cost = inSalon && !same ? costOf(view, d, st.worn, isSplit(salon, part) ? 1 : 2) : { ext: 0, decor: 0, total: 0 };
+    if (cost.total > 0 && !(await io.confirm(cost))) return { kind: 'cancel' };
+    const before = { designs: L.designs.slice(), id: draft.id, worn: st.worn, wornAt: st.wornAt };
+    const undo = async () => { L.designs = before.designs; draft.id = before.id; st.worn = before.worn; st.wornAt = before.wornAt; try { await io.save(); } catch { /* 還原也存不了：本來就沒存成功 */ } };
+    const copy = addToLibrary(salon, part, draft);
+    // 延甲有新做或改過的就重新計時；只是改顏色與款式（延甲沒動）就接著算；沒有延甲就沒有時間
+    const fresh = plans.some((p, i) => p.need && !kept[i]);
+    st.worn = sanitizeDesign(copy);
+    st.wornAt = plans.some(p => p.need) ? (fresh || !before.wornAt ? now : before.wornAt) : 0;
+    try { await io.save(); } catch (e) { await undo(); return { kind: 'error', text: '存檔失敗，沒有扣款' }; }
+    if (cost.total > 0 && !(await io.charge(cost))) { await undo(); return { kind: 'cancel' }; }
+    return { kind: 'done', copy, cost, renamed: same };
+}
+
 // ───── 文字描述（存下來，也送給角色與聊天室）─────
 const patternText = f => f.pattern === 0 ? '' : f.pattern === 1 ? `，${nameColor(f.accent)}法式邊` : f.pattern === 2 ? `，向指尖漸層成${nameColor(f.accent)}` : `，${nameColor(f.accent)}${PATTERNS[f.pattern]}`;
 export const colorText = f => `${FINISHES[f.finish]}${nameColor(f.base)}底${patternText(f)}${f.decor ? `，鑲${DECORS[f.decor]}` : ''}`;
@@ -216,8 +260,8 @@ export function nailsPromptFor(salon) {
     const t = wornNailsText(salon);
     return t ? `# 對方現在的指甲（背景資訊，自然帶到就好，不用特地提起；對方問起才詳細說）\n${t}` : '';
 }
-// 小人手上的指甲顏色：現在戴著的手部美甲，中指的底色
-export const nailColorOf = salon => salon?.hand?.worn?.digits?.[2]?.base || '';
+// 小人手上的指甲顏色：現在戴著的手部美甲，中指的底色（看右手；右手沒戴、只有左手戴時看左手）
+export const nailColorOf = salon => salon?.hand?.worn?.digits?.[2]?.base || salon?.hand?.left?.worn?.digits?.[2]?.base || '';
 
 export function naturalText(salon, part) {
     const levelOf = (list, key) => { const c = {}; for (const n of salon.natural[part]) c[n[key]] = (c[n[key]] || 0) + 1; return list[+Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]].name; };

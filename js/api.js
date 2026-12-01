@@ -272,7 +272,8 @@ const APIClient = {
         if (characterData?.id && !isRestricted('dating')) {
             try {
                 const key = userData?.id || 'me';
-                if ((await SettingsDB.get('dating_nailsalon'))?.[key] || (await SettingsDB.get('dating_nails'))?.[key]) {
+                const [salonAll, oldAll] = await Promise.all([SettingsDB.get('dating_nailsalon'), SettingsDB.get('dating_nails')]);
+                if (salonAll?.[key] || oldAll?.[key]) {
                     const { loadSalon, nailsPromptFor } = await import('./apps/dating/nail-salon.js');
                     const nailText = nailsPromptFor(await loadSalon({ get: k => SettingsDB.get(k) }, key));
                     if (nailText) backMessages.push({ role: 'system', content: nailText });

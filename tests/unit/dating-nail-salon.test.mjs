@@ -507,3 +507,93 @@ test('自然甲分左右：存檔整理——左邊的自然甲沒存就先跟�
     assert.equal(b.hand.left.natural[2].bed, 1, '壞值用預設');
     assert.deepEqual(sanitizeSalon(b), b);
 });
+
+// ───── 戴上（結帳流程）與 review 修正 ─────
+import { wearDesign, addToLibrary } from '../../js/apps/dating/nail-salon.js';
+const mkIo = ({ confirm = true, charge = true, saveFail = false } = {}) => {
+    const log = [];
+    return { log, confirm: async () => { log.push('confirm'); return confirm; }, charge: async () => { log.push('charge'); return charge; }, save: async () => { log.push('save'); if (saveFail) throw new Error('quota'); } };
+};
+const wearIt = (s, d, io, o = {}) => wearDesign(s, 'hand', o.side || 'right', d, { inSalon: o.inSalon ?? true, io, now: T0 });
+
+test('戴上：確認 → 存檔 → 才扣款；成功後戴著、計時、進收藏', async () => {
+    const s = defaultSalon(), io = mkIo(), d = longSet();
+    const r = await wearIt(s, d, io);
+    assert.equal(r.kind, 'done'); assert.deepEqual(io.log, ['confirm', 'save', 'charge'], '先存檔，最後一步才扣款');
+    assert.ok(r.cost.total > 0 && r.cost.ext > 0);
+    assert.equal(s.hand.worn.name, '長'); assert.equal(s.hand.wornAt, T0); assert.equal(s.hand.designs.length, 1);
+});
+
+test('戴上：存檔失敗不會扣款，而且什麼都還原（戴著、時間、收藏、設計 id）', async () => {
+    const s = defaultSalon(), io = mkIo({ saveFail: true }), d = { ...longSet(), id: '' };
+    const r = await wearIt(s, d, io);
+    assert.equal(r.kind, 'error'); assert.ok(!io.log.includes('charge'), '沒有扣款');
+    assert.equal(s.hand.worn, null); assert.equal(s.hand.wornAt, 0); assert.equal(s.hand.designs.length, 0); assert.equal(d.id, '');
+});
+
+test('戴上：扣款失敗（餘額不足等）或取消確認：還原並重新存檔／什麼都不做', async () => {
+    const old = longSet('hand', 'gel', 2), s = wearing(defaultSalon(), old, T0 - 5 * DAY), io = mkIo({ charge: false }), d = { ...longSet('hand', 'gel', 3), id: 'n' };
+    const r = await wearIt(s, d, io);
+    assert.equal(r.kind, 'cancel'); assert.deepEqual(io.log, ['confirm', 'save', 'charge', 'save'], '還原後重新存一次');
+    assert.equal(s.hand.worn, old); assert.equal(s.hand.wornAt, T0 - 5 * DAY); assert.equal(s.hand.designs.length, 0); assert.equal(d.id, 'n');
+    const io2 = mkIo({ confirm: false }), r2 = await wearIt(s, d, io2);
+    assert.equal(r2.kind, 'cancel'); assert.deepEqual(io2.log, ['confirm'], '取消就沒存也沒扣');
+    assert.equal(s.hand.worn, old);
+});
+
+test('戴上：在家（不是美甲店）不能延甲，也不能把戴著的延甲悄悄換掉；沒有延甲時照常戴、不收費', async () => {
+    const io = mkIo(), ext = longSet('hand', 'gel', 3), s = wearing(defaultSalon(), ext, T0);
+    assert.equal(hasExtension(s, 'hand'), true);
+    const short = { ...sanitizeDesign({ part: 'hand', name: '短', digits: Array.from({ length: 5 }, () => ({ len: 0 })) }), id: 's' };
+    const r = await wearIt(s, short, io, { inSalon: false });
+    assert.equal(r.kind, 'info'); assert.ok(/卸甲/.test(r.text)); assert.deepEqual(io.log, []); assert.equal(s.hand.worn, ext, '延甲還在');
+    assert.equal((await wearIt(defaultSalon(), ext, io, { inSalon: false })).kind, 'info', '在家不能新做延甲');
+    const s2 = defaultSalon(), r2 = await wearIt(s2, short, io, { inSalon: false });
+    assert.equal(r2.kind, 'done'); assert.equal(r2.cost.total, 0); assert.deepEqual(io.log, ['save'], '沒有確認也沒有扣款');
+    assert.equal(s2.hand.wornAt, 0);
+});
+
+test('戴上：只改名字不是新做一次美甲，不收費、不重算延甲時間；名字也一樣就說已經戴著', async () => {
+    const d = longSet('hand', 'gel', 3), s = wearing(defaultSalon(), d, T0 - 10 * DAY), io = mkIo();
+    assert.equal((await wearIt(s, structuredClone(d), io)).kind, 'info');
+    const r = await wearIt(s, { ...structuredClone(d), name: '新名字' }, io);
+    assert.equal(r.kind, 'done'); assert.equal(r.renamed, true); assert.equal(r.cost.total, 0);
+    assert.deepEqual(io.log, ['save']); assert.equal(s.hand.worn.name, '新名字'); assert.equal(s.hand.wornAt, T0 - 10 * DAY, '延甲時間不重算');
+});
+
+test('戴上：做不到的、收藏滿了：直接擋下，不問、不存、不扣', async () => {
+    const io = mkIo(), s = defaultSalon();
+    s.natural.hand = s.natural.hand.map(n => ({ ...n, bed: 0 })); // 甲床很短，凝膠延不長
+    const r = await wearIt(s, longSet('hand', 'gel', 5), io);
+    assert.equal(r.kind, 'error'); assert.deepEqual(io.log, []);
+    const full = defaultSalon(); full.hand.designs = Array.from({ length: MAX_DESIGNS }, (_, i) => ({ ...longSet(), id: 'd' + i }));
+    const r2 = await wearIt(full, { ...longSet(), id: 'new' }, io);
+    assert.equal(r2.kind, 'error'); assert.ok(/收藏滿了/.test(r2.text)); assert.deepEqual(io.log, []);
+    assert.equal(addToLibrary(full, 'hand', { ...longSet(), id: 'new' }), null);
+    assert.equal(addToLibrary(full, 'hand', { ...longSet(), id: 'd3', name: '改過' }).name, '改過', '收藏滿了也可以覆蓋已有的');
+});
+
+test('戴上：左右分開時指定哪一隻就寫哪一隻（只算一隻的錢）；結帳中切換畫面也不會寫錯地方', async () => {
+    const same = defaultSalon(), both = await wearIt(same, longSet(), mkIo());
+    const s = defaultSalon(); splitSides(s, 'hand');
+    const one = await wearIt(s, longSet(), mkIo(), { side: 'left' });
+    assert.equal(one.kind, 'done'); assert.equal(one.cost.total * 2, both.cost.total, '左右同款算兩隻，分開只算一隻');
+    assert.equal(s.hand.left.worn.name, '長'); assert.equal(s.hand.worn, null, '右手沒動'); assert.equal(s.hand.left.wornAt, T0); assert.equal(s.hand.wornAt, 0);
+});
+
+test('小人手上的指甲顏色：右手沒戴、只有左手戴時看左手；兩隻都沒戴是空字串', () => {
+    const s = defaultSalon(); assert.equal(nailColorOf(s), '');
+    splitSides(s, 'hand'); s.hand.left.worn = longSet(); assert.equal(nailColorOf(s), '#8f2f3f');
+    s.hand.worn = { ...longSet(), digits: longSet().digits.map(x => ({ ...x, base: '#112233' })) }; assert.equal(nailColorOf(s), '#112233', '右手有戴就看右手');
+});
+
+test('forSide 是唯讀的檢視：就地改（splice）會存進去，整個換掉會丟錯而不是悄悄寫到拷貝', () => {
+    const s = defaultSalon(); splitSides(s, 'hand');
+    const L = forSide(s, 'hand', 'left');
+    assert.throws(() => { L.natural.hand = []; }, /唯讀/);
+    assert.throws(() => { L.natural.foot = []; }, /唯讀/);
+    L.natural.hand.splice(0, 5, ...L.natural.hand.map(() => ({ bed: 0, free: 0, curve: 0 })));
+    assert.ok(s.hand.left.natural.every(n => n.bed === 0), '就地改到存檔的資料');
+    assert.deepEqual(Object.keys(L.natural), Object.keys(s.natural));
+    assert.deepEqual(structuredClone(L).natural.hand, s.hand.left.natural, '複製、轉 JSON 都讀得到');
+});
