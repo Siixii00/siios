@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     MAX_LAYERS, emptyDesign, normalizeDesign, normalizeLayer, addLayer, removeLayer, updateLayer, moveLayer, duplicateLayer,
-    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT
+    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, START, placeNew
 } from '../../js/apps/guzi-guide/design.js';
 import { priceOf, KINDS } from '../../js/apps/guzi-guide/data.js';
 
@@ -133,4 +133,23 @@ test('designCost 與定價一致；describeDesign 說得出文字與圖樣', () 
 test('每一種商品都有畫布寬高比（新增商品忘了設定就會在這裡被抓到）', () => {
     assert.deepEqual(Object.keys(ASPECT).sort(), Object.keys(KINDS).sort());
     for (const kind of Object.keys(KINDS)) assert.ok(aspectOf(kind) > 0.3 && aspectOf(kind) < 2, kind);
+});
+
+test('placeNew：沒列在預設位置表的商品原樣不動；有列的把位置、文字、大小放進第一個能印的地方', () => {
+    const text = { type: 'text', text: '文字', y: 0.78 }, img = { type: 'image', scale: 2 }, emoji = { type: 'emoji', scale: 1.6 };
+    assert.deepEqual(placeNew('badge', text), text);
+    assert.deepEqual(placeNew('badge', img), img);
+    assert.deepEqual(placeNew('polaroid_4', text), { type: 'text', text: '文字', x: 0.2975, y: 0.31 });
+    assert.deepEqual(placeNew('polaroid_4', { type: 'image', scale: 1 }), { type: 'image', scale: 1, x: 0.2975, y: 0.224 }); // 本來就比窗小：不放大
+    assert.equal(placeNew('polaroid_4', img).scale, 0.375 / 0.3); // 一張圖不會蓋到隔壁的窗
+    assert.equal(placeNew('polaroid_4', emoji).scale, 0.375 / 0.3);
+    assert.equal(placeNew('polaroid', img).scale, 2); // 單張拍立得的窗夠大，不必縮
+    assert.equal(placeNew('polaroid', text).y, 0.6);
+});
+
+test('預設位置表：只列真的有的商品，座標都在畫布內', () => {
+    for (const [kind, s] of Object.entries(START)) {
+        assert.ok(KINDS[kind], kind);
+        for (const v of [s.x, s.y, s.ty]) assert.ok(v > 0 && v < 1, kind);
+    }
 });

@@ -5,7 +5,7 @@ import { askConfirm } from '../../core/dialogs.js';
 import { KINDS, FINISHES } from './data.js';
 import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
-    aspectOf, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
+    aspectOf, placeNew, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
 } from './design.js';
 import { drawDesign } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
@@ -249,7 +249,7 @@ export async function drawDesignTab(page, ctx) {
     }
 
     function add(partial) {
-        try { const r = addLayer(draft.design, partial); draft.design = r.design; select(r.layer.id); }
+        try { const r = addLayer(draft.design, placeNew(draft.design.kind, partial)); draft.design = r.design; select(r.layer.id); }
         catch (e) { createToast(e.message, 'error'); }
     }
     const addRow = $('[data-add]');
