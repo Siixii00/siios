@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    toMin, fmt, localParts, addDays, dowOf, normalizeWork, isOvernight, workBlocks, labelDays, statusAt, describeStatus, cleanEntries, mergeDay,
+    toMin, fmt, localParts, addDays, dowOf, normalizeWork, isOvernight, workBlocks, labelDays, statusAt, describeStatus, describeDay, cleanEntries, mergeDay,
     userEntry, daysToGenerate, pruneDays, buildGenerateMessages, parseDays, buildSuggestMessages, parseSuggest, cardOf, memoryText,
     MAX_PAST_DAYS, MAX_TRIES, MAX_ENTRIES, KEEP_DAYS
 } from '../../js/core/char-schedule.js';
@@ -85,6 +85,17 @@ test('describeStatus：沒設工作時間是空字串；有設就寫出職業、
     assert.match(describeStatus({ name: '小林', work: office, entries: [], now: at(WED, '07:00'), offsetMin: TPE }), /還沒開始上班/);
     assert.match(describeStatus({ name: '小林', work: office, entries: [], now: at('2026-12-06', '12:00'), offsetMin: TPE }), /今天休假/);
     assert.match(describeStatus({ name: '小林', work: night, entries: [], now: at('2026-12-04', '23:00'), offsetMin: TPE }), /22:00–06:00（跨夜，結束在隔天）[\s\S]*在上班時段/);
+});
+
+test('describeDay（約會用）：沒設工作時間是空字串；有設就給工作與今天的行程，叫她別說自己正在上班，也不寫「現在」', () => {
+    assert.equal(describeDay({ name: '小林', work: null, entries: [], now: at(WED, '20:00') }), '');
+    const entries = [{ start: '12:00', end: '13:00', kind: 'out', title: '買便當', place: '便當店' }, { start: '15:00', end: '17:00', kind: 'work', title: '整理花材', place: '' }];
+    const t = describeDay({ name: '小林', occupation: '花店店員', work: office, entries, now: at(WED, '20:00'), offsetMin: TPE });
+    assert.match(t, /小林今天的日常/); assert.match(t, /花店店員，週一至週五 09:00–18:00/); assert.match(t, /今天是 12\/2（週三），是上班日/);
+    assert.match(t, /今天的行程：12:00–13:00 買便當（便當店）；15:00–17:00 整理花材/); assert.match(t, /不要說自己正在上班/);
+    assert.ok(!/現在是|正在上班：|人在外面/.test(t));
+    assert.match(describeDay({ name: '小林', work: office, entries: [], now: at('2026-12-06', '12:00'), offsetMin: TPE }), /今天是 12\/6（週日），休假/);
+    assert.ok(!/今天的行程：/.test(describeDay({ name: '小林', work: office, entries: [], now: at(WED, '12:00'), offsetMin: TPE })));
 });
 
 test('cleanEntries：壞資料丟掉、不重疊、夾進一天之內；上班只能在上班時段；超過上限截斷', () => {
@@ -233,6 +244,7 @@ test('流程：沒設工作時間的角色，不呼叫 AI、不寫任何資料',
     assert.equal((await h.s.ensure({ ...h.char, work: { enabled: false, days: [1] } })).status, 'not_enabled');
     assert.equal(h.calls.length, 0); assert.equal(h.store.size, 0);
     assert.equal(await h.s.statusText(h.char), ''); assert.equal(await h.s.pendingCard(h.char), null);
+    assert.equal(await h.s.dayText(h.char), ''); // 約會用的也是
 });
 
 test('流程：沒設定 API 就優雅略過，不算試過、什麼都不存；之後有了 API 還是會補', async () => {
@@ -262,6 +274,14 @@ test('流程：生成一次、存起來、寫一筆記憶；同一天再進來�
     assert.equal((await h.s.ensure(h.char)).status, 'fresh'); assert.equal(h.calls.length, 1); assert.equal(h.memories.length, 1);
     const saved = h.store.get(KEY).c1.days[WED];
     assert.equal(saved.tries, 0); assert.ok(saved.genAt); assert.equal(saved.remembered, true);
+});
+
+test('流程：約會用的「今天的日常」不呼叫 AI；還沒生成也知道工作，有行程就帶進來，而且不寫「現在」', async () => {
+    const h = harness();
+    assert.match(await h.s.dayText(h.char), /花店店員，週一至週五 09:00–18:00/); assert.equal(h.calls.length, 0);
+    await h.s.ensure(h.char); assert.equal(h.calls.length, 1);
+    const t = await h.s.dayText(h.char);
+    assert.match(t, /今天的行程：09:00–12:00 上班；12:00–13:00 午餐（便當店）/); assert.ok(!/現在是/.test(t)); assert.equal(h.calls.length, 1);
 });
 
 test('流程：離開 30 天回來，一次呼叫補最近 3 天＋今天；之前的日子不補', async () => {

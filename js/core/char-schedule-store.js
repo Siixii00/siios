@@ -2,7 +2,7 @@
 // 真正的接線在 char-schedule-live.js。資料：{ [角色 id]: { days: { 'YYYY-MM-DD': { entries, report, tries, genAt, carded, remembered } } } }
 import {
     localParts, daysToGenerate, buildGenerateMessages, parseDays, mergeDay, pruneDays, normalizeWork, userEntry, toMin,
-    buildSuggestMessages, parseSuggest, describeStatus, cardOf, memoryText
+    buildSuggestMessages, parseSuggest, describeStatus, describeDay, cardOf, memoryText
 } from './char-schedule.js';
 
 export const KEY = 'char_schedules';
@@ -115,6 +115,14 @@ export function createSchedules({ kv, complete, hasApi = async () => true, conte
             if (!work) return '';
             const now = clock(), rec = await loadChar(char.id);
             return describeStatus({ name: char.name || '角色', occupation: char.occupation || '', work, entries: rec.days[localParts(now, offsetMin).day]?.entries || [], now, offsetMin, sleep: sleepOf(char) });
+        },
+
+        // 給約會的提示詞：她今天的日常（約會時她人就在對方面前，所以不寫「現在在上班」）；不呼叫 AI，沒設工作時間就是空字串
+        async dayText(char) {
+            const work = normalizeWork(char?.work);
+            if (!work) return '';
+            const now = clock(), rec = await loadChar(char.id);
+            return describeDay({ name: char.name || '角色', occupation: char.occupation || '', work, entries: rec.days[localParts(now, offsetMin).day]?.entries || [], now, offsetMin });
         },
 
         // 讓 AI 依角色建議工作時間（只回傳建議，不存檔）

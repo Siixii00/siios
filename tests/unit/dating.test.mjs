@@ -234,3 +234,10 @@ test('提示詞：世界書與角色設定會重申，並說明以世界書為�
     const bare = buildDatePrompt({ charName: '小雪', scene, slot, dates: 4, turns: 2 });
     assert.ok(!bare.includes('世界書') && !bare.includes('重申'));
 });
+
+test('提示詞：角色今天的日常（dayFacts）有就帶進去，沒有就不出現', () => {
+    const scene = SCENES[0], slot = timeSlot(new Date(2026, 0, 1, 10));
+    const p = buildDatePrompt({ charName: '小雪', scene, slot, dates: 4, turns: 2, dayFacts: '# 小雪今天的日常（背景資訊）\n- 工作：花店店員，週一至週五 09:00–18:00' });
+    assert.ok(p.includes('小雪今天的日常') && p.includes('花店店員'));
+    assert.ok(!buildDatePrompt({ charName: '小雪', scene, slot, dates: 4, turns: 2 }).includes('今天的日常'));
+});

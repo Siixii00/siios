@@ -344,7 +344,7 @@ export const MIN_DATE_TURNS = 3; // 至少聊到這麼多輪才算一次約會�
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ───── 提示詞 ─────
-export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', appearance = '', homeFacts = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null, milestone = '' }) {
+export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', appearance = '', homeFacts = '', dayFacts = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null, milestone = '' }) {
     const stage = stageIn || stageFor(dates);
     const lines = [
         '# 約會（虛擬見面）',
@@ -365,6 +365,7 @@ export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, st
         turns === 0 ? '這是見面的開場：描寫你抵達或見到對方的瞬間與第一句話。' : '',
         turns === 0 && milestone ? milestone : '',
         gift ? `對方剛送了你禮物「${gift.name}」${gift.price ? `（價值 $${gift.price}）` : ''}：依你的個性與目前的關係自然地反應。` : '',
+        dayFacts,
         '',
         '## 演出規則',
         '- 完全以角色的身分回應，不要提到 AI、模型、提示詞或「約會系統」。不替對方說話、不替對方決定動作或感受。',

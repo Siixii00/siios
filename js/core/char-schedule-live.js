@@ -21,6 +21,7 @@ export const schedules = createSchedules({
 });
 
 export const statusPromptFor = char => schedules.statusText(char);
+export const dayPromptFor = char => schedules.dayText(char); // 約會用：今天的日常（不說「現在在上班」）
 
 // 進入聊天室時：補算今天的日常，還沒給過的話在聊天室留一張「今天的行程」卡片。回傳新的訊息（沒有就 null）；失敗一律安靜
 export async function cardForChat(chat, char, canPost = () => true) {

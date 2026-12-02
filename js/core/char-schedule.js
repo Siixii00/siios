@@ -152,6 +152,18 @@ export function describeStatus({ name = '角色', occupation = '', work, entries
     return [`# ${name}的現況（背景資訊，自然帶到就好，不用每句都提；${name}仍然要正常、用心地回覆，不要因為忙就敷衍或冷落對方）`, ...lines.map(l => '- ' + l)].join('\n');
 }
 
+// 約會提示詞用的「她今天的日常」。約會時她人就在對方面前，所以不寫「現在在上班」，只給今天這一天的背景。沒設工作時間回傳空字串（舊角色完全不變）
+export function describeDay({ name = '角色', occupation = '', work, entries = [], now, offsetMin } = {}) {
+    if (!work) return '';
+    const day = localParts(now, offsetMin).day, list = sortedEntries(entries);
+    const lines = [
+        `工作：${occupation ? occupation + '，' : ''}${labelDays(work.days)} ${labelHours(work)}`,
+        `今天是 ${dayLabel(day)}，${workBlocks(work, day).length ? '是上班日' : '休假'}`,
+        list.length ? `今天的行程：${list.slice(0, 8).map(entryLine).join('；')}` : ''
+    ].filter(Boolean);
+    return [`# ${name}今天的日常（背景資訊）`, `${name}此刻抽空在和對方見面，人就在這裡：不要說自己正在上班或人在別處。今天的行程只是這一天的背景（約會的時段是虛擬的，不必和鐘點對上），可以自然帶到做過的事、等一下或明天要做的事（例如剛下班趕來、明天要早起），但不用每句都提，也不要因此想提早結束約會。`, ...lines.map(l => '- ' + l)].join('\n');
+}
+
 // ───── 補算：哪些天要請 AI 生成 ─────
 // record：{ days: { 'YYYY-MM-DD': { entries, report, tries } } }。離開很久也只補最近 MAX_PAST_DAYS 天，而且不早於啟用日（since）
 export function daysToGenerate(record, work, now, { offsetMin } = {}) {
