@@ -98,6 +98,25 @@ export function optionName(key, i) {
     return f[3] ? f[3][i] : v;
 }
 
+// 這個欄位現在選了也看不出來的原因（空字串＝看得出來）。介面用它把選項弄灰並說明原因，不然會以為選了沒套用；
+// 這份規則要和下面畫圖的程式一致，tests/unit/dating-look-visible.test.mjs 會逐一核對「說看不出來的，真的畫不出差別」
+export const GEAR_COLORED = { headgear: [4, 5, 6], neckwear: [1, 3] }; // 吃「配件色」的配件：棒球帽、毛帽、髮帶；圍巾、領結（眼鏡、貓耳、小花、項圈顏色固定）
+export function inactiveReason(look, key) {
+    const dress = look.top === 2 || look.top === 6; // 浴衣、洋裝是一整件
+    switch (key) {
+        case 'eyeColor': return look.eyes === 1 || look.eyes === 5 ? '笑眼、點點看不到瞳孔，換成別的眼睛才看得到瞳色' : '';
+        case 'hairTip':
+            if (look.hair === 6 && look.bag === 3) return '手提袋剛好蓋住了辮子的髮尾，換個包包才看得到';
+            return look.hair >= 1 && look.hair <= 6 ? '' : '這個髮型沒有可以挑染的髮尾，換成鮑伯、長髮、馬尾或麻花辮才看得到';
+        case 'topPattern': return [2, 3, 7].includes(look.top) ? '浴衣、制服、外套沒有花紋' : '';
+        case 'bottom': case 'bottomColor': return dress ? '浴衣、洋裝是一整件，沒有下身' : '';
+        case 'shoeColor': return look.shoes === 4 ? '木屐只有一種顏色' : '';
+        case 'socks': return look.bottom === 3 && !dress ? '長裙蓋住了襪子' : '';
+        case 'gearColor': return GEAR_COLORED.headgear.includes(look.headgear) || GEAR_COLORED.neckwear.includes(look.neckwear) ? '' : '要戴棒球帽、毛帽、髮帶，或圍巾、領結，才看得到配件色';
+        default: return '';
+    }
+}
+
 // ───── 畫圖 ─────
 const INK = '#3b2f2f', WHITE = '#f4f1ea';
 const grid = () => Array.from({ length: H }, () => Array(W).fill(null));
@@ -276,12 +295,13 @@ function frame(look, f) {
 
     // 8) 配件
     const hg = look.headgear;
-    if (hg === 1 || hg === 2) { // 眼鏡：框住兩隻眼睛
+    if (hg === 1 || hg === 2) { // 眼鏡：框住兩隻眼睛。圓框眼鏡四個角削圓，框是黃銅色（只削角的話，外框描邊會把角補回來，和一般眼鏡一模一樣）
+        const rim = hg === 2 ? '#a8803a' : INK;
         for (const x0 of [8, 17]) {
-            rect(g, x0, 17, 7, 1, INK); rect(g, x0, 23, 7, 1, INK); rect(g, x0, 18, 1, 5, INK); rect(g, x0 + 6, 18, 1, 5, INK);
+            rect(g, x0, 17, 7, 1, rim); rect(g, x0, 23, 7, 1, rim); rect(g, x0, 18, 1, 5, rim); rect(g, x0 + 6, 18, 1, 5, rim);
             if (hg === 2) { put(g, x0, 17, null); put(g, x0 + 6, 17, null); put(g, x0, 23, null); put(g, x0 + 6, 23, null); }
         }
-        rect(g, 15, 19, 2, 1, INK);
+        rect(g, 15, 19, 2, 1, rim);
     }
     if (hg === 3) { // 貓耳
         for (let j = 0; j < 6; j++) { rect(g, 6, 3 + j, j + 2, 1, hc); rect(g, 26 - (j + 2), 3 + j, j + 2, 1, hc); }

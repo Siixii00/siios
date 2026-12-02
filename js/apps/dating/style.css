@@ -230,6 +230,9 @@
 .dt-sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--dt-line); cursor: pointer; }
 .dt-sw.on { border-color: var(--dt-primary); box-shadow: 0 0 0 2px var(--dt-card), 0 0 0 4px var(--dt-primary); }
 .dt-act-btn.dt-pick { background: var(--dt-primary); color: var(--dt-on); }
+/* 現在選了也看不出來的部位：弄灰、不能點，旁邊寫原因 */
+.dt-look-row.off .dt-sw, .dt-look-row.off .dt-act-btn { opacity: .4; cursor: not-allowed; }
+.dt-look-why { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--dt-muted); }
 
 /* 衣櫥 */
 .dt-tabs { display: flex; gap: 6px; padding: 4px; background: var(--dt-soft); border-radius: 14px; overflow-x: auto; }

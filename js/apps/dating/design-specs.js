@@ -1,7 +1,7 @@
 // 設計器的規格：妝容、金工飾品。每個設計器是一份「欄位清單」，通用的介面、收藏、角色推薦、問意見都靠它運作；
 // 這裡也放文字描述（模型看不到圖，只看得到字）與沒有 AI 時依個性的備用設計。純資料與純函式，不碰 DOM。
 import {
-    hashStr, TOPS, BOTTOMS, SHOES, SOCKS, PATTERNS as PAT, HEADGEAR, NECKWEAR, BAGS, OUTFIT_COLORS, OUTFIT_COLOR_NAMES, sanitizeLook
+    hashStr, TOPS, BOTTOMS, SHOES, SOCKS, PATTERNS as PAT, HEADGEAR, NECKWEAR, BAGS, OUTFIT_COLORS, OUTFIT_COLOR_NAMES, sanitizeLook, inactiveReason, GEAR_COLORED
 } from './pixel.js';
 import { pickStyle, seeded, nameColor, matchName } from './nails.js';
 import { stageGroup } from './wardrobe.js';
@@ -105,16 +105,16 @@ export const OUTFIT = {
     fields: [
         { key: 'top', label: '上衣', group: '上半身', kind: 'choice', options: TOPS },
         { key: 'topColor', label: '上衣色', kind: 'color', palette: OC, noCustom: true },
-        { key: 'topPattern', label: '花紋', kind: 'choice', options: PAT },
-        { key: 'sleeve', label: '袖長', kind: 'choice', options: SLEEVES },
-        { key: 'neckline', label: '領口', kind: 'choice', options: NECKS },
+        { key: 'topPattern', label: '花紋', kind: 'choice', options: PAT, when: v => !inactiveReason(outfitToLook(v), 'topPattern') },
+        { key: 'sleeve', label: '袖長', kind: 'choice', options: SLEEVES, hint: '平面小人看不出來，3D 看得到，也會存成文字' },
+        { key: 'neckline', label: '領口', kind: 'choice', options: NECKS, hint: '小人畫不出來，會存成文字' },
         { key: 'bottom', label: '下身', group: '下半身', kind: 'choice', options: BOTTOMS, when: v => !onepiece(v) },
         { key: 'bottomColor', label: '下身色', kind: 'color', palette: OC, noCustom: true, when: v => !onepiece(v) },
         { key: 'shoes', label: '鞋子', group: '鞋襪', kind: 'choice', options: SHOES },
-        { key: 'shoeColor', label: '鞋色', kind: 'color', palette: OC, noCustom: true },
+        { key: 'shoeColor', label: '鞋色', kind: 'color', palette: OC, noCustom: true, when: v => !inactiveReason(outfitToLook(v), 'shoeColor') },
         { key: 'socks', label: '襪子', kind: 'choice', options: SOCKS },
         { key: 'headgear', label: '頭上', group: '配件', kind: 'choice', options: HEADGEAR },
-        { key: 'gearColor', label: '配件色', kind: 'color', palette: OC, noCustom: true, when: v => v.headgear > 0 },
+        { key: 'gearColor', label: '配件色', kind: 'color', palette: OC, noCustom: true, when: v => !inactiveReason(outfitToLook(v), 'gearColor') },
         { key: 'neckwear', label: '頸部', kind: 'choice', options: NECKWEAR },
         { key: 'bag', label: '包包', kind: 'choice', options: BAGS },
         { key: 'fabric', label: '布料', group: '細節（小人畫不出來，會存成文字）', kind: 'choice', options: FABRICS },
@@ -124,12 +124,14 @@ export const OUTFIT = {
         { key: 'note2', label: '自訂細節', kind: 'text', max: 24, placeholder: '例如：袖口繡了小星星' }
     ],
     describe(v) {
-        const col = k => OC.find(p => p.hex === v[k])?.name || '';
-        const parts = [`${col('topColor')}${v.topPattern ? PAT[v.topPattern] : ''}${SLEEVES[v.sleeve]}${TOPS[v.top]}（${FABRICS[v.fabric]}、${FITS[v.fit]}、${NECKS[v.neckline]}${v.detail ? '、' + DETAILS[v.detail] : ''}）`];
+        // 顏色與花紋只寫「畫面上真的有」的：被別的選擇蓋掉的（例如外套上的花紋、眼鏡的配件色）不寫，不然文字和小人對不上
+        const col = k => OC.find(p => p.hex === v[k])?.name || '', shows = k => !inactiveReason(outfitToLook(v), k);
+        const gear = (part, i) => (GEAR_COLORED[part].includes(i) ? col('gearColor') : '');
+        const parts = [`${col('topColor')}${v.topPattern && shows('topPattern') ? PAT[v.topPattern] : ''}${SLEEVES[v.sleeve]}${TOPS[v.top]}（${FABRICS[v.fabric]}、${FITS[v.fit]}、${NECKS[v.neckline]}${v.detail ? '、' + DETAILS[v.detail] : ''}）`];
         if (!onepiece(v)) parts.push(`${col('bottomColor')}${BOTTOMS[v.bottom]}`);
-        parts.push(`${col('shoeColor')}${SHOES[v.shoes]}${v.socks ? '配' + SOCKS[v.socks] : ''}`);
-        if (v.headgear) parts.push(`${col('gearColor')}${HEADGEAR[v.headgear]}`);
-        if (v.neckwear) parts.push(NECKWEAR[v.neckwear]);
+        parts.push(`${shows('shoeColor') ? col('shoeColor') : ''}${SHOES[v.shoes]}${v.socks ? '配' + SOCKS[v.socks] : ''}`);
+        if (v.headgear) parts.push(`${gear('headgear', v.headgear)}${HEADGEAR[v.headgear]}`);
+        if (v.neckwear) parts.push(`${gear('neckwear', v.neckwear)}${NECKWEAR[v.neckwear]}`);
         if (v.bag) parts.push(BAGS[v.bag]);
         return `${OUTFIT_STYLES[v.style]}風：${parts.join('、')}${v.note2 ? `；${v.note2}` : ''}`;
     },

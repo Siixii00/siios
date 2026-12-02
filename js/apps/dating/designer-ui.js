@@ -54,8 +54,9 @@ function controls(spec, ctx) {
     const rows = spec.fields.filter(f => isVisible(f, d.v)).map(f => {
         const head = f.group && f.group !== group ? `<h4 class="nl-h">${esc(f.group)}</h4>` : '';
         group = f.group || group;
-        if (f.kind === 'choice') return `${head}<div class="nl-row"><span>${f.label}</span><div class="dt-look-opts">${optionsOf(f, d.v).map((n, i) => chip('dopt', `${f.key}:${i}`, n, d.v[f.key] === i)).join('')}</div></div>`;
-        if (f.kind === 'color') return `${head}<div class="nl-row"><span>${f.label}</span><div class="nl-sws">${f.palette.map(p => `<button class="dt-sw${d.v[f.key] === p.hex ? ' on' : ''}" data-dcolor="${f.key}:${p.hex}" style="background:${p.hex}" aria-label="${esc(p.name)}" title="${esc(p.name)}"></button>`).join('')}${f.noCustom ? '' : `<input type="color" class="nl-pick" data-dcustom="${f.key}" value="${d.v[f.key]}" aria-label="自訂顏色">`}</div></div>`;
+        if (f.kind === 'choice') return `${head}<div class="nl-row"><span>${f.label}</span><div class="dt-look-opts">${optionsOf(f, d.v).map((n, i) => chip('dopt', `${f.key}:${i}`, n, d.v[f.key] === i)).join('')}</div></div>${f.hint ? `<p class="dt-muted nl-hint">${esc(f.hint)}</p>` : ''}`;
+        // sx-keep：深色模式、調整飽和度時，色塊要跟小人一樣不被濾鏡改色，不然點的顏色和小人變出來的顏色對不上
+        if (f.kind === 'color') return `${head}<div class="nl-row"><span>${f.label}</span><div class="nl-sws">${f.palette.map(p => `<button class="dt-sw sx-keep${d.v[f.key] === p.hex ? ' on' : ''}" data-dcolor="${f.key}:${p.hex}" style="background:${p.hex}" aria-label="${esc(p.name)}" title="${esc(p.name)}"></button>`).join('')}${f.noCustom ? '' : `<input type="color" class="nl-pick sx-keep" data-dcustom="${f.key}" value="${d.v[f.key]}" aria-label="自訂顏色">`}</div></div>`;
         return `${head}<div class="nl-row"><span>${f.label}</span><input type="text" class="nl-name" data-dtext="${f.key}" maxlength="${f.max || 8}" placeholder="${esc(f.placeholder || '')}" value="${esc(d.v[f.key])}"></div>`;
     }).join('');
     const lib = S.lib.designs, isWorn = id => Object.values(S.lib.worn).includes(id);
