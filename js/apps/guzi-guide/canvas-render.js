@@ -1,5 +1,6 @@
 // 把設計稿畫到 Canvas，畫成像真的周邊：吧唧有金屬邊與亮面膜；立牌與掛件是有厚度、有反光的透明壓克力
-// （立牌有底座、掛件有金屬環）；色紙有金邊與白色留邊；卡貼有白邊；痛包有提把、拉鍊、車線與透明窗。
+// （立牌有底座、掛件有金屬環）；色紙有金邊與白色留邊；卡貼有白邊；痛包有提把、拉鍊、車線與透明窗；
+// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得、應援扇、馬克杯、帆布袋、亞克力磚、手機殼。
 // 圖層裁在各商品的「印刷範圍」裡，工藝效果（閃粉／鐳射／燙色／夜光／雙閃）疊在印刷範圍上。
 // 只用到標準的 2D context 方法，沒有 DOM 相依，所以可以用假的 context 在 Node 裡測試。
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
@@ -70,6 +71,67 @@ function acrylicBody(ctx, W, x, y, w, h) {
     g.addColorStop(0, 'rgba(255,255,255,0.84)'); g.addColorStop(1, 'rgba(222,236,246,0.84)');
     ctx.fillStyle = g; ctx.fill('evenodd');
     ctx.strokeStyle = 'rgba(95,135,165,0.55)'; ctx.lineWidth = Math.max(1, W * 0.006); ctx.stroke();
+}
+
+// 吧唧家族：同一套金屬邊與亮膜，只換外形。outline(c, cx, cy, R) 在 (cx, cy) 畫出半徑約 R 的外形路徑。
+// 印刷範圍就是整個外形；金屬邊是沿外形描一條粗線、裁在外形裡、畫在圖層上面，所以不管什麼外形，邊的寬度都一樣。
+const SILVER = ['#fbfcfd', '#aeb4bd', '#f1f3f6', '#7f8791', '#e9ebef'];
+const outlines = {
+    square: (c, cx, cy, R) => roundRect(c, cx - R * 0.96, cy - R * 0.96, R * 1.92, R * 1.92, R * 0.3),
+    heart(c, cx, cy, R) {
+        const h = R * 1.2, y = cy - h * 0.17;
+        c.moveTo(cx, y + h * 0.85);
+        c.bezierCurveTo(cx - h * 1.3, y + h * 0.1, cx - h * 0.9, y - h * 0.9, cx, y - h * 0.35);
+        c.bezierCurveTo(cx + h * 0.9, y - h * 0.9, cx + h * 1.3, y + h * 0.1, cx, y + h * 0.85);
+        c.closePath();
+    },
+    star(c, cx, cy, R) {
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 ? R * 0.52 : R * 1.06, a = -Math.PI / 2 + (i * Math.PI) / 5;
+            c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + R * 0.1 + Math.sin(a) * r);
+        }
+        c.closePath();
+    },
+    flower(c, cx, cy, R) { // 八個圓弧的花邊（餅乾邊）
+        for (let i = 0; i <= 96; i++) {
+            const a = (i / 96) * TWO_PI, r = R * (0.84 + 0.16 * Math.abs(Math.cos(a * 4)));
+            c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        c.closePath();
+    },
+    shield(c, cx, cy, R) {
+        const w = R * 0.92, top = cy - R * 0.96, k = R * 0.32;
+        c.moveTo(cx - w, top + k); c.quadraticCurveTo(cx - w, top, cx - w + k, top);
+        c.lineTo(cx + w - k, top); c.quadraticCurveTo(cx + w, top, cx + w, top + k);
+        c.lineTo(cx + w, cy + R * 0.15); c.bezierCurveTo(cx + w, cy + R * 0.6, cx + R * 0.4, cy + R * 0.82, cx, cy + R * 1.02);
+        c.bezierCurveTo(cx - R * 0.4, cy + R * 0.82, cx - w, cy + R * 0.6, cx - w, cy + R * 0.15);
+        c.closePath();
+    }
+};
+function badgeShape(outline, { stops = SILVER, rim = 0.08, dome = true } = {}) {
+    return {
+        outer(c, W, H) { c.beginPath(); outline(c, W / 2, H / 2, Math.min(W, H) * 0.46); },
+        art(c, W, H) { this.outer(c, W, H); },
+        under(c, W, H) { const S = Math.min(W, H); shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.34)', S * 0.05, 0, S * 0.025); },
+        body(c, W, H) { this.outer(c, W, H); c.fillStyle = metal(c, 0, 0, W, H, stops); c.fill(); },
+        over(c, W, H) {
+            const R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2;
+            c.save(); this.outer(c, W, H); c.clip();
+            if (dome) { // 弧面亮膜：邊緣略暗、左上一塊高光
+                const edge = c.createRadialGradient(cx, cy, R * 0.5, cx, cy, R);
+                edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,0.2)');
+                c.fillStyle = edge; c.fillRect(0, 0, W, H);
+                const hx = cx - R * 0.32, hy = cy - R * 0.42, hi = c.createRadialGradient(hx, hy, 0, hx, hy, R * 0.9);
+                hi.addColorStop(0, 'rgba(255,255,255,0.55)'); hi.addColorStop(0.5, 'rgba(255,255,255,0.13)'); hi.addColorStop(1, 'rgba(255,255,255,0)');
+                c.fillStyle = hi; c.fillRect(0, 0, W, H);
+            } else gloss(c, W, H, 0.2); // 琺瑯：平的，只有一點反光
+            c.lineJoin = 'round'; c.lineWidth = R * rim * 2; // 金屬邊，裡側帶一點暗影像是斜面
+            c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = R * 0.05 * scaleOf(c);
+            c.strokeStyle = metal(c, 0, 0, W, H, stops); this.outer(c, W, H); c.stroke();
+            c.restore();
+            c.save(); c.lineWidth = Math.max(1, W * 0.005); this.outer(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); c.restore();
+        }
+    };
 }
 
 // 各種商品：outer 是整件的外形、art 是印刷範圍（圖層裁在這裡）；
@@ -221,6 +283,148 @@ const GEO = {
             c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = Math.max(1, W * 0.016); c.stroke();
             c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = Math.max(1, W * 0.01); c.stroke();
             c.restore();
+        }
+    },
+    // 以下是後來加的商品。吧唧家族共用 badgeShape，換外形與金屬就是另一款
+    badge_square: badgeShape(outlines.square),
+    badge_heart: badgeShape(outlines.heart),
+    badge_star: badgeShape(outlines.star),
+    badge_flower: badgeShape(outlines.flower),
+    // 琺瑯徽章：金色的粗邊、平的琺瑯面（盾牌形）
+    pin: badgeShape(outlines.shield, { stops: GOLD, rim: 0.1, dome: false }),
+    // 亞克力磚：厚厚的透明壓克力塊，正面是印刷面，上面和右邊看得到磚的厚度
+    block: {
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.05, H * 0.15, W * 0.76, H * 0.78, W * 0.015); },
+        art(c, W, H) { const m = W * 0.03; c.beginPath(); roundRect(c, W * 0.05 + m, H * 0.15 + m, W * 0.76 - 2 * m, H * 0.78 - 2 * m, W * 0.01); },
+        under(c, W, H) {
+            const x0 = W * 0.05, y0 = H * 0.15, x1 = W * 0.81, y1 = H * 0.93, dx = W * 0.14, dy = -H * 0.09;
+            groundShadow(c, W * 0.5, H * 0.955, W * 0.46, H * 0.03, 0.3);
+            c.beginPath(); c.moveTo(x1, y0); c.lineTo(x1 + dx, y0 + dy); c.lineTo(x1 + dx, y1 + dy); c.lineTo(x1, y1); c.closePath(); // 右側面
+            c.fillStyle = 'rgba(140,196,220,0.62)'; c.fill();
+            c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + dx, y0 + dy); c.lineTo(x1 + dx, y0 + dy); c.lineTo(x1, y0); c.closePath(); // 上面
+            c.fillStyle = 'rgba(224,243,252,0.85)'; c.fill();
+            c.beginPath(); c.moveTo(x1, y0); c.lineTo(x1 + dx, y0 + dy); c.moveTo(x1, y1); c.lineTo(x1 + dx, y1 + dy);
+            c.moveTo(x1 + dx, y0 + dy); c.lineTo(x1 + dx, y1 + dy); c.moveTo(x0, y0); c.lineTo(x0 + dx, y0 + dy); c.lineTo(x1 + dx, y0 + dy);
+            c.strokeStyle = 'rgba(80,130,160,0.55)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke();
+        },
+        body(c, W, H) { this.outer(c, W, H); acrylicBody(c, W, W * 0.05, H * 0.15, W * 0.76, H * 0.78); },
+        over(c, W, H) {
+            c.save(); this.outer(c, W, H); c.clip(); gloss(c, W, H, 0.34); c.restore();
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = Math.max(1, W * 0.008); c.stroke(); c.restore();
+        }
+    },
+    // 拍立得：白色相紙，上面一個方形的相片範圍，下面留一大塊白邊
+    polaroid: {
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.06, H * 0.03, W * 0.88, H * 0.94, W * 0.02); },
+        art(c, W, H) { c.beginPath(); c.rect(W * 0.11, H * 0.07, W * 0.78, W * 0.78); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014); },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffefa'); g.addColorStop(1, '#f1ece0');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); // 相片邊緣的暗框
+            c.clip(); gloss(c, W, H, 0.2); c.restore();
+        }
+    },
+    // 應援扇：圓形的扇面（一圈白色塑膠邊），底下接一支把手
+    fan: {
+        outer(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47, 0, TWO_PI); },
+        art(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47 * 0.93, 0, TWO_PI); },
+        under(c, W, H) {
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.014);
+            c.beginPath(); roundRect(c, W * 0.42, H * 0.68, W * 0.16, H * 0.3, W * 0.05); // 把手
+            const g = c.createLinearGradient(W * 0.42, 0, W * 0.58, 0);
+            g.addColorStop(0, '#d8bd92'); g.addColorStop(0.45, '#f3e2c2'); g.addColorStop(1, '#c0a070');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(80,55,30,0.35)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        body(c, W, H) { this.outer(c, W, H); c.fillStyle = '#fbfbfa'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.clip(); gloss(c, W, H, 0.24); c.restore();
+            c.beginPath(); roundRect(c, W * 0.4, H * 0.725, W * 0.2, H * 0.055, W * 0.02); // 扇面與把手接合處的塑膠套
+            c.fillStyle = '#f4f1ea'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        }
+    },
+    // 馬克杯：白色陶瓷杯身（圖印在正面，兩側有圓柱的明暗）、右邊一個把手、上面一圈杯口
+    mug: {
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.06, H * 0.1, W * 0.68, H * 0.8, W * 0.045); },
+        art(c, W, H) { c.beginPath(); roundRect(c, W * 0.1, H * 0.2, W * 0.6, H * 0.64, W * 0.02); },
+        under(c, W, H) {
+            groundShadow(c, W * 0.46, H * 0.92, W * 0.5, H * 0.04, 0.3);
+            c.save(); c.beginPath(); c.ellipse(W * 0.72, H * 0.5, W * 0.17, H * 0.21, 0, 0, TWO_PI); // 把手（左半被杯身蓋住）
+            c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = W * 0.062; c.stroke();
+            c.strokeStyle = '#eee9df'; c.lineWidth = W * 0.05; c.stroke();
+            c.restore();
+        },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(W * 0.06, 0, W * 0.74, 0);
+            g.addColorStop(0, '#e6e1d6'); g.addColorStop(0.3, '#fffefb'); g.addColorStop(0.75, '#f3efe6'); g.addColorStop(1, '#d6d0c3');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.16)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip();
+            const g = c.createLinearGradient(W * 0.1, 0, W * 0.7, 0);
+            g.addColorStop(0, 'rgba(0,0,0,0.28)'); g.addColorStop(0.16, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(255,255,255,0.22)'); g.addColorStop(0.42, 'rgba(255,255,255,0)');
+            g.addColorStop(0.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+            c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+            c.beginPath(); c.ellipse(W * 0.4, H * 0.1, W * 0.34, H * 0.034, 0, 0, TWO_PI); // 杯口
+            c.fillStyle = '#ddd7ca'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+            c.beginPath(); c.ellipse(W * 0.4, H * 0.104, W * 0.3, H * 0.026, 0, 0, TWO_PI);
+            c.fillStyle = '#c9c2b3'; c.fill();
+        }
+    },
+    // 帆布袋：棉布袋身（底色就是布的顏色，外圈是縫邊）＋ 一條提帶 ＋ 布紋
+    tote: {
+        outer(c, W, H) { c.beginPath(); c.rect(W * 0.07, H * 0.3, W * 0.86, H * 0.67); },
+        art(c, W, H) { c.beginPath(); c.rect(W * 0.09, H * 0.3 + W * 0.055, W * 0.82, H * 0.67 - W * 0.075); },
+        under(c, W, H, bg) {
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014);
+            c.save(); c.beginPath(); c.moveTo(W * 0.27, H * 0.34); c.bezierCurveTo(W * 0.27, -H * 0.06, W * 0.73, -H * 0.06, W * 0.73, H * 0.34); // 提帶
+            c.strokeStyle = mix(bg, '#6b5a45', 0.4); c.lineWidth = W * 0.055; c.stroke();
+            c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = W * 0.016; c.setLineDash([W * 0.012, W * 0.01]); c.stroke();
+            c.restore();
+        },
+        body(c, W, H, bg) { this.outer(c, W, H); c.fillStyle = mix(bg, '#6b5a45', 0.16); c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip();
+            c.beginPath();
+            for (let x = W * 0.07; x < W * 0.93; x += W * 0.013) { c.moveTo(x, 0); c.lineTo(x, H); } // 布紋
+            for (let y = H * 0.3; y < H; y += W * 0.013) { c.moveTo(0, y); c.lineTo(W, y); }
+            c.strokeStyle = 'rgba(0,0,0,0.045)'; c.lineWidth = Math.max(0.5, W * 0.003); c.stroke();
+            const g = c.createLinearGradient(0, H * 0.3, W, H); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.12)');
+            c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+            c.save(); c.beginPath(); c.moveTo(W * 0.09, H * 0.3 + W * 0.04); c.lineTo(W * 0.91, H * 0.3 + W * 0.04); // 上緣的縫線
+            c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = Math.max(1, W * 0.005); c.setLineDash([W * 0.014, W * 0.01]); c.stroke(); c.restore();
+        }
+    },
+    // 手機殼：長條的圓角殼背，左上角挖一個鏡頭孔（從孔裡露出手機自己的鏡頭模組）
+    phonecase: {
+        cam: { x: 0.12, y: 0.12, s: 0.36 }, // 位置與邊長都以寬為單位
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.05, H * 0.02, W * 0.9, H * 0.96, W * 0.16); },
+        art(c, W, H) {
+            const m = W * 0.03, k = this.cam; c.beginPath(); roundRect(c, W * 0.05 + m, H * 0.02 + m, W * 0.9 - 2 * m, H * 0.96 - 2 * m, W * 0.13);
+            roundRect(c, W * (k.x - 0.015), W * (k.y - 0.015), W * (k.s + 0.03), W * (k.s + 0.03), W * 0.1);
+        },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.32)', W * 0.05, W * 0.012, H * 0.012); },
+        body(c, W, H) {
+            const k = this.cam;
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#dcdde1'); g.addColorStop(0.5, '#f7f7f9'); g.addColorStop(1, '#c9cacf');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke();
+            c.beginPath(); roundRect(c, W * k.x, W * k.y, W * k.s, W * k.s, W * 0.085); c.fillStyle = '#26262b'; c.fill();
+            for (const [u, v] of [[0.3, 0.3], [0.3, 0.72], [0.72, 0.5]]) { // 三顆鏡頭
+                const lx = W * (k.x + k.s * u), ly = W * (k.y + k.s * v), r = W * k.s * 0.17;
+                const lg = c.createRadialGradient(lx - r * 0.3, ly - r * 0.3, 0, lx, ly, r);
+                lg.addColorStop(0, '#5b6a86'); lg.addColorStop(0.35, '#1a1f2e'); lg.addColorStop(1, '#07080c');
+                c.beginPath(); c.arc(lx, ly, r, 0, TWO_PI); c.fillStyle = lg; c.fill();
+                c.strokeStyle = '#a9aab2'; c.lineWidth = Math.max(1, W * 0.008); c.stroke();
+            }
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip('evenodd'); gloss(c, W, H, 0.3); c.restore();
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke(); c.restore();
         }
     }
 };

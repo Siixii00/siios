@@ -9,7 +9,11 @@ export const BG_DEFAULT = '#fff8f0';
 export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data URL 長度上限
 
 // 商品畫布的寬高比（寬 ÷ 高）
-export const ASPECT = { badge: 1, standee: 0.7, keychain: 1, shikishi: 0.9, card: 0.7, bag: 0.8 };
+export const ASPECT = {
+    badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, pin: 0.9,
+    standee: 0.7, block: 0.8, keychain: 1, shikishi: 0.9, card: 0.7, polaroid: 0.82,
+    fan: 0.74, mug: 1.15, tote: 0.85, phonecase: 0.52, bag: 0.8
+};
 export const aspectOf = kind => ASPECT[kind] || 1;
 
 // 圖層的基本大小（寬度的比例）：scale = 1 時，圖形／emoji／頭像／圖片的邊長，與文字的字級

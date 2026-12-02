@@ -7,10 +7,21 @@ export const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
 // 種類：base 是一般工藝、常見款的單價（$）
 export const KINDS = {
     badge: { name: '吧唧', category: '徽章', base: 20, icon: '🔘' },
+    badge_square: { name: '方形吧唧', category: '徽章', base: 22, icon: '🟦' },
+    badge_heart: { name: '愛心吧唧', category: '徽章', base: 24, icon: '💗' },
+    badge_star: { name: '星形吧唧', category: '徽章', base: 24, icon: '⭐' },
+    badge_flower: { name: '花邊吧唧', category: '徽章', base: 24, icon: '🌸' },
+    pin: { name: '琺瑯徽章', category: '徽章', base: 60, icon: '🛡️' },
     standee: { name: '立牌', category: '立牌', base: 45, icon: '🧍' },
+    block: { name: '亞克力磚', category: '立牌', base: 48, icon: '🧊' },
     keychain: { name: '掛件', category: '吊卡', base: 28, icon: '🔗' },
     shikishi: { name: '色紙', category: '海報', base: 38, icon: '🖼️' },
     card: { name: '卡貼', category: '其他', base: 12, icon: '🃏' },
+    polaroid: { name: '拍立得', category: '其他', base: 14, icon: '📷' },
+    fan: { name: '應援扇', category: '其他', base: 55, icon: '🎐' },
+    mug: { name: '馬克杯', category: '其他', base: 60, icon: '☕' },
+    tote: { name: '帆布袋', category: '其他', base: 70, icon: '🛍️' },
+    phonecase: { name: '手機殼', category: '其他', base: 65, icon: '📱' },
     bag: { name: '痛包', category: '其他', base: 120, icon: '👜' }
 };
 

@@ -92,3 +92,9 @@ test('底色用設計稿的 bg；閃粉每次畫的位置一樣（用固定種�
     assert.ok(a.sets.some(s => s[0] === 'fillStyle' && s[1] === '#aabbcc'));
     assert.deepEqual(a.calls.filter(c => c[0] === 'arc'), b.calls.filter(c => c[0] === 'arc'));
 });
+
+test('每一種商品都有自己的外形：畫出來的步驟跟備援的卡貼不一樣', () => {
+    const steps = kind => { const f = fakeCtx(); drawDesign(f.ctx, { ...emptyDesign(), kind }, 320, 320); return JSON.stringify(f.calls); };
+    const card = steps('card');
+    for (const kind of Object.keys(KINDS)) if (kind !== 'card') assert.notEqual(steps(kind), card, kind);
+});

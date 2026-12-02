@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    KINDS, FINISHES, RARITIES, priceOf,
+    KINDS, FINISHES, RARITIES, CATEGORIES, priceOf,
     DEFAULT_WEEKLY, ALLOWANCE_CAP_WEEKS, clampWeekly, tickAllowance, spendAllowance
 } from '../../js/apps/guzi-guide/data.js';
 
@@ -58,4 +58,13 @@ test('clampWeekly：夾在 60～400，不是數字就用預設值', () => {
     assert.equal(clampWeekly('220'), 220);
     assert.equal(clampWeekly('x'), DEFAULT_WEEKLY);
     assert.equal(clampWeekly(undefined), DEFAULT_WEEKLY);
+});
+
+test('每一種商品都有名字、圖鑑裡的分類與正的基本價', () => {
+    for (const [id, k] of Object.entries(KINDS)) {
+        assert.ok(k.name && k.icon, id);
+        assert.ok(CATEGORIES.includes(k.category), `${id} 的分類 ${k.category}`);
+        assert.ok(k.base > 0, id);
+    }
+    assert.ok(new Set(Object.values(KINDS).map(k => k.name)).size === Object.keys(KINDS).length, '名字不重複');
 });

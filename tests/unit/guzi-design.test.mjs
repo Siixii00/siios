@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     MAX_LAYERS, emptyDesign, normalizeDesign, normalizeLayer, addLayer, removeLayer, updateLayer, moveLayer, duplicateLayer,
-    hitLayer, layerBox, designCost, describeDesign, aspectOf
+    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT
 } from '../../js/apps/guzi-guide/design.js';
-import { priceOf } from '../../js/apps/guzi-guide/data.js';
+import { priceOf, KINDS } from '../../js/apps/guzi-guide/data.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 
@@ -128,4 +128,9 @@ test('designCost 與定價一致；describeDesign 說得出文字與圖樣', () 
     assert.match(s, /燙色立牌/);
     assert.match(s, /「你好」/);
     assert.match(s, /🌙/);
+});
+
+test('每一種商品都有畫布寬高比（新增商品忘了設定就會在這裡被抓到）', () => {
+    assert.deepEqual(Object.keys(ASPECT).sort(), Object.keys(KINDS).sort());
+    for (const kind of Object.keys(KINDS)) assert.ok(aspectOf(kind) > 0.3 && aspectOf(kind) < 2, kind);
 });
