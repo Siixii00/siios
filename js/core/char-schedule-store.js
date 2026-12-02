@@ -2,7 +2,7 @@
 // 真正的接線在 char-schedule-live.js。資料：{ [角色 id]: { days: { 'YYYY-MM-DD': { entries, report, tries, genAt, carded, remembered } } } }
 import {
     localParts, daysToGenerate, buildGenerateMessages, parseDays, mergeDay, pruneDays, normalizeWork, userEntry, toMin,
-    buildSuggestMessages, parseSuggest, describeStatus, describeDay, cardOf, memoryText
+    buildSuggestMessages, parseSuggest, describeStatus, describeDay, cardOf, memoryText, MAX_TRIES
 } from './char-schedule.js';
 
 export const KEY = 'char_schedules';
@@ -98,7 +98,12 @@ export function createSchedules({ kv, complete, hasApi = async () => true, conte
             return r.entry;
         }),
         removeEntry: (charId, day, id) => mutate(charId, rec => {
-            if (rec.days[day]) rec.days[day] = { ...rec.days[day], entries: (rec.days[day].entries || []).filter(e => e.id !== id) };
+            const cur = rec.days[day];
+            if (!cur) return;
+            const entries = (cur.entries || []).filter(e => e.id !== id);
+            // 使用者把 AI 排的行程刪光了：下次進來不要又自動重排（要的話按「重新生成」，那個不受次數限制）
+            const emptied = (cur.entries || []).some(e => e.id === id && e.by !== 'user') && !entries.some(e => e.by !== 'user');
+            rec.days[day] = { ...cur, entries, ...(emptied ? { tries: MAX_TRIES } : {}) };
         }),
         markCarded: (charId, day) => mutate(charId, rec => { if (rec.days[day]) rec.days[day] = { ...rec.days[day], carded: true }; }),
 

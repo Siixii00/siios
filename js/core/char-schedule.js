@@ -140,7 +140,7 @@ export function describeStatus({ name = '角色', occupation = '', work, entries
         ? (st.entry.kind === 'out' ? `人在外面：${st.entry.title}${placeOf(st.entry)}` : st.entry.kind === 'work' ? `正在上班：${st.entry.title}${placeOf(st.entry)}` : `正在${st.entry.title}${placeOf(st.entry)}`)
         : st.state === 'work' ? '在上班時段，沒有特別的安排'
         : st.asleep ? '是你平常睡覺的時間（可以還沒睡，也可以被訊息吵醒，依個性）'
-        : st.state === 'off' ? (st.min < st.blocks[0][0] ? '今天還沒開始上班，是自己的時間' : '已經下班，是自己的時間')
+        : st.state === 'off' ? (st.blocks.some(([start]) => st.min < start) ? '今天還沒開始上班，是自己的時間' : '已經下班，是自己的時間')
         : '今天休假，是自己的時間';
     const upcoming = sortedEntries(entries).filter(e => toMin(e.start) > st.min).slice(0, 3);
     const lines = [

@@ -87,6 +87,15 @@ test('describeStatus：沒設工作時間是空字串；有設就寫出職業、
     assert.match(describeStatus({ name: '小林', work: night, entries: [], now: at('2026-12-04', '23:00'), offsetMin: TPE }), /22:00–06:00（跨夜，結束在隔天）[\s\S]*在上班時段/);
 });
 
+test('describeStatus：夜班開工前（傍晚）是「還沒開始上班」，不是「已經下班」；下班後（隔天上午）也不會說成正在上班', () => {
+    const nightShift = normalizeWork({ enabled: true, days: [1, 2, 3, 4, 5], start: '22:00', end: '06:00' }); // 週一到週五晚上的夜班
+    assert.match(describeStatus({ name: '小林', work: nightShift, entries: [], now: at(WED, '18:00'), offsetMin: TPE }), /今天還沒開始上班/);
+    assert.match(describeStatus({ name: '小林', work: nightShift, entries: [], now: at(WED, '23:00'), offsetMin: TPE }), /在上班時段/);
+    assert.doesNotMatch(describeStatus({ name: '小林', work: nightShift, entries: [], now: at(WED, '10:00'), offsetMin: TPE }), /在上班時段/);
+    // 週日晚上不上班、週六凌晨沒有前一晚的班尾：整天都是休假
+    assert.match(describeStatus({ name: '小林', work: nightShift, entries: [], now: at('2026-12-06', '18:00'), offsetMin: TPE }), /今天休假/);
+});
+
 test('describeDay（約會用）：沒設工作時間是空字串；有設就給工作與今天的行程，叫她別說自己正在上班，也不寫「現在」', () => {
     assert.equal(describeDay({ name: '小林', work: null, entries: [], now: at(WED, '20:00') }), '');
     const entries = [{ start: '12:00', end: '13:00', kind: 'out', title: '買便當', place: '便當店' }, { start: '15:00', end: '17:00', kind: 'work', title: '整理花材', place: '' }];
@@ -343,6 +352,17 @@ test('流程：使用者自己加行程——AI 排的重疊會被取代，和�
     assert.equal(h.memories.length, 1); // 重新生成不重複寫記憶
     await h.s.removeEntry('c1', WED, 'u-10:00');
     assert.ok(!h.store.get(KEY).c1.days[WED].entries.some(e => e.by === 'user'));
+});
+
+test('流程：使用者把 AI 排的行程刪光，不會被自動重新生成（要的話按「重新生成」）；刪到還剩 AI 的行程就照常', async () => {
+    const h = harness();
+    await h.s.ensure(h.char);
+    await h.s.removeEntry('c1', WED, 'ai-09:00');
+    assert.equal(h.store.get(KEY).c1.days[WED].tries || 0, 0); // 還剩一筆 AI 排的：沒有動計數
+    await h.s.removeEntry('c1', WED, 'ai-12:00');
+    assert.equal((await h.s.ensure(h.char)).status, 'fresh'); assert.equal(h.calls.length, 1); // 刪光了：自動補算不會再呼叫 AI
+    assert.equal((await h.s.ensure(h.char, { force: true })).status, 'generated'); assert.equal(h.calls.length, 2); // 手動重新生成仍然可以
+    assert.equal(h.store.get(KEY).c1.days[WED].entries.length, 2); assert.equal(h.store.get(KEY).c1.days[WED].tries, 0);
 });
 
 test('流程：換一天、換時區：行程依裝置現在的日期；跨過午夜算新的一天', async () => {
