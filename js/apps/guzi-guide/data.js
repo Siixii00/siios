@@ -18,6 +18,7 @@ export const KINDS = {
     shikishi: { name: '色紙', category: '海報', base: 38, icon: '🖼️' },
     card: { name: '卡貼', category: '其他', base: 12, icon: '🃏' },
     polaroid: { name: '拍立得', category: '其他', base: 14, icon: '📷' },
+    polaroid_free: { name: '滿版拍立得', category: '其他', base: 16, icon: '📸' },
     polaroid_collage: { name: '拼貼拍立得', category: '其他', base: 16, icon: '🗂️' },
     polaroid_4: { name: '四格拍立得', category: '其他', base: 18, icon: '🔲' },
     photostrip: { name: '拍貼機四格', category: '其他', base: 16, icon: '🎞️' },

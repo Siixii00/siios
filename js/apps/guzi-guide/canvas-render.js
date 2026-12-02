@@ -4,7 +4,7 @@
 // 圖層裁在各商品的「印刷範圍」裡，工藝效果（閃粉／鐳射／燙色／夜光／雙閃）疊在印刷範圍上。
 // 只用到標準的 2D context 方法，沒有 DOM 相依，所以可以用假的 context 在 Node 裡測試。
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
-import { TEXT_SIZE, BASE_SIZE, layerBox } from './design.js';
+import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
 
 const TWO_PI = Math.PI * 2;
@@ -134,14 +134,15 @@ function badgeShape(outline, { stops = SILVER, rim = 0.08, dome = true } = {}) {
     };
 }
 
-// 相紙家族：一張白色的卡，上面開幾個相片窗，圖層只印在窗裡（跟單張的拍立得一樣）。
+// 相紙家族：一張白色的卡，上面開幾個相片窗，圖層只印在窗裡。
 // wins(W, H) 回傳每個窗的 [x, y, w, h]。拍立得的相片範圍（單張的拍立得就是這一整塊）切成幾格，就是拼貼款與四格款。
+// face 為真是滿版：整張卡都能印（白邊靠底色與貼圖自己做），窗只是新圖層一開始放的位置。
 const photoRegion = (W, H) => [W * 0.11, H * 0.07, W * 0.78, W * 0.78];
-function photoCard(wins) {
+function photoCard(wins, { face = false } = {}) {
     const frames = (c, W, H) => wins(W, H).forEach(([x, y, w, h]) => c.rect(x, y, w, h));
     return {
         outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.06, H * 0.03, W * 0.88, H * 0.94, W * 0.02); },
-        art(c, W, H) { c.beginPath(); frames(c, W, H); },
+        art(c, W, H) { if (face) this.outer(c, W, H); else { c.beginPath(); frames(c, W, H); } },
         under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014); },
         body(c, W, H) {
             this.outer(c, W, H);
@@ -149,8 +150,15 @@ function photoCard(wins) {
             c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
         },
         over(c, W, H) {
-            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); // 每個相片窗的暗框
-            c.clip(); gloss(c, W, H, 0.2); c.restore();
+            c.save(); this.art(c, W, H);
+            if (!face) { c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); } // 每個相片窗的暗框
+            c.clip(); gloss(c, W, H, face ? 0.14 : 0.2); c.restore();
+        },
+        // 新圖層一開始放的位置：每個窗一個（x、y 是畫布比例，fit 是窗的短邊、以寬度的比例計）；
+        // ty 是文字的 y：滿版的放在下面白邊的中間，其他的貼在窗的下緣上面
+        slots(aspect) {
+            const H = 1 / aspect;
+            return wins(1, H).map(([x, y, w, h]) => ({ x: x + w / 2, y: (y + h / 2) / H, fit: Math.min(w, h), ty: (face ? (y + h + H * 0.97) / 2 : y + h - 0.1) / H }));
         }
     };
 }
@@ -335,20 +343,9 @@ const GEO = {
         }
     },
     // 拍立得：白色相紙，上面一個方形的相片範圍，下面留一大塊白邊
-    polaroid: {
-        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.06, H * 0.03, W * 0.88, H * 0.94, W * 0.02); },
-        art(c, W, H) { c.beginPath(); c.rect(W * 0.11, H * 0.07, W * 0.78, W * 0.78); },
-        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014); },
-        body(c, W, H) {
-            this.outer(c, W, H);
-            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffefa'); g.addColorStop(1, '#f1ece0');
-            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
-        },
-        over(c, W, H) {
-            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); // 相片邊緣的暗框
-            c.clip(); gloss(c, W, H, 0.2); c.restore();
-        }
-    },
+    polaroid: photoCard((W, H) => [photoRegion(W, H)]),
+    // 滿版拍立得：拍立得形狀的卡，整張卡面都能印（白邊靠底色與貼圖自己做）
+    polaroid_free: photoCard((W, H) => [photoRegion(W, H)], { face: true }),
     // 拼貼拍立得：同一張相紙，上面一張寬的、下面兩張小的
     polaroid_collage: photoCard((W, H) => {
         const [x, y, w] = photoRegion(W, H), g = W * 0.03, top = W * 0.44, half = (w - g) / 2, low = w - top - g;
@@ -367,6 +364,7 @@ const GEO = {
     // 應援扇：圓形的扇面（一圈白色塑膠邊），底下接一支把手
     fan: {
         outer(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47, 0, TWO_PI); },
+        slots: () => [{ x: 0.5, y: 0.38, ty: 0.56 }],
         art(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47 * 0.93, 0, TWO_PI); },
         under(c, W, H) {
             shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.014);
@@ -574,6 +572,9 @@ function drawSelection(ctx, l, W, H) {
     ctx.strokeRect(-(w * W) / 2 - pad, -(h * W) / 2 - pad, w * W + pad * 2, h * W + pad * 2);
     ctx.restore();
 }
+
+// 新圖層一開始放哪裡（沒有的商品就照預設，放正中央）：見 design.js 的 placeNew
+export const slotsOf = kind => GEO[kind]?.slots?.(aspectOf(kind)) ?? null;
 
 // 把設計稿畫在 (0,0)–(W,H)。selectedId 有值時加上選取框（預覽用，匯出與縮圖不要傳）
 export function drawDesign(ctx, design, W, H, { getImage = null, selectedId = null } = {}) {

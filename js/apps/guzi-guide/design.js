@@ -12,7 +12,7 @@ export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data UR
 export const ASPECT = {
     badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, pin: 0.9,
     standee: 0.7, block: 0.8, keychain: 1, shikishi: 0.9, card: 0.7, polaroid: 0.82,
-    polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33,
+    polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33,
     fan: 0.74, mug: 1.15, tote: 0.85, phonecase: 0.52, bag: 0.8
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
@@ -21,18 +21,13 @@ export const aspectOf = kind => ASPECT[kind] || 1;
 export const BASE_SIZE = 0.3;
 export const TEXT_SIZE = 0.14;
 
-// 新圖層一開始放哪裡：預設是畫布正中央（文字在中央偏下），但拍立得的下半是不印的白邊、多格款的正中央是窗與窗的縫、
-// 應援扇的文字會掉到扇面外，這幾種改放進第一個能印的地方。x、y 是畫布比例，ty 是文字的 y，
-// fit 是第一個窗的邊長（寬度的比例），圖層一開始不要大過它，免得蓋到隔壁的窗。
-export const START = {
-    polaroid: { x: 0.5, y: 0.39, ty: 0.6 },
-    polaroid_collage: { x: 0.5, y: 0.25, ty: 0.33, fit: 0.44 },
-    polaroid_4: { x: 0.2975, y: 0.224, ty: 0.31, fit: 0.375 },
-    fan: { x: 0.5, y: 0.38, ty: 0.56 }
-};
-export function placeNew(kind, partial) {
-    const s = START[kind];
-    if (!s) return partial;
+// 新圖層一開始放哪裡：預設是畫布正中央（文字在中央偏下），但有些商品那裡不是印刷範圍（拍立得的白邊、多格款窗與窗的縫、
+// 應援扇的字會掉出扇面）。slots 是商品給的位置表（canvas-render 的 slotsOf，沒有就照預設）：照片（圖片、頭像）依序放進
+// 下一個窗，其他東西放在最後一張照片那一格（還沒有照片就第一格）；圖層一開始不大過那一格，免得蓋到隔壁的窗。
+export function placeNew(slots, partial, layers = []) {
+    if (!slots) return partial;
+    const photo = t => t === 'image' || t === 'avatar', photos = layers.filter(l => photo(l.type)).length;
+    const s = slots[(photo(partial.type) ? photos : Math.max(0, photos - 1)) % slots.length];
     const isText = partial.type === 'text', out = { ...partial, x: s.x, y: isText ? s.ty : s.y };
     if (s.fit && !isText && partial.scale > s.fit / BASE_SIZE) out.scale = s.fit / BASE_SIZE;
     return out;

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawDesign } from '../../js/apps/guzi-guide/canvas-render.js';
+import { drawDesign, slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
 import { KINDS, FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { normalizeDesign, emptyDesign, addLayer, aspectOf, START, SHAPES } from '../../js/apps/guzi-guide/design.js';
+import { normalizeDesign, emptyDesign, addLayer, aspectOf, SHAPES } from '../../js/apps/guzi-guide/design.js';
 
 // 假的 2D context：記下每個方法呼叫與屬性設定，漸層物件只需要 addColorStop
 function fakeCtx({ conic = true } = {}) {
@@ -120,10 +120,23 @@ test('多格拍立得：格數對得上，每個相片窗都在卡片裡、彼�
     }
 });
 
-test('新圖層的預設位置（含文字）落在第一個相片窗裡，大小不超過那一格', () => {
-    for (const kind of ['polaroid', 'polaroid_collage', 'polaroid_4']) {
-        const { W, H, rects: [[x, y, w, h]] } = printRects(kind), s = START[kind];
-        for (const py of [s.y, s.ty]) assert.ok(s.x * W > x && s.x * W < x + w && py * H > y && py * H < y + h, `${kind} 的預設位置不在第一個相片窗裡`);
-        if (s.fit) assert.ok(s.fit * W <= Math.min(w, h) + 1e-6, kind);
+test('新圖層的預設位置：拍立得家族一個窗一個位置，位置與文字都落在對應的窗裡，大小不超過那一格', () => {
+    for (const kind of ['polaroid', 'polaroid_collage', 'polaroid_4', 'photostrip']) {
+        const { W, H, rects } = printRects(kind), slots = slotsOf(kind);
+        assert.equal(slots.length, rects.length, kind);
+        slots.forEach((s, i) => {
+            const [x, y, w, h] = rects[i];
+            for (const py of [s.y, s.ty]) assert.ok(s.x * W > x && s.x * W < x + w && py * H > y && py * H < y + h, `${kind} 第 ${i + 1} 格的預設位置不在窗裡`);
+            assert.ok(s.fit * W <= Math.min(w, h) + 0.5, kind); // 畫布高度是整數，差半個像素以內不算超出
+        });
     }
+    assert.equal(slotsOf('badge'), null); // 正中央就能印的商品不需要位置表
+    assert.equal(slotsOf('fan').length, 1);
+});
+
+test('滿版拍立得：整張卡都能印，新圖層放在相片範圍、文字放在下面的白邊', () => {
+    const [s] = slotsOf('polaroid_free'), W = 300, H = W / aspectOf('polaroid_free'), winBottom = H * 0.07 + W * 0.78;
+    assert.ok(s.y * H > H * 0.07 && s.y * H < winBottom);
+    assert.ok(s.ty * H > winBottom && s.ty * H < H * 0.97);
+    assert.equal(printRects('polaroid_free').rects.length, 0); // 印刷範圍是整張卡，不是幾個窗
 });

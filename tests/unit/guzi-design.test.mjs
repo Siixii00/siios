@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     MAX_LAYERS, emptyDesign, normalizeDesign, normalizeLayer, addLayer, removeLayer, updateLayer, moveLayer, duplicateLayer,
-    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, START, placeNew
+    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, placeNew
 } from '../../js/apps/guzi-guide/design.js';
 import { priceOf, KINDS } from '../../js/apps/guzi-guide/data.js';
 
@@ -135,21 +135,17 @@ test('每一種商品都有畫布寬高比（新增商品忘了設定就會在�
     for (const kind of Object.keys(KINDS)) assert.ok(aspectOf(kind) > 0.3 && aspectOf(kind) < 2, kind);
 });
 
-test('placeNew：沒列在預設位置表的商品原樣不動；有列的把位置、文字、大小放進第一個能印的地方', () => {
+test('placeNew：沒有位置表就原樣不動；照片依序放進下一個窗，其他東西跟著最後一張照片，文字用 ty，大小不超過那一格', () => {
+    const slots = [{ x: 0.3, y: 0.2, ty: 0.3, fit: 0.375 }, { x: 0.7, y: 0.2, ty: 0.3, fit: 0.375 }];
     const text = { type: 'text', text: '文字', y: 0.78 }, img = { type: 'image', scale: 2 }, emoji = { type: 'emoji', scale: 1.6 };
-    assert.deepEqual(placeNew('badge', text), text);
-    assert.deepEqual(placeNew('badge', img), img);
-    assert.deepEqual(placeNew('polaroid_4', text), { type: 'text', text: '文字', x: 0.2975, y: 0.31 });
-    assert.deepEqual(placeNew('polaroid_4', { type: 'image', scale: 1 }), { type: 'image', scale: 1, x: 0.2975, y: 0.224 }); // 本來就比窗小：不放大
-    assert.equal(placeNew('polaroid_4', img).scale, 0.375 / 0.3); // 一張圖不會蓋到隔壁的窗
-    assert.equal(placeNew('polaroid_4', emoji).scale, 0.375 / 0.3);
-    assert.equal(placeNew('polaroid', img).scale, 2); // 單張拍立得的窗夠大，不必縮
-    assert.equal(placeNew('polaroid', text).y, 0.6);
-});
-
-test('預設位置表：只列真的有的商品，座標都在畫布內', () => {
-    for (const [kind, s] of Object.entries(START)) {
-        assert.ok(KINDS[kind], kind);
-        for (const v of [s.x, s.y, s.ty]) assert.ok(v > 0 && v < 1, kind);
-    }
+    const have = (...types) => types.map(type => ({ type }));
+    assert.deepEqual(placeNew(null, text), text);
+    assert.deepEqual(placeNew(slots, img, []), { type: 'image', scale: 0.375 / 0.3, x: 0.3, y: 0.2 }); // 第一張進第一格，縮到不蓋到隔壁
+    assert.equal(placeNew(slots, img, have('image')).x, 0.7);               // 第二張進第二格
+    assert.equal(placeNew(slots, img, have('image', 'avatar')).x, 0.3);     // 窗都有了就從頭
+    assert.equal(placeNew(slots, emoji, []).x, 0.3);                        // 還沒有照片：第一格
+    assert.equal(placeNew(slots, emoji, have('image', 'image')).x, 0.7);    // 跟著最後一張照片
+    assert.deepEqual(placeNew(slots, text, have('image')), { type: 'text', text: '文字', x: 0.3, y: 0.3 });
+    assert.equal(placeNew(slots, { type: 'image', scale: 1 }, []).scale, 1); // 本來就比窗小：不放大
+    assert.equal(placeNew([{ x: 0.5, y: 0.4, ty: 0.6 }], img, []).scale, 2);  // 沒有 fit：不縮
 });

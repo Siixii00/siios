@@ -7,7 +7,7 @@ import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
 } from './design.js';
-import { drawDesign } from './canvas-render.js';
+import { drawDesign, slotsOf } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
 import { runDesign, commission } from './design-run.js';
 import { chipRow } from './ui-shop.js';
@@ -249,7 +249,7 @@ export async function drawDesignTab(page, ctx) {
     }
 
     function add(partial) {
-        try { const r = addLayer(draft.design, placeNew(draft.design.kind, partial)); draft.design = r.design; select(r.layer.id); }
+        try { const r = addLayer(draft.design, placeNew(slotsOf(draft.design.kind), partial, draft.design.layers)); draft.design = r.design; select(r.layer.id); }
         catch (e) { createToast(e.message, 'error'); }
     }
     const addRow = $('[data-add]');
