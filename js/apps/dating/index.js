@@ -411,7 +411,7 @@ async function openImportSheet(container, go) {
 }
 
 // ───── 衣櫥：幫角色挑衣服、角色幫你挑美甲／髮飾／吊飾 ─────
-const itemMark = (cat, item) => cat.key === 'nails' ? `<i class="dt-nail" style="background:${item.color}"></i>` : item.icon;
+const itemMark = (cat, item) => cat.key === 'nails' ? `<i class="dt-nail sx-keep" style="background:${item.color}"></i>` : item.icon;
 const showWait = (container, text) => container.insertAdjacentHTML('beforeend', `<div class="dt-overlay dt-wait"><div class="dt-sheet dt-center">${esc(text)}</div></div>`);
 const hideWait = container => container.querySelector('.dt-wait')?.remove();
 const paintWardrobe = container => { const b = container.querySelector('.dt-wbody'); if (b) b.innerHTML = wardrobeBody(); };

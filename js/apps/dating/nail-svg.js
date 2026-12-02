@@ -154,7 +154,7 @@ export function bodySvg({ part, design, salon, skin, sel = -1, side = 'right' })
         return `<g class="nl-dg" data-d="${i}" style="cursor:pointer">${place(t, `${ref(i + nExtra)} fill="#000" fill-opacity="0"/>${lines}<g transform="translate(0 ${f2(tipY)})">${n.svg}</g>${mark}`)}</g>`;
     }).join('');
     // 底部（手腕、腳踝）淡出，避免看起來被切掉
-    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb.join(' ')}" class="nl-body" role="img" aria-label="${PART_NAME[part]}的美甲預覽"><defs>${defs}</defs>
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb.join(' ')}" class="nl-body sx-keep" role="img" aria-label="${PART_NAME[part]}的美甲預覽"><defs>${defs}</defs>
 <g mask="url(#${id}k)"><g${left ? ' transform="scale(-1 1)"' : ''}><g fill="${edge}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round">${outline}</g>${fills}${details}</g></g></svg>`;
 }
 
@@ -167,7 +167,7 @@ export function closeupSvg({ part, i, design, salon, skin, mirror = false }) {
     const tube = poly(tubePts(120, f.width));
     const note = (y, text, side, c = MUTED) => { const x = side > 0 ? hw + 1.5 : -hw - 1.5; return `<line x1="${f2(side > 0 ? Math.min(w / 2, hw * 0.8) : -Math.min(w / 2, hw * 0.8))}" y1="${f2(y)}" x2="${f2(x)}" y2="${f2(y)}" ${paint('stroke', c)} stroke-width=".18" stroke-dasharray=".6 .5"/><text x="${f2(x + side * 0.5)}" y="${f2(y + 0.55)}" font-size="1.75" ${paint('fill', c)} text-anchor="${side > 0 ? 'start' : 'end'}">${esc(text)}</text>`; };
     const lunY = tipY + L - Math.min(2.2, bs.bedL * 0.17) * 0.6;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f2(x0)} ${f2(top)} ${f2(vw)} ${f2(bottom - top)}" class="nl-closeup" role="img" aria-label="${DIGIT_NAMES[part][i]}的指甲特寫">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f2(x0)} ${f2(top)} ${f2(vw)} ${f2(bottom - top)}" class="nl-closeup sx-keep" role="img" aria-label="${DIGIT_NAMES[part][i]}的指甲特寫">
 <defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dark}" stop-opacity=".2"/><stop offset=".35" stop-color="${dark}" stop-opacity="0"/><stop offset=".65" stop-color="${dark}" stop-opacity="0"/><stop offset="1" stop-color="${dark}" stop-opacity=".2"/></linearGradient></defs>
 <path d="${tube}" transform="translate(0 120)" fill="${edge}" stroke="${edge}" stroke-width="1.5"/><path d="${tube}" transform="translate(0 120)" fill="${light}"/><path d="${tube}" transform="translate(0 120)" fill="url(#${id}s)"/>
 <g transform="translate(0 ${f2(tipY)})${mirror ? ' scale(-1 1)' : ''}">${n.svg}</g>
@@ -189,7 +189,7 @@ export function sideSvg({ part, i, design, salon }) {
     const finger = `M-9 0L${f2(tipX - 4)} 0C${f2(tipX - 1)} 0 ${f2(tipX)} 2 ${f2(tipX)} 4.6C${f2(tipX)} 7.2 ${f2(tipX - 1)} 9.5 ${f2(tipX - 4)} 9.5L-9 9.5Z`;
     const bracket = (xa, xb, y, text, c) => `<path d="M${f2(xa)} ${y - 0.5}L${f2(xa)} ${y}L${f2(xb)} ${y}L${f2(xb)} ${y - 0.5}" fill="none" ${paint('stroke', c)} stroke-width=".18"/><text x="${f2((xa + xb) / 2)}" y="${y + 1.9}" font-size="1.55" ${paint('fill', c)} text-anchor="middle">${esc(text)}</text>`;
     const span = Math.max(L, tipX) + 6;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.5 -9.5 ${f2(span + 10)} 34" class="nl-side" role="img" aria-label="${DIGIT_NAMES[part][i]}的側面剖面">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9.5 -9.5 ${f2(span + 10)} 34" class="nl-side sx-keep" role="img" aria-label="${DIGIT_NAMES[part][i]}的側面剖面">
 <rect x="${f2(z0)}" y="-7.5" width="${f2(z1 - z0)}" height="7" style="fill:${ACCENT};stroke:${ACCENT}" fill-opacity=".1" stroke-opacity=".5" stroke-width=".12" stroke-dasharray=".5 .4"/>
 <text x="${f2(apex)}" y="-8.2" font-size="1.45" ${paint('fill', ACCENT)} text-anchor="middle">壓力點（最厚處放這裡）</text>
 <path d="${finger}" fill="#f1c8aa" stroke="#8a6a60" stroke-width=".15"/>
@@ -206,5 +206,5 @@ export function miniSvg({ design, salon, skin }) {
     const gap = 2.4, maxL = Math.max(...items.map(x => x.L)), total = items.reduce((s, x) => s + x.bs.w, 0) + gap * 4;
     let x = 0;
     const parts = items.map((it, i) => { const cx = x + it.bs.w / 2; x += it.bs.w + gap; return `<g transform="translate(${f2(cx)} ${f2(maxL - it.L)})">${nailSvg({ d: it.d, base: it.bs, plan: it.plan, skin, id: `${id}${i}`, seed: i + 1, cuticle: false }).svg}</g>`; });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${f2(total + 2)} ${f2(maxL + 2)}" class="nl-mini" role="img" aria-label="${esc(design.name)}">${parts.join('')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${f2(total + 2)} ${f2(maxL + 2)}" class="nl-mini sx-keep" role="img" aria-label="${esc(design.name)}">${parts.join('')}</svg>`;
 }

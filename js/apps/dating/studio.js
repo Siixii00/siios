@@ -18,7 +18,7 @@ import { SKIN_NAMES } from './pixel.js';
 import { formatMoney } from '../../core/wallet.js';
 
 const chip = (attr, v, label, on, dis = false) => `<button class="dt-act-btn${on ? ' dt-pick' : ''}" data-${attr}="${esc(v)}"${dis ? ' disabled' : ''}>${esc(label)}</button>`;
-const swatch = (kind, hex, name, on) => `<button class="dt-sw${on ? ' on' : ''}" data-ncolor="${kind}:${hex}" style="background:${hex}" aria-label="${esc(name)}" title="${esc(name)}"></button>`;
+const swatch = (kind, hex, name, on) => `<button class="dt-sw sx-keep${on ? ' on' : ''}" data-ncolor="${kind}:${hex}" style="background:${hex}" aria-label="${esc(name)}" title="${esc(name)}"></button>`;
 const season = () => { const m = new Date().getMonth() + 1; return `${m >= 3 && m <= 5 ? '春天' : m >= 6 && m <= 8 ? '夏天' : m >= 9 && m <= 11 ? '秋天' : '冬天'}（${m} 月）`; };
 
 // 畫面狀態：{ key, part, sel, zoom, say, busy, occasion, drafts: { hand, foot }, natOpen, salon }
@@ -83,7 +83,7 @@ function controls(ctx) {
     const part = N.part, d = D(), i = N.sel, x = d.digits[i], salon = S(), c = ctx.c, rel = ctx.rel(), today = ctx.dayKey(), inSalon = !!ctx.salon;
     const base = baseOf(salon, part, i), plans = plansOf(salon, d), plan = plans[i], opts = lengthOptions(part, base, x.mat);
     const want = Math.max(0, LENGTHS[part][x.len].free - base.free), needExt = want >= 1;
-    const colors = kind => `<div class="nl-sws">${PALETTE.map(p => swatch(kind, p.hex, p.name, x[kind].toLowerCase() === p.hex)).join('')}<input type="color" class="nl-pick" data-ncustom="${kind}" value="${x[kind]}" aria-label="自訂顏色"></div>`;
+    const colors = kind => `<div class="nl-sws">${PALETTE.map(p => swatch(kind, p.hex, p.name, x[kind].toLowerCase() === p.hex)).join('')}<input type="color" class="nl-pick sx-keep" data-ncustom="${kind}" value="${x[kind]}" aria-label="自訂顏色"></div>`;
     const nat = salon.natural[part][i];
     const cost = costOf(salon, d, ST().worn, split() ? 1 : 2), bad = plans.map((p, k) => (p.ok ? null : k)).filter(k => k !== null);
     const notes = [...plan.issues.map(t => `<li class="nl-bad">${esc(t)}</li>`), ...plan.tips.map(t => `<li>${esc(t)}</li>`)];

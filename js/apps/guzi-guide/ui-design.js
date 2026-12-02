@@ -180,11 +180,11 @@ export async function drawDesignTab(page, ctx) {
         const sw = $('[data-swatches]');
         sw.replaceChildren();
         SWATCHES.forEach(c => {
-            const b = createElement('button', 'gz-swatch' + (c === draft.design.bg ? ' on' : ''), { 'aria-label': '底色 ' + c });
+            const b = createElement('button', 'gz-swatch sx-keep' + (c === draft.design.bg ? ' on' : ''), { 'aria-label': '底色 ' + c }); // sx-keep：深色模式下色塊不被濾鏡改色，才會和畫布上的顏色一致
             b.style.background = c; b.onclick = () => setDesign({ bg: c });
             sw.appendChild(b);
         });
-        const pick = createElement('input', 'gz-colorpick', { type: 'color', value: draft.design.bg, 'aria-label': '自訂底色' });
+        const pick = createElement('input', 'gz-colorpick sx-keep', { type: 'color', value: draft.design.bg, 'aria-label': '自訂底色' });
         pick.oninput = () => { draft.design = { ...draft.design, bg: pick.value }; redraw(); };
         sw.appendChild(pick);
         $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
@@ -225,7 +225,7 @@ export async function drawDesignTab(page, ctx) {
             body.appendChild(s);
         }
         if (l.type === 'text' || l.type === 'shape') {
-            const c = createElement('input', 'gz-colorpick', { type: 'color', value: l.color, 'aria-label': '顏色' });
+            const c = createElement('input', 'gz-colorpick sx-keep', { type: 'color', value: l.color, 'aria-label': '顏色' });
             c.oninput = () => patch({ color: c.value });
             body.appendChild(createElement('label', 'gz-slider')).append(createElement('span', '', { textContent: '顏色' }), c);
         }

@@ -235,6 +235,7 @@ async function renderChatSettings() {
             defaults.chatBg = val;
             customTheme = { ...defaults };
             await SettingsDB.set('chat_custom_theme', customTheme);
+            await SettingsDB.set('chat_shop_theme', null); // 商店主題的背景會蓋過這裡選的底色（聊天室最後才套商店主題），選了底色就不再套商店主題
             applyThemeToRoot(customTheme);
         });
         customBox.appendChild(colorInputs.chatBg);
