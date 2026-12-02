@@ -4,14 +4,14 @@ import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
 import { loadItems, addItem, removeItem, loadCharMap, charStateOf } from './store.js';
-import { chipRow, charCard, drawShop, drawKuji, rarityChip } from './ui-shop.js';
+import { chipRow, charCard, drawShop, rarityChip } from './ui-shop.js';
 import { drawDesignTab, openDraft } from './ui-design.js';
 
-const TABS = [['album', '圖鑑'], ['shop', '谷子店'], ['kuji', '抽賞'], ['design', '設計']];
+const TABS = [['album', '圖鑑'], ['shop', '我的店'], ['design', '設計']];
 
 let tab = 'album';
 let filter = 'all';
-let who = 'me'; // 圖鑑看誰的收藏（'me' 是自己，其他是角色 id）；谷子店與抽賞分頁也用它選角色
+let who = 'me'; // 圖鑑看誰的收藏（'me' 是自己，其他是角色 id）；我的店分頁也用它選角色
 
 // 圖鑑：自己或某個角色的收藏
 async function drawAlbum(page, ctx) {
@@ -111,7 +111,7 @@ async function renderGuziGuide() {
     char: () => characters.find(c => c.id === who) || characters[0] || null
   };
   const page = container.querySelector('.page');
-  await ({ album: drawAlbum, shop: drawShop, kuji: drawKuji, design: drawDesignTab }[tab] || drawAlbum)(page, ctx);
+  await ({ album: drawAlbum, shop: drawShop, design: drawDesignTab }[tab] || drawAlbum)(page, ctx);
   return { element: container, cleanup: null };
 }
 

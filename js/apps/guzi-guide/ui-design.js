@@ -291,7 +291,7 @@ export async function drawDesignTab(page, ctx) {
         const name = draft.name.trim() || '我的設計', summary = describeDesign(draft.design); // 草稿等一下會重設，描述要先算好
         await addMyDesign({ name, design: draft.design, thumb: renderTo(draft.design, 160, getImage).toDataURL('image/png') });
         import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'guzi-guide', content: `用戶在谷子圖鑑設計了谷子「${name}」（${summary}）`, importance: 0.4 })).catch(() => {});
-        createToast(`已存進圖鑑：${name}`);
+        createToast(`已存進圖鑑：${name}（到「我的店」可以上架）`);
         draft = fresh();
         ctx.go('album', 'me');
     };
