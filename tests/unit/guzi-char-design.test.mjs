@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildDesignMessages, parseDesignReply, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
 import { KINDS, FINISHES, priceOf } from '../../js/apps/guzi-guide/data.js';
 import { MAX_LAYERS, designCost } from '../../js/apps/guzi-guide/design.js';
+import { slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
 
 const good = {
     name: '晚安月亮', why: '睡前想看見的東西', kind: 'standee', finish: 'glitter', bg: '#FFF1E0',
@@ -24,6 +25,16 @@ test('提示詞：有零用錢、價格表、座標規則、輸出格式；沒�
     assert.match(withAvatar[0].content, /放上你自己的頭像/);
     assert.match(withAvatar[0].content, /靈感提示：雨天/);
     assert.equal(withAvatar[1].role, 'user');
+});
+
+test('提示詞：版面固定的種類（拍立得家族、應援扇）帶上每個位置、scale 上限與文字位置，一般的種類不帶', () => {
+    const sys = buildDesignMessages({ charName: '小明', state: { balance: 180 } })[0].content;
+    for (const id of Object.keys(KINDS)) assert.equal(sys.includes(`  - ${id}（${KINDS[id].name}）：`), slotsOf(id) !== null, id);
+    const lines = id => sys.split('\n').find(l => l.startsWith(`  - ${id}（`));
+    assert.equal(lines('polaroid_4').split('　').length, 4); // 四格：四個位置
+    assert.equal(lines('polaroid_collage').split('　').length, 3);
+    assert.match(lines('polaroid_4'), /1\. 圖案中心 \(0\.30, 0\.22\)、scale 不超過 1\.2、文字 y 0\.30/); // 1.25 無條件捨去成 1.2
+    assert.match(lines('fan'), /圖案中心 \(0\.50, 0\.38\)、文字 y 0\.56$/); // 扇面沒有 scale 上限
 });
 
 test('parseDesignReply：正常的草稿整理成合法設計（包在說明文字與 ``` 裡也行）', () => {

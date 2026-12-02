@@ -2,12 +2,23 @@
 // AI 給的只是草稿：一律經 normalizeDesign 整理成合法格式；訂製要花她的零用錢，由 shop-core 檢查。
 import { extractJson } from '../../core/json-extract.js';
 import { KINDS, FINISHES } from './data.js';
-import { normalizeDesign, SHAPES, MAX_LAYERS, designCost } from './design.js';
+import { normalizeDesign, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
+import { slotsOf } from './canvas-render.js';
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 const priceTable = () => Object.entries(KINDS).map(([id, k]) => `${id}（${k.name}）$${k.base}`).join('、');
 const finishTable = () => Object.entries(FINISHES).map(([id, f]) => `${id}（${f.name}）×${f.mult}`).join('、');
+
+// 版面固定的種類（拍立得家族、應援扇）：每個位置的圖案中心、scale 上限（無條件捨去，才不會超過那一格）與文字的 y。
+// 位置由畫布端的 slotsOf 算出，跟編輯器新增圖層放的位置一樣；其他種類正中央就能印，不必特別交代
+const f2 = n => n.toFixed(2);
+const layoutLines = () => Object.entries(KINDS).flatMap(([id, k]) => {
+    const slots = slotsOf(id);
+    if (!slots) return [];
+    const where = slots.map((s, i) => `${slots.length > 1 ? `${i + 1}. ` : ''}圖案中心 (${f2(s.x)}, ${f2(s.y)})${s.fit ? `、scale 不超過 ${Math.floor((s.fit / BASE_SIZE) * 10) / 10}` : ''}、文字 y ${f2(s.ty)}`);
+    return [`  - ${id}（${k.name}）：${where.join('　')}`];
+});
 
 // state：{ balance }；hasAvatar：她有沒有設定頭像（沒有的話不能用 avatar 圖層）
 export function buildDesignMessages({ systemPrompt = '', charName = '角色', userName = '用戶', state, hasAvatar = false, theme = '' }) {
@@ -26,6 +37,8 @@ export function buildDesignMessages({ systemPrompt = '', charName = '角色', us
         '  - {"type":"emoji","text":"一到兩個 emoji","x":0.5,"y":0.4,"scale":2}',
         `  - {"type":"shape","shape":"${SHAPES.join('｜')}","x":0.5,"y":0.5,"scale":3,"color":"#f4d9a6","opacity":0.6}（拿來當背景色塊或裝飾）`,
         hasAvatar ? '  - {"type":"avatar","x":0.5,"y":0.45,"scale":2.2}（放上你自己的頭像）' : '  - 你沒有設定頭像，不要用 avatar 圖層。',
+        '- 有些種類版面是固定的，只有指定的位置印得到圖（放在別處會被裁掉、看不到，或落在空白處）。選到它們就照下面的位置放，每個位置放一個主圖案或貼圖，不要把一個大圖案放在正中央：',
+        ...layoutLines(),
         '- 排版要好看：文字不要蓋住主要圖案、重點在中間、顏色協調；文字與圖案都要在畫布範圍內。',
         '- name：作品名（14 字內）；why：用你的口吻說一句為什麼想做這個（30 字內）。',
         `- 這是虛擬的遊戲，不要把「${userName}」的真實金錢扯進來。`,
