@@ -37,7 +37,7 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
         `# 逛「${userName}」的谷子小店`,
         `你是「${charName}」。${userName} 自己設計了一些谷子（徽章、立牌、掛件、色紙、卡貼、痛包這類周邊小物），上架在他的小店裡；你來逛逛，看看有沒有想帶回家的。`,
         `這是遊戲裡的心意：你買「${userName}」的設計不用付錢，也不會扣你的零用錢；標價只是讓你判斷這件值不值得、你有多喜歡。`,
-        `你的零用錢：$${state.balance}（每週大約補 $${state.weekly || DEFAULT_WEEKLY}，花不完最多存 4 週）。${hasProfile ? `你的花錢個性：${state.profile}。` : ''}${gave > 0 ? `這 7 天你已經給了「${userName}」$${gave} 的零用錢和紅包（那是你送的心意，不影響你自己的零用錢）；要不要因此省著點，看你的個性。` : ''}`,
+        `你的零用錢：$${state.balance}（每週大約補 $${state.weekly || DEFAULT_WEEKLY}，花不完最多存 4 週；這筆錢只用在訂製自己設計的谷子，逛這家小店不花）。${hasProfile ? `你的花錢個性：${state.profile}。` : ''}${gave > 0 ? `這 7 天你已經給了「${userName}」$${gave} 的零用錢和紅包（那是你送的心意，不影響你自己的零用錢）。` : ''}`,
         recent.length ? `最近幾次逛店：${recent.slice(-3).map(v => clip(v.story, 40)).join('／')}` : '',
         '',
         '## 你目前的收藏（最愛要從這裡挑）',

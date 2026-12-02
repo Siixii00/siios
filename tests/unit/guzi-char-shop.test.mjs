@@ -74,6 +74,9 @@ test('提示詞：這週給過你零用錢才會告訴她，而且不扣她自�
     assert.match(told, /不影響你自己的零用錢/);
     assert.match(told, /零用錢：\$220/, '她自己的餘額不變');
     assert.doesNotMatch(buildVisitMessages(base)[0].content, /這 7 天你已經給了/);
+    // 逛小店不花錢：提示詞不能叫她為了省錢而不買，並要說清楚零用錢是訂製自己設計的谷子用的
+    assert.doesNotMatch(told, /省著點/);
+    assert.match(told, /訂製自己設計的谷子，逛這家小店不花/);
 });
 
 test('描述：收藏最稀有的排前面；上架的設計列出標價與內容，已經有的標出來', () => {

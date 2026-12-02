@@ -72,15 +72,20 @@ function visitButton(ctx, char, label) {
 
 // 上架或改價：標價有範圍（工藝成本的 1～3 倍）
 async function setPrice(ctx, item) {
-    const [lo, hi] = priceRange(item.design);
-    const form = await askForm({
-        title: `「${item.name}」的標價`,
-        fields: [{ key: 'price', label: `標價（$${lo}～$${hi}）`, type: 'number', value: item.listPrice || Math.round((lo + hi) / 2), required: true }],
-        submitLabel: '上架'
-    });
-    if (!form) return;
-    const r = await listFor(item.id, form.price);
-    createToast(r.ok ? `已上架「${item.name}」$${r.price}` : r.reason, r.ok ? undefined : 'error');
+    const [lo, hi] = priceRange(item.design), verb = item.listPrice ? '改價' : '上架';
+    let value = item.listPrice || Math.round((lo + hi) / 2), hint, r;
+    do { // 填錯（超出範圍）就帶著剛才填的數字再開一次，並說明原因，不用重頭來
+        const form = await askForm({
+            title: `「${item.name}」的標價`,
+            fields: [{ key: 'price', label: `標價（$${lo}～$${hi}）`, type: 'number', value, required: true }],
+            hint, submitLabel: verb
+        });
+        if (!form) return;
+        value = form.price;
+        r = await listFor(item.id, value);
+        hint = r.reason;
+    } while (!r.ok);
+    createToast(`已${verb}「${item.name}」$${r.price}`);
     ctx.refresh();
 }
 
