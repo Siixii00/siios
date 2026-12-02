@@ -1,6 +1,6 @@
 // 把設計稿畫到 Canvas，畫成像真的周邊：吧唧有金屬邊與亮面膜；立牌與掛件是有厚度、有反光的透明壓克力
 // （立牌有底座、掛件有金屬環）；色紙有金邊與白色留邊；卡貼有白邊；痛包有提把、拉鍊、車線與透明窗；
-// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得、應援扇、馬克杯、帆布袋、亞克力磚、手機殼。
+// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得（單張、拼貼、四格、拍貼機四格條）、應援扇、馬克杯、帆布袋、亞克力磚、手機殼。
 // 圖層裁在各商品的「印刷範圍」裡，工藝效果（閃粉／鐳射／燙色／夜光／雙閃）疊在印刷範圍上。
 // 只用到標準的 2D context 方法，沒有 DOM 相依，所以可以用假的 context 在 Node 裡測試。
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
@@ -130,6 +130,27 @@ function badgeShape(outline, { stops = SILVER, rim = 0.08, dome = true } = {}) {
             c.strokeStyle = metal(c, 0, 0, W, H, stops); this.outer(c, W, H); c.stroke();
             c.restore();
             c.save(); c.lineWidth = Math.max(1, W * 0.005); this.outer(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); c.restore();
+        }
+    };
+}
+
+// 相紙家族：一張白色的卡，上面開幾個相片窗，圖層只印在窗裡（跟單張的拍立得一樣）。
+// wins(W, H) 回傳每個窗的 [x, y, w, h]。拍立得的相片範圍（單張的拍立得就是這一整塊）切成幾格，就是拼貼款與四格款。
+const photoRegion = (W, H) => [W * 0.11, H * 0.07, W * 0.78, W * 0.78];
+function photoCard(wins) {
+    const frames = (c, W, H) => wins(W, H).forEach(([x, y, w, h]) => c.rect(x, y, w, h));
+    return {
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.06, H * 0.03, W * 0.88, H * 0.94, W * 0.02); },
+        art(c, W, H) { c.beginPath(); frames(c, W, H); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014); },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffefa'); g.addColorStop(1, '#f1ece0');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); // 每個相片窗的暗框
+            c.clip(); gloss(c, W, H, 0.2); c.restore();
         }
     };
 }
@@ -328,6 +349,21 @@ const GEO = {
             c.clip(); gloss(c, W, H, 0.2); c.restore();
         }
     },
+    // 拼貼拍立得：同一張相紙，上面一張寬的、下面兩張小的
+    polaroid_collage: photoCard((W, H) => {
+        const [x, y, w] = photoRegion(W, H), g = W * 0.03, top = W * 0.44, half = (w - g) / 2, low = w - top - g;
+        return [[x, y, w, top], [x, y + top + g, half, low], [x + half + g, y + top + g, half, low]];
+    }),
+    // 四格拍立得：同一張相紙，兩排兩格
+    polaroid_4: photoCard((W, H) => {
+        const [x, y, w] = photoRegion(W, H), g = W * 0.03, s = (w - g) / 2;
+        return [[x, y, s, s], [x + s + g, y, s, s], [x, y + s + g, s, s], [x + s + g, y + s + g, s, s]];
+    }),
+    // 拍貼機四格：長條的相紙，四個相片窗由上往下疊，下面留白邊
+    photostrip: photoCard((W, H) => {
+        const n = 4, g = W * 0.04, top = H * 0.03 + W * 0.06, h = (H * 0.97 - W * 0.3 - top - (n - 1) * g) / n;
+        return Array.from({ length: n }, (_, i) => [W * 0.12, top + i * (h + g), W * 0.76, h]);
+    }),
     // 應援扇：圓形的扇面（一圈白色塑膠邊），底下接一支把手
     fan: {
         outer(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47, 0, TWO_PI); },

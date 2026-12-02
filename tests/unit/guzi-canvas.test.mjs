@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawDesign } from '../../js/apps/guzi-guide/canvas-render.js';
 import { KINDS, FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { normalizeDesign, emptyDesign, addLayer, SHAPES } from '../../js/apps/guzi-guide/design.js';
+import { normalizeDesign, emptyDesign, addLayer, aspectOf, SHAPES } from '../../js/apps/guzi-guide/design.js';
 
 // 假的 2D context：記下每個方法呼叫與屬性設定，漸層物件只需要 addColorStop
 function fakeCtx({ conic = true } = {}) {
@@ -97,4 +97,24 @@ test('每一種商品都有自己的外形：畫出來的步驟跟備援的卡�
     const steps = kind => { const f = fakeCtx(); drawDesign(f.ctx, { ...emptyDesign(), kind }, 320, 320); return JSON.stringify(f.calls); };
     const card = steps('card');
     for (const kind of Object.keys(KINDS)) if (kind !== 'card') assert.notEqual(steps(kind), card, kind);
+});
+
+test('多格拍立得：格數對得上，每個相片窗都在卡片裡、彼此不重疊', () => {
+    const windows = kind => {
+        const W = 300, H = Math.round(W / aspectOf(kind)), f = fakeCtx();
+        drawDesign(f.ctx, { ...emptyDesign(), kind }, W, H);
+        const rects = [...new Set(f.calls.filter(c => c[0] === 'rect').map(c => c[1].join(',')))].map(s => s.split(',').map(Number));
+        return { W, H, rects };
+    };
+    for (const [kind, count] of [['polaroid_collage', 3], ['polaroid_4', 4], ['photostrip', 4]]) {
+        const { W, H, rects } = windows(kind);
+        assert.equal(rects.length, count, kind);
+        for (const [x, y, w, h] of rects) {
+            assert.ok(w > 0 && h > 0, kind);
+            assert.ok(x >= W * 0.06 && x + w <= W * 0.94 && y >= H * 0.03 && y + h <= H * 0.97, `${kind} 的窗超出卡片`);
+        }
+        rects.forEach((a, i) => rects.slice(i + 1).forEach(b => {
+            assert.ok(a[0] + a[2] <= b[0] + 1e-6 || b[0] + b[2] <= a[0] + 1e-6 || a[1] + a[3] <= b[1] + 1e-6 || b[1] + b[3] <= a[1] + 1e-6, `${kind} 的窗互相重疊`);
+        }));
+    }
 });

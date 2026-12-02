@@ -12,6 +12,7 @@ export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data UR
 export const ASPECT = {
     badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, pin: 0.9,
     standee: 0.7, block: 0.8, keychain: 1, shikishi: 0.9, card: 0.7, polaroid: 0.82,
+    polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33,
     fan: 0.74, mug: 1.15, tote: 0.85, phonecase: 0.52, bag: 0.8
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
