@@ -2,7 +2,7 @@
 // 規則集中在這裡，不管是 AI 決定的還是畫面上點的，都只能經過這裡改資料（AI 只能「提議」）。
 // 使用者與角色之間不涉及金錢：角色買你的設計，只是把一份放進她的收藏（心意），不扣她的零用錢，也不給你錢；標價只是讓她判斷喜不喜歡。
 import { KINDS, spendAllowance } from './data.js';
-import { designCost } from './design.js';
+import { designCost, MAX_DESC } from './design.js';
 
 // 標價範圍：工藝成本的 1～3 倍
 export const PRICE_MULT = [1, 3];
@@ -22,6 +22,16 @@ export function setListing(items, itemId, price) {
     const [lo, hi] = priceRange(item.design), n = Math.round(Number(price));
     if (price === '' || !Number.isFinite(n) || n < lo || n > hi) return { ok: false, reason: `標價要在 $${lo}～$${hi} 之間（工藝成本的 ${PRICE_MULT[0]}～${PRICE_MULT[1]} 倍）` };
     return { ok: true, items: set(i => ({ ...i, listPrice: n })), price: n };
+}
+
+// 改敘述（這張圖畫的是什麼；角色逛店讀的是這句文字，不是圖）：只有你自己的、有設計稿的谷子。空字串是清掉。
+// 成功回傳 { ok, items, desc }；失敗回傳 { ok: false, reason }。不改傳入的陣列
+export function setDescription(items, itemId, desc) {
+    const item = items.find(i => String(i.id) === String(itemId) && !i.owner);
+    if (!item?.design) return { ok: false, reason: '找不到這件設計' };
+    const text = String(desc ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_DESC);
+    const { desc: _old, ...rest } = item.design;
+    return { ok: true, desc: text, items: items.map(i => (i === item ? { ...i, design: text ? { ...rest, desc: text } : rest } : i)) };
 }
 
 // 角色買你上架的設計：複製一份放進她的收藏（原本那件還是你的、還在架上）。同一個角色不重複買同一件。

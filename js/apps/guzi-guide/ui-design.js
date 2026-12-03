@@ -5,13 +5,14 @@ import { askConfirm } from '../../core/dialogs.js';
 import { KINDS, KIND_GROUPS, FINISHES } from './data.js';
 import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
-    aspectOf, placeNew, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
+    aspectOf, placeNew, designCost, describeDesign, needsDescription, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
 } from './design.js';
 import { drawDesign, drawArtOnly, slotsOf } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
 import { runDesigns, commission } from './design-run.js';
 import { VERSIONS } from './char-design.js';
 import { chipRow } from './ui-shop.js';
+import { getVisionMode, describeImage } from '../../core/vision-describe.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SWATCHES = ['#fff8f0', '#fde8d8', '#f4d9a6', '#e8f1f8', '#e3f0ee', '#ece8f6', '#f6e3ea', '#2f2a26'];
@@ -85,6 +86,7 @@ export async function drawDesignTab(page, ctx) {
     const by = draft.by !== 'me' ? characters.find(c => c.id === draft.by) : null;
     if (draft.by !== 'me' && !by) draft.by = 'me'; // 設計者（角色）已經不在了
     const getImage = imageGetter(characters);
+    const vision = await getVisionMode().catch(() => 'none'); // 'aux'／'main' 看得到圖（可以請 AI 寫敘述）；'none' 看不到
 
     // ── 請角色設計 ──
     if (designer) {
@@ -185,6 +187,9 @@ export async function drawDesignTab(page, ctx) {
       <div class="gz-card gz-panel" data-panel></div>
       <div class="gz-layers" data-layers></div>
       <input class="gz-name" data-name type="text" maxlength="14" placeholder="作品名稱">
+      <div class="gz-label">敘述（角色逛店時讀的是這句話，不是圖）</div>
+      <div class="gz-desc"><input class="gz-name" data-desc type="text" maxlength="${MAX_DESC}" placeholder="這張圖畫的是什麼，例如：戴著貓耳的月亮，粉色背景"><button class="gz-btn gz-ghost" data-gen hidden>幫我產生</button></div>
+      <div class="gz-note" data-descnote></div>
       <div class="gz-actions"><button class="gz-btn" data-save>存進我的圖鑑</button><button class="gz-btn gz-ghost" data-export>匯出圖片</button><button class="gz-btn gz-ghost" data-clear>清空</button></div>
       <input type="file" accept="image/*" data-file hidden>`;
     page.appendChild(ed);
@@ -203,8 +208,16 @@ export async function drawDesignTab(page, ctx) {
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawDesign(c, draft.design, w, h, { getImage, selectedId: draft.selected });
         viewer?.show(draft.design);
+        updateNote();
     }
     redrawHook = redraw;
+
+    // 敘述：AI 看不到圖，角色逛店讀的是這句話。有圖片或頭像又沒寫時提醒；API 看得到圖（或接了輔助看圖 API）就可以請 AI 看圖寫一句
+    function updateNote() {
+        $('[data-descnote]').textContent = !needsDescription(draft.design) ? ''
+            : vision === 'none' ? '你的 AI 看不到圖片，角色不知道這張圖畫了什麼。請在上面寫一句敘述；或到「設定 → API 設定」接一個輔助看圖 API，就能請 AI 幫你寫。'
+                : '這份設計有圖片或頭像，但還沒有敘述，角色只會知道「有一張圖」。可以自己寫，也可以按「幫我產生」請 AI 看圖寫一句。';
+    }
 
     // 平面／3D：3D 是用同一張畫好的圖貼在立體的外形上（three-product.js）；要拖曳圖層請切回平面。載入或 WebGL 失敗就留在平面
     let viewer = null, mode = 'flat', switching = false;
@@ -260,6 +273,8 @@ export async function drawDesignTab(page, ctx) {
         sw.appendChild(pick);
         $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
         $('[data-name]').value = draft.name;
+        $('[data-desc]').value = draft.design.desc || '';
+        updateNote();
         $('[data-save]').textContent = by ? '改存進我的圖鑑' : '存進我的圖鑑';
     }
 
@@ -356,8 +371,24 @@ export async function drawDesignTab(page, ctx) {
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
 
-    // 名稱、儲存、匯出、清空
+    // 名稱、敘述、儲存、匯出、清空
     $('[data-name]').oninput = e => { draft.name = e.target.value; };
+    $('[data-desc]').oninput = e => {
+        const { desc, ...rest } = draft.design, v = e.target.value.trim();
+        draft.design = v ? { ...rest, desc: v } : rest;
+        updateNote();
+    };
+    const gen = $('[data-gen]');
+    gen.hidden = vision === 'none';
+    gen.onclick = async () => {
+        gen.disabled = true; gen.textContent = 'AI 看圖中…';
+        try {
+            const text = await describeImage(renderTo(draft.design, 384, getImage).toDataURL('image/png')); // 轉成 JPEG 的話透明的地方會變黑，所以用 PNG
+            draft.design = { ...draft.design, desc: text };
+            $('[data-desc]').value = text; updateNote();
+        } catch (e) { createToast(e?.name === 'SecurityError' ? '這份設計含有外部圖片，沒辦法交給 AI 看，請自己寫敘述' : (e?.message || '沒有成功'), 'error'); }
+        gen.disabled = false; gen.textContent = '幫我產生';
+    };
     $('[data-save]').onclick = async () => {
         const name = draft.name.trim() || '我的設計', summary = describeDesign(draft.design); // 草稿等一下會重設，描述要先算好
         await addMyDesign({ name, design: draft.design, thumb: renderTo(draft.design, 160, getImage).toDataURL('image/png') });

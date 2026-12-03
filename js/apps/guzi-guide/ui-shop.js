@@ -4,7 +4,9 @@ import { createElement, createToast } from '../../components.js';
 import { KINDS, FINISHES, RARITIES } from './data.js';
 import { askForm } from '../../core/dialogs.js';
 import { priceRange, listingsOf, isListed } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, listFor } from './store.js';
+import { loadItems, loadCharMap, charStateOf, listFor, describeItem } from './store.js';
+import { needsDescription } from './design.js';
+import { getVisionMode, describeImage } from '../../core/vision-describe.js';
 import { runVisit } from './visit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -86,7 +88,37 @@ async function setPrice(ctx, item) {
         hint = r.reason;
     } while (!r.ok);
     createToast(`已${verb}「${item.name}」$${r.price}`);
+    if (needsDescription(item.design)) createToast('這件有圖片但沒有敘述，角色看不到內容；按「敘述」補一句吧');
     ctx.refresh();
+}
+
+// 敘述：角色逛店讀的是這句文字，不是圖。可以自己寫；API 看得到圖（或接了輔助看圖 API）時，也可以請 AI 看縮圖寫一句
+async function editDescription(ctx, item) {
+    const mode = await getVisionMode().catch(() => 'none');
+    const fields = [{ key: 'desc', label: '這張圖畫的是什麼', value: item.design.desc || '', placeholder: '例如：戴著貓耳的月亮，粉色背景' }];
+    if (mode !== 'none') fields.push({ key: 'how', label: '怎麼寫', type: 'select', options: [{ value: 'mine', label: '用我寫的這句' }, { value: 'ai', label: '請 AI 看圖幫我寫（會呼叫一次看圖 API）' }] });
+    const form = await askForm({
+        title: `「${item.name}」的敘述`, fields, submitLabel: '儲存',
+        hint: mode === 'none'
+            ? '你的 AI 看不到圖片，角色不知道這張圖畫了什麼，請寫一句敘述（角色逛店時讀的是這句話）。也可以到「設定 → API 設定」接一個輔助看圖 API，就能請 AI 幫你寫。'
+            : '角色逛店時讀的是這句話，不是圖。可以自己寫，也可以請 AI 看圖幫你寫一句。'
+    });
+    if (!form) return;
+    let text = form.desc;
+    if (form.how === 'ai') {
+        if (!item.thumb) { createToast('這件沒有縮圖，沒辦法請 AI 看', 'error'); return; }
+        try { createToast('AI 看圖中…'); text = await describeImage(item.thumb); } catch (e) { createToast(e?.message || '沒有成功', 'error'); return; }
+    }
+    const r = await describeItem(item.id, text);
+    if (r.ok) createToast(r.desc ? `已儲存敘述：${r.desc}` : '已清除敘述'); else createToast(r.reason, 'error');
+    ctx.refresh();
+}
+
+const warn = item => (needsDescription(item.design) ? '<small class="gz-warn">沒有敘述</small>' : '');
+function descButton(ctx, item) {
+    const b = createElement('button', 'gz-btn gz-ghost', { textContent: '敘述' });
+    b.onclick = () => editDescription(ctx, item);
+    return b;
 }
 
 async function takeDown(ctx, item) {
@@ -131,13 +163,13 @@ export async function drawShop(page, ctx) {
     const shelf = createElement('div', 'gz-grid');
     open.forEach(item => {
         const buyers = items.filter(i => i.owner && String(i.fromId) === String(item.id)).map(i => nameOf(i.owner));
-        const tile = designTile(item, `<b>$${item.listPrice}</b><small>${buyers.length ? esc(buyers.join('、')) + ' 買了' : '還沒人買'}</small>`);
+        const tile = designTile(item, `<b>$${item.listPrice}</b><small>${buyers.length ? esc(buyers.join('、')) + ' 買了' : '還沒人買'}</small>${warn(item)}`);
         const row = createElement('div', 'gz-actions');
         const edit = createElement('button', 'gz-btn gz-ghost', { textContent: '改價' });
         edit.onclick = () => setPrice(ctx, item);
         const off = createElement('button', 'gz-btn gz-ghost', { textContent: '下架' });
         off.onclick = () => takeDown(ctx, item);
-        row.append(edit, off);
+        row.append(edit, descButton(ctx, item), off);
         tile.appendChild(row);
         shelf.appendChild(tile);
     });
@@ -147,10 +179,12 @@ export async function drawShop(page, ctx) {
     const stock = createElement('div', 'gz-grid');
     idle.forEach(item => {
         const [lo, hi] = priceRange(item.design);
-        const tile = designTile(item, `<small>可標 $${lo}～$${hi}</small>`);
+        const tile = designTile(item, `<small>可標 $${lo}～$${hi}</small>${warn(item)}`);
         const up = createElement('button', 'gz-btn', { textContent: '上架' });
         up.onclick = () => setPrice(ctx, item);
-        tile.appendChild(up);
+        const row = createElement('div', 'gz-actions');
+        row.append(up, descButton(ctx, item));
+        tile.appendChild(row);
         stock.appendChild(tile);
     });
     page.appendChild(stock);

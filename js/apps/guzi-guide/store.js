@@ -2,7 +2,7 @@
 // 規則在 shop-core.js，這裡只負責「讀 → 套規則 → 存」，並把所有變動排成單一佇列，避免連點時互相覆蓋。
 import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
-import { setListing, applySale, applyCommission } from './shop-core.js';
+import { setListing, setDescription, applySale, applyCommission } from './shop-core.js';
 
 const ITEMS_KEY = 'guzi_items';
 const CHARS_KEY = 'guzi_chars';
@@ -43,6 +43,13 @@ export const commissionFor = (charId, work, now = Date.now()) => transact(charId
 // 上架、改價、下架（price 是 null）。成功回傳 { ok, price }，失敗回傳 { ok: false, reason }
 export const listFor = (itemId, price) => serial(async () => {
     const r = setListing(await loadItems(), itemId, price);
+    if (r.ok) await saveItems(r.items);
+    return r;
+});
+
+// 改敘述。成功回傳 { ok, desc }，失敗回傳 { ok: false, reason }
+export const describeItem = (itemId, desc) => serial(async () => {
+    const r = setDescription(await loadItems(), itemId, desc);
     if (r.ok) await saveItems(r.items);
     return r;
 });

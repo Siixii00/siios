@@ -22,6 +22,7 @@ export const aspectOf = kind => ASPECT[kind] || 1;
 // 圖層的基本大小（寬度的比例）：scale = 1 時，圖形／emoji／頭像／圖片的邊長，與文字的字級
 export const BASE_SIZE = 0.3;
 export const TEXT_SIZE = 0.14;
+export const MAX_DESC = 60; // 商品敘述（這張圖畫的是什麼）的字數上限：AI 看不到圖，靠這句話認識它
 
 // 新圖層一開始放哪裡：預設是畫布正中央（文字在中央偏下），但有些商品那裡不是印刷範圍（拍立得的白邊、多格款窗與窗的縫、
 // 應援扇的字會掉出扇面）。slots 是商品給的位置表（canvas-render 的 slotsOf，沒有就照預設）：照片（圖片、頭像）依序放進
@@ -80,6 +81,8 @@ export function normalizeDesign(raw) {
     const d = emptyDesign(raw?.kind);
     d.finish = FINISHES[raw?.finish] ? raw.finish : 'plain';
     d.bg = color(raw?.bg, BG_DEFAULT);
+    const desc = clip(raw?.desc, MAX_DESC);
+    if (desc) d.desc = desc;
     const seen = new Set();
     for (const r of Array.isArray(raw?.layers) ? raw.layers : []) {
         if (d.layers.length >= MAX_LAYERS) break;
@@ -148,9 +151,14 @@ export function hitLayer(design, nx, ny) {
 // 這份設計做成實體大約多少錢（一件；跟柔造一樣看商品種類與工藝，不看圖層數）
 export const designCost = d => priceOf(d.kind, d.finish, 'common');
 
+// 圖片與頭像：AI 看不到圖的內容，只能靠敘述（desc）
+const pictures = d => d.layers.filter(l => l.type === 'image' || l.type === 'avatar').length;
+export const needsDescription = d => pictures(d) > 0 && !d.desc;
+
 // 給記憶或 AI 看的一句話
 export function describeDesign(d, name = '') {
     const texts = d.layers.filter(l => l.type === 'text').map(l => `「${l.text}」`).join('');
     const emojis = d.layers.filter(l => l.type === 'emoji').map(l => l.text).join('');
-    return `${name ? name + '：' : ''}${FINISHES[d.finish].name}${KINDS[d.kind].name}，${d.layers.length} 個圖層${texts ? '，文字' + texts : ''}${emojis ? '，圖樣 ' + emojis : ''}`;
+    const pics = pictures(d) ? `，含 ${pictures(d)} 張圖片或頭像${d.desc ? '' : '（沒有敘述，看不出內容）'}` : '';
+    return `${name ? name + '：' : ''}${FINISHES[d.finish].name}${KINDS[d.kind].name}，${d.layers.length} 個圖層${texts ? '，文字' + texts : ''}${emojis ? '，圖樣 ' + emojis : ''}${pics}${d.desc ? '，敘述：' + d.desc : ''}`;
 }

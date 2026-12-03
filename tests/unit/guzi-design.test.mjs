@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     MAX_LAYERS, emptyDesign, normalizeDesign, normalizeLayer, addLayer, removeLayer, updateLayer, moveLayer, duplicateLayer,
-    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, placeNew, fitToWindows
+    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, placeNew, fitToWindows, MAX_DESC, needsDescription
 } from '../../js/apps/guzi-guide/design.js';
 import { priceOf, KINDS } from '../../js/apps/guzi-guide/data.js';
 
@@ -170,4 +170,25 @@ test('fitToWindows：只有一個窗的商品，越界的移進窗裡，但太�
     const L = o => ({ id: 'l1', type: 'shape', shape: 'circle', x: 0.5, y: 0.4, scale: 3, rot: 0, opacity: 1, color: '#000000', ...o });
     assert.deepEqual(fitToWindows(one, L()), L());                      // 在窗裡又很大：不動
     assert.deepEqual(fitToWindows(one, L({ y: 0.9 })), L({ y: 0.4 })); // 在窗外面：移進窗裡，大小不變
+});
+
+test('敘述（desc）：normalizeDesign 留住並夾在上限內，空的就不存；AI 看得到敘述，也知道哪些圖片沒有敘述', () => {
+    assert.equal('desc' in normalizeDesign({ kind: 'badge', desc: '   ' }), false);
+    assert.equal(normalizeDesign({ kind: 'badge', desc: '  戴著貓耳的\n月亮  ' }).desc, '戴著貓耳的 月亮');
+    assert.equal(normalizeDesign({ kind: 'badge', desc: '字'.repeat(100) }).desc.length, MAX_DESC);
+    const base = { kind: 'badge', layers: [{ type: 'image', src: PNG }, { type: 'avatar', ref: 'c1' }] };
+    const without = normalizeDesign(base), withDesc = normalizeDesign({ ...base, desc: '粉色背景的小熊' });
+    assert.match(describeDesign(without), /含 2 張圖片或頭像（沒有敘述，看不出內容）/);
+    assert.match(describeDesign(withDesc), /含 2 張圖片或頭像，/);
+    assert.doesNotMatch(describeDesign(withDesc), /沒有敘述/);
+    assert.match(describeDesign(withDesc), /敘述：粉色背景的小熊/);
+    assert.doesNotMatch(describeDesign(normalizeDesign({ kind: 'badge', layers: [{ type: 'text', text: '早安' }] })), /敘述|圖片/, '只有文字與貼圖的設計，AI 本來就看得懂，不囉嗦');
+});
+
+test('needsDescription：有圖片或頭像又沒敘述才需要提醒', () => {
+    const img = [{ type: 'image', src: PNG }];
+    assert.equal(needsDescription(normalizeDesign({ kind: 'badge', layers: img })), true);
+    assert.equal(needsDescription(normalizeDesign({ kind: 'badge', layers: [{ type: 'avatar', ref: 'c1' }] })), true);
+    assert.equal(needsDescription(normalizeDesign({ kind: 'badge', layers: img, desc: '小熊' })), false);
+    assert.equal(needsDescription(normalizeDesign({ kind: 'badge', layers: [{ type: 'text', text: '早安' }, { type: 'emoji', text: '🌙' }] })), false);
 });

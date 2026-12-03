@@ -343,6 +343,18 @@ async function renderApiConfig() {
     visionGroup.appendChild(createElement('p', 'text-xs text-ios-muted p-4', {
         textContent: '開啟後，聊天中傳的圖片（最近 3 張）會真的送給模型看。只有你使用的模型支援圖片時才開啟，否則會出錯。關閉時，角色只會收到「[圖片]」標記。'
     }));
+    // 輔助看圖 API：聊天模型看不到圖時，谷子商品的「幫我產生敘述」改用這個（可選便宜的視覺模型；留空就不啟用）
+    const auxCell = createElement('div', 'p-4 mt-2');
+    auxCell.appendChild(createElement('label', 'text-sm font-medium block mb-1', { textContent: '輔助看圖 API（選填）' }));
+    auxCell.appendChild(createElement('p', 'text-xs text-ios-muted mb-2', { textContent: '聊天用的模型看不到圖片時，可以另外接一個便宜、會看圖的模型：在谷子商品按「幫我產生敘述」，圖片會送到這個服務，換成一句文字敘述存起來，之後角色只讀文字，不會重複花錢。只有按了才會呼叫，費用由該服務收取。留空就不啟用，也可以自己手寫敘述。' }));
+    const auxUrl = createElement('input', 'ios-input', { type: 'url', placeholder: 'https://api.openai.com（不要加 /v1）', value: settings.vision_api_url || '' });
+    auxUrl.oninput = (e) => settings.vision_api_url = e.target.value.trim();
+    const auxKey = createElement('input', 'ios-input mt-2', { type: 'password', placeholder: 'API Key', value: settings.vision_api_key || '' });
+    auxKey.oninput = (e) => settings.vision_api_key = e.target.value.trim();
+    const auxModel = createElement('input', 'ios-input mt-2', { type: 'text', placeholder: '模型名稱（要支援圖片輸入）', value: settings.vision_api_model || '' });
+    auxModel.oninput = (e) => settings.vision_api_model = e.target.value.trim();
+    auxCell.append(auxUrl, auxKey, auxModel);
+    visionGroup.appendChild(auxCell);
     main.appendChild(visionSection);
     main.appendChild(visionGroup);
 
@@ -354,7 +366,7 @@ async function renderApiConfig() {
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',
-            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled'
+            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model'
         ];
         for (const key of keys) {
             await SettingsDB.set(key, settings[key]);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICE_MULT, priceRange, isListed, listingsOf, setListing, applySale, applyCommission } from '../../js/apps/guzi-guide/shop-core.js';
-import { designCost } from '../../js/apps/guzi-guide/design.js';
+import { PRICE_MULT, priceRange, isListed, listingsOf, setListing, setDescription, applySale, applyCommission } from '../../js/apps/guzi-guide/shop-core.js';
+import { designCost, MAX_DESC } from '../../js/apps/guzi-guide/design.js';
 
 const NOW = new Date(2026, 11, 1, 12).getTime();
 const design = { v: 1, kind: 'standee', finish: 'laser', bg: '#ffffff', layers: [] };
@@ -99,4 +99,27 @@ test('applyCommission：按種類與工藝扣零用錢，做出獨一無二的�
     const poor = applyCommission({ char: { balance: COST - 1, tickAt: NOW }, items: [] }, { design, name: 'x' }, 'c1', NOW);
     assert.equal(poor.ok, false);
     assert.match(poor.reason, /零用錢不夠（要 \$\d+，只有 \$\d+）/);
+});
+
+test('setDescription：改你自己的設計的敘述（整理空白、夾在上限內），空字串清掉，不改傳入的陣列；角色的收藏與不存在的都改不了', () => {
+    const items = [mine(), { ...mine(), id: 202, owner: 'c1' }];
+    const r = setDescription(items, 101, '  戴著貓耳的\n月亮 ');
+    assert.ok(r.ok);
+    assert.equal(r.desc, '戴著貓耳的 月亮');
+    assert.equal(r.items[0].design.desc, '戴著貓耳的 月亮');
+    assert.equal(items[0].design.desc, undefined, '不改傳入的陣列');
+    assert.equal(setDescription(r.items, 101, '字'.repeat(100)).desc.length, MAX_DESC);
+    const cleared = setDescription(r.items, 101, '   ');
+    assert.ok(cleared.ok);
+    assert.equal('desc' in cleared.items[0].design, false);
+    assert.equal(setDescription(items, 202, 'x').ok, false, '角色的收藏不能改');
+    assert.equal(setDescription(items, 999, 'x').ok, false);
+    assert.equal(setDescription([{ ...mine(), design: undefined }], 101, 'x').ok, false, '不是設計出來的不能改');
+});
+
+test('敘述會跟著設計複製：角色買了，她收藏裡那件也有敘述', () => {
+    const [item] = setDescription([mine({ listPrice: COST * 2 })], 101, '粉色背景的小熊').items;
+    const r = applySale([item], 101, 'c1', NOW);
+    assert.ok(r.ok);
+    assert.equal(r.item.design.desc, '粉色背景的小熊');
 });
