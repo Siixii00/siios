@@ -125,3 +125,4 @@
 .gz-shopcfg .gz-btn { margin-top: 6px; width: 100%; }
 .gz-times { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .gz-times .gz-name { flex: 1; min-width: 0; }
+.gz-stars { color: #d9a441; letter-spacing: 1px; font-weight: 400; }

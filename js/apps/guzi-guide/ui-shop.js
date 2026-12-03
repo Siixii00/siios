@@ -4,7 +4,8 @@ import { createElement, createToast } from '../../components.js';
 import { KINDS, FINISHES, RARITIES } from './data.js';
 import { askForm } from '../../core/dialogs.js';
 import { priceRange, listingsOf, isListed } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote } from './store.js';
+import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote, loadBoard, replyComment, pinComment, deleteComment } from './store.js';
+import { starsText, ratingOf, orderBoard } from './shop-board.js';
 import { isOpen, statusText, setHours, setKeeper, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
 import { needsDescription } from './design.js';
 import { getVisionMode, describeImage } from '../../core/vision-describe.js';
@@ -14,6 +15,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const when = at => new Date(at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 let visiting = false;
 let cfgOpen = false; // 店面設定有沒有展開（點了設定會重畫整頁，要記住）
+let boardAll = false; // 留言板有沒有展開全部（預設只看最新幾則）
+const BOARD_SHOWN = 5;
 
 export const rarityChip = r => `<span class="gz-rar gz-rar-${esc(r)}">${esc(RARITIES[r]?.name || '常見')}</span>`;
 
@@ -58,6 +61,7 @@ export function visitCard(v, name) {
     else if (v.skip) parts.push(`<div class="gz-line gz-muted">沒買：${esc(v.skip)}</div>`);
     (v.failed || []).forEach(f => parts.push(`<div class="gz-line gz-muted">想買「${esc(f.name)}」但${esc(f.reason)}</div>`));
     (v.heard || []).forEach(h => parts.push(`<div class="gz-line gz-muted">💬 你回她的「${esc(h.text)}」：${esc(h.reply)}（她收到了）</div>`));
+    if (v.comment) parts.push(`<div class="gz-line">💬 在留言板留了 <span class="gz-stars">${starsText(v.comment.stars)}</span> ${v.comment.name ? `《${esc(v.comment.name)}》` : '（整間店）'}「${esc(v.comment.text)}」</div>`);
     if (v.note) parts.push(`<div class="gz-line">📝 她在櫃檯留了話：「${esc(v.note)}」<small>到下面的「櫃檯留言」回覆她</small></div>`);
     card.innerHTML = `<div class="gz-visit-head"><strong>${esc(name)} 的逛店紀錄</strong><small>${when(v.at)}${v.mood ? '・' + esc(v.mood) : ''}</small></div>
       ${v.story ? `<p class="gz-story">${esc(v.story)}</p>` : ''}${parts.join('')}`;
@@ -191,13 +195,13 @@ async function editLines(ctx, shop) {
 }
 
 // 你回覆櫃檯上的留言：她下次逛店時就會知道
-async function replyTo(ctx, note, name) {
+async function replyTo(ctx, note, name, send = replyCounterNote) {
     const form = await askForm({
         title: `回覆${name}的留言`, submitLabel: '回覆', hint: `她下次來逛店時就會知道你的回覆（最多 ${MAX_REPLY} 字）。`,
         fields: [{ key: 'text', label: `她說：「${note.text}」`, placeholder: '寫一句回覆', required: true }]
     });
     if (!form) return;
-    const r = await replyCounterNote(note.id, form.text);
+    const r = await send(note.id, form.text);
     if (r.ok) createToast('已回覆，她下次逛店就會知道'); else createToast(r.reason, 'error');
     ctx.refresh();
 }
@@ -224,6 +228,32 @@ function notesSection(page, ctx, notes, nameOf) {
         card.appendChild(row);
         page.appendChild(card);
     });
+}
+
+// 顧客留言板：角色逛店後留的星等與一句話（沒買也可以留）。釘選的在最上面；回覆之後她下次逛店就會知道
+function drawBoard(page, ctx, board, nameOf) {
+    page.appendChild(section('顧客留言板', board.length ? `${board.length} 則` : '還沒有留言'));
+    if (!board.length) { page.appendChild(createElement('p', 'gz-hint', { textContent: '角色逛店後可能會在這裡留下星等與一句話（沒買也可以留）；你可以回覆、釘選或刪除。' })); return; }
+    const ordered = orderBoard(board);
+    (boardAll ? ordered : ordered.slice(0, BOARD_SHOWN)).forEach(c => {
+        const card = createElement('div', 'gz-card');
+        card.innerHTML = `<div class="gz-visit-head"><strong>${esc(nameOf(c.charId))} <span class="gz-stars">${starsText(c.stars)}</span></strong><small>${c.pinned ? '📌 ' : ''}${when(c.at)}</small></div>
+          <div class="gz-line gz-muted">${c.itemName ? `《${esc(c.itemName)}》` : '整間店'}</div>
+          <p class="gz-story">${esc(c.text)}</p>
+          ${c.reply ? `<div class="gz-line gz-muted">你回：${esc(c.reply)}・${c.heard ? '她知道了' : '她下次逛店就會知道'}</div>` : ''}`;
+        const row = createElement('div', 'gz-actions');
+        const act = (text, fn, cls = 'gz-btn gz-ghost') => { const b = createElement('button', cls, { textContent: text }); b.onclick = fn; row.appendChild(b); };
+        if (!c.reply) act('回覆', () => replyTo(ctx, c, nameOf(c.charId), replyComment), 'gz-btn');
+        act(c.pinned ? '取消釘選' : '釘選', async () => { await pinComment(c.id); ctx.refresh(); });
+        act('刪除', async () => { await deleteComment(c.id); ctx.refresh(); });
+        card.appendChild(row);
+        page.appendChild(card);
+    });
+    if (board.length > BOARD_SHOWN) {
+        const more = createElement('button', 'gz-btn gz-ghost gz-big', { textContent: boardAll ? '收起' : `看全部 ${board.length} 則` });
+        more.onclick = () => { boardAll = !boardAll; ctx.refresh(); };
+        page.appendChild(more);
+    }
 }
 
 async function takeDown(ctx, item) {
@@ -255,7 +285,7 @@ const noChars = page => { page.appendChild(createElement('div', 'empty-items', {
 export async function drawShop(page, ctx) {
     const char = ctx.char();
     if (!char) return noChars(page);
-    const [items, map, shop, notes] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes()];
+    const [items, map, shop, notes, board] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes(), await loadBoard()];
     const state = charStateOf(map, char.id);
     const open = listingsOf(items), idle = items.filter(i => !i.owner && i.design && !isListed(i));
     const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
@@ -265,12 +295,14 @@ export async function drawShop(page, ctx) {
     const last = (state.visits || []).slice(-1)[0];
     if (last) page.appendChild(visitCard(last, char.name));
     if (shop.keeper.mode === 'self' || notes.length) notesSection(page, ctx, notes, nameOf);
+    drawBoard(page, ctx, board, nameOf);
 
     page.appendChild(section('架上的設計', open.length ? `${open.length} 件・她買了不用付錢，標價只是參考` : '還沒有上架'));
     const shelf = createElement('div', 'gz-grid');
     open.forEach(item => {
         const buyers = items.filter(i => i.owner && String(i.fromId) === String(item.id)).map(i => nameOf(i.owner));
-        const tile = designTile(item, `<b>$${item.listPrice}</b><small>${buyers.length ? esc(buyers.join('、')) + ' 買了' : '還沒人買'}</small>${warn(item)}`);
+        const rating = ratingOf(board, item.id);
+        const tile = designTile(item, `<b>$${item.listPrice}</b><small>${buyers.length ? esc(buyers.join('、')) + ' 買了' : '還沒人買'}${rating ? `・<span class="gz-stars">★</span>${rating.avg}（${rating.count}）` : ''}</small>${warn(item)}`);
         const row = createElement('div', 'gz-actions');
         const edit = createElement('button', 'gz-btn gz-ghost', { textContent: '改價' });
         edit.onclick = () => setPrice(ctx, item);

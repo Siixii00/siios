@@ -6,6 +6,7 @@ import {
 } from '../../js/apps/guzi-guide/char-shop.js';
 import { DEFAULT_WEEKLY } from '../../js/apps/guzi-guide/data.js';
 import { MAX_NOTE } from '../../js/apps/guzi-guide/shop-keeper.js';
+import { MAX_COMMENT } from '../../js/apps/guzi-guide/shop-board.js';
 
 const NOW = new Date(2026, 11, 1).getTime();
 const design = { v: 1, kind: 'standee', finish: 'laser', bg: '#ffffff', layers: [{ id: 'l1', type: 'text', text: '早安', x: 0.5, y: 0.5, scale: 1, rot: 0, opacity: 1, color: '#5b4636' }] };
@@ -221,4 +222,58 @@ test('visitRecord / visitMemoryText：記下店員說的話、她的留言、她
     const plain = visitRecord({ now: NOW, parsed: { mood: '', story: '', skip: '', note: '' } });
     assert.deepEqual(Object.keys(plain).sort(), ['at', 'bought', 'failed', 'mood', 'skip', 'story']);
     assert.doesNotMatch(visitMemoryText('小明', plain), /櫃檯/);
+});
+
+test('提示詞：留言板——說明可以怎麼留（沒買也行、可以直說不喜歡），輸出格式多一個 comment；沒給 board 就跟以前一樣', () => {
+    const sys = buildVisitMessages({ ...askedBase, board: { mine: [], heard: [] } })[0].content;
+    assert.match(sys, /- comment：店裡有「顧客留言板」，不管有沒有買/);
+    assert.match(sys, /1～5 顆星/);
+    assert.match(sys, /覺得風格不合也可以直說/);
+    assert.match(sys, /整間店就填空字串/);
+    assert.match(sys, /"skip":"…","comment":\{"id":"…","stars":4,"text":"…"\}/);
+    assert.doesNotMatch(sys, /## 顧客留言板/, '還沒留過、也沒人回覆就不用多這一段');
+    const none = buildVisitMessages(askedBase)[0].content;
+    assert.doesNotMatch(none, /comment|留言板/);
+});
+
+test('提示詞：她最近留過的留言與你的回覆都要讓她知道', () => {
+    const board = {
+        mine: [{ itemName: '月白茶會', stars: 4, text: '色調很舒服' }, { itemName: '', stars: 2, text: '整體風格不太合' }],
+        heard: [{ itemName: '月白茶會', stars: 4, text: '色調很舒服', reply: '謝謝你喜歡！' }]
+    };
+    const sys = buildVisitMessages({ ...askedBase, board })[0].content;
+    assert.match(sys, /## 顧客留言板/);
+    assert.match(sys, /你最近在留言板留過：《月白茶會》★★★★☆「色調很舒服」；《整間店》★★☆☆☆「整體風格不太合」（不要重複同樣的話）/);
+    assert.match(sys, /看店的「阿花」回覆了你的留言 《月白茶會》★★★★☆「色調很舒服」：「謝謝你喜歡！」/);
+    const onlyHeard = buildVisitMessages({ ...askedBase, board: { mine: [], heard: board.heard } })[0].content;
+    assert.doesNotMatch(onlyHeard, /你最近在留言板留過/);
+    assert.match(onlyHeard, /回覆了你的留言/);
+});
+
+test('parseVisit：留言板的留言——要有星等與內容；id 不是上架設計就當成整間店；星等夾在 1～5；沒開放就不收', () => {
+    const ask = c => JSON.stringify({ story: 'x', comment: c });
+    const ok = parseVisit(ask({ id: 101, stars: 4, text: '  色調很舒服  ' }), { listingIds, allowComment: true }).comment;
+    assert.deepEqual(ok, { id: '101', stars: 4, text: '色調很舒服' });
+    assert.deepEqual(parseVisit(ask({ id: 'not-listed', stars: 2, text: '風格不合' }), { listingIds, allowComment: true }).comment, { id: '', stars: 2, text: '風格不合' });
+    assert.deepEqual(parseVisit(ask({ id: '', stars: 3, text: '整間店' }), { listingIds, allowComment: true }).comment, { id: '', stars: 3, text: '整間店' });
+    assert.equal(parseVisit(ask({ id: '101', stars: 9, text: '太滿' }), { listingIds, allowComment: true }).comment.stars, 5);
+    assert.equal(parseVisit(ask({ id: '101', stars: 3.6, text: '四捨五入' }), { listingIds, allowComment: true }).comment.stars, 4);
+    assert.equal(parseVisit(ask({ id: '101', stars: 3, text: 'x'.repeat(200) }), { listingIds, allowComment: true }).comment.text.length, MAX_COMMENT);
+    for (const bad of [null, '字串', [], 5, {}, { stars: 0, text: '零顆' }, { stars: 'x', text: '亂寫' }, { stars: 3, text: '  ' }, { stars: 3 }, { text: '沒星等' }]) {
+        assert.equal(parseVisit(ask(bad), { listingIds, allowComment: true }).comment, null, JSON.stringify(bad));
+    }
+    assert.equal(parseVisit('{"story":"x"}', { listingIds, allowComment: true }).comment, null);
+    assert.equal(parseVisit(ask({ id: '101', stars: 4, text: '好' }), { listingIds }).comment, null, '沒開放留言板就不收');
+});
+
+test('visitRecord / visitMemoryText：留言板的留言記在逛店紀錄與角色記憶裡', () => {
+    const parsed = { mood: '期待', story: '看一眼就好', skip: '' };
+    const rec = visitRecord({ now: NOW, parsed, comment: { name: '月白茶會', stars: 4, text: '色調很舒服' } });
+    assert.deepEqual(rec.comment, { name: '月白茶會', stars: 4, text: '色調很舒服' });
+    assert.match(visitMemoryText('小明', rec, '', '阿花'), /她在留言板給「月白茶會」留了 4 顆星：「色調很舒服」/);
+    const whole = visitRecord({ now: NOW, parsed, comment: { name: '', stars: 2, text: '風格不太合' } });
+    assert.match(visitMemoryText('小明', whole), /她在留言板給小店留了 2 顆星：「風格不太合」/);
+    assert.ok(!('comment' in visitRecord({ now: NOW, parsed })));
+    assert.ok(!('comment' in visitRecord({ now: NOW, parsed, comment: null })));
+    assert.ok(visitMemoryText('小明', { ...rec, story: 'x'.repeat(999) }).length <= 300);
 });

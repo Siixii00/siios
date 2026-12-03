@@ -4,11 +4,13 @@ import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
 import { setListing, setDescription, applySale, applyCommission } from './shop-core.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
+import { normalizeBoard, addComment, togglePin } from './shop-board.js';
 
 const ITEMS_KEY = 'guzi_items';
 const CHARS_KEY = 'guzi_chars';
 const SHOP_KEY = 'guzi_shop'; // 營業時間與看店的人
 const NOTES_KEY = 'guzi_counter'; // 櫃檯留言（看店的人是你自己時）
+const BOARD_KEY = 'guzi_board'; // 顧客留言板
 
 let queue = Promise.resolve();
 const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
@@ -109,3 +111,16 @@ export const leaveCounterNote = (charId, text, now = Date.now()) => editNotes(li
 export const replyCounterNote = (id, text, now = Date.now()) => editNotes(list => replyNote(list, id, text, now));
 export const markNotesHeard = ids => editNotes(list => ({ ok: true, notes: markHeard(list, ids) }));
 export const deleteCounterNote = id => editNotes(list => ({ ok: true, notes: removeNote(list, id) }));
+
+// ───── 顧客留言板（規則在 shop-board.js；回覆、知道了、刪除用 shop-keeper.js 同一套）─────
+export async function loadBoard() { return normalizeBoard(await SettingsDB.get(BOARD_KEY)); }
+const editBoard = fn => serial(async () => {
+    const r = fn(await loadBoard());
+    if (r.ok) await SettingsDB.set(BOARD_KEY, r.comments);
+    return r;
+});
+export const postComment = (entry, now = Date.now()) => editBoard(list => addComment(list, entry, now));
+export const replyComment = (id, text, now = Date.now()) => editBoard(list => { const r = replyNote(list, id, text, now); return r.ok ? { ok: true, comments: r.notes } : r; });
+export const markCommentsHeard = ids => editBoard(list => ({ ok: true, comments: markHeard(list, ids) }));
+export const pinComment = id => editBoard(list => togglePin(list, id));
+export const deleteComment = id => editBoard(list => ({ ok: true, comments: removeNote(list, id) }));

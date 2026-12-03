@@ -6,7 +6,8 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { getTransactions } from '../../core/wallet.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { listingsOf } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, sellTo, patchChar, loadShop, loadNotes, leaveCounterNote, markNotesHeard, advanceKeeperLine } from './store.js';
+import { loadItems, loadCharMap, charStateOf, sellTo, patchChar, loadShop, loadNotes, leaveCounterNote, markNotesHeard, advanceKeeperLine, loadBoard, postComment, markCommentsHeard } from './store.js';
+import { recentOf } from './shop-board.js';
 import { isOpen, statusText, keeperGreeting, canLeaveNote, waitingOf, heardBy } from './shop-keeper.js';
 import { buildVisitMessages, givenThisWeek, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance, MAX_VISITS_KEPT } from './char-shop.js';
 
@@ -37,18 +38,21 @@ export async function runVisit(charId, now = Date.now()) {
     const greeting = keeperGreeting(shop); // NPC 看店：進門說的話（固定台詞，不呼叫 AI）；看店的是你自己時是 null
     const notes = greeting ? [] : await loadNotes();
     const heard = heardBy(notes, charId); // 你回了她、她還不知道的留言
+    const board = await loadBoard();
+    const heardComments = heardBy(board, charId); // 你在留言板回覆了她、她還不知道的
     const messages = buildVisitMessages({
         systemPrompt: ctx.systemPrompt, charName: char.name, userName,
         state, listings: open, collection, recent: state.visits || [],
         gave: givenThisWeek(await getTransactions(), charId, now),
         keeper: greeting ? { mode: 'npc', ...greeting } : { mode: 'self' },
-        counter: greeting ? null : { heard, waiting: waitingOf(notes, charId), canLeave: canLeaveNote(notes) }
+        counter: greeting ? null : { heard, waiting: waitingOf(notes, charId), canLeave: canLeaveNote(notes) },
+        board: { mine: recentOf(board, charId), heard: heardComments }
     });
 
     let parsed = null;
     for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
         const text = await APIClient.complete(messages, { temperature: 0.9, maxTokens: 800 });
-        parsed = parseVisit(text, { listingIds: open.map(i => String(i.id)), collectionIds: collection.map(i => i.id), hasProfile: !!state.profile, allowNote: !greeting && canLeaveNote(notes) });
+        parsed = parseVisit(text, { listingIds: open.map(i => String(i.id)), collectionIds: collection.map(i => i.id), hasProfile: !!state.profile, allowNote: !greeting && canLeaveNote(notes), allowComment: true });
     }
     if (!parsed) throw new Error('這次沒有決定好，再試一次看看');
 
@@ -68,7 +72,12 @@ export async function runVisit(charId, now = Date.now()) {
         if (parsed.note) await leaveCounterNote(charId, parsed.note, now);
         if (heard.length) await markNotesHeard(heard.map(n => n.id));
     }
-    const record = visitRecord({ now, parsed, bought, failed, keeper: greeting, heard });
+    // 留言板：她的留言（沒買也可以留）放上去，她已經知道你的回覆了
+    const commentItem = parsed.comment?.id ? open.find(i => String(i.id) === parsed.comment.id) : null;
+    const comment = parsed.comment && { name: commentItem?.name || '', stars: parsed.comment.stars, text: parsed.comment.text };
+    if (comment) await postComment({ charId, itemId: commentItem?.id ?? null, itemName: comment.name, stars: comment.stars, text: comment.text }, now);
+    if (heardComments.length) await markCommentsHeard(heardComments.map(c => c.id));
+    const record = visitRecord({ now, parsed, bought, failed, keeper: greeting, heard, comment });
     await patchChar(charId, cur => ({
         visits: [...(cur.visits || []), record].slice(-MAX_VISITS_KEPT),
         ...(fav ? { favoriteId: fav.id, favoriteWhy: fav.why } : {}),

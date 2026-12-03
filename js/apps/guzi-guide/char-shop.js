@@ -6,6 +6,7 @@ import { RARITIES, rarityRank, clampWeekly, DEFAULT_WEEKLY } from './data.js';
 import { describeDesign } from './design.js';
 import { WEEK } from '../../core/allowance.js';
 import { MAX_NOTE } from './shop-keeper.js';
+import { MAX_COMMENT, MAX_STARS, starsText } from './shop-board.js';
 
 export const MAX_BUY = 2;
 export const MAX_VISITS_KEPT = 10;
@@ -41,9 +42,19 @@ export function keeperSection(keeper, counter, userName = '用戶') {
     return [...out, ''];
 }
 
+// 顧客留言板（給 AI 看）。board：{ mine（她最近留過的幾則）, heard（你回覆了、她還不知道的）}；都沒有就不加這一段（怎麼留言的規則還是在「## 規則」）
+export function boardSection(board, userName = '用戶') {
+    if (!board || !(board.mine?.length || board.heard?.length)) return [];
+    const one = c => `《${c.itemName || '整間店'}》${starsText(c.stars)}「${clip(c.text, MAX_COMMENT)}」`;
+    const out = ['## 顧客留言板'];
+    if (board.mine?.length) out.push(`你最近在留言板留過：${board.mine.map(one).join('；')}（不要重複同樣的話）`);
+    (board.heard || []).forEach(c => out.push(`看店的「${userName}」回覆了你的留言 ${one(c)}：「${clip(c.reply, 80)}」`));
+    return [...out, ''];
+}
+
 // 逛店提示詞。state：{ balance, weekly, profile }；listings：使用者上架的設計；
 // gave：這 7 天她給了使用者的零用錢與紅包（只是讓她知道，不影響她自己的零用錢）
-export function buildVisitMessages({ systemPrompt = '', charName = '角色', userName = '用戶', state, listings, collection, recent = [], gave = 0, keeper = null, counter = null }) {
+export function buildVisitMessages({ systemPrompt = '', charName = '角色', userName = '用戶', state, listings, collection, recent = [], gave = 0, keeper = null, counter = null, board = null }) {
     const hasProfile = !!state.profile;
     const ownedIds = (collection || []).map(i => i.fromId).filter(id => id != null);
     const canNote = keeper?.mode === 'self' && !!counter?.canLeave; // 本人看店、而且還沒回的留言沒滿，她才能留話
@@ -61,6 +72,7 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
         describeListings(listings, ownedIds),
         '',
         ...keeperSection(keeper, counter, userName),
+        ...boardSection(board, userName),
         '## 規則',
         '- 設計的內容只依上面的文字判斷；標了「沒有敘述」的圖片你看不到，不要編造它畫的是什麼，也不要因為看不到就說它不好看。',
         `- 一切依你自己的個性決定：喜不喜歡這個人的作品、喜歡哪種風格或工藝、想不想支持他；心情好壞也會影響。可以什麼都不買，也可以多買一點；要像這個角色真的會做的選擇，不要每次都買。`,
@@ -69,11 +81,12 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
         '- story：用第一人稱寫這次逛店發生的事，一到兩句（60 字內），要有你的個性；mood：此刻心情的一個詞或短語。',
         '- 每個決定的 why 用你的口吻說一句（25 字內）；skip：看了但沒買的東西與原因（沒有就空字串）。',
         canNote ? `- note：想在櫃檯留給「${userName}」的一句話（${MAX_NOTE} 字內）；沒有想說的就填空字串，不必每次都留。` : '',
+        board ? `- comment：店裡有「顧客留言板」，不管有沒有買，你都可以留一則：給 1～${MAX_STARS} 顆星、寫一句話（${MAX_COMMENT} 字內）。理性的人可能寫看法、不買的理由，覺得風格不合也可以直說（用你的口吻、對事不對人）；id 填你評論的上架設計 id，評論整間店就填空字串。沒有想留就填 null，不必每次都留。` : '',
         hasProfile ? '' : `- 這是你第一次逛：請順便給 profile：weekly 是你覺得自己每週合理的零用錢（60～400 的整數，依個性與生活習慣${state.weeklyBy === 'income' ? '；你的零用錢已經由月入決定，填 ' + (state.weekly || DEFAULT_WEEKLY) + ' 就好' : ''}），style 是 16 字內的花錢個性。`,
         `- 這是虛擬的遊戲，不要把「${userName}」的真實金錢扯進來。`,
         '',
         '## 輸出格式（只輸出 JSON 物件，不要其他文字）',
-        `{"mood":"…","story":"…","buy":[{"id":"上架設計的id","why":"…"}],"favorite":{"id":"收藏或設計的id","why":"…"},"skip":"…"${canNote ? ',"note":"…"' : ''}${hasProfile ? '' : ',"profile":{"weekly":150,"style":"…"}'}}`
+        `{"mood":"…","story":"…","buy":[{"id":"上架設計的id","why":"…"}],"favorite":{"id":"收藏或設計的id","why":"…"},"skip":"…"${board ? ',"comment":{"id":"…","stars":4,"text":"…"}' : ''}${canNote ? ',"note":"…"' : ''}${hasProfile ? '' : ',"profile":{"weekly":150,"style":"…"}'}}`
     ].filter((l, i, a) => l !== '' || a[i - 1] !== '');
     return [
         { role: 'system', content: [systemPrompt, rules.join('\n')].filter(Boolean).join('\n\n') },
@@ -82,7 +95,16 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
 }
 
 // 解析 AI 的決定。回傳 null 表示完全讀不出來；不合格的欄位會被丟掉或夾住，不會讓整個決定作廢
-export function parseVisit(text, { listingIds = [], collectionIds = [], hasProfile = true, allowNote = false } = {}) {
+// 留言板的留言：星等 1～5、一句話都要有才算；id 不是上架中的設計就當成對整間店留言
+function parseComment(c, open) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+    const stars = Math.round(Number(c.stars)), text = clip(c.text, MAX_COMMENT);
+    if (!(stars >= 1) || !text) return null;
+    const id = String(c.id ?? '');
+    return { id: open.has(id) ? id : '', stars: Math.min(stars, MAX_STARS), text };
+}
+
+export function parseVisit(text, { listingIds = [], collectionIds = [], hasProfile = true, allowNote = false, allowComment = false } = {}) {
     const j = extractJson(text);
     if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
     const open = new Set(listingIds.map(String)), own = new Set(collectionIds.map(String)), seen = new Set();
@@ -97,7 +119,7 @@ export function parseVisit(text, { listingIds = [], collectionIds = [], hasProfi
     const favId = String(j.favorite?.id ?? '');
     const favorite = favId && (own.has(favId) || open.has(favId)) ? { id: favId, why: clip(j.favorite?.why, 40) } : null;
     const p = !hasProfile && j.profile && typeof j.profile === 'object' ? { weekly: clampWeekly(j.profile.weekly), style: clip(j.profile.style, 24) } : null;
-    return { mood: clip(j.mood, 12), story: clip(j.story, 120), buy, favorite, skip: clip(j.skip, 60), profile: p, note: allowNote ? clip(j.note, MAX_NOTE) : '' };
+    return { mood: clip(j.mood, 12), story: clip(j.story, 120), buy, favorite, skip: clip(j.skip, 60), profile: p, note: allowNote ? clip(j.note, MAX_NOTE) : '', comment: allowComment ? parseComment(j.comment, open) : null };
 }
 
 // 把「設計的 id」的最愛換成收藏裡的實際項目（剛買的那份）：先找 id 對上的收藏，再找 fromId 對上的最新一份
@@ -119,15 +141,17 @@ export function fallbackFavorite(items) {
 }
 
 // 這次逛店的紀錄（存在角色狀態裡，畫面會顯示）
-// keeper：NPC 看店時進門說的話 { name, line }；heard：這次她才知道的你的回覆（櫃檯留言）；parsed.note：她這次在櫃檯留的話
-export function visitRecord({ now, parsed, bought = [], failed = [], keeper = null, heard = [] }) {
+// keeper：NPC 看店時進門說的話 { name, line }；heard：這次她才知道的你的回覆（櫃檯留言）；parsed.note：她這次在櫃檯留的話；
+// comment：她這次在留言板留的 { name（評論的設計，整間店是空字串）, stars, text }
+export function visitRecord({ now, parsed, bought = [], failed = [], keeper = null, heard = [], comment = null }) {
     return {
         at: now, mood: parsed.mood, story: parsed.story, skip: parsed.skip,
         bought: bought.map(b => ({ name: b.item.name, price: b.price, rarity: b.item.rarity, why: b.why })),
         failed: failed.map(f => ({ name: f.name, reason: f.reason })),
         ...(keeper ? { keeper: { name: keeper.name, line: keeper.line } } : {}),
         ...(parsed.note ? { note: parsed.note } : {}),
-        ...(heard.length ? { heard: heard.map(h => ({ text: h.text, reply: h.reply })) } : {})
+        ...(heard.length ? { heard: heard.map(h => ({ text: h.text, reply: h.reply })) } : {}),
+        ...(comment ? { comment } : {})
     };
 }
 
@@ -136,7 +160,7 @@ export function visitMemoryText(charName, v, favoriteName = '', userName = '用�
     const parts = [];
     if (v.bought.length) parts.push(`買了${userName}設計的${v.bought.map(b => `「${b.name}」（標價 $${b.price}）`).join('、')}`);
     else parts.push(v.skip ? `什麼都沒買（${v.skip}）` : '只是逛逛，什麼都沒買');
-    const talk = `${v.heard?.length ? `${userName}回了她上次在櫃檯的留言：「${v.heard.map(h => h.reply).join('」「')}」。` : ''}${v.note ? `她在櫃檯留言給${userName}：「${v.note}」。` : ''}`;
+    const talk = `${v.heard?.length ? `${userName}回了她上次在櫃檯的留言：「${v.heard.map(h => h.reply).join('」「')}」。` : ''}${v.note ? `她在櫃檯留言給${userName}：「${v.note}」。` : ''}${v.comment ? `她在留言板給${v.comment.name ? `「${v.comment.name}」` : '小店'}留了 ${v.comment.stars} 顆星：「${v.comment.text}」。` : ''}`;
     return `${charName}逛了${userName}的谷子小店：${parts.join('；')}。${talk}${v.story ? '心裡想的是：' + v.story : ''}${favoriteName ? `最近最愛的收藏是「${favoriteName}」。` : ''}`.slice(0, 300);
 }
 
