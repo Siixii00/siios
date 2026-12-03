@@ -1,7 +1,7 @@
 import { createElement } from '../components.js';
 import { SettingsDB } from '../db.js';
 import Router from '../router.js';
-import { normalizePrefs, sizeOf } from './widget-layout.js';
+import { normalizePrefs, sizeOf, hiddenBelow } from './widget-layout.js';
 
 export const WIDGETS = [
     { id: 'w1', name: '天氣', icon: '☁️', size: 'small', sizes: ['small', 'medium'], path: '/weather' },
@@ -151,4 +151,25 @@ export async function createWidgetsSection() {
         } catch { /* 單一小工具失敗不影響主畫面 */ }
     }
     return section.children.length ? section : null;
+}
+
+// 小工具多到區塊放不下、要在裡面捲動時：底部淡出，下面多一顆「↓ 還有 N 個小工具」（點一下往下捲）；放得下或已經看完就不顯示。
+// section 要先放進主畫面（hint 插在它後面）；區塊或卡片尺寸改變（轉向、字級、內容更新）都會重算
+export function watchWidgetOverflow(section) {
+    const hint = createElement('button', 'hw-more', { type: 'button' });
+    hint.hidden = true;
+    section.after(hint);
+    const update = () => {
+        const bottom = section.getBoundingClientRect().bottom;
+        const n = hiddenBelow([...section.children].map(c => c.getBoundingClientRect().bottom), bottom);
+        section.classList.toggle('hw-fade', n > 0);
+        hint.hidden = n === 0;
+        if (n > 0) hint.textContent = '↓ 還有 ' + n + ' 個小工具';
+    };
+    section.addEventListener('scroll', update, { passive: true });
+    hint.addEventListener('click', () => section.scrollBy({ top: Math.round(section.clientHeight * 0.8), behavior: 'smooth' }));
+    const ro = new ResizeObserver(update);
+    ro.observe(section);
+    [...section.children].forEach(c => ro.observe(c));
+    update();
 }

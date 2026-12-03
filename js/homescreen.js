@@ -2,7 +2,7 @@
 import { createElement, createIcon } from './components.js';
 import { getNavItems } from './apps/registry.js';
 import { applyWallpaper } from './core/wallpapers.js';
-import { createWidgetsSection } from './core/widgets.js';
+import { createWidgetsSection, watchWidgetOverflow } from './core/widgets.js';
 import { SettingsDB } from './db.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
 
@@ -52,7 +52,7 @@ const HomeScreen = {
         if (this.android) content.appendChild(this.createGlance());
 
         const widgets = await createWidgetsSection();
-        if (widgets) content.appendChild(widgets);
+        if (widgets) { content.appendChild(widgets); watchWidgetOverflow(widgets); }
 
         const pagesWrapper = createElement('div', 'home-pages-wrapper');
         this.pagesWrapper = pagesWrapper;

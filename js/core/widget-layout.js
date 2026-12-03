@@ -37,6 +37,10 @@ export function withStyle(prefs, style) {
     return WIDGET_STYLES.some(s => s.id === style) ? { ...prefs, style } : prefs;
 }
 
+// 主畫面的小工具區塊有高度上限、超過就在裡面捲動：有幾個小工具沒有完整看到（底邊在可視範圍下面）。
+// bottoms 是每張卡片的底邊、boxBottom 是區塊可視範圍的底邊（同一個座標系）；差一兩像素（四捨五入）不算
+export const hiddenBelow = (bottoms, boxBottom, slack = 2) => bottoms.filter(b => b > boxBottom + slack).length;
+
 // 把第 from 個移到第 to 個的位置；超出範圍或沒移動就原樣回傳
 export function moveItem(ids, from, to) {
     if (from === to || from < 0 || to < 0 || from >= ids.length || to >= ids.length) return ids;

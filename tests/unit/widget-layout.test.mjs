@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WIDGET_STYLES, DEFAULT_STYLE, allowedSizes, normalizePrefs, sizeOf, withSize, withStyle, moveItem } from '../../js/core/widget-layout.js';
+import { WIDGET_STYLES, DEFAULT_STYLE, allowedSizes, normalizePrefs, sizeOf, withSize, withStyle, moveItem, hiddenBelow } from '../../js/core/widget-layout.js';
 
 const W = [
     { id: 'a', size: 'small', sizes: ['small', 'medium'] },
@@ -58,4 +58,15 @@ test('moveItem：往前、往後移；超出範圍或沒移動原樣回傳；不
     assert.equal(moveItem(ids, -1, 2), ids);
     assert.equal(moveItem(ids, 0, 9), ids);
     assert.deepEqual(ids, ['a', 'b', 'c', 'd']);
+});
+
+test('hiddenBelow：小工具區塊裡，底邊超出可視範圍（沒完整看到）的有幾個；剛好貼齊或差一兩像素不算', () => {
+    const bottoms = [101, 161, 377, 490, 622, 744]; // 六個小工具的底邊，區塊可視範圍到 442
+    assert.equal(hiddenBelow(bottoms, 442), 3);
+    assert.equal(hiddenBelow(bottoms, 500), 2);
+    assert.equal(hiddenBelow(bottoms, 744), 0);
+    assert.equal(hiddenBelow([101, 161, 377], 377), 0, '剛好貼齊不算');
+    assert.equal(hiddenBelow([101, 161, 379], 377), 0, '差一兩像素（四捨五入）不算');
+    assert.equal(hiddenBelow([101, 161, 380], 377), 1);
+    assert.equal(hiddenBelow([], 400), 0);
 });

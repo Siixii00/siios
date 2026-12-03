@@ -866,6 +866,28 @@ body.desktop-mode #app {
     flex-shrink: 0;
 }
 
+/* 小工具多到要捲動時：底部淡出＋「↓ 還有 N 個小工具」（widgets.js 的 watchWidgetOverflow） */
+.home-widgets.hw-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+.hw-more {
+    flex: none;
+    align-self: center;
+    margin: -4px 0 6px;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.38);
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+.hw-more[hidden] { display: none; }
+
 .home-widget {
     background: rgba(255, 255, 255, 0.16);
     border: 0.5px solid rgba(255, 255, 255, 0.35);
