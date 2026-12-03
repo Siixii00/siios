@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDesignMessages, parseDesignReply, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
 import { KINDS, FINISHES, priceOf } from '../../js/apps/guzi-guide/data.js';
-import { MAX_LAYERS, designCost } from '../../js/apps/guzi-guide/design.js';
+import { MAX_LAYERS, designCost, layerBox } from '../../js/apps/guzi-guide/design.js';
 import { slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
 
 const good = {
@@ -35,6 +35,20 @@ test('提示詞：版面固定的種類（拍立得家族、應援扇）帶上�
     assert.equal(lines('polaroid_collage').split('　').length, 3);
     assert.match(lines('polaroid_4'), /1\. 圖案中心 \(0\.30, 0\.22\)、scale 不超過 1\.2、文字 y 0\.30/); // 1.25 無條件捨去成 1.2
     assert.match(lines('fan'), /圖案中心 \(0\.50, 0\.38\)、文字 y 0\.56$/); // 扇面沒有 scale 上限
+});
+
+test('parseDesignReply：版面固定的種類，越界的圖層被移進窗裡（放在正中央的窗縫與白邊的都救得回來）；一般的種類不動', () => {
+    const reply = kind => JSON.stringify({ name: '合照', why: '想留著', kind, finish: 'plain', bg: '#ffffff', layers: [
+        { type: 'shape', shape: 'circle', x: 0.5, y: 0.5, scale: 3 }, { type: 'emoji', text: '🌙', x: 0.5, y: 0.5, scale: 2 }, { type: 'text', text: '晚安', x: 0.5, y: 0.8 }] });
+    const four = parseDesignReply(reply('polaroid_4')).design, slots = slotsOf('polaroid_4');
+    for (const l of four.layers) {
+        assert.ok(slots.some(s => Math.abs(l.x - s.x) <= s.rx && Math.abs(l.y - s.y) <= s.ry), `${l.type} 的中心沒落在任何窗裡`);
+        if (l.type !== 'text') assert.ok(layerBox(l).w <= slots[0].fit + 1e-9, `${l.type} 比窗大`);
+    }
+    const badge = parseDesignReply(reply('badge')).design;
+    assert.deepEqual(badge.layers.map(l => [l.x, l.y, l.scale]), [[0.5, 0.5, 3], [0.5, 0.5, 2], [0.5, 0.8, 1]]);
+    const free = parseDesignReply(reply('polaroid_free')).design; // 滿版：整張都能印，不動
+    assert.deepEqual(free.layers.map(l => [l.x, l.y]), [[0.5, 0.5], [0.5, 0.5], [0.5, 0.8]]);
 });
 
 test('parseDesignReply：正常的草稿整理成合法設計（包在說明文字與 ``` 裡也行）', () => {

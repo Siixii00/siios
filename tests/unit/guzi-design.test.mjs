@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     MAX_LAYERS, emptyDesign, normalizeDesign, normalizeLayer, addLayer, removeLayer, updateLayer, moveLayer, duplicateLayer,
-    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, placeNew
+    hitLayer, layerBox, designCost, describeDesign, aspectOf, ASPECT, placeNew, fitToWindows
 } from '../../js/apps/guzi-guide/design.js';
 import { priceOf, KINDS } from '../../js/apps/guzi-guide/data.js';
 
@@ -148,4 +148,19 @@ test('placeNew：沒有位置表就原樣不動；照片依序放進下一個窗
     assert.deepEqual(placeNew(slots, text, have('image')), { type: 'text', text: '文字', x: 0.3, y: 0.3 });
     assert.equal(placeNew(slots, { type: 'image', scale: 1 }, []).scale, 1); // 本來就比窗小：不放大
     assert.equal(placeNew([{ x: 0.5, y: 0.4, ty: 0.6 }], img, []).scale, 2);  // 沒有 fit：不縮
+});
+
+test('fitToWindows：在窗裡的不動；不在任何窗裡就移到最近的窗（文字放 ty）；太大的縮到放得進那一格；沒有硬性範圍的原樣不動', () => {
+    const win = x => ({ x, y: 0.2, ty: 0.3, fit: 0.375, rx: 0.1875, ry: 0.15 });
+    const slots = [win(0.3), win(0.7)];
+    const L = o => ({ id: 'l1', type: 'emoji', text: '⭐', x: 0.5, y: 0.5, scale: 1, rot: 0, opacity: 1, color: '#000000', ...o });
+    assert.deepEqual(fitToWindows(null, L()), L());
+    assert.deepEqual(fitToWindows([{ x: 0.5, y: 0.4, ty: 0.6, fit: 0.78 }], L({ scale: 4 })), L({ scale: 4 })); // 沒有 rx：只是建議的位置，不動
+    assert.deepEqual(fitToWindows(slots, L({ x: 0.7, y: 0.25 })), L({ x: 0.7, y: 0.25 })); // 在窗裡
+    assert.deepEqual(fitToWindows(slots, L({ x: 0.55, y: 0.5 })), L({ x: 0.7, y: 0.2 }));  // 窗縫外：移到最近的窗
+    assert.deepEqual(fitToWindows(slots, L({ type: 'text', text: '文字', x: 0.6, y: 0.8 })), L({ type: 'text', text: '文字', x: 0.7, y: 0.3 })); // 文字放 ty
+    const big = fitToWindows(slots, L({ x: 0.3, y: 0.2, scale: 3 }));
+    assert.ok(Math.abs(layerBox(big).w - 0.375) < 1e-9 && big.x === 0.3); // 縮到剛好放進窗，位置不動
+    const wide = fitToWindows(slots, L({ type: 'text', text: '十二個字的文字會太寬喔喔', x: 0.3, y: 0.2 }));
+    assert.ok(layerBox(wide).w <= 0.375 + 1e-9 || wide.scale === 0.2);
 });

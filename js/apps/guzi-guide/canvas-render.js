@@ -134,6 +134,11 @@ function badgeShape(outline, { stops = SILVER, rim = 0.08, dome = true } = {}) {
     };
 }
 
+// 新圖層一開始放的位置與（有窗的商品）硬性的印刷範圍。box 是 [x0, y0, x1, y1]（畫布比例）：
+// x、y 是中心，ty 是文字的 y（貼在下緣上面），fit 是短邊（以寬度的比例計），rx、ry 是半寬、半高（畫布比例）
+const boxSlot = (aspect, [x0, y0, x1, y1], ty = y1 - 0.1 * aspect) =>
+    ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, ty, fit: Math.min(x1 - x0, (y1 - y0) / aspect), rx: (x1 - x0) / 2, ry: (y1 - y0) / 2 });
+
 // 相紙家族：一張白色的卡，上面開幾個相片窗，圖層只印在窗裡。
 // wins(W, H) 回傳每個窗的 [x, y, w, h]。拍立得的相片範圍（單張的拍立得就是這一整塊）切成幾格，就是拼貼款與四格款。
 // face 為真是滿版：整張卡都能印（白邊靠底色與貼圖自己做），窗只是新圖層一開始放的位置。
@@ -154,11 +159,15 @@ function photoCard(wins, { face = false } = {}) {
             if (!face) { c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); } // 每個相片窗的暗框
             c.clip(); gloss(c, W, H, face ? 0.14 : 0.2); c.restore();
         },
-        // 新圖層一開始放的位置：每個窗一個（x、y 是畫布比例，fit 是窗的短邊、以寬度的比例計）；
-        // ty 是文字的 y：滿版的放在下面白邊的中間，其他的貼在窗的下緣上面
+        // 每個窗一個位置；滿版的整張都能印，沒有硬性的範圍（去掉 rx、ry），文字放在下面白邊的中間
         slots(aspect) {
             const H = 1 / aspect;
-            return wins(1, H).map(([x, y, w, h]) => ({ x: x + w / 2, y: (y + h / 2) / H, fit: Math.min(w, h), ty: (face ? (y + h + H * 0.97) / 2 : y + h - 0.1) / H }));
+            return wins(1, H).map(([x, y, w, h]) => {
+                const s = boxSlot(aspect, [x, y / H, x + w, (y + h) / H]);
+                if (!face) return s;
+                const { rx, ry, ...soft } = s;
+                return { ...soft, ty: (y + h + H * 0.97) / 2 / H };
+            });
         }
     };
 }
@@ -281,6 +290,7 @@ const GEO = {
     bag: {
         outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.05, H * 0.17, W * 0.9, H * 0.78, W * 0.09); },
         art(c, W, H) { c.beginPath(); roundRect(c, W * 0.1, H * 0.27, W * 0.8, H * 0.64, W * 0.05); },
+        slots: aspect => [boxSlot(aspect, [0.1, 0.27, 0.9, 0.91])], // 中間的透明窗
         under(c, W, H, bg) {
             shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.32)', W * 0.04, W * 0.01, H * 0.016);
             c.save(); c.lineCap = 'round'; // 提把
@@ -364,7 +374,7 @@ const GEO = {
     // 應援扇：圓形的扇面（一圈白色塑膠邊），底下接一支把手
     fan: {
         outer(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47, 0, TWO_PI); },
-        slots: () => [{ x: 0.5, y: 0.38, ty: 0.56 }],
+        slots: aspect => [{ x: 0.5, y: 0.38, ty: 0.56, rx: 0.437, ry: 0.437 * aspect }], // 扇面的外接方框（圓角附近不算越界，不縮 scale：整片扇面本來就可以鋪滿）
         art(c, W, H) { c.beginPath(); c.arc(W / 2, H * 0.38, W * 0.47 * 0.93, 0, TWO_PI); },
         under(c, W, H) {
             shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.014);
@@ -436,6 +446,7 @@ const GEO = {
     // 手機殼：長條的圓角殼背，左上角挖一個鏡頭孔（從孔裡露出手機自己的鏡頭模組）
     phonecase: {
         cam: { x: 0.12, y: 0.12, s: 0.36 }, // 位置與邊長都以寬為單位
+        slots: aspect => [boxSlot(aspect, [0.1, 0.3, 0.9, 0.94])], // 鏡頭孔底下的整片殼背
         outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.05, H * 0.02, W * 0.9, H * 0.96, W * 0.16); },
         art(c, W, H) {
             const m = W * 0.03, k = this.cam; c.beginPath(); roundRect(c, W * 0.05 + m, H * 0.02 + m, W * 0.9 - 2 * m, H * 0.96 - 2 * m, W * 0.13);

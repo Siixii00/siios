@@ -128,10 +128,16 @@ test('新圖層的預設位置：拍立得家族一個窗一個位置，位置�
             const [x, y, w, h] = rects[i];
             for (const py of [s.y, s.ty]) assert.ok(s.x * W > x && s.x * W < x + w && py * H > y && py * H < y + h, `${kind} 第 ${i + 1} 格的預設位置不在窗裡`);
             assert.ok(s.fit * W <= Math.min(w, h) + 0.5, kind); // 畫布高度是整數，差半個像素以內不算超出
+            assert.ok(Math.abs((s.x - s.rx) * W - x) < 0.5 && Math.abs((s.x + s.rx) * W - (x + w)) < 0.5 && Math.abs((s.y - s.ry) * H - y) < 0.5 && Math.abs((s.y + s.ry) * H - (y + h)) < 0.5, `${kind} 第 ${i + 1} 格的範圍與畫出來的窗不一致`);
         });
     }
     assert.equal(slotsOf('badge'), null); // 正中央就能印的商品不需要位置表
     assert.equal(slotsOf('fan').length, 1);
+    for (const kind of ['bag', 'phonecase', 'fan']) { // 其他有硬性範圍的商品：範圍要在畫布內
+        const [s] = slotsOf(kind);
+        assert.ok(s.rx > 0 && s.ry > 0 && s.x - s.rx >= 0 && s.x + s.rx <= 1 && s.y - s.ry >= 0 && s.y + s.ry <= 1, kind);
+    }
+    assert.equal(slotsOf('polaroid_free')[0].rx, undefined); // 滿版：沒有硬性範圍
 });
 
 test('滿版拍立得：整張卡都能印，新圖層放在相片範圍、文字放在下面的白邊', () => {

@@ -33,6 +33,18 @@ export function placeNew(slots, partial, layers = []) {
     return out;
 }
 
+// AI 放的圖層：中心不在任何一個窗（有 rx、ry 的位置）裡，就移到最近的窗（文字放 ty）；再縮到放得進那一格。
+// 沒有硬性範圍的商品（沒有 slots，或滿版）原樣不動。圖層放在窗外面會被裁掉、看不到，AI 很容易把圖放在正中央的窗縫上
+export function fitToWindows(slots, layer) {
+    const wins = (slots || []).filter(s => s.rx);
+    if (!wins.length) return layer;
+    const off = s => (layer.x - s.x) ** 2 + (layer.y - s.y) ** 2;
+    let s = wins.find(w => Math.abs(layer.x - w.x) <= w.rx && Math.abs(layer.y - w.y) <= w.ry), out = layer;
+    if (!s) { s = wins.reduce((a, b) => (off(b) < off(a) ? b : a)); out = { ...layer, x: s.x, y: layer.type === 'text' ? s.ty : s.y }; }
+    const { w, h } = layerBox(out), k = s.fit ? Math.min(1, s.fit / Math.max(w, h)) : 1;
+    return k < 1 ? { ...out, scale: Math.max(0.2, out.scale * k) } : out;
+}
+
 const clamp = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const color = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v).toLowerCase() : d);
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);

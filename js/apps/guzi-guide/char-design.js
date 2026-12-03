@@ -1,8 +1,8 @@
 // 角色自己設計谷子：提示詞與解析 AI 回覆。純函式，不碰瀏覽器與資料庫。
-// AI 給的只是草稿：一律經 normalizeDesign 整理成合法格式；訂製要花她的零用錢，由 shop-core 檢查。
+// AI 給的只是草稿：一律經 normalizeDesign 整理成合法格式（有固定窗的商品，越界的圖層再移進最近的窗）；訂製要花她的零用錢，由 shop-core 檢查。
 import { extractJson } from '../../core/json-extract.js';
 import { KINDS, FINISHES } from './data.js';
-import { normalizeDesign, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
+import { normalizeDesign, fitToWindows, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
 import { slotsOf } from './canvas-render.js';
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -61,6 +61,8 @@ export function parseDesignReply(text, { avatarRef = '', hasAvatar = false } = {
         .filter(l => l && (l.type !== 'avatar' || hasAvatar) && l.type !== 'image') // 圖片圖層只有使用者能上傳
         .map(l => (l.type === 'avatar' ? { ...l, ref: avatarRef } : l));
     const design = normalizeDesign({ kind: KINDS[j.kind] ? j.kind : 'badge', finish: j.finish, bg: j.bg, layers });
+    const slots = slotsOf(design.kind);
+    design.layers = design.layers.map(l => fitToWindows(slots, l));
     if (!design.layers.length) return null;
     return { name: clip(j.name, 14) || '無題', why: clip(j.why, 40), design };
 }
