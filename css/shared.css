@@ -904,9 +904,6 @@ body.desktop-mode #app {
 .home-widget.home-dragging { opacity: 0.25; outline: none; }
 .home-widget.home-ghost { cursor: grabbing; }
 .home-widgets.hw-collapsed { display: none; }
-.hw-top-drop { display: none; position: absolute; left: 20px; right: 20px; top: 56px; height: 36px; z-index: 5; box-sizing: border-box; border: 2px dashed rgba(255, 255, 255, 0.6); border-radius: 12px; color: #fff; font-size: 12px; line-height: 32px; text-align: center; background: rgba(0, 0, 0, 0.22); pointer-events: none; }
-.home-screen.widget-dragging .hw-top-drop.show { display: block; }
-.hw-top-drop.hot { border-color: #fff; background: rgba(255, 255, 255, 0.3); }
 
 .home-widget {
     background: rgba(255, 255, 255, 0.16);

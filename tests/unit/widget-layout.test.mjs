@@ -72,7 +72,8 @@ test('hiddenBelow：小工具區塊裡，底邊超出可視範圍（沒完整看
 });
 
 // ───── 自由擺放：小工具可以放在任何一頁的任何位置（widget_free）─────
-import { normalizeFree, placeFree, FREE_STEP } from '../../js/core/widget-layout.js';
+import { normalizeFree, placeFree as placeFreeRaw, autoPlace, FREE_STEP } from '../../js/core/widget-layout.js';
+const placeFree = (...args) => { const { x, y } = placeFreeRaw(...args); return { x, y }; }; // 位置的測試只看 x、y（ok 另外測）
 
 test('normalizeFree：只留啟用中的小工具；壞資料、負數、非數字被丟掉或夾住', () => {
     assert.deepEqual(normalizeFree(undefined, ['w1']), {});
@@ -133,4 +134,33 @@ test('placeFree：App 圖示區（blockers）一定要避開：想放在圖示�
     assert.ok(r.y >= 240);
     // 頁面小到連圖示區下面都放不下：維持原位，不報錯
     assert.deepEqual(placeFree({ left: 0, top: 100, w: 350, h: 500 }, { w: 350, h: 520 }, [], [icons]), { x: 0, y: 20 }, '連圖示區下面都放不下：維持原位（夾在頁面裡）');
+});
+
+test('placeFree：ok 表示找到完全不重疊的位置；只好疊在別的小工具上或蓋住圖示時是 false', () => {
+    const icons = { left: 0, top: 0, w: 350, h: 240 };
+    assert.equal(placeFreeRaw({ left: 0, top: 300, w: 169, h: 100 }, PAGE, [], [icons]).ok, true);
+    assert.equal(placeFreeRaw({ left: 0, top: 100, w: 169, h: 100 }, PAGE, [], [icons]).ok, true, '被推到圖示下面也算找到');
+    const wide = { left: 0, top: 240, w: 350, h: 200 };
+    assert.equal(placeFreeRaw({ left: 0, top: 260, w: 350, h: 150 }, PAGE, [wide], [icons]).ok, false, '只好疊在小工具上');
+    assert.equal(placeFreeRaw({ left: 0, top: 100, w: 350, h: 500 }, { w: 350, h: 520 }, [], [icons]).ok, false, '連圖示下面都放不下');
+});
+
+test('autoPlace：依序放在圖示下面的空地，兩張小的並排、全寬的往下排；這一頁放不下就換下一頁', () => {
+    const icons = { left: 0, top: 0, w: 350, h: 240 };
+    const page = { w: 350, h: 570, blockers: [icons], others: [] };
+    const sizes = { a: { w: 169, h: 101 }, b: { w: 169, h: 101 }, c: { w: 350, h: 204 }, d: { w: 350, h: 204 } };
+    const r = autoPlace(['a', 'b', 'c'], sizes, [page, page]);
+    assert.deepEqual({ ...r.a, x: Math.round(r.a.x * 350) }, { page: 0, x: 0, y: 240 }, '第一張在圖示下面的左邊');
+    assert.deepEqual({ ...r.b, x: Math.round(r.b.x * 350) }, { page: 0, x: 176, y: 240 }, '第二張擠到右邊（並排）');
+    assert.deepEqual(r.c, { page: 0, x: 0, y: 344 }, '全寬的排在下面');
+    // 第四張（又一張全寬）這一頁剩下 570-548=22，放不下 → 第 2 頁
+    const r2 = autoPlace(['a', 'b', 'c', 'd'], sizes, [page, page]);
+    assert.equal(r2.d.page, 1); assert.equal(r2.d.y, 240);
+    // 已經有的小工具（others）要避開：第一頁圖示下面被一張全寬的佔了
+    const taken = { w: 350, h: 570, blockers: [icons], others: [{ left: 0, top: 240, w: 350, h: 204 }] };
+    assert.deepEqual(autoPlace(['a'], sizes, [taken, page]).a, { page: 0, x: 0, y: 448 }, '放在已有的那張下面');
+    // 所有頁都放不下：放在第一頁圖示下面（疊著），不會不見
+    const tiny = { w: 350, h: 300, blockers: [icons], others: [] };
+    const big = autoPlace(['c'], sizes, [tiny]).c;
+    assert.equal(big.page, 0); assert.ok(big.y >= 0);
 });

@@ -71,7 +71,8 @@ export function normalizeFree(raw, activeIds) {
 // 放開手指時的位置。left/top 是卡片左上角相對頁面的 px，w/h 是卡片大小，bounds { w, h } 是頁面大小。
 // 夾在頁面裡、對齊格線；再避開別人：blockers（一定要避開，例如這一頁的 App 圖示區，不然圖示會被蓋住按不到）、
 // others（盡量避開，同一頁其他自由小工具）。都是 [{ left, top, w, h }]（px）。重疊時試每一張的上下左右邊，挑離原本最近、不重疊的；
-// 兩種都避不開就只避開 blockers（小工具疊在小工具上，也比蓋住圖示好）；連這樣都擠不下（頁面太小）就維持原位。回傳 { x（比例）, y（px）}
+// 兩種都避不開就只避開 blockers（小工具疊在小工具上，也比蓋住圖示好）；連這樣都擠不下（頁面太小）就維持原位。
+// 回傳 { x（比例）, y（px）, ok }：ok 是「有找到完全不重疊的位置」
 export function placeFree({ left, top, w, h }, bounds, others = [], blockers = []) {
     const snap = v => Math.round(v / FREE_STEP) * FREE_STEP;
     const snapUp = v => Math.ceil(v / FREE_STEP) * FREE_STEP;   // 放在別人後面（右、下）：往外進位，才不會因為對齊又壓到
@@ -87,6 +88,42 @@ export function placeFree({ left, top, w, h }, bounds, others = [], blockers = [
             .filter(([x, y]) => fits(x, y));
         return candidates.length ? candidates.reduce((b, c) => (Math.hypot(c[0] - px, c[1] - py) < Math.hypot(b[0] - px, b[1] - py) ? c : b)) : null;
     };
-    const best = find([...blockers, ...others]) || find(blockers) || [px, py];
-    return { x: bounds.w > 0 ? best[0] / bounds.w : 0, y: best[1] };
+    const clean = find([...blockers, ...others]);
+    const best = clean || find(blockers) || [px, py];
+    return { x: bounds.w > 0 ? best[0] / bounds.w : 0, y: best[1], ok: !!clean };
+}
+
+// 還沒有位置的小工具（第一次拖出去時剩下的、之後新加入的）：依序放在各頁圖示下面的空地，從左到右、從上到下，這一頁放不下就換下一頁。
+// order：要放的小工具 id；sizes：{ id: { w, h } }（px）；pages：[{ w, h, blockers, others }]（每一頁的大小、一定要避開的圖示區、已經放在那裡的小工具）。
+// 回傳 { id: { page, x, y } }。所有頁面都放不下的就放在第一頁圖示下面（會疊在別的小工具上），不會不見
+export function autoPlace(order, sizes, pages) {
+    const out = {};
+    const used = pages.map(p => [...(p.others || [])]);
+    const up = v => Math.ceil(v / FREE_STEP) * FREE_STEP;
+    // 從上到下、從左到右，找第一個放得下的位置：試的列是頁面頂端與每個障礙的下緣、行是 0 與每個障礙的右緣
+    const firstFit = ({ w, h }, page, others) => {
+        const avoid = [...(page.blockers || []), ...others];
+        const maxLeft = page.w - w, maxTop = page.h - h;
+        if (maxLeft < 0 || maxTop < 0) return null;
+        const ys = [...new Set([0, ...avoid.map(o => up(o.top + o.h))])].filter(y => y <= maxTop).sort((p, q) => p - q);
+        const xs = [...new Set([0, ...avoid.map(o => up(o.left + o.w))])].filter(x => x <= maxLeft).sort((p, q) => p - q);
+        for (const y of ys) for (const x of xs) if (!avoid.some(o => x < o.left + o.w && o.left < x + w && y < o.top + o.h && o.top < y + h)) return { x, y };
+        return null;
+    };
+    for (const id of order) {
+        const { w, h } = sizes[id];
+        let placed = null;
+        for (let i = 0; i < pages.length && !placed; i++) {
+            const spot = firstFit({ w, h }, pages[i], used[i]);
+            if (spot) placed = { page: i, x: pages[i].w > 0 ? spot.x / pages[i].w : 0, y: spot.y };
+        }
+        if (!placed) { // 每一頁都放不下：放在第一頁圖示下面（會疊在別的小工具上），不要讓它不見
+            const below = Math.ceil(Math.max(0, ...(pages[0].blockers || []).map(b => b.top + b.h)) / FREE_STEP) * FREE_STEP;
+            const spot = placeFree({ left: 0, top: below, w, h }, { w: pages[0].w, h: pages[0].h }, [], pages[0].blockers || []);
+            placed = { page: 0, x: spot.x, y: spot.y };
+        }
+        used[placed.page].push({ left: placed.x * pages[placed.page].w, top: placed.y, w, h });
+        out[id] = placed;
+    }
+    return out;
 }

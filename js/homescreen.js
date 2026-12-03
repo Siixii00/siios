@@ -1,9 +1,9 @@
 ﻿import Router from './router.js';
-import { createElement, createIcon } from './components.js';
+import { createElement, createIcon, createToast } from './components.js';
 import { getNavItems } from './apps/registry.js';
 import { applyWallpaper } from './core/wallpapers.js';
 import { loadWidgetCards, buildWidgetStrip, watchWidgetOverflow, setActiveWidgetIds, setWidgetFree, createWidgetElement, WIDGETS } from './core/widgets.js';
-import { placeFree } from './core/widget-layout.js';
+import { placeFree, autoPlace } from './core/widget-layout.js';
 import { SettingsDB } from './db.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
 
@@ -11,7 +11,7 @@ const APPS_PER_PAGE = 8;
 const LAYOUT_KEY = 'home_layout';
 const LONG_PRESS_MS = 550;
 const DRAG_THRESHOLD = 6;
-const TOP_ZONE = 44; // 拖小工具時，頁面最上緣這麼高的範圍是「放回最上面一排」
+const TRAY_ROOM = 88; // 編輯時底下托盤大約佔的高度（沒在編輯時量不到，估一個）
 
 const HomeScreen = {
     apps: [],
@@ -71,9 +71,6 @@ const HomeScreen = {
         this.pagesContainer = createElement('div', 'home-pages');
         pagesWrapper.appendChild(this.pagesContainer);
         content.appendChild(pagesWrapper);
-
-        this.topDrop = createElement('div', 'hw-top-drop', { textContent: '放開，放回最上面一排' }); // 最上面那一排已經空了時，拖小工具到這裡放開就是放回去
-        content.appendChild(this.topDrop);
 
         this.dotsContainer = createElement('div', 'home-page-dots');
         content.appendChild(this.dotsContainer);
@@ -188,7 +185,13 @@ const HomeScreen = {
                 this.trayEl.appendChild(chip);
             });
             const spare = WIDGETS.filter(w => !this.activeIds.includes(w.id));
-            this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: spare.length ? '小工具：可以放在任何一頁的任何位置，拖回最上面就恢復（點一下加入）' : '小工具：可以放在任何一頁的任何位置，拖回最上面就恢復' }));
+            const free = this.freeMode();
+            this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: (free ? '小工具：拖到頁面上想放的位置' : '小工具：長按拖到頁面上，就能放在任何一頁的任何位置') + (spare.length ? '；點一下加入' : '') }));
+            if (free) {
+                const back = createElement('button', 'home-tray-chip', { textContent: '↩ 全部放回最上面一排' });
+                back.onclick = () => this.resetWidgets();
+                this.trayEl.appendChild(back);
+            }
             spare.forEach(w => {
                 const chip = createElement('button', 'home-tray-chip', { textContent: '＋ ' + w.name });
                 chip.onclick = () => this.addWidget(w.id);
@@ -381,37 +384,79 @@ const HomeScreen = {
         el.addEventListener('contextmenu', e => { if (this.editing || pressTimer !== null) e.preventDefault(); });
     },
 
-    // ───── 小工具：最上面一排＋各頁的自由圖層 ─────
-    // 沒有位置記錄的小工具照順序排在最上面一排；有記錄的（在編輯模式拖到頁面上的）放進那一頁的圖層，絕對定位
+    // ───── 小工具：最上面一排，或自由擺放在各頁 ─────
+    // 預設（沒有任何位置記錄）：小工具照順序排在最上面一排。在編輯模式把任何一個拖到頁面上之後，就進入「自由擺放」：
+    // 每個小工具都有自己的位置（頁、左邊比例、離頁面上緣 px），最上面那一排不再出現，沒有位置的（剩下的、之後新加入的）自動排在圖示下面的空地。
+    // 兩種模式不混用：最上面那一排會佔掉頁面的空地，頁面上放好的位置就對不上了
+    freeMode() { return Object.keys(this.widgetFree).length > 0; },
+
     renderWidgets() {
-        const top = [], pinned = [];
-        for (const id of this.activeIds) {
-            const card = this.widgetEls.get(id);
-            if (!card) continue;
-            (this.widgetFree[id] ? pinned : top).push([id, card]);
-        }
         this.stripEl?.remove(); this.hintEl?.remove(); this.stripEl = this.hintEl = null;
-        if (top.length) {
-            this.stripEl = buildWidgetStrip(top.map(([, c]) => c), this.widgetPrefs.style);
-            this.content.insertBefore(this.stripEl, this.pagesWrapper);
-            this.hintEl = watchWidgetOverflow(this.stripEl);
-            top.forEach(([, c]) => { c.style.left = c.style.top = ''; });
-        }
+        const cards = this.activeIds.map(id => [id, this.widgetEls.get(id)]).filter(([, c]) => c);
         const pages = [...this.pagesContainer.children];
         pages.forEach(p => { const layer = p.querySelector('.hw-free'); if (layer) layer.dataset.wstyle = this.widgetPrefs.style; });
-        for (const [id, card] of pinned) {
-            const pos = this.widgetFree[id];
-            const layer = pages[Math.min(pos.page, pages.length - 1)]?.querySelector('.hw-free');
-            if (!layer) continue;
-            card.style.left = (pos.x * 100) + '%';
-            card.style.top = pos.y + 'px';
-            layer.appendChild(card);
+        if (!this.freeMode()) {
+            cards.forEach(([, c]) => { c.style.left = c.style.top = ''; });
+            if (!cards.length) return;
+            this.stripEl = buildWidgetStrip(cards.map(([, c]) => c), this.widgetPrefs.style);
+            this.content.insertBefore(this.stripEl, this.pagesWrapper);
+            this.hintEl = watchWidgetOverflow(this.stripEl);
+            return;
         }
+        const missing = [];
+        for (const [id, card] of cards) {
+            if (this.widgetFree[id]) this.attachPinned(card, this.widgetFree[id], pages); else missing.push([id, card]);
+        }
+        if (missing.length) this.autoPlaceMissing(missing, pages);
+        this.clampPinned();
+    },
+
+    attachPinned(card, pos, pages) {
+        const layer = pages[Math.min(pos.page, pages.length - 1)]?.querySelector('.hw-free');
+        if (!layer) return;
+        card.style.left = (pos.x * 100) + '%';
+        card.style.top = pos.y + 'px';
+        card.style.visibility = '';
+        layer.appendChild(card);
+    },
+
+    // 還沒有位置的小工具（第一次拖出去時剩下的、之後新加入的）：先放進第 1 頁（看不見）量大小，再依序排進各頁圖示下面的空地，並記下來。
+    // 空地一律照編輯時（托盤佔掉底下、頁面較矮）的高度算，離開編輯後位置一樣、編輯時也不會被往上擠而疊在一起
+    autoPlaceMissing(missing, pages) {
+        const layer0 = pages[0]?.querySelector('.hw-free');
+        if (!layer0) return;
+        for (const [, card] of missing) { card.style.left = '0'; card.style.top = '0'; card.style.visibility = 'hidden'; layer0.appendChild(card); }
+        const sizes = Object.fromEntries(missing.map(([id, c]) => [id, { w: c.offsetWidth, h: c.offsetHeight }]));
+        const geo = pages.map((page, i) => {
+            const grid = page.querySelector('.home-app-grid');
+            const others = this.pinnedOnPage(i).filter(([id]) => !missing.some(([m]) => m === id)).map(([, c]) => ({ left: (parseFloat(c.style.left) / 100) * page.offsetWidth, top: parseFloat(c.style.top) || 0, w: c.offsetWidth, h: c.offsetHeight }));
+            return { w: page.offsetWidth, h: page.clientHeight - (this.editing ? 0 : TRAY_ROOM), blockers: grid ? [{ left: 0, top: grid.offsetTop, w: page.offsetWidth, h: grid.offsetHeight }] : [], others };
+        });
+        const placed = autoPlace(missing.map(([id]) => id), sizes, geo);
+        for (const [id, card] of missing) { this.widgetFree[id] = placed[id]; this.attachPinned(card, placed[id], pages); }
+        if (this.editing) createToast('其他小工具也排到頁面上了（放不下的在下一頁），可以再拖動；想恢復就點「全部放回最上面一排」');
+        setWidgetFree(this.widgetFree).catch(e => console.warn('[Home] 儲存小工具位置失敗：', e));
+    },
+
+    // 編輯模式下面多了托盤，頁面比較矮：太靠下的小工具暫時往上靠一點讓它還看得到、拖得到（記下來的位置不變，離開編輯就恢復）
+    clampPinned() {
+        requestAnimationFrame(() => {
+            for (const page of this.pagesContainer.children) {
+                const room = page.clientHeight;
+                page.querySelectorAll('.hw-free > .home-widget').forEach(c => { const max = Math.max(0, room - c.offsetHeight); if ((parseFloat(c.style.top) || 0) > max) c.style.top = max + 'px'; });
+            }
+        });
     },
 
     pinnedOnPage(page, exceptId) {
         const last = this.pagesContainer.children.length - 1;
         return this.activeIds.filter(id => id !== exceptId && this.widgetFree[id] && Math.min(this.widgetFree[id].page, last) === page && this.widgetEls.get(id)?.isConnected).map(id => [id, this.widgetEls.get(id)]);
+    },
+
+    resetWidgets() {
+        this.widgetFree = {};
+        this.renderAll();
+        setWidgetFree({}).catch(e => console.warn('[Home] 儲存小工具位置失敗：', e));
     },
 
     async addWidget(id) {
@@ -478,11 +523,8 @@ const HomeScreen = {
         Object.assign(ghost.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', margin: 0, zIndex: 50, pointerEvents: 'none' });
         (this.container.parentElement || document.body).appendChild(ghost);
         card.classList.add('home-dragging');
-        this.stripEl?.classList.add('hw-collapsed'); // 最上面那一排先收起來：頁面的空地才夠放（放開後依結果重畫）
+        this.stripEl?.classList.add('hw-collapsed'); // 還在最上面一排的時候：先收起來，頁面的空地才夠放（放開後依結果重畫）
         if (this.hintEl) this.hintEl.hidden = true;
-        const wrapTop = this.pagesWrapper.getBoundingClientRect().top - this.content.getBoundingClientRect().top;
-        this.topDrop.style.top = Math.max(0, wrapTop) + 'px';
-        this.topDrop.classList.add('show');
         this.wdrag = { id, card, ghost, offX: x - rect.left, offY: y - rect.top, w: rect.width, h: rect.height, target: null, edgeTimer: null, marker: null };
         try { card.setPointerCapture?.(pointerId); } catch (_) { /* 沒有也沒關係 */ }
         this.onWMove = e => this.moveWidgetDrag(e);
@@ -491,10 +533,9 @@ const HomeScreen = {
         window.addEventListener('pointermove', this.onWMove);
         window.addEventListener('pointerup', this.onWUp);
         window.addEventListener('pointercancel', this.onWCancel);
-        this.container.classList.add('widget-dragging');
     },
 
-    // 放在哪裡：在頁面範圍內 → 這一頁的自由位置（對齊格線、不和同一頁其他小工具重疊）；在頁面上方 → 放回最上面一排；其他地方（Dock 等）→ 不動
+    // 放在哪裡：在頁面範圍內 → 這一頁的自由位置（對齊格線、不蓋圖示、不和同一頁其他小工具重疊）；其他地方（Dock、托盤等）→ 不動
     moveWidgetDrag(e) {
         const d = this.wdrag; if (!d) return;
         const gl = e.clientX - d.offX, gt = e.clientY - d.offY;
@@ -505,10 +546,7 @@ const HomeScreen = {
         if (edge && !d.edgeTimer) d.edgeTimer = setTimeout(() => { d.edgeTimer = null; this.goToPage(this.currentPage + edge); }, 650);
         if (!edge && d.edgeTimer) { clearTimeout(d.edgeTimer); d.edgeTimer = null; }
         d.marker?.remove(); d.marker = null;
-        const topZone = e.clientY < wrap.top + TOP_ZONE;
-        this.topDrop.classList.toggle('hot', topZone);
-        if (topZone) { d.target = { kind: 'strip' }; return; }
-        if (e.clientY <= wrap.bottom) {
+        if (e.clientY >= wrap.top && e.clientY <= wrap.bottom) {
             const page = this.pagesContainer.children[this.currentPage];
             const pr = page.getBoundingClientRect();
             const k = pr.width / page.offsetWidth || 1; // #app 有 zoom（文字大小）時，螢幕座標與版面座標差一個倍率
@@ -535,13 +573,10 @@ const HomeScreen = {
         d.ghost.remove(); d.marker?.remove();
         d.card.classList.remove('home-dragging');
         this.stripEl?.classList.remove('hw-collapsed');
-        this.topDrop?.classList.remove('show', 'hot');
-        this.container.classList.remove('widget-dragging');
         this.wdrag = null;
         this.justDragged = true; setTimeout(() => { this.justDragged = false; }, 250); // 拖完那一下的 click 不要當成開啟
         if (!commit || !d.target) return;
-        if (d.target.kind === 'free') this.widgetFree[d.id] = { page: d.target.page, x: d.target.x, y: d.target.y };
-        else delete this.widgetFree[d.id];
+        this.widgetFree[d.id] = { page: d.target.page, x: d.target.x, y: d.target.y }; // 第一次拖出去：進入自由擺放，renderWidgets 會把剩下的也排到頁面上
         this.renderAll();
         setWidgetFree(this.widgetFree).catch(e => console.warn('[Home] 儲存小工具位置失敗：', e));
     },
