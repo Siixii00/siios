@@ -6,15 +6,22 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { getTransactions } from '../../core/wallet.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { listingsOf } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, sellTo, patchChar } from './store.js';
+import { loadItems, loadCharMap, charStateOf, sellTo, patchChar, loadShop, loadNotes, leaveCounterNote, markNotesHeard, advanceKeeperLine } from './store.js';
+import { isOpen, statusText, keeperGreeting, canLeaveNote, waitingOf, heardBy } from './shop-keeper.js';
 import { buildVisitMessages, givenThisWeek, parseVisit, resolveFavorite, fallbackFavorite, visitRecord, visitMemoryText, visitImportance, MAX_VISITS_KEPT } from './char-shop.js';
 
 export class NoApiError extends Error {
     constructor() { super('還沒設定 AI：到「設定 → API 設定」填好之後，角色才能自己逛店'); this.code = 'no_api'; }
 }
 
-// 回傳 { record, favoriteName }
+export class ShopClosedError extends Error {
+    constructor(status) { super(`現在${status}`); this.code = 'closed'; }
+}
+
+// 回傳 { record, favoriteName }。店休時直接丟 ShopClosedError，不呼叫 AI
 export async function runVisit(charId, now = Date.now()) {
+    const shop = await loadShop();
+    if (!isOpen(shop, now)) throw new ShopClosedError(statusText(shop, now));
     const settings = await APIClient.getSettings();
     if (!settings.api_url || !settings.api_key) throw new NoApiError();
     const char = await CharactersDB.getById(charId);
@@ -27,16 +34,21 @@ export async function runVisit(charId, now = Date.now()) {
     const collection = items.filter(i => i.owner === charId);
     const ctx = await buildAppContext({ characterId: charId, userMessage: '去逛谷子小店' });
     const userName = ctx.user?.name || '用戶';
+    const greeting = keeperGreeting(shop); // NPC 看店：進門說的話（固定台詞，不呼叫 AI）；看店的是你自己時是 null
+    const notes = greeting ? [] : await loadNotes();
+    const heard = heardBy(notes, charId); // 你回了她、她還不知道的留言
     const messages = buildVisitMessages({
         systemPrompt: ctx.systemPrompt, charName: char.name, userName,
         state, listings: open, collection, recent: state.visits || [],
-        gave: givenThisWeek(await getTransactions(), charId, now)
+        gave: givenThisWeek(await getTransactions(), charId, now),
+        keeper: greeting ? { mode: 'npc', ...greeting } : { mode: 'self' },
+        counter: greeting ? null : { heard, waiting: waitingOf(notes, charId), canLeave: canLeaveNote(notes) }
     });
 
     let parsed = null;
     for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
         const text = await APIClient.complete(messages, { temperature: 0.9, maxTokens: 800 });
-        parsed = parseVisit(text, { listingIds: open.map(i => String(i.id)), collectionIds: collection.map(i => i.id), hasProfile: !!state.profile });
+        parsed = parseVisit(text, { listingIds: open.map(i => String(i.id)), collectionIds: collection.map(i => i.id), hasProfile: !!state.profile, allowNote: !greeting && canLeaveNote(notes) });
     }
     if (!parsed) throw new Error('這次沒有決定好，再試一次看看');
 
@@ -50,7 +62,13 @@ export async function runVisit(charId, now = Date.now()) {
 
     const mine = (await loadItems()).filter(i => i.owner === charId);
     const fav = resolveFavorite(parsed.favorite, mine) || (mine.some(i => i.id === state.favoriteId) ? null : fallbackFavorite(mine));
-    const record = visitRecord({ now, parsed, bought, failed });
+    // NPC 看店：下次說下一句；看店的是你自己：她的留言放上櫃檯，她已經知道你的回覆了
+    if (greeting) await advanceKeeperLine();
+    else {
+        if (parsed.note) await leaveCounterNote(charId, parsed.note, now);
+        if (heard.length) await markNotesHeard(heard.map(n => n.id));
+    }
+    const record = visitRecord({ now, parsed, bought, failed, keeper: greeting, heard });
     await patchChar(charId, cur => ({
         visits: [...(cur.visits || []), record].slice(-MAX_VISITS_KEPT),
         ...(fav ? { favoriteId: fav.id, favoriteWhy: fav.why } : {}),

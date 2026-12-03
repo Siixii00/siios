@@ -3,9 +3,12 @@
 import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
 import { setListing, setDescription, applySale, applyCommission } from './shop-core.js';
+import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 
 const ITEMS_KEY = 'guzi_items';
 const CHARS_KEY = 'guzi_chars';
+const SHOP_KEY = 'guzi_shop'; // 營業時間與看店的人
+const NOTES_KEY = 'guzi_counter'; // 櫃檯留言（看店的人是你自己時）
 
 let queue = Promise.resolve();
 const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
@@ -85,3 +88,24 @@ export function patchChar(charId, patchFn, now = Date.now()) {
         return next;
     });
 }
+// ───── 營業時間、看店的人、櫃檯留言（規則在 shop-keeper.js）─────
+export async function loadShop() { return normalizeShop(await SettingsDB.get(SHOP_KEY)); }
+// fn 收到目前的設定，回傳 { ok, shop }（shop-keeper 的 setHours／setKeeper）；ok 才存
+export const updateShop = fn => serial(async () => {
+    const r = fn(await loadShop());
+    if (r.ok) await SettingsDB.set(SHOP_KEY, r.shop);
+    return r;
+});
+// NPC 逛完一次店，下次說下一句
+export const advanceKeeperLine = () => serial(async () => { await SettingsDB.set(SHOP_KEY, advanceKeeper(await loadShop())); });
+
+export async function loadNotes() { return normalizeNotes(await SettingsDB.get(NOTES_KEY)); }
+const editNotes = fn => serial(async () => {
+    const r = fn(await loadNotes());
+    if (r.ok) await SettingsDB.set(NOTES_KEY, r.notes);
+    return r;
+});
+export const leaveCounterNote = (charId, text, now = Date.now()) => editNotes(list => leaveNote(list, charId, text, now));
+export const replyCounterNote = (id, text, now = Date.now()) => editNotes(list => replyNote(list, id, text, now));
+export const markNotesHeard = ids => editNotes(list => ({ ok: true, notes: markHeard(list, ids) }));
+export const deleteCounterNote = id => editNotes(list => ({ ok: true, notes: removeNote(list, id) }));

@@ -5,6 +5,7 @@ import {
     describeCollection, describeListings, MAX_BUY
 } from '../../js/apps/guzi-guide/char-shop.js';
 import { DEFAULT_WEEKLY } from '../../js/apps/guzi-guide/data.js';
+import { MAX_NOTE } from '../../js/apps/guzi-guide/shop-keeper.js';
 
 const NOW = new Date(2026, 11, 1).getTime();
 const design = { v: 1, kind: 'standee', finish: 'laser', bg: '#ffffff', layers: [{ id: 'l1', type: 'text', text: '早安', x: 0.5, y: 0.5, scale: 1, rot: 0, opacity: 1, color: '#5b4636' }] };
@@ -166,4 +167,58 @@ test('visitRecord / visitMemoryText / visitImportance：買了、買不到、什
     assert.match(visitMemoryText('小明', { ...nothing, skip: '' }), /只是逛逛，什麼都沒買/);
     assert.equal(visitImportance(nothing), 0.3);
     assert.ok(visitMemoryText('小明', { ...nothing, story: 'x'.repeat(999) }).length <= 300);
+});
+
+const askedBase = { charName: '小明', userName: '阿花', state: { balance: 220, weekly: 150, profile: '節儉的收集家' }, listings, collection: [] };
+
+test('提示詞：NPC 看店——告訴她店員是誰、進門說了什麼，不問她要不要留言', () => {
+    const sys = buildVisitMessages({ ...askedBase, keeper: { mode: 'npc', name: '小雪', persona: '溫柔', line: '歡迎光臨，慢慢看沒關係。' }, counter: null })[0].content;
+    assert.match(sys, /## 看店的人/);
+    assert.match(sys, /店員「小雪」（個性：溫柔）/);
+    assert.match(sys, /對你說：「歡迎光臨，慢慢看沒關係。」/);
+    assert.match(sys, /不要替她另外編台詞/);
+    assert.doesNotMatch(sys, /"note"|櫃檯/, 'NPC 看店沒有留言這回事');
+    assert.doesNotMatch(buildVisitMessages(askedBase)[0].content, /看店的人/, '沒給 keeper 就跟以前一樣');
+});
+
+test('提示詞：本人看店——可以在櫃檯留話；你的回覆與沒被回的留言要讓她知道；留言滿了就不能再留', () => {
+    const counter = { canLeave: true, heard: [{ text: '這個掛件有現貨嗎？', reply: '有喔，剛補貨' }], waiting: [{ text: '第二個問題' }] };
+    const sys = buildVisitMessages({ ...askedBase, keeper: { mode: 'self' }, counter })[0].content;
+    assert.match(sys, /今天看店的是「阿花」本人/);
+    assert.match(sys, /你可以在櫃檯留一句話給他/);
+    assert.match(sys, /你上次的留言「這個掛件有現貨嗎？」，他回覆了：「有喔，剛補貨」/);
+    assert.match(sys, /你之前留的話他還沒回：「第二個問題」（不要重複問同一件事）/);
+    assert.match(sys, /- note：想在櫃檯留給「阿花」的一句話/);
+    assert.match(sys, /"skip":"…","note":"…"/, '輸出格式多一個 note');
+    const full = buildVisitMessages({ ...askedBase, keeper: { mode: 'self' }, counter: { ...counter, canLeave: false } })[0].content;
+    assert.doesNotMatch(full, /"note"|- note：|你可以在櫃檯留一句話/, '滿了就不問');
+    assert.match(full, /他回覆了/, '但回覆還是要讓她知道');
+    const first = buildVisitMessages({ ...askedBase, keeper: { mode: 'self' }, counter: { canLeave: true, heard: [], waiting: [] } })[0].content;
+    assert.doesNotMatch(first, /他回覆了|還沒回/);
+});
+
+test('parseVisit：只有允許留言時才收 note，夾在字數上限內', () => {
+    const reply = JSON.stringify({ story: '逛逛', note: '  這個有現貨嗎？  ' });
+    assert.equal(parseVisit(reply, { allowNote: true }).note, '這個有現貨嗎？');
+    assert.equal(parseVisit(reply, {}).note, '', 'NPC 看店或留言滿了：就算 AI 亂寫也不收');
+    assert.equal(parseVisit(JSON.stringify({ note: 'n'.repeat(200) }), { allowNote: true }).note.length, MAX_NOTE);
+    assert.equal(parseVisit('{}', { allowNote: true }).note, '');
+});
+
+test('visitRecord / visitMemoryText：記下店員說的話、她的留言、她收到的回覆；沒有這些就跟以前一樣', () => {
+    const parsed = { mood: '期待', story: '看一眼就好', skip: '', note: '有現貨嗎？' };
+    const rec = visitRecord({
+        now: NOW, parsed, keeper: { name: '小雪', persona: '溫柔', line: '歡迎光臨' },
+        heard: [{ id: 'n1', charId: 'c1', text: '舊問題', reply: '有喔', at: 1 }]
+    });
+    assert.deepEqual(rec.keeper, { name: '小雪', line: '歡迎光臨' });
+    assert.equal(rec.note, '有現貨嗎？');
+    assert.deepEqual(rec.heard, [{ text: '舊問題', reply: '有喔' }]);
+    const memory = visitMemoryText('小明', rec, '', '阿花');
+    assert.match(memory, /阿花回了她上次在櫃檯的留言：「有喔」/);
+    assert.match(memory, /她在櫃檯留言給阿花：「有現貨嗎？」/);
+    assert.ok(memory.length <= 300);
+    const plain = visitRecord({ now: NOW, parsed: { mood: '', story: '', skip: '', note: '' } });
+    assert.deepEqual(Object.keys(plain).sort(), ['at', 'bought', 'failed', 'mood', 'skip', 'story']);
+    assert.doesNotMatch(visitMemoryText('小明', plain), /櫃檯/);
 });
