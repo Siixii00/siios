@@ -15,9 +15,9 @@ import {
     emptyRelation, finishDate, localSummary,
     moodEmoji, MISSION_TARGET, SOUVENIRS, souvenirOf, claimSouvenir, visitsOf, TIME_SLOTS, partnerSpot, chatDigest, dayKey
 } from './dating-data.js';
-import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS } from './pixel.js';
+import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS, TOPS } from './pixel.js';
 import { lookTabs, lookRows, lookBox } from './look-editor.js';
-import { portraitUrl, sanitizePortraits, portraitFields, parsePortraitForm } from './portrait.js';
+import { portraitUrl, sanitizePortraits, portraitFields, parsePortraitForm, setOf, putSet, portraitSets } from './portrait.js';
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
@@ -88,6 +88,8 @@ async function savePortrait(id, entry) {
     await SettingsDB.set(PORTRAITS_KEY, portraits);
 }
 const meKey = () => st.persona?.id || 'me';
+const partnerPortrait = (c, mood) => portraitUrl(portraits[c.id], mood, partnerLook(c).top);
+const mePortrait = () => portraitUrl(portraits[meKey()], '', lookOf(st.persona).top);
 // 有立繪就顯示立繪；圖載不進來（網址失效、圖床不給外連）時退回 fallback（error 事件在 renderDating 裡接）
 const figHtml = (url, fallback, cls) => url
     ? `<span class="dt-fig ${cls}"><img class="dt-portrait" src="${esc(url)}" alt="" referrerpolicy="no-referrer" draggable="false"><span class="dt-fig-fallback">${fallback}</span></span>`
@@ -234,7 +236,7 @@ function viewHub() {
     const hist = r.history.slice(0, 5);
     return `<div class="dt-wrap">
       <div class="dt-hub">
-        ${figHtml(portraitUrl(portraits[c.id]), avatarHtml(c, 'dt-avatar-lg'), 'dt-fig-lg')}
+        ${figHtml(partnerPortrait(c), avatarHtml(c, 'dt-avatar-lg'), 'dt-fig-lg')}
         <h2>${esc(c.name)}</h2>
         <span class="dt-chip dt-chip-lg">${stage.name}</span>
         ${stageBar(r)}
@@ -248,7 +250,7 @@ function viewHub() {
         <button class="dt-link" data-act="portrait"><i class="fas fa-image"></i> ${esc(c.name)} 的立繪</button>
       </div>
       <div class="dt-me-card">
-        ${figHtml(portraitUrl(portraits[meKey()]), spriteHtml(lookOf(st.persona), { scale: 1.25 }), 'dt-fig-me')}
+        ${figHtml(mePortrait(), spriteHtml(lookOf(st.persona), { scale: 1.25 }), 'dt-fig-me')}
         <div class="dt-me-info"><b>${esc(st.persona?.name || '你')}</b><small class="dt-muted">${r.historyChatId ? '已帶入聊天室的最近對話' : '約會身分'}</small></div>
         <div class="dt-me-btns">
           <button class="dt-act-btn" data-act="look"><i class="fas fa-palette"></i> 捏小人</button>
@@ -662,7 +664,7 @@ function headerHtml() {
         ? `已收藏 ${sv.icon} ${esc(sv.name)}`
         : `<span class="dt-pips">${Array.from({ length: MISSION_TARGET }, (_, i) => i < st.done.size ? '●' : '○').join('')}</span> 做 ${MISSION_TARGET} 件事帶走 ${sv.icon}${esc(sv.name)}`}</div>`;
     return `<div class="dt-head" data-slot="${esc(st.slot.id)}">
-      <div class="dt-duo">${figHtml(portraitUrl(portraits[meKey()]), spriteHtml(lookOf(st.persona), { scale: 1 }), 'dt-fig-head')}${figHtml(portraitUrl(portraits[c.id], st.mood), spriteHtml(partnerLook(c), { scale: 1, flip: true }), 'dt-fig-head')}</div>
+      <div class="dt-duo">${figHtml(mePortrait(), spriteHtml(lookOf(st.persona), { scale: 1 }), 'dt-fig-head')}${figHtml(partnerPortrait(c, st.mood), spriteHtml(partnerLook(c), { scale: 1, flip: true }), 'dt-fig-head')}</div>
       <div class="dt-head-info">
         <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span>${st.mood ? `<span class="dt-chip dt-chip-mood">${moodEmoji(st.mood)} ${esc(st.mood)}</span>` : ''}</h3>
         ${stageBar(r)}
@@ -732,20 +734,38 @@ function viewSummary() {
 }
 
 // ───── 事件 ─────
-async function openPortraitSheet(go, id, name) {
-    let values = portraits[id] || {}, hint = `貼上圖片網址。只存網址、不存圖片；PNG 或 WebP 可以是透明背景。圖片載不進來時，會改顯示像素小人。Discord 的圖片網址會過期，建議放在圖床。表情沒填的會用預設那張。`;
+// 編輯一套立繪的網址：填錯就帶著剛才填的再開一次，並說明原因。存了回傳 true，取消回傳 false
+async function editPortraitSet(id, title, which) {
+    let values = setOf(portraits[id], which), hint = `貼上圖片網址。只存網址、不存圖片；PNG 或 WebP 可以是透明背景。圖片載不進來時，會改顯示像素小人。Discord 的圖片網址會過期，建議放在圖床。表情沒填的會用這一套的預設圖。`;
     for (;;) {
-        const form = await askForm({ title: `${name} 的立繪`, fields: portraitFields(values), hint, submitLabel: '儲存' });
-        if (!form) return;
+        const form = await askForm({ title, fields: portraitFields(values), hint, submitLabel: '儲存' });
+        if (!form) return false;
         const { entry, bad } = parsePortraitForm(form);
         if (!bad.length) {
-            await savePortrait(id, entry);
-            createToast(Object.keys(entry).length ? '立繪已儲存' : '已清除立繪');
-            return go(st.view);
+            await savePortrait(id, putSet(portraits[id], which, entry));
+            createToast(Object.keys(entry).length ? '立繪已儲存' : '已清除這一套');
+            return true;
         }
         values = form;
         hint = `「${bad.join('、')}」不是網址（要以 http:// 或 https:// 開頭），改一下再儲存。`;
     }
+}
+
+// 先選要改哪一套（預設，或某種上衣各一套），改完回到選單；關掉選單就回到畫面
+async function openPortraitSheet(go, id, name) {
+    let changed = false;
+    for (;;) {
+        const pick = await askForm({
+            title: `${name} 的立繪`,
+            fields: [{ key: 'which', label: '要編輯哪一套', type: 'select', options: portraitSets(portraits[id]) }],
+            hint: '預設那套是沒有對應衣服時用的。也可以替某種上衣（制服、浴衣…）另外加一套：像素小人在衣櫥穿上那種上衣，立繪就換成那一套。',
+            submitLabel: '編輯這一套'
+        });
+        if (!pick) break;
+        const label = pick.which === 'base' ? '預設' : `穿「${TOPS[pick.which]}」時`;
+        if (await editPortraitSet(id, `${name} 的立繪・${label}`, pick.which)) changed = true;
+    }
+    if (changed) go(st.view);
 }
 
 function bind(container, characters, go) {

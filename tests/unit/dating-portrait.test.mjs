@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXPRESSIONS, okUrl, sanitizePortrait, sanitizePortraits, expressionOf, portraitUrl, portraitFields, parsePortraitForm } from '../../js/apps/dating/portrait.js';
+import { EXPRESSIONS, okUrl, sanitizePortrait, sanitizePortraits, expressionOf, portraitUrl, portraitFields, parsePortraitForm, setOf, putSet, portraitSets } from '../../js/apps/dating/portrait.js';
+import { TOPS } from '../../js/apps/dating/pixel.js';
 
 const A = 'https://img.example.com/a.png', B = 'https://img.example.com/b.webp?x=1&y=2';
 
@@ -58,4 +59,57 @@ test('編輯表單：每個欄位帶著目前的網址；送出後空白的清�
     assert.deepEqual(r.entry, { happy: A });
     assert.deepEqual(r.bad, ['預設立繪', '難過']);
     assert.deepEqual(parsePortraitForm({}), { entry: {}, bad: [] });
+});
+
+const C = 'https://img.example.com/c.png', D = 'https://img.example.com/d.png';
+const UNIFORM = TOPS.indexOf('制服'), YUKATA = TOPS.indexOf('浴衣');
+
+test('上衣套組：整理時留下合法的上衣編號與網址；編號超出範圍、不是數字、沒有網址的套都丟掉', () => {
+    const raw = { default: A, byTop: { [UNIFORM]: { default: B, shy: 'nope' }, [YUKATA]: { shy: 'nope' }, 99: { default: C }, x: { default: C }, '': { default: C }, '-1': { default: C } } };
+    assert.deepEqual(sanitizePortrait(raw), { default: A, byTop: { [UNIFORM]: { default: B } } });
+    assert.deepEqual(sanitizePortrait({ default: A, byTop: {} }), { default: A }); // 沒有任何一套就不帶 byTop
+    assert.deepEqual(sanitizePortrait({ default: A, byTop: 'x' }), { default: A });
+    assert.deepEqual(sanitizePortraits({ c1: { byTop: { [UNIFORM]: { default: B } } }, c2: { byTop: { 99: { default: B } } } }), { c1: { byTop: { [UNIFORM]: { default: B } } } }); // 只有上衣套組也算有立繪
+});
+
+test('穿著對應的上衣就用那一套（先找這個表情，再找那套的預設）；那套兩樣都沒有才退回預設那套', () => {
+    const p = { default: A, happy: B, byTop: { [UNIFORM]: { default: C, happy: D }, [YUKATA]: { sad: D } } };
+    assert.equal(portraitUrl(p, '開心', UNIFORM), D); // 制服版的開心
+    assert.equal(portraitUrl(p, '害羞', UNIFORM), C); // 制服版沒有害羞，用制服版的預設，不是預設那套的圖
+    assert.equal(portraitUrl(p, '', UNIFORM), C);
+    assert.equal(portraitUrl(p, '開心', 0), B); // 這種上衣沒有自己的一套：預設那套
+    assert.equal(portraitUrl(p), A);
+    assert.equal(portraitUrl(p, '難過', YUKATA), D);
+    assert.equal(portraitUrl(p, '開心', YUKATA), B); // 浴衣版只有難過：開心退回預設那套
+    assert.equal(portraitUrl({ byTop: { [UNIFORM]: { default: C } } }, '', 0), ''); // 沒有預設那套：畫像素小人
+    assert.equal(portraitUrl(p, '開心', 99), B);
+    assert.equal(portraitUrl(p, '開心', undefined), B);
+});
+
+test('編輯一套：setOf 讀、putSet 寫；清空的套整套移除，不影響別套與預設', () => {
+    let p = {};
+    p = putSet(p, 'base', { default: A });
+    p = putSet(p, String(UNIFORM), { default: B, happy: C });
+    p = putSet(p, String(YUKATA), { default: D });
+    assert.deepEqual(p, { default: A, byTop: { [UNIFORM]: { default: B, happy: C }, [YUKATA]: { default: D } } });
+    assert.deepEqual(setOf(p, 'base'), { default: A });
+    assert.deepEqual(setOf(p, String(UNIFORM)), { default: B, happy: C });
+    assert.deepEqual(setOf(p, '0'), {});
+    p = putSet(p, String(UNIFORM), { default: '', happy: 'nope' }); // 清空（含不合法的）
+    assert.deepEqual(p, { default: A, byTop: { [YUKATA]: { default: D } } });
+    p = putSet(p, String(YUKATA), {});
+    assert.deepEqual(p, { default: A }); // 最後一套也清空：byTop 消失
+    p = putSet({ default: A, byTop: { [UNIFORM]: { default: B } } }, 'base', {}); // 預設那套清空，上衣的套組還在
+    assert.deepEqual(p, { byTop: { [UNIFORM]: { default: B } } });
+});
+
+test('選單：預設加每種上衣，已設定的標出來', () => {
+    const none = portraitSets({});
+    assert.equal(none.length, 1 + TOPS.length);
+    assert.equal(none[0].value, 'base');
+    assert.deepEqual(none.slice(1).map(o => o.value), TOPS.map((_, i) => String(i)));
+    assert.ok(none.every(o => !o.label.includes('已設定')));
+    assert.ok(none[1 + UNIFORM].label.includes('穿「制服」時'));
+    const some = portraitSets({ default: A, byTop: { [UNIFORM]: { default: B } } });
+    assert.deepEqual(some.filter(o => o.label.includes('已設定')).map(o => o.value), ['base', String(UNIFORM)]);
 });
