@@ -356,6 +356,8 @@ const App = {
 
     async registerServiceWorker() {
         if ('serviceWorker' in navigator) {
+            // 第一次安裝（還沒有 SW 控制這個頁面）：頁面已經是最新的檔案，SW 接管時不用重新載入，否則第一次使用時畫面會突然重載、打到一半的字就不見
+            const hadController = !!navigator.serviceWorker.controller;
             try {
                 const registration = await navigator.serviceWorker.register('/siios/sw.js', {
                     updateViaCache: 'none'
@@ -388,6 +390,7 @@ const App = {
 
             // 當新 SW 接管後重新載入頁面，確保取得最新資源
             navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadController) return;
                 console.log('[SW] New controller activated, reloading');
                 window.location.reload();
             });
