@@ -164,3 +164,10 @@ test('fitToWindows：在窗裡的不動；不在任何窗裡就移到最近的�
     const wide = fitToWindows(slots, L({ type: 'text', text: '十二個字的文字會太寬喔喔', x: 0.3, y: 0.2 }));
     assert.ok(layerBox(wide).w <= 0.375 + 1e-9 || wide.scale === 0.2);
 });
+
+test('fitToWindows：只有一個窗的商品，越界的移進窗裡，但太大的不縮（整片鋪滿的背景圖形是正常的設計）', () => {
+    const one = [{ x: 0.5, y: 0.4, ty: 0.6, fit: 0.78, rx: 0.39, ry: 0.32 }];
+    const L = o => ({ id: 'l1', type: 'shape', shape: 'circle', x: 0.5, y: 0.4, scale: 3, rot: 0, opacity: 1, color: '#000000', ...o });
+    assert.deepEqual(fitToWindows(one, L()), L());                      // 在窗裡又很大：不動
+    assert.deepEqual(fitToWindows(one, L({ y: 0.9 })), L({ y: 0.4 })); // 在窗外面：移進窗裡，大小不變
+});

@@ -11,9 +11,11 @@ export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data UR
 // 商品畫布的寬高比（寬 ÷ 高）
 export const ASPECT = {
     badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, pin: 0.9,
-    standee: 0.7, block: 0.8, keychain: 1, shikishi: 0.9, card: 0.7, polaroid: 0.82,
-    polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33,
-    fan: 0.74, mug: 1.15, tote: 0.85, phonecase: 0.52, bag: 0.8
+    standee: 0.7, lightstand: 0.7, block: 0.8, acrylic_card: 0.7, keychain: 1, charm_heart: 1, charm_star: 1, charm_round: 1,
+    shikishi: 0.9, poster: 0.7, postcard: 1.45, ticket: 1.9, bookmark: 0.34, card: 0.7, photocard: 0.64, sticker: 1, notebook: 0.75, clearfile: 0.72,
+    polaroid: 0.82, polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33,
+    mug: 1.15, tumbler: 0.45, coaster: 1, magnet: 1, mousepad: 1.25, deskmat: 1.9, tin: 1.1, puzzle: 1.25, fan: 0.74, phonecase: 0.52,
+    tote: 0.85, bag: 0.8, pouch: 1.25, tshirt: 0.95, cushion: 1
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
 
@@ -33,15 +35,16 @@ export function placeNew(slots, partial, layers = []) {
     return out;
 }
 
-// AI 放的圖層：中心不在任何一個窗（有 rx、ry 的位置）裡，就移到最近的窗（文字放 ty）；再縮到放得進那一格。
-// 沒有硬性範圍的商品（沒有 slots，或滿版）原樣不動。圖層放在窗外面會被裁掉、看不到，AI 很容易把圖放在正中央的窗縫上
+// AI 放的圖層：中心不在任何一個窗（有 rx、ry 的位置）裡，就移到最近的窗（文字放 ty）。圖層放在窗外面會被裁掉、看不到，
+// AI 很容易把圖放在正中央的窗縫上。多個窗的商品（拍立得的多格款）還會把圖層縮到放得進那一格，免得溢到隔壁的窗；
+// 只有一個窗的不縮（整片鋪滿的大背景圖形是正常的設計）。沒有硬性範圍的商品（沒有 slots、滿版、吊飾這類只給建議位置的）原樣不動
 export function fitToWindows(slots, layer) {
     const wins = (slots || []).filter(s => s.rx);
     if (!wins.length) return layer;
     const off = s => (layer.x - s.x) ** 2 + (layer.y - s.y) ** 2;
     let s = wins.find(w => Math.abs(layer.x - w.x) <= w.rx && Math.abs(layer.y - w.y) <= w.ry), out = layer;
     if (!s) { s = wins.reduce((a, b) => (off(b) < off(a) ? b : a)); out = { ...layer, x: s.x, y: layer.type === 'text' ? s.ty : s.y }; }
-    const { w, h } = layerBox(out), k = s.fit ? Math.min(1, s.fit / Math.max(w, h)) : 1;
+    const { w, h } = layerBox(out), k = wins.length > 1 && s.fit ? Math.min(1, s.fit / Math.max(w, h)) : 1;
     return k < 1 ? { ...out, scale: Math.max(0.2, out.scale * k) } : out;
 }
 

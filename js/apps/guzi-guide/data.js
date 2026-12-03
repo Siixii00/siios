@@ -4,29 +4,55 @@
 // 圖鑑原有的分類（谷子的種類會對應到其中一個）
 export const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
 
-// 種類：base 是一般工藝、常見款的單價（$）
+// 編輯器裡商品按鈕的分組（跟圖鑑的 category 分開：category 是收藏的分類，group 只是選商品時分組方便找）
+export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '拍立得', '生活雜貨', '布品包袋'];
+
+// 種類：base 是一般工藝、常見款的單價（$）；group 是編輯器裡的分組
 export const KINDS = {
-    badge: { name: '吧唧', category: '徽章', base: 20, icon: '🔘' },
-    badge_square: { name: '方形吧唧', category: '徽章', base: 22, icon: '🟦' },
-    badge_heart: { name: '愛心吧唧', category: '徽章', base: 24, icon: '💗' },
-    badge_star: { name: '星形吧唧', category: '徽章', base: 24, icon: '⭐' },
-    badge_flower: { name: '花邊吧唧', category: '徽章', base: 24, icon: '🌸' },
-    pin: { name: '琺瑯徽章', category: '徽章', base: 60, icon: '🛡️' },
-    standee: { name: '立牌', category: '立牌', base: 45, icon: '🧍' },
-    block: { name: '亞克力磚', category: '立牌', base: 48, icon: '🧊' },
-    keychain: { name: '掛件', category: '吊卡', base: 28, icon: '🔗' },
-    shikishi: { name: '色紙', category: '海報', base: 38, icon: '🖼️' },
-    card: { name: '卡貼', category: '其他', base: 12, icon: '🃏' },
-    polaroid: { name: '拍立得', category: '其他', base: 14, icon: '📷' },
-    polaroid_free: { name: '滿版拍立得', category: '其他', base: 16, icon: '📸' },
-    polaroid_collage: { name: '拼貼拍立得', category: '其他', base: 16, icon: '🗂️' },
-    polaroid_4: { name: '四格拍立得', category: '其他', base: 18, icon: '🔲' },
-    photostrip: { name: '拍貼機四格', category: '其他', base: 16, icon: '🎞️' },
-    fan: { name: '應援扇', category: '其他', base: 55, icon: '🎐' },
-    mug: { name: '馬克杯', category: '其他', base: 60, icon: '☕' },
-    tote: { name: '帆布袋', category: '其他', base: 70, icon: '🛍️' },
-    phonecase: { name: '手機殼', category: '其他', base: 65, icon: '📱' },
-    bag: { name: '痛包', category: '其他', base: 120, icon: '👜' }
+    badge: { name: '吧唧', category: '徽章', base: 20, group: '徽章', icon: '🔘' },
+    badge_square: { name: '方形吧唧', category: '徽章', base: 22, group: '徽章', icon: '🟦' },
+    badge_heart: { name: '愛心吧唧', category: '徽章', base: 24, group: '徽章', icon: '💗' },
+    badge_star: { name: '星形吧唧', category: '徽章', base: 24, group: '徽章', icon: '⭐' },
+    badge_flower: { name: '花邊吧唧', category: '徽章', base: 24, group: '徽章', icon: '🌸' },
+    pin: { name: '琺瑯徽章', category: '徽章', base: 60, group: '徽章', icon: '🛡️' },
+    standee: { name: '立牌', category: '立牌', base: 45, group: '立牌吊飾', icon: '🧍' },
+    lightstand: { name: '燈牌', category: '立牌', base: 85, group: '立牌吊飾', icon: '💡' },
+    block: { name: '亞克力磚', category: '立牌', base: 48, group: '立牌吊飾', icon: '🧊' },
+    acrylic_card: { name: '透卡', category: '其他', base: 26, group: '立牌吊飾', icon: '💎' },
+    keychain: { name: '掛件', category: '吊卡', base: 28, group: '立牌吊飾', icon: '🔗' },
+    charm_heart: { name: '愛心吊飾', category: '吊卡', base: 30, group: '立牌吊飾', icon: '💕' },
+    charm_star: { name: '星形吊飾', category: '吊卡', base: 30, group: '立牌吊飾', icon: '🌟' },
+    charm_round: { name: '圓形吊飾', category: '吊卡', base: 28, group: '立牌吊飾', icon: '🔵' },
+    shikishi: { name: '色紙', category: '海報', base: 38, group: '紙品', icon: '🖼️' },
+    poster: { name: '海報', category: '海報', base: 32, group: '紙品', icon: '📜' },
+    postcard: { name: '明信片', category: '海報', base: 15, group: '紙品', icon: '✉️' },
+    ticket: { name: '票券', category: '其他', base: 14, group: '紙品', icon: '🎫' },
+    bookmark: { name: '書籤', category: '海報', base: 12, group: '紙品', icon: '🔖' },
+    card: { name: '卡貼', category: '其他', base: 12, group: '紙品', icon: '🃏' },
+    photocard: { name: '小卡', category: '其他', base: 16, group: '紙品', icon: '🎴' },
+    sticker: { name: '貼紙', category: '其他', base: 10, group: '紙品', icon: '🏷️' },
+    notebook: { name: '筆記本', category: '其他', base: 50, group: '紙品', icon: '📓' },
+    clearfile: { name: '資料夾', category: '其他', base: 40, group: '紙品', icon: '📁' },
+    polaroid: { name: '拍立得', category: '其他', base: 14, group: '拍立得', icon: '📷' },
+    polaroid_free: { name: '滿版拍立得', category: '其他', base: 16, group: '拍立得', icon: '📸' },
+    polaroid_collage: { name: '拼貼拍立得', category: '其他', base: 16, group: '拍立得', icon: '🗂️' },
+    polaroid_4: { name: '四格拍立得', category: '其他', base: 18, group: '拍立得', icon: '🔲' },
+    photostrip: { name: '拍貼機四格', category: '其他', base: 16, group: '拍立得', icon: '🎞️' },
+    mug: { name: '馬克杯', category: '其他', base: 60, group: '生活雜貨', icon: '☕' },
+    tumbler: { name: '保溫瓶', category: '其他', base: 85, group: '生活雜貨', icon: '🥤' },
+    coaster: { name: '杯墊', category: '其他', base: 26, group: '生活雜貨', icon: '🪵' },
+    magnet: { name: '冰箱貼', category: '其他', base: 22, group: '生活雜貨', icon: '🧲' },
+    mousepad: { name: '滑鼠墊', category: '其他', base: 55, group: '生活雜貨', icon: '🖱️' },
+    deskmat: { name: '桌墊', category: '其他', base: 110, group: '生活雜貨', icon: '🗒️' },
+    tin: { name: '鐵盒', category: '其他', base: 58, group: '生活雜貨', icon: '📦' },
+    puzzle: { name: '拼圖', category: '其他', base: 62, group: '生活雜貨', icon: '🧩' },
+    fan: { name: '應援扇', category: '其他', base: 55, group: '生活雜貨', icon: '🎐' },
+    phonecase: { name: '手機殼', category: '其他', base: 65, group: '生活雜貨', icon: '📱' },
+    tote: { name: '帆布袋', category: '其他', base: 70, group: '布品包袋', icon: '🛍️' },
+    bag: { name: '痛包', category: '其他', base: 120, group: '布品包袋', icon: '👜' },
+    pouch: { name: '零錢包', category: '其他', base: 68, group: '布品包袋', icon: '👝' },
+    tshirt: { name: 'T恤', category: '其他', base: 130, group: '布品包袋', icon: '👕' },
+    cushion: { name: '抱枕', category: '其他', base: 95, group: '布品包袋', icon: '🛋️' }
 };
 
 // 工藝：同一張圖換工藝就是另一個「款」，價格倍率越高越有質感

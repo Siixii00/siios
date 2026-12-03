@@ -1,6 +1,6 @@
 // 把設計稿畫到 Canvas，畫成像真的周邊：吧唧有金屬邊與亮面膜；立牌與掛件是有厚度、有反光的透明壓克力
 // （立牌有底座、掛件有金屬環）；色紙有金邊與白色留邊；卡貼有白邊；痛包有提把、拉鍊、車線與透明窗；
-// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得（單張、拼貼、四格、拍貼機四格條）、應援扇、馬克杯、帆布袋、亞克力磚、手機殼。
+// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得（單張、拼貼、四格、拍貼機四格條）、應援扇、馬克杯、帆布袋、亞克力磚、手機殼，以及貼紙、明信片、小卡、票券、書籤、筆記本、資料夾、拼圖、吊飾、透卡、燈牌、冰箱貼、滑鼠墊、桌墊、鐵盒、杯墊、保溫瓶、零錢包、抱枕、T恤。
 // 圖層裁在各商品的「印刷範圍」裡，工藝效果（閃粉／鐳射／燙色／夜光／雙閃）疊在印刷範圍上。
 // 只用到標準的 2D context 方法，沒有 DOM 相依，所以可以用假的 context 在 Node 裡測試。
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
@@ -170,6 +170,115 @@ function photoCard(wins, { face = false } = {}) {
             });
         }
     };
+}
+
+// 片狀商品（外形是圓角長方形）：rect = [x, y, w, h]（x、w 以寬、y、h 以高為單位），r 是圓角（以寬計）。
+// 印刷範圍預設是往內縮 inset（以寬計）的圓角長方形，也可以用 art = [x, y, w, h] 指定；fill 是 [左上, 右下] 的材質顏色（或 bg => [..]）；
+// back(c, W, H, bg) 畫在外形底下（厚度、背板），decor(c, W, H, bg, path) 畫在印刷範圍上面（縫線、膠帶、線圈），
+// path(m) 會把外形往內縮 m（以寬計）的路徑建好；slot 是新圖層一開始放的範圍 [x0, y0, x1, y1]（畫布比例，正中央不是好位置的才要給）
+function sheet({ rect: [rx, ry, rw, rh], r = 0.02, inset = 0.03, art: artRect, fill = ['#fffefa', '#f1ece0'], glossA = 0.2, shadow = 0.3, back, decor, slot }) {
+    const box = (c, W, H, m = 0) => roundRect(c, W * rx + m, H * ry + m, W * rw - 2 * m, H * rh - 2 * m, Math.max(0, W * r - m * 0.7));
+    return {
+        ...(slot ? { slots: aspect => [boxSlot(aspect, slot)] } : {}),
+        outer(c, W, H) { c.beginPath(); box(c, W, H); },
+        art(c, W, H) {
+            c.beginPath();
+            if (artRect) roundRect(c, W * artRect[0], H * artRect[1], W * artRect[2], H * artRect[3], W * Math.max(0, r - 0.01));
+            else box(c, W, H, W * inset);
+        },
+        under(c, W, H, bg) {
+            shadowOnly(c, () => this.outer(c, W, H), `rgba(40,28,18,${shadow})`, W * 0.04, W * 0.008, H * 0.014);
+            if (back) back(c, W, H, bg);
+        },
+        body(c, W, H, bg) {
+            this.outer(c, W, H);
+            const [a, b] = typeof fill === 'function' ? fill(bg) : fill, g = c.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, a); g.addColorStop(1, b);
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H, bg) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+            c.clip(); gloss(c, W, H, glossA); c.restore();
+            if (decor) decor(c, W, H, bg, m => { c.beginPath(); box(c, W, H, W * m); });
+        }
+    };
+}
+
+// 沿著外框一圈虛線的縫線（滑鼠墊、桌墊），m 是離邊的距離（以寬計）
+const stitched = m => (c, W, H, bg, path) => {
+    c.save(); path(m); c.setLineDash([W * 0.014, W * 0.01]); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
+};
+
+// 一段切線，中間往 side（1 或 -1）那一邊凸出一個圓（拼圖的切線）
+function knobLine(c, x0, y0, x1, y1, side, r) {
+    const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy * side, ny = ux * side;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, d = r * 0.5, k = Math.sqrt(r * r - d * d), cx = mx + nx * d, cy = my + ny * d;
+    const sx = mx - ux * k, sy = my - uy * k, ex = mx + ux * k, ey = my + uy * k;
+    c.moveTo(x0, y0); c.lineTo(sx, sy);
+    c.arc(cx, cy, r, Math.atan2(sy - cy, sx - cx), Math.atan2(ey - cy, ex - cx), ux * ny - uy * nx > 0);
+    c.lineTo(x1, y1);
+}
+// 拼圖：4 × 3 片，內部的切線每段中間凸出一個圓，凸的方向交錯
+function puzzleCuts(c, W, H) {
+    const x0 = W * 0.04, y0 = H * 0.07, w = W * 0.92, h = H * 0.86, cols = 4, rows = 3, r = Math.min(w / cols, h / rows) * 0.13;
+    c.beginPath();
+    for (let i = 1; i < cols; i++) for (let j = 0; j < rows; j++) knobLine(c, x0 + (w * i) / cols, y0 + (h * j) / rows, x0 + (w * i) / cols, y0 + (h * (j + 1)) / rows, (i + j) % 2 ? 1 : -1, r);
+    for (let j = 1; j < rows; j++) for (let i = 0; i < cols; i++) knobLine(c, x0 + (w * i) / cols, y0 + (h * j) / rows, x0 + (w * (i + 1)) / cols, y0 + (h * j) / rows, (i + j) % 2 ? 1 : -1, r);
+    c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+}
+
+// 壓克力吊飾：照外形裁的壓克力小板，一圈白邊，板上一個孔、穿一個金屬環。
+// outline(c, cx, cy, R) 畫外形，hole = [dx, dy] 是孔的中心（以 R 計，相對外形的中心），slot 是新圖層一開始放的範圍（避開孔與金屬環）
+const circleOutline = (c, cx, cy, R) => { c.moveTo(cx + R, cy); c.arc(cx, cy, R, 0, TWO_PI); };
+function charm(outline, hole, slot) {
+    const geo = (W, H) => ({ cx: W / 2, cy: H * 0.56, R: Math.min(W, H) * 0.38 });
+    const holeAt = (c, W, H, k) => {
+        const { cx, cy, R } = geo(W, H), x = cx + R * hole[0], y = cy + R * hole[1], r = R * 0.085 * k;
+        c.moveTo(x + r, y); c.arc(x, y, r, 0, TWO_PI, true);
+    };
+    return {
+        slots: aspect => { const { rx, ry, ...soft } = boxSlot(aspect, slot); return [soft]; }, // 只是建議的位置（避開孔與金屬環），整個外形都能印，沒有硬性範圍
+        outer(c, W, H) { const { cx, cy, R } = geo(W, H); c.beginPath(); outline(c, cx, cy, R); holeAt(c, W, H, 1); },
+        art(c, W, H) { const { cx, cy, R } = geo(W, H); c.beginPath(); outline(c, cx, cy, R * 0.9); holeAt(c, W, H, 1.5); },
+        under(c, W, H) {
+            const { cx, cy, R } = geo(W, H), d = W * 0.014;
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.28)', W * 0.03, W * 0.012, H * 0.016);
+            c.beginPath(); outline(c, cx + d, cy + d, R); c.fillStyle = 'rgba(125,165,190,0.5)'; c.fill(); // 板子的厚度
+        },
+        body(c, W, H) { const { cx, cy, R } = geo(W, H); this.outer(c, W, H); acrylicBody(c, W, cx - R, cy - R, R * 2, R * 2); },
+        over(c, W, H) {
+            const { cx, cy, R } = geo(W, H), hx = cx + R * hole[0], hy = cy + R * hole[1];
+            c.save(); this.outer(c, W, H); c.clip('evenodd'); gloss(c, W, H, 0.34); c.restore();
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = Math.max(1, W * 0.01); c.stroke(); c.restore();
+            c.save(); c.beginPath(); c.ellipse(hx, hy - R * 0.2, R * 0.14, R * 0.22, 0, 0, TWO_PI); // 金屬環
+            c.strokeStyle = metal(c, hx - R * 0.14, 0, hx + R * 0.14, 0); c.lineWidth = Math.max(1.5, R * 0.05); c.stroke(); c.restore();
+        }
+    };
+}
+
+// 抱枕的枕面：四個角尖尖的、四邊微微鼓出的方形（k 是往中心縮的比例）
+function puffy(c, W, H, k = 1) {
+    const S = Math.min(W, H), P = (x, y) => [W / 2 + (x - 0.5) * S * k, H / 2 + (y - 0.5) * S * k];
+    const [x0, y0] = P(0.1, 0.1), [x1, y1] = P(0.9, 0.9), mx = W / 2, my = H / 2, bow = S * 0.05 * k;
+    c.moveTo(x0, y0); c.quadraticCurveTo(mx, y0 - bow, x1, y0); c.quadraticCurveTo(x1 + bow, my, x1, y1);
+    c.quadraticCurveTo(mx, y1 + bow, x0, y1); c.quadraticCurveTo(x0 - bow, my, x0, y0); c.closePath();
+}
+
+// T恤的外形：領口、肩線、兩隻袖子、下擺
+function teePath(c, W, H) {
+    c.moveTo(W * 0.36, H * 0.1); c.quadraticCurveTo(W * 0.5, H * 0.2, W * 0.64, H * 0.1);
+    c.lineTo(W * 0.86, H * 0.19); c.lineTo(W * 0.98, H * 0.4); c.lineTo(W * 0.82, H * 0.47); c.lineTo(W * 0.77, H * 0.38);
+    c.lineTo(W * 0.77, H * 0.93); c.lineTo(W * 0.23, H * 0.93); c.lineTo(W * 0.23, H * 0.38);
+    c.lineTo(W * 0.18, H * 0.47); c.lineTo(W * 0.02, H * 0.4); c.lineTo(W * 0.14, H * 0.19); c.closePath();
+}
+
+// 票券的外形：左右中間各一個半圓缺口，撕線的上下各一個小缺口
+function ticketPath(c, W, H) {
+    const x0 = W * 0.04, x1 = W * 0.96, y0 = H * 0.1, y1 = H * 0.9, ym = H * 0.5, n = W * 0.05, px = W * 0.735, pn = W * 0.018;
+    c.moveTo(x0, y0); c.lineTo(px - pn, y0); c.arc(px, y0, pn, Math.PI, 0, true); c.lineTo(x1, y0);
+    c.lineTo(x1, ym - n); c.arc(x1, ym, n, -Math.PI / 2, Math.PI / 2, true); c.lineTo(x1, y1);
+    c.lineTo(px + pn, y1); c.arc(px, y1, pn, 0, Math.PI, true); c.lineTo(x0, y1);
+    c.lineTo(x0, ym + n); c.arc(x0, ym, n, Math.PI / 2, -Math.PI / 2, true); c.closePath();
 }
 
 // 各種商品：outer 是整件的外形、art 是印刷範圍（圖層裁在這裡）；
@@ -470,6 +579,263 @@ const GEO = {
         over(c, W, H) {
             c.save(); this.art(c, W, H); c.clip('evenodd'); gloss(c, W, H, 0.3); c.restore();
             c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke(); c.restore();
+        }
+    },
+
+    // ───── 紙品 ─────
+    // 明信片：橫的厚紙，一圈細白邊
+    postcard: sheet({ rect: [0.04, 0.07, 0.92, 0.86], r: 0.012, inset: 0.028, fill: ['#fffefa', '#f3eee3'], glossA: 0.12, slot: [0.07, 0.11, 0.93, 0.89] }),
+    // 海報：上面兩角貼著紙膠帶
+    poster: sheet({
+        rect: [0.07, 0.03, 0.86, 0.94], r: 0.004, inset: 0.025, glossA: 0.1,
+        decor(c, W, H) {
+            for (const [x, a] of [[0.1, -0.7], [0.9, 0.7]]) {
+                c.save(); c.translate(W * x, H * 0.05); c.rotate(a);
+                c.fillStyle = 'rgba(247,214,150,0.82)'; c.fillRect(-W * 0.09, -W * 0.028, W * 0.18, W * 0.056);
+                c.strokeStyle = 'rgba(160,120,60,0.35)'; c.lineWidth = Math.max(1, W * 0.003); c.strokeRect(-W * 0.09, -W * 0.028, W * 0.18, W * 0.056);
+                c.restore();
+            }
+        }
+    }),
+    // 小卡：滿版印刷的圓角卡片，亮面
+    photocard: sheet({
+        rect: [0.06, 0.03, 0.88, 0.94], r: 0.045, inset: 0, glossA: 0.24,
+        decor(c, W, H, bg, path) { c.save(); path(0); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = Math.max(1, W * 0.008); c.stroke(); c.restore(); }
+    }),
+    // 貼紙：整張白色的底紙，一圈白邊，右下角被掀起來一角
+    sticker: sheet({
+        rect: [0.06, 0.06, 0.88, 0.88], r: 0.12, inset: 0.05, fill: ['#ffffff', '#f3f1ec'], glossA: 0.16, shadow: 0.22,
+        decor(c, W, H) {
+            const x1 = W * 0.94, y1 = H * 0.94, s = W * 0.2;
+            c.save(); c.globalCompositeOperation = 'destination-out'; // 掀起的那個角底下是空的
+            c.beginPath(); c.moveTo(x1 - s, y1); c.lineTo(x1, y1 - s); c.lineTo(x1, y1); c.closePath(); c.fill(); c.restore();
+            c.save(); c.beginPath(); c.moveTo(x1 - s, y1); c.lineTo(x1, y1 - s); c.lineTo(x1 - s, y1 - s); c.closePath(); // 掀起來的背面
+            const g = c.createLinearGradient(x1 - s, y1 - s, x1 - s / 2, y1 - s / 2); g.addColorStop(0, '#e4e1da'); g.addColorStop(1, '#fbfaf7');
+            c.shadowColor = 'rgba(0,0,0,0.32)'; c.shadowBlur = W * 0.016 * scaleOf(c); c.shadowOffsetX = -W * 0.004 * scaleOf(c); c.shadowOffsetY = -W * 0.004 * scaleOf(c);
+            c.fillStyle = g; c.fill(); c.restore();
+        }
+    }),
+    // 筆記本：左邊一排線圈，封面是印刷範圍（底色就是封面的顏色）
+    notebook: sheet({
+        rect: [0.07, 0.03, 0.88, 0.94], r: 0.03, art: [0.2, 0.06, 0.72, 0.88], fill: bg => [mix(bg, '#3b2d24', 0.2), mix(bg, '#3b2d24', 0.34)], glossA: 0.16,
+        decor(c, W, H) {
+            for (let i = 0; i < 9; i++) {
+                const y = H * (0.1 + i * 0.1);
+                c.beginPath(); c.arc(W * 0.17, y, W * 0.012, 0, TWO_PI); c.fillStyle = 'rgba(0,0,0,0.5)'; c.fill(); // 孔
+                c.beginPath(); c.ellipse(W * 0.15, y, W * 0.055, W * 0.02, 0, 0, TWO_PI); // 線圈
+                c.strokeStyle = metal(c, W * 0.095, 0, W * 0.205, 0, SILVER); c.lineWidth = Math.max(1.5, W * 0.014); c.stroke();
+            }
+        }
+    }),
+    // 資料夾：透明的塑膠夾，左邊是比較白的夾脊
+    clearfile: sheet({
+        rect: [0.06, 0.03, 0.88, 0.94], r: 0.012, art: [0.13, 0.07, 0.79, 0.86], fill: ['rgba(238,246,251,0.85)', 'rgba(198,221,238,0.75)'], glossA: 0.32, shadow: 0.22,
+        decor(c, W, H) {
+            c.save(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(W * 0.06, H * 0.03, W * 0.05, H * 0.94);
+            c.strokeStyle = 'rgba(120,160,190,0.5)'; c.lineWidth = Math.max(1, W * 0.004); c.strokeRect(W * 0.06, H * 0.03, W * 0.05, H * 0.94); c.restore();
+        }
+    }),
+    // 書籤：窄長的厚紙卡，上面一個孔，穿一條繩圈
+    bookmark: {
+        hole: { x: 0.5, y: 0.145, r: 0.075 }, // y 以高計、r 以寬計
+        outer(c, W, H) {
+            const h = this.hole; c.beginPath(); roundRect(c, W * 0.14, H * 0.09, W * 0.72, H * 0.89, W * 0.03);
+            c.moveTo(W * (h.x + h.r), H * h.y); c.arc(W * h.x, H * h.y, W * h.r, 0, TWO_PI, true);
+        },
+        art(c, W, H) {
+            const h = this.hole, m = W * 0.045; c.beginPath(); roundRect(c, W * 0.14 + m, H * 0.09 + m, W * 0.72 - 2 * m, H * 0.89 - 2 * m, W * 0.02);
+            c.moveTo(W * (h.x + h.r + 0.025), H * h.y); c.arc(W * h.x, H * h.y, W * (h.r + 0.025), 0, TWO_PI, true);
+        },
+        under(c, W, H) {
+            const h = this.hole;
+            c.save(); c.beginPath(); c.moveTo(W * h.x, H * h.y); c.bezierCurveTo(W * 0.28, H * 0.02, W * 0.72, H * 0.02, W * h.x, H * h.y); // 繩圈：穿過孔、露出卡片上緣
+            c.strokeStyle = '#d0584a'; c.lineWidth = Math.max(1.5, W * 0.03); c.lineCap = 'round'; c.stroke(); c.restore();
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.28)', W * 0.03, W * 0.01, W * 0.012);
+        },
+        body(c, W, H) { this.outer(c, W, H); c.fillStyle = '#fffdf6'; c.fill('evenodd'); c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+            c.clip('evenodd'); gloss(c, W, H, 0.16); c.restore();
+        }
+    },
+    // 票券：左右各一個半圓缺口，右邊一截撕線隔開的票根
+    ticket: {
+        slots: aspect => [boxSlot(aspect, [0.105, 0.18, 0.715, 0.82])], // 票根左邊那一大塊
+        outer(c, W, H) { c.beginPath(); ticketPath(c, W, H); },
+        art(c, W, H) { c.beginPath(); c.rect(W * 0.105, H * 0.18, W * 0.61, H * 0.64); c.rect(W * 0.765, H * 0.18, W * 0.13, H * 0.64); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.28)', W * 0.035, W * 0.008, H * 0.014); },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf6'); g.addColorStop(1, '#efe8d8');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.clip(); gloss(c, W, H, 0.14); c.restore();
+            c.save(); c.beginPath(); c.moveTo(W * 0.735, H * 0.1 + W * 0.04); c.lineTo(W * 0.735, H * 0.9 - W * 0.04); // 撕線
+            c.setLineDash([W * 0.012, W * 0.012]); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
+        }
+    },
+    // 拼圖：4 × 3 片的完整拼圖，滿版印刷，上面看得到每一片的切線
+    puzzle: sheet({ rect: [0.04, 0.07, 0.92, 0.86], r: 0.012, inset: 0, glossA: 0.16, decor: puzzleCuts }),
+
+    // ───── 壓克力 ─────
+    // 透卡：透明的壓克力卡片，一圈白邊，後面墊著一片淡藍的背板
+    acrylic_card: sheet({
+        rect: [0.08, 0.03, 0.84, 0.94], r: 0.035, inset: 0.03, fill: ['rgba(255,255,255,0.84)', 'rgba(222,236,246,0.84)'], glossA: 0.34, shadow: 0.26,
+        back(c, W, H) { c.beginPath(); roundRect(c, W * 0.08 + W * 0.014, H * 0.03 + W * 0.014, W * 0.84, H * 0.94, W * 0.035); c.fillStyle = 'rgba(125,165,190,0.5)'; c.fill(); },
+        decor(c, W, H, bg, path) { c.save(); path(0.03); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = Math.max(1, W * 0.01); c.stroke(); c.restore(); }
+    }),
+    // 愛心、星形、圓形的吊飾
+    charm_heart: charm(outlines.heart, [0, -0.3], [0.32, 0.46, 0.68, 0.76]),
+    charm_star: charm(outlines.star, [0, -0.5], [0.34, 0.5, 0.66, 0.74]),
+    charm_round: charm(circleOutline, [0, -0.7], [0.3, 0.42, 0.7, 0.8]),
+    // 燈牌：透明壓克力板插在有 LED 燈條的黑色底座上，燈光從底部照亮板子
+    lightstand: {
+        slots: aspect => [boxSlot(aspect, [0.1, 0.05, 0.9, 0.78])], // 底座以上
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.07, H * 0.02, W * 0.86, H * 0.8, W * 0.06); },
+        art(c, W, H) { const m = W * 0.03; c.beginPath(); roundRect(c, W * 0.07 + m, H * 0.02 + m, W * 0.86 - 2 * m, H * 0.8 - 2 * m, W * 0.04); },
+        under(c, W, H) {
+            groundShadow(c, W / 2, H * 0.96, W * 0.46, H * 0.04, 0.34);
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.22)', W * 0.03, W * 0.01, H * 0.012);
+        },
+        body(c, W, H) { this.outer(c, W, H); acrylicBody(c, W, W * 0.07, H * 0.02, W * 0.86, H * 0.8); },
+        over(c, W, H) {
+            c.save(); this.outer(c, W, H); c.clip(); gloss(c, W, H, 0.3);
+            const g = c.createLinearGradient(0, H * 0.82, 0, H * 0.5); g.addColorStop(0, 'rgba(255,238,170,0.6)'); g.addColorStop(1, 'rgba(255,238,170,0)'); // 燈條照亮板子的底部
+            c.fillStyle = g; c.fillRect(0, H * 0.5, W, H * 0.32); c.restore();
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = Math.max(1, W * 0.008); c.stroke(); c.restore();
+            c.beginPath(); roundRect(c, W * 0.12, H * 0.8, W * 0.76, H * 0.16, W * 0.04); // 黑色底座
+            const b = c.createLinearGradient(0, H * 0.8, 0, H * 0.96); b.addColorStop(0, '#4a4a52'); b.addColorStop(1, '#232329');
+            c.fillStyle = b; c.fill();
+            c.save(); c.beginPath(); roundRect(c, W * 0.16, H * 0.806, W * 0.68, H * 0.014, W * 0.007); // LED 燈條
+            c.shadowColor = 'rgba(255,230,150,0.95)'; c.shadowBlur = W * 0.03 * scaleOf(c); c.fillStyle = '#fff3c4'; c.fill(); c.restore();
+        }
+    },
+
+    // ───── 生活雜貨 ─────
+    // 冰箱貼：厚厚的環氧樹脂，亮得像水滴，底下有一層磁鐵的厚度
+    magnet: sheet({
+        rect: [0.07, 0.07, 0.86, 0.86], r: 0.06, inset: 0.04, fill: ['#ffffff', '#e9e9ec'], glossA: 0.42, shadow: 0.34,
+        back(c, W, H) { c.beginPath(); roundRect(c, W * 0.07 + W * 0.012, H * 0.07 + W * 0.016, W * 0.86, H * 0.86, W * 0.06); c.fillStyle = '#b9bec8'; c.fill(); },
+        decor(c, W, H, bg, path) { c.save(); path(0.04); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = Math.max(1, W * 0.01); c.stroke(); c.restore(); }
+    }),
+    // 滑鼠墊與桌墊：布面印刷、橡膠底，邊緣一圈縫線（底色就是墊子邊的顏色）
+    mousepad: sheet({ rect: [0.04, 0.07, 0.92, 0.86], r: 0.07, inset: 0.026, fill: bg => [mix(bg, '#2b2a30', 0.82), '#1f1e24'], glossA: 0.1, decor: stitched(0.013) }),
+    deskmat: sheet({ rect: [0.02, 0.07, 0.96, 0.86], r: 0.03, inset: 0.016, fill: bg => [mix(bg, '#2b2a30', 0.82), '#1f1e24'], glossA: 0.1, decor: stitched(0.008), slot: [0.03, 0.12, 0.97, 0.88] }),
+    // 鐵盒：金屬的扁盒，盒蓋是印刷範圍，下面露出盒身的厚度
+    tin: sheet({
+        rect: [0.06, 0.1, 0.88, 0.72], r: 0.06, art: [0.12, 0.16, 0.76, 0.6], fill: ['#fcfcfd', '#a4abb5'], glossA: 0.3, slot: [0.12, 0.16, 0.88, 0.76],
+        back(c, W, H) {
+            c.beginPath(); roundRect(c, W * 0.06, H * 0.1 + W * 0.04, W * 0.88, H * 0.72, W * 0.06);
+            c.fillStyle = '#868d97'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        decor(c, W, H, bg, path) { c.save(); path(0.012); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = Math.max(1, W * 0.008); c.stroke(); c.restore(); }
+    }),
+    // 杯墊：軟木的圓墊（外圈一圈軟木、印刷範圍在中間），有一點厚度
+    coaster: {
+        outer(c, W, H) { c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) * 0.44, 0, TWO_PI); },
+        art(c, W, H) { c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) * 0.44 * 0.86, 0, TWO_PI); },
+        under(c, W, H) {
+            const S = Math.min(W, H);
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', S * 0.045, 0, S * 0.03);
+            c.beginPath(); c.arc(W / 2, H / 2 + S * 0.024, S * 0.44, 0, TWO_PI); c.fillStyle = '#a07a4c'; c.fill(); // 側面的厚度
+        },
+        body(c, W, H) {
+            const S = Math.min(W, H), rng = seededRng(11);
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#ebd2a6'); g.addColorStop(1, '#c9a46d');
+            c.fillStyle = g; c.fill();
+            for (let i = 0; i < 70; i++) { // 軟木的斑點
+                const a = rng() * TWO_PI, r = S * 0.44 * (0.84 + rng() * 0.15);
+                c.beginPath(); c.arc(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r, S * (0.004 + rng() * 0.006), 0, TWO_PI);
+                c.fillStyle = `rgba(120,84,44,${0.25 + rng() * 0.3})`; c.fill();
+            }
+            this.outer(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) { c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.clip(); gloss(c, W, H, 0.22); c.restore(); }
+    },
+    // 保溫瓶：不鏽鋼的瓶身（圖印在中段，兩側有圓柱的明暗），上面一個黑色的瓶蓋
+    tumbler: {
+        slots: aspect => [boxSlot(aspect, [0.25, 0.3, 0.75, 0.82])], // 瓶身中段的印刷範圍
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.2, H * 0.13, W * 0.6, H * 0.83, W * 0.1); },
+        art(c, W, H) { c.beginPath(); roundRect(c, W * 0.25, H * 0.3, W * 0.5, H * 0.52, W * 0.015); },
+        under(c, W, H) { groundShadow(c, W / 2, H * 0.965, W * 0.36, H * 0.018, 0.3); },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+            g.addColorStop(0, '#b9bec6'); g.addColorStop(0.28, '#fbfcfd'); g.addColorStop(0.7, '#dfe3e8'); g.addColorStop(1, '#9ea5ae');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip();
+            const g = c.createLinearGradient(W * 0.25, 0, W * 0.75, 0);
+            g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(0.16, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(255,255,255,0.24)'); g.addColorStop(0.42, 'rgba(255,255,255,0)');
+            g.addColorStop(0.84, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.32)');
+            c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+            c.beginPath(); roundRect(c, W * 0.18, H * 0.035, W * 0.64, H * 0.115, W * 0.06); // 瓶蓋
+            const lg = c.createLinearGradient(W * 0.18, 0, W * 0.82, 0); lg.addColorStop(0, '#2a2d33'); lg.addColorStop(0.3, '#5a5f69'); lg.addColorStop(1, '#202226');
+            c.fillStyle = lg; c.fill();
+            c.beginPath(); roundRect(c, W * 0.2, H * 0.145, W * 0.6, H * 0.018, W * 0.01); c.fillStyle = '#16171a'; c.fill(); // 蓋與瓶身的縫
+        }
+    },
+
+    // ───── 布品 ─────
+    // 零錢包：布面的小包（底色就是布的顏色），上緣一條拉鍊與拉片
+    pouch: {
+        slots: aspect => [boxSlot(aspect, [0.13, 0.37, 0.87, 0.84])], // 拉鍊底下的布面
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.07, H * 0.18, W * 0.86, H * 0.74, W * 0.1); },
+        art(c, W, H) { c.beginPath(); roundRect(c, W * 0.13, H * 0.37, W * 0.74, H * 0.47, W * 0.035); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.016); },
+        body(c, W, H, bg) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, H * 0.18, W, H * 0.92); g.addColorStop(0, mix(bg, '#6b5a45', 0.12)); g.addColorStop(1, mix(bg, '#6b5a45', 0.28));
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip(); gloss(c, W, H, 0.12); c.restore();
+            c.beginPath(); roundRect(c, W * 0.1, H * 0.215, W * 0.8, H * 0.09, W * 0.025); // 拉鍊的布帶
+            c.fillStyle = '#2f2f35'; c.fill();
+            c.save(); c.beginPath(); c.moveTo(W * 0.13, H * 0.26); c.lineTo(W * 0.87, H * 0.26); // 鍊齒
+            c.setLineDash([W * 0.008, W * 0.008]); c.strokeStyle = '#d6d8dc'; c.lineWidth = W * 0.012; c.stroke(); c.restore();
+            c.beginPath(); roundRect(c, W * 0.74, H * 0.235, W * 0.07, H * 0.075, W * 0.012); c.fillStyle = metal(c, W * 0.74, 0, W * 0.81, 0); c.fill(); // 拉片
+            c.beginPath(); c.arc(W * 0.775, H * 0.325, W * 0.016, 0, TWO_PI); c.strokeStyle = metal(c, W * 0.74, 0, W * 0.81, 0); c.lineWidth = Math.max(1.5, W * 0.01); c.stroke();
+        }
+    },
+    // 抱枕：布面的方枕（底色就是布的顏色），四個角尖尖的、邊微微鼓出，邊上一圈縫線
+    cushion: {
+        outer(c, W, H) { c.beginPath(); puffy(c, W, H, 1); },
+        art(c, W, H) { c.beginPath(); puffy(c, W, H, 0.88); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.045, 0, H * 0.02); },
+        body(c, W, H, bg) { this.outer(c, W, H); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); },
+        over(c, W, H) {
+            c.save(); this.outer(c, W, H); c.clip();
+            const r = c.createRadialGradient(W * 0.45, H * 0.42, W * 0.1, W / 2, H / 2, W * 0.62); r.addColorStop(0, 'rgba(255,255,255,0.14)'); r.addColorStop(1, 'rgba(0,0,0,0.13)');
+            c.fillStyle = r; c.fillRect(0, 0, W, H);
+            for (const [x, y] of [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]) { // 四個角被縫線拉出來的陰影
+                const g = c.createRadialGradient(W * x, H * y, 0, W * x, H * y, W * 0.18); g.addColorStop(0, 'rgba(0,0,0,0.15)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+                c.fillStyle = g; c.fillRect(0, 0, W, H);
+            }
+            c.restore();
+            c.save(); c.beginPath(); puffy(c, W, H, 0.93); c.setLineDash([W * 0.014, W * 0.01]); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
+        }
+    },
+    // T恤：布面（底色就是衣服的顏色），圖印在胸前，領口有羅紋，袖子與下擺有縫線
+    tshirt: {
+        slots: aspect => [boxSlot(aspect, [0.31, 0.28, 0.69, 0.65])],
+        outer(c, W, H) { c.beginPath(); teePath(c, W, H); },
+        art(c, W, H) { c.beginPath(); c.rect(W * 0.31, H * 0.28, W * 0.38, H * 0.37); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.008, H * 0.014); },
+        body(c, W, H, bg) { this.outer(c, W, H); c.fillStyle = bg; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.24)'; c.lineWidth = Math.max(1, W * 0.004); c.lineJoin = 'round'; c.stroke(); },
+        over(c, W, H, bg) {
+            c.save(); this.outer(c, W, H); c.clip();
+            const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0.1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.12)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.12)'); // 布的皺褶明暗
+            c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+            c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(W * 0.36, H * 0.1); c.quadraticCurveTo(W * 0.5, H * 0.2, W * 0.64, H * 0.1); // 領口的羅紋
+            c.strokeStyle = mix(bg, '#6b5a45', 0.3); c.lineWidth = W * 0.032; c.stroke();
+            c.beginPath(); c.moveTo(W * 0.86, H * 0.19); c.lineTo(W * 0.77, H * 0.38); c.moveTo(W * 0.14, H * 0.19); c.lineTo(W * 0.23, H * 0.38); // 袖子的縫線
+            c.moveTo(W * 0.23, H * 0.89); c.lineTo(W * 0.77, H * 0.89); // 下擺
+            c.setLineDash([W * 0.012, W * 0.01]); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
         }
     }
 };

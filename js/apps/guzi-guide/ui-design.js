@@ -2,7 +2,7 @@
 // 使用者自己設計 → 存進自己的圖鑑；角色設計的草稿（AI 產生）→ 可以微調，再決定讓她訂製（花她的零用錢）。
 import { createElement, createToast } from '../../components.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { KINDS, FINISHES } from './data.js';
+import { KINDS, KIND_GROUPS, FINISHES } from './data.js';
 import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
@@ -136,6 +136,7 @@ export async function drawDesignTab(page, ctx) {
     // ── 編輯器 ──
     const ed = createElement('div', 'gz-editor');
     ed.innerHTML = `
+      <div class="gz-label">商品</div><div class="gz-chips" data-groups></div>
       <div class="gz-chips" data-kinds></div>
       <div class="gz-stage"><canvas class="gz-canvas"></canvas></div>
       <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
@@ -174,8 +175,11 @@ export async function drawDesignTab(page, ctx) {
     };
     const setDesign = patch => { draft.design = { ...draft.design, ...patch }; redraw(); renderStatic(); updateBanner(); };
 
+    let shownKind = null, kindGroup = null; // 商品按鈕分兩排：先選分組，再選商品；換了商品（含載入別的稿）就跟著換到那一組
     function renderStatic() {
-        chips($('[data-kinds]'), Object.entries(KINDS).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => setDesign({ kind: id }));
+        if (draft.design.kind !== shownKind) { shownKind = draft.design.kind; kindGroup = KINDS[shownKind].group; }
+        chips($('[data-groups]'), KIND_GROUPS.map(g => [g, g]), kindGroup, g => { kindGroup = g; renderStatic(); });
+        chips($('[data-kinds]'), Object.entries(KINDS).filter(([, k]) => k.group === kindGroup).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => setDesign({ kind: id }));
         chips($('[data-finishes]'), Object.entries(FINISHES).map(([id, f]) => [id, f.mult === 1 ? f.name : `${f.name} ×${f.mult}`]), draft.design.finish, id => setDesign({ finish: id }));
         const sw = $('[data-swatches]');
         sw.replaceChildren();

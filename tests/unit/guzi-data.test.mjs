@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    KINDS, FINISHES, RARITIES, CATEGORIES, priceOf,
+    KINDS, FINISHES, RARITIES, CATEGORIES, KIND_GROUPS, priceOf,
     DEFAULT_WEEKLY, ALLOWANCE_CAP_WEEKS, clampWeekly, tickAllowance, spendAllowance
 } from '../../js/apps/guzi-guide/data.js';
 
@@ -67,4 +67,9 @@ test('每一種商品都有名字、圖鑑裡的分類與正的基本價', () =>
         assert.ok(k.base > 0, id);
     }
     assert.ok(new Set(Object.values(KINDS).map(k => k.name)).size === Object.keys(KINDS).length, '名字不重複');
+});
+
+test('每一種商品都屬於編輯器的一個分組，每個分組都有商品', () => {
+    for (const [id, k] of Object.entries(KINDS)) assert.ok(KIND_GROUPS.includes(k.group), `${id} 的分組 ${k.group}`);
+    for (const g of KIND_GROUPS) assert.ok(Object.values(KINDS).some(k => k.group === g), g);
 });
