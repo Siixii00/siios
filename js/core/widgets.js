@@ -1,7 +1,7 @@
 import { createElement } from '../components.js';
 import { SettingsDB } from '../db.js';
 import Router from '../router.js';
-import { normalizePrefs, sizeOf, hiddenBelow } from './widget-layout.js';
+import { normalizePrefs, sizeOf, hiddenBelow, normalizeFree } from './widget-layout.js';
 
 export const WIDGETS = [
     { id: 'w1', name: '天氣', icon: '☁️', size: 'small', sizes: ['small', 'medium'], path: '/weather' },
@@ -15,6 +15,7 @@ export const WIDGETS = [
 const ACTIVE_KEY = 'widget_active';
 const MEMO_KEY = 'widget_memo';
 const PREFS_KEY = 'widget_prefs';
+const FREE_KEY = 'widget_free';
 
 export async function getActiveWidgetIds() {
     const saved = await SettingsDB.get(ACTIVE_KEY);
@@ -28,6 +29,9 @@ export async function getWidgetPrefs() {
     return normalizePrefs(await SettingsDB.get(PREFS_KEY), WIDGETS);
 }
 export const setWidgetPrefs = prefs => SettingsDB.set(PREFS_KEY, prefs);
+
+// 自由擺放：拖到頁面上的小工具位置（沒有記錄的就排在主畫面最上面那一排）。格式與整理見 widget-layout.js 的 normalizeFree
+export const setWidgetFree = free => SettingsDB.set(FREE_KEY, free);
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -138,19 +142,27 @@ export async function createWidgetElement(id, prefs = null) {
     return card;
 }
 
-export async function createWidgetsSection() {
+// 主畫面用：啟用中的小工具各做一張卡片（一次做好，之後在最上面一排與各頁之間搬來搬去，不用重做）。單一小工具失敗不影響其他
+export async function loadWidgetCards() {
     const ids = await getActiveWidgetIds();
-    if (ids.length === 0) return null;
     const prefs = await getWidgetPrefs();
-    const section = createElement('div', 'home-widgets');
-    section.dataset.wstyle = prefs.style;
+    const free = normalizeFree(await SettingsDB.get(FREE_KEY), ids);
+    const cards = new Map();
     for (const id of ids) {
         try {
             const el = await createWidgetElement(id, prefs);
-            if (el) section.appendChild(el);
+            if (el) cards.set(id, el);
         } catch { /* 單一小工具失敗不影響主畫面 */ }
     }
-    return section.children.length ? section : null;
+    return { ids, prefs, free, cards };
+}
+
+// 主畫面最上面那一排：沒有被拖到頁面上的小工具照順序放在這裡（有高度上限，放不下就在裡面捲動）
+export function buildWidgetStrip(cardList, style) {
+    const section = createElement('div', 'home-widgets');
+    section.dataset.wstyle = style;
+    cardList.forEach(c => section.appendChild(c));
+    return section;
 }
 
 // 小工具多到區塊放不下、要在裡面捲動時：底部淡出，下面多一顆「↓ 還有 N 個小工具」（點一下往下捲）；放得下或已經看完就不顯示。
@@ -172,4 +184,5 @@ export function watchWidgetOverflow(section) {
     ro.observe(section);
     [...section.children].forEach(c => ro.observe(c));
     update();
+    return hint;
 }

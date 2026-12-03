@@ -70,3 +70,67 @@ test('hiddenBelow：小工具區塊裡，底邊超出可視範圍（沒完整看
     assert.equal(hiddenBelow([101, 161, 380], 377), 1);
     assert.equal(hiddenBelow([], 400), 0);
 });
+
+// ───── 自由擺放：小工具可以放在任何一頁的任何位置（widget_free）─────
+import { normalizeFree, placeFree, FREE_STEP } from '../../js/core/widget-layout.js';
+
+test('normalizeFree：只留啟用中的小工具；壞資料、負數、非數字被丟掉或夾住', () => {
+    assert.deepEqual(normalizeFree(undefined, ['w1']), {});
+    assert.deepEqual(normalizeFree([], ['w1']), {});
+    assert.deepEqual(normalizeFree('x', ['w1']), {});
+    const raw = { w1: { page: 2, x: 0.4, y: 120 }, w2: { page: 0, x: 0, y: 0 }, w3: { page: -1, x: 0, y: 0 }, w4: { page: 0, x: 'a', y: 0 }, w5: null, gone: { page: 0, x: 0, y: 0 } };
+    assert.deepEqual(normalizeFree(raw, ['w1', 'w3', 'w4', 'w5']), { w1: { page: 2, x: 0.4, y: 120 } });
+    assert.deepEqual(normalizeFree({ w1: { page: 1.9, x: 3, y: -50.6 } }, ['w1']), { w1: { page: 1, x: 1, y: 0 } }, '頁碼取整數、x 夾在 0–1、y 不小於 0');
+});
+
+const PAGE = { w: 350, h: 520 };
+test('placeFree：夾在頁面裡、對齊格線；中型與大型只能上下移（x 固定 0）', () => {
+    assert.equal(FREE_STEP, 8);
+    assert.deepEqual(placeFree({ left: 61, top: 203, w: 169, h: 100 }, PAGE), { x: 64 / 350, y: 200 });
+    assert.deepEqual(placeFree({ left: -40, top: -9, w: 169, h: 100 }, PAGE), { x: 0, y: 0 }, '超出左上角：夾回 0');
+    assert.deepEqual(placeFree({ left: 300, top: 900, w: 169, h: 100 }, PAGE), { x: (350 - 169) / 350, y: 420 }, '超出右下角：貼著邊');
+    assert.deepEqual(placeFree({ left: 37, top: 100, w: 350, h: 100 }, PAGE), { x: 0, y: 104 }, '全寬的小工具沒有左右可以移');
+    assert.deepEqual(placeFree({ left: 10, top: 10, w: 169, h: 800 }, PAGE), { x: 8 / 350, y: 0 }, '比頁面還高：貼在最上面');
+});
+
+test('placeFree：和同一頁其他自由小工具重疊時，往下推到旁邊空的位置；推不下就往上；都不行就維持原位', () => {
+    const a = { left: 0, top: 100, w: 350, h: 100 }; // 全寬的在 100–200
+    // 想放在 120：和 a 重疊 → 推到 a 的下面（200），比推到上面（0）近
+    assert.deepEqual(placeFree({ left: 0, top: 120, w: 350, h: 100 }, PAGE, [a]), { x: 0, y: 200 });
+    // 想放在 90：往上 0 比往下 200 近
+    assert.deepEqual(placeFree({ left: 0, top: 90, w: 350, h: 100 }, PAGE, [a]), { x: 0, y: 0 });
+    // 小的放在 a 的右邊沒有重疊（a 是半寬）
+    const half = { left: 0, top: 100, w: 169, h: 100 };
+    const side = placeFree({ left: 181, top: 100, w: 169, h: 100 }, PAGE, [half]);
+    assert.equal(side.y, 104); assert.equal(Math.round(side.x * 350), 181, '對齊後超出右邊就貼著右邊');
+    // 頁面被擠滿（上下都擠不下）：維持原位，不報錯
+    const wall = [{ left: 0, top: 0, w: 350, h: 260 }, { left: 0, top: 260, w: 350, h: 260 }];
+    assert.deepEqual(placeFree({ left: 0, top: 200, w: 350, h: 100 }, PAGE, wall), { x: 0, y: 200 });
+});
+
+test('placeFree：兩張小的重疊時，優先擠到旁邊（左右）而不是推到下面；旁邊沒位置才往上下', () => {
+    const left = { left: 0, top: 100, w: 169, h: 100 };
+    // 想放在 (100, 100)：和左邊那張重疊；右邊空著、離原位最近 → 擠到右邊，高度不變
+    const r = placeFree({ left: 100, top: 100, w: 169, h: 100 }, PAGE, [left]);
+    assert.equal(Math.round(r.x * 350), 176, '貼著左邊那張的右緣（往外進位到格線，不會又壓到）'); assert.equal(r.y, 104);
+    // 左邊那張靠在右邊：新的擠到它的左邊
+    const right = { left: 181, top: 100, w: 169, h: 100 };
+    const l = placeFree({ left: 90, top: 100, w: 169, h: 100 }, PAGE, [right]);
+    assert.equal(Math.round(l.x * 350), 8, '貼著右邊那張的左緣（往外捨去到格線）'); assert.equal(l.y, 104);
+    // 左右都沒位置（第一張在中間）、上下有位置 → 往下推
+    const middle = { left: 90, top: 100, w: 169, h: 100 };
+    assert.deepEqual(placeFree({ left: 90, top: 100, w: 169, h: 100 }, PAGE, [middle]), { x: 88 / 350, y: 200 });
+});
+
+test('placeFree：App 圖示區（blockers）一定要避開：想放在圖示上就被推到圖示區下面；小工具之間擠不下時，寧可疊在小工具上也不蓋圖示', () => {
+    const icons = { left: 0, top: 0, w: 350, h: 240 }; // 兩排圖示（含上下留白）
+    assert.deepEqual(placeFree({ left: 20, top: 100, w: 169, h: 100 }, PAGE, [], [icons]), { x: 24 / 350, y: 240 }, '推到圖示區下面');
+    assert.deepEqual(placeFree({ left: 0, top: 300, w: 350, h: 100 }, PAGE, [], [icons]), { x: 0, y: 304 }, '本來就在空的地方：不動（只對齊格線）');
+    // 圖示區下面只剩 280px：已經有一張 200px 高的全寬小工具，再放一張 150 高的全寬：避開兩者放不下 → 只避開圖示（疊在小工具上）
+    const wide = { left: 0, top: 240, w: 350, h: 200 };
+    const r = placeFree({ left: 0, top: 260, w: 350, h: 150 }, PAGE, [wide], [icons]);
+    assert.equal(r.y, 264, '照放開的位置（疊在小工具上），但沒有蓋住圖示');
+    assert.ok(r.y >= 240);
+    // 頁面小到連圖示區下面都放不下：維持原位，不報錯
+    assert.deepEqual(placeFree({ left: 0, top: 100, w: 350, h: 500 }, { w: 350, h: 520 }, [], [icons]), { x: 0, y: 20 }, '連圖示區下面都放不下：維持原位（夾在頁面裡）');
+});

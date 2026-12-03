@@ -888,6 +888,26 @@ body.desktop-mode #app {
 }
 .hw-more[hidden] { display: none; }
 
+/* 自由擺放：拖到頁面上的小工具放在每一頁的 .hw-free 圖層裡（絕對定位；位置記在 widget_free），沒動過的留在最上面那一排 */
+.home-page { position: relative; }
+.hw-free { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.hw-free .home-widget { position: absolute; pointer-events: auto; margin: 0; }
+.hw-free .home-widget.hw-small { width: calc(50% - 6px); } /* 跟最上面那一排的小工具一樣寬（兩個並排、中間 12px） */
+.hw-free .home-widget.hw-medium, .hw-free .home-widget.hw-large { width: 100%; }
+.hw-drop-rect { position: absolute; border: 2px dashed rgba(255, 255, 255, 0.9); border-radius: 16px; background: rgba(255, 255, 255, 0.12); pointer-events: none; z-index: 1; }
+.home-widget { position: relative; }
+.hw-x { display: none; position: absolute; top: -9px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 12px; line-height: 24px; padding: 0; cursor: pointer; z-index: 3; }
+.home-screen.editing .hw-x { display: block; }
+.home-screen.editing .home-widget { touch-action: none; cursor: grab; outline: 2px dashed rgba(255, 255, 255, 0.75); outline-offset: 3px; -webkit-user-select: none; user-select: none; }
+.home-screen.editing .home-widget * { pointer-events: none; }
+.home-screen.editing .home-widget .hw-x { pointer-events: auto; }
+.home-widget.home-dragging { opacity: 0.25; outline: none; }
+.home-widget.home-ghost { cursor: grabbing; }
+.home-widgets.hw-collapsed { display: none; }
+.hw-top-drop { display: none; position: absolute; left: 20px; right: 20px; top: 56px; height: 36px; z-index: 5; box-sizing: border-box; border: 2px dashed rgba(255, 255, 255, 0.6); border-radius: 12px; color: #fff; font-size: 12px; line-height: 32px; text-align: center; background: rgba(0, 0, 0, 0.22); pointer-events: none; }
+.home-screen.widget-dragging .hw-top-drop.show { display: block; }
+.hw-top-drop.hot { border-color: #fff; background: rgba(255, 255, 255, 0.3); }
+
 .home-widget {
     background: rgba(255, 255, 255, 0.16);
     border: 0.5px solid rgba(255, 255, 255, 0.35);
@@ -931,26 +951,26 @@ body.desktop-mode #app {
 }
 
 /* 小工具風格：「玻璃」就是上面原本的樣子；「紙」「墨」是不透明、細線框、沒有模糊 */
-.home-widgets[data-wstyle="paper"] .home-widget,
-.home-widgets[data-wstyle="ink"] .home-widget {
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .home-widget,
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .home-widget {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border-radius: var(--wa-radius);
     padding: 14px 14px 12px;
 }
-.home-widgets[data-wstyle="paper"] .home-widget { background: var(--wa-paper); color: var(--wa-ink); border: 1px solid var(--wa-line); }
-.home-widgets[data-wstyle="ink"] .home-widget { background: var(--wa-night); color: var(--wa-night-ink); border: 1px solid var(--wa-night-line); }
-.home-widgets[data-wstyle="paper"] .hw-ico,
-.home-widgets[data-wstyle="ink"] .hw-ico { display: none; }
-.home-widgets[data-wstyle="paper"] .hw-title,
-.home-widgets[data-wstyle="ink"] .hw-title { opacity: 0.7; letter-spacing: 0.12em; }
-.home-widgets[data-wstyle="paper"] .hw-main,
-.home-widgets[data-wstyle="ink"] .hw-main { font-weight: 400; letter-spacing: 0.02em; }
-.home-widgets[data-wstyle="paper"] .hw-cal-d.today { background: var(--wa-accent); color: #fff; }
-.home-widgets[data-wstyle="ink"] .hw-cal-d.today { background: var(--wa-night-ink); color: var(--wa-night); }
-.home-widgets[data-wstyle="paper"] .hw-cal-d.marked::after { background: var(--wa-accent); }
-.home-widgets[data-wstyle="paper"] .hw-memo { color: var(--wa-ink); }
-.home-widgets[data-wstyle="paper"] .hw-memo::placeholder { color: var(--wa-ink-soft); }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .home-widget { background: var(--wa-paper); color: var(--wa-ink); border: 1px solid var(--wa-line); }
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .home-widget { background: var(--wa-night); color: var(--wa-night-ink); border: 1px solid var(--wa-night-line); }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-ico,
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .hw-ico { display: none; }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-title,
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .hw-title { opacity: 0.7; letter-spacing: 0.12em; }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-main,
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .hw-main { font-weight: 400; letter-spacing: 0.02em; }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-cal-d.today { background: var(--wa-accent); color: #fff; }
+:is(.home-widgets, .hw-free)[data-wstyle="ink"] .hw-cal-d.today { background: var(--wa-night-ink); color: var(--wa-night); }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-cal-d.marked::after { background: var(--wa-accent); }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-memo { color: var(--wa-ink); }
+:is(.home-widgets, .hw-free)[data-wstyle="paper"] .hw-memo::placeholder { color: var(--wa-ink-soft); }
 
 /* 輔助觸控 */
 .assistive-ball {

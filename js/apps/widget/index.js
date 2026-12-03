@@ -32,7 +32,7 @@ async function renderWidget() {
     const rest = WIDGETS.filter(w => !active.includes(w.id));
     page.innerHTML = `
       <section class="wg-sec"><h3>風格</h3><div class="wg-styles">${WIDGET_STYLES.map(s => `<button class="wg-style${s.id === prefs.style ? ' on' : ''}" data-act="style" data-id="${s.id}"><b>${s.name}</b><small>${s.hint}</small></button>`).join('')}</div></section>
-      <section class="wg-sec"><h3>預覽</h3><div class="wg-stage"><div class="home-widgets" data-wstyle="${prefs.style}"></div></div></section>
+      <section class="wg-sec"><h3>預覽<small>在主畫面長按小工具，可以拖到任何一頁的任何位置</small></h3><div class="wg-stage"><div class="home-widgets" data-wstyle="${prefs.style}"></div></div></section>
       <section class="wg-sec"><h3>已加入<small>按住 ☰ 上下拖曳排序</small></h3><div class="wg-list">${active.length ? active.map(activeRow).join('') : '<div class="wg-none">還沒有，從下面加入</div>'}</div></section>
       ${rest.length ? `<section class="wg-sec"><h3>可加入</h3><div class="wg-list">${rest.map(availRow).join('')}</div></section>` : ''}
       <details class="wg-adv"><summary>進階</summary><p>想要完全自己的樣子，可以直接寫 CSS。</p><button class="wg-link" data-act="css">自訂 CSS（外觀）</button></details>`;
