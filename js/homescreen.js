@@ -447,6 +447,17 @@ const HomeScreen = {
         card.addEventListener('pointerdown', e => {
             if ((e.button !== undefined && e.button > 0) || e.target.closest('.hw-x')) return;
             sx = e.clientX; sy = e.clientY; pressed = true;
+            // 移動與放開都聽 window 的：滑鼠移動很快、第一個移動事件已經不在卡片上時，也不會漏掉
+            const move = ev => {
+                if (!pressed) return;
+                const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+                if (!this.editing) { if (dist > DRAG_THRESHOLD) cancel(); return; }
+                if (!this.wdrag && dist > DRAG_THRESHOLD) { this.beginWidgetDrag(card, id, sx, sy, ev.pointerId); this.moveWidgetDrag(ev); } // 開始拖的這一下也要算位置
+            };
+            const end = () => { pressed = false; cancel(); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            window.addEventListener('pointercancel', end);
             if (this.editing || (e.target.closest('textarea') && document.activeElement === e.target)) return; // 正在備忘錄裡打字：不要變成長按（沒在打字就可以長按來移動它）
             timer = setTimeout(() => {
                 timer = null;
@@ -455,15 +466,6 @@ const HomeScreen = {
                 this.beginWidgetDrag(card, id, sx, sy, e.pointerId);
             }, LONG_PRESS_MS);
         });
-        card.addEventListener('pointermove', e => {
-            if (!pressed) return;
-            const dist = Math.hypot(e.clientX - sx, e.clientY - sy);
-            if (!this.editing) { if (dist > DRAG_THRESHOLD) cancel(); return; }
-            if (!this.wdrag && dist > DRAG_THRESHOLD) this.beginWidgetDrag(card, id, sx, sy, e.pointerId);
-        });
-        const release = () => { pressed = false; cancel(); };
-        card.addEventListener('pointerup', release);
-        card.addEventListener('pointercancel', release);
         card.addEventListener('contextmenu', e => { if (this.editing || timer !== null) e.preventDefault(); });
     },
 
@@ -484,10 +486,11 @@ const HomeScreen = {
         this.wdrag = { id, card, ghost, offX: x - rect.left, offY: y - rect.top, w: rect.width, h: rect.height, target: null, edgeTimer: null, marker: null };
         try { card.setPointerCapture?.(pointerId); } catch (_) { /* 沒有也沒關係 */ }
         this.onWMove = e => this.moveWidgetDrag(e);
-        this.onWUp = () => this.endWidgetDrag(true);
+        this.onWUp = e => { this.moveWidgetDrag(e); this.endWidgetDrag(true); }; // 用放開手指那一點算最後的位置（中間少了移動事件也對）
+        this.onWCancel = () => this.endWidgetDrag(false);
         window.addEventListener('pointermove', this.onWMove);
         window.addEventListener('pointerup', this.onWUp);
-        window.addEventListener('pointercancel', this.onWUp);
+        window.addEventListener('pointercancel', this.onWCancel);
         this.container.classList.add('widget-dragging');
     },
 
@@ -527,7 +530,7 @@ const HomeScreen = {
         const d = this.wdrag; if (!d) return;
         window.removeEventListener('pointermove', this.onWMove);
         window.removeEventListener('pointerup', this.onWUp);
-        window.removeEventListener('pointercancel', this.onWUp);
+        window.removeEventListener('pointercancel', this.onWCancel);
         clearTimeout(d.edgeTimer);
         d.ghost.remove(); d.marker?.remove();
         d.card.classList.remove('home-dragging');
