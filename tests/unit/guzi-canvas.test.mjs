@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawDesign, slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
 import { KINDS, FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { normalizeDesign, emptyDesign, addLayer, aspectOf, SHAPES } from '../../js/apps/guzi-guide/design.js';
+import { normalizeDesign, emptyDesign, addLayer, aspectOf, placeNew, layerBox, SHAPES } from '../../js/apps/guzi-guide/design.js';
 
 // 假的 2D context：記下每個方法呼叫與屬性設定，漸層物件只需要 addColorStop
 function fakeCtx({ conic = true } = {}) {
@@ -107,7 +107,7 @@ const printRects = kind => {
     return { W, H, rects };
 };
 test('多格拍立得：格數對得上，每個相片窗都在卡片裡、彼此不重疊', () => {
-    for (const [kind, count] of [['polaroid_collage', 3], ['polaroid_4', 4], ['photostrip', 4]]) {
+    for (const [kind, count] of [['polaroid_collage', 3], ['polaroid_4', 4], ['photostrip', 4], ['photostrip_2', 2], ['photostrip_3', 3]]) {
         const { W, H, rects } = printRects(kind);
         assert.equal(rects.length, count, kind);
         for (const [x, y, w, h] of rects) {
@@ -121,7 +121,7 @@ test('多格拍立得：格數對得上，每個相片窗都在卡片裡、彼�
 });
 
 test('新圖層的預設位置：拍立得家族一個窗一個位置，位置與文字都落在對應的窗裡，大小不超過那一格', () => {
-    for (const kind of ['polaroid', 'polaroid_collage', 'polaroid_4', 'photostrip']) {
+    for (const kind of ['polaroid', 'polaroid_collage', 'polaroid_4', 'photostrip', 'photostrip_2', 'photostrip_3']) {
         const { W, H, rects } = printRects(kind), slots = slotsOf(kind);
         assert.equal(slots.length, rects.length, kind);
         slots.forEach((s, i) => {
@@ -145,4 +145,32 @@ test('滿版拍立得：整張卡都能印，新圖層放在相片範圍、文�
     assert.ok(s.y * H > H * 0.07 && s.y * H < winBottom);
     assert.ok(s.ty * H > winBottom && s.ty * H < H * 0.97);
     assert.equal(printRects('polaroid_free').rects.length, 0); // 印刷範圍是整張卡，不是幾個窗
+});
+
+test('編輯器預設會加的形狀、貼圖、圖片、文字：有硬性範圍的商品，都放得進範圍裡', () => {
+    const adds = [{ type: 'shape', shape: 'circle', scale: 2 }, { type: 'emoji', text: '⭐', scale: 1.6 }, { type: 'text', text: '文字', y: 0.78 }, { type: 'image', src: 'x', scale: 2 }];
+    let checked = 0;
+    for (const kind of Object.keys(KINDS)) {
+        const slots = slotsOf(kind), a = aspectOf(kind);
+        if (!slots?.some(s => s.rx)) continue;
+        let layers = [];
+        for (const p of adds) {
+            const l = placeNew(slots, { scale: 1, ...p }, layers); layers = [...layers, l];
+            const { w, h } = layerBox(l), text = l.type === 'text';
+            assert.ok(slots.some(s => Math.abs(l.x - s.x) + (text ? 0 : w / 2) <= s.rx + 1e-9 && Math.abs(l.y - s.y) + (text ? 0 : (h / 2) * a) <= s.ry + 1e-9), `${kind} 的預設 ${l.type} 不在印刷範圍裡`);
+        }
+        checked++;
+    }
+    assert.ok(checked >= 20, '有硬性範圍的商品要有一定的數量，免得這個測試空轉');
+});
+
+test('帆布袋的預設範圍就是畫出來的印刷範圍；愛心與星形吧唧只給建議位置', () => {
+    const { W, H, rects } = printRects('tote'), [s] = slotsOf('tote'), art = rects.find(r => Math.abs(r[0] - W * 0.09) < 0.5);
+    assert.ok(art, '找不到帆布袋的印刷範圍');
+    assert.ok(Math.abs((s.x - s.rx) * W - art[0]) < 0.5 && Math.abs((s.x + s.rx) * W - (art[0] + art[2])) < 0.5, '左右');
+    assert.ok(Math.abs((s.y - s.ry) * H - art[1]) < 0.5 && Math.abs((s.y + s.ry) * H - (art[1] + art[3])) < 0.5, '上下');
+    for (const kind of ['badge_heart', 'badge_star']) {
+        const [soft] = slotsOf(kind);
+        assert.ok(soft.fit > 0 && soft.rx === undefined && soft.ry === undefined, kind);
+    }
 });
