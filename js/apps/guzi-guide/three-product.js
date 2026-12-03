@@ -1,0 +1,99 @@
+// 谷子的 3D 預覽：外形取自 2D 的輪廓（canvas-render 的 outlineOf），正面貼上設計稿畫好的樣子。
+// 板狀的商品把輪廓擠出厚度；杯子、瓶子、蠟燭把印刷範圍捲在圓柱上。Three.js 用的是約會系統那個舞台（three-stage.js）。
+// 只在瀏覽器裡用：呼叫端要處理「這台裝置不支援 3D」的錯誤，退回平面預覽。
+import { createStage } from '../dating/three-stage.js';
+import { outlineOf } from './canvas-render.js';
+import { boundsOf } from './outline.js';
+import { formOf, MATERIALS } from './form3d.js';
+
+const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
+const LIFT = 0.004; // 正面的貼圖板離本體的距離，免得兩個面搶同一個位置
+
+function sideMaterial(THREE, key, bg) {
+    const m = MATERIALS[key];
+    const color = m.color ? new THREE.Color(m.color) : new THREE.Color(bg).offsetHSL(0, 0, -0.06); // 布品：側面與背面用底色再深一點
+    return new THREE.MeshPhysicalMaterial({ color, roughness: m.rough, metalness: m.metal, envMapIntensity: 1, ...(m.opacity ? { transparent: true, opacity: m.opacity } : {}) });
+}
+
+const texture = (THREE, canvas) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+
+// 板狀：本體是輪廓擠出的厚度，正面另外貼一片同樣輪廓的貼圖板（座標對回畫布，貼圖就剛好對上）
+function plate(THREE, design, canvas, form) {
+    const W = canvas.width, H = canvas.height, s = SIZE / Math.max(W, H), depth = form.depth * SIZE, g = new THREE.Group();
+    const mapPt = ([x, y]) => new THREE.Vector2((x - W / 2) * s, (H / 2 - y) * s);
+    const found = outlineOf(design.kind, W, H);
+    const shapes = found.map(({ outline, holes }) => { const sh = new THREE.Shape(outline.map(mapPt)); sh.holes = holes.map(h => new THREE.Path(h.map(mapPt))); return sh; });
+
+    const side = sideMaterial(THREE, form.material, design.bg);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: false }), side);
+    body.geometry.translate(0, 0, -depth / 2);
+    g.add(body);
+
+    const faceGeo = new THREE.ShapeGeometry(shapes), pos = faceGeo.attributes.position, uv = faceGeo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (s * W) + 0.5, pos.getY(i) / (s * H) + 0.5); // 位置換回畫布的比例；畫布上方是 v = 1
+    const clear = MATERIALS[form.material].clear;
+    const face = new THREE.Mesh(faceGeo, new THREE.MeshPhysicalMaterial({
+        map: texture(THREE, canvas), transparent: true, roughness: clear ? 0.25 : 0.85, metalness: 0, clearcoat: clear ? 1 : 0, clearcoatRoughness: 0.08, envMapIntensity: 0.7
+    }));
+    face.position.z = depth / 2 + LIFT;
+    g.add(face);
+
+    if (form.base) { // 立牌插在底座上：圓台，或燈牌的黑色方座
+        const b = boundsOf(found[0].outline), bottom = (H / 2 - b.y1) * s, w = (b.x1 - b.x0) * s;
+        const base = form.base === 'disc'
+            ? new THREE.Mesh(new THREE.CylinderGeometry(w * 0.52, w * 0.52, 0.16, 48), sideMaterial(THREE, 'acrylic', design.bg))
+            : new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.5, depth * 5), new THREE.MeshStandardMaterial({ color: '#2d2d33', roughness: 0.5 }));
+        if (form.base === 'disc') base.scale.z = 0.4;
+        const h = form.base === 'disc' ? 0.16 : 0.5;
+        base.position.y = bottom + 0.08 - h / 2; // 板子下緣插進底座一點點
+        g.add(base);
+    }
+    return g;
+}
+
+// 圓柱：商品的印刷範圍（art）捲在正面。貼圖的寬度就是圓周，印刷範圍照原本的大小放在正中間，所以不會被拉伸
+function cylinder(THREE, design, art, form) {
+    const W = art.width, H = art.height, s = SIZE / Math.max(W, H), g = new THREE.Group();
+    const o = boundsOf(outlineOf(design.kind, W, H)[0].outline), a = boundsOf(outlineOf(design.kind, W, H, 'art')[0].outline);
+    const ow = o.x1 - o.x0, oh = o.y1 - o.y0, r = (ow / 2) * s, h = oh * s;
+
+    const wrap = document.createElement('canvas');
+    wrap.width = Math.round(Math.PI * ow); wrap.height = Math.round(oh);
+    const x = wrap.getContext('2d');
+    x.fillStyle = form.wrap; x.fillRect(0, 0, wrap.width, wrap.height);
+    x.drawImage(art, a.x0, a.y0, a.x1 - a.x0, a.y1 - a.y0, (wrap.width - (a.x1 - a.x0)) / 2, a.y0 - o.y0, a.x1 - a.x0, a.y1 - a.y0);
+    const tex = texture(THREE, wrap);
+    tex.wrapS = THREE.RepeatWrapping; tex.offset.x = 0.5; // 圓柱的接縫在正面：把貼圖的正中間轉到正面來
+
+    const cap = sideMaterial(THREE, form.material, design.bg), clear = MATERIALS[form.material].clear;
+    const bodyMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: clear ? 0.28 : 0.85, metalness: MATERIALS[form.material].metal * 0.4, clearcoat: clear ? 1 : 0, clearcoatRoughness: 0.1, envMapIntensity: 0.8 });
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64), [bodyMat, cap, cap]));
+
+    if (form.lid) {
+        const lh = h * form.lid.h, lm = new THREE.MeshStandardMaterial({ color: form.lid.color, roughness: form.lid.metal ? 0.3 : 0.5, metalness: form.lid.metal ? 1 : 0.1 });
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.01, r * 1.01, lh, 64), lm);
+        lid.position.y = form.lid.over ? h / 2 + lh / 2 : h / 2 - lh / 2; // over：蓋在上面；否則嵌在上緣
+        g.add(lid);
+    }
+    if (form.handle) {
+        const R = h * 0.24, handle = new THREE.Mesh(new THREE.TorusGeometry(R, h * 0.045, 14, 32, Math.PI), cap);
+        handle.rotation.z = -Math.PI / 2; handle.position.set(r - h * 0.02, 0, 0); // 半圈的環，兩端接在杯身右側
+        g.add(handle);
+    }
+    return g;
+}
+
+// render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
+export function buildProduct(THREE, design, render) {
+    const form = formOf(design.kind);
+    return form.type === 'cylinder' ? cylinder(THREE, design, render(design, true), form) : plate(THREE, design, render(design, false), form);
+}
+
+// 在 host 裡開一個 3D 舞台。render 由呼叫端提供（它決定解析度與怎麼載入圖片）
+export async function mountProduct(host, render) {
+    const stage = await createStage(host, { height: 300, cam: [0, 0.4, 11], look: [0, 0, 0] });
+    return {
+        show(design) { stage.show(buildProduct(stage.THREE, design, render)); },
+        dispose() { stage.dispose(); host.replaceChildren(); }
+    };
+}

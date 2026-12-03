@@ -6,6 +6,7 @@
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
 import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
+import { recordPath, shapesOf } from './outline.js';
 
 const TWO_PI = Math.PI * 2;
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -1288,7 +1289,31 @@ function drawSelection(ctx, l, W, H) {
 }
 
 // 新圖層一開始放哪裡（沒有的商品就照預設，放正中央）：見 design.js 的 placeNew
+// 商品的外形（3D 預覽擠出用）：把畫外形的路徑錄成多邊形。which 是 'outer'（整件）或 'art'（印刷範圍）
+export function outlineOf(kind, W, H, which = 'outer') {
+    const g = GEO[kind] || GEO.card, rec = recordPath();
+    g[which](rec.ctx, W, H);
+    return shapesOf(rec.polygons());
+}
+
 export const slotsOf = kind => GEO[kind]?.slots?.(aspectOf(kind)) ?? null;
+
+// 印刷範圍裡的內容：底色、圖層、工藝（裁在印刷範圍裡）
+function paintArt(ctx, g, design, bg, W, H, getImage) {
+    ctx.save();
+    g.art(ctx, W, H);
+    ctx.clip('evenodd');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    design.layers.forEach(l => drawLayer(ctx, l, W, H, getImage));
+    paintFinish(ctx, design.finish, W, H, g.art.bind(g));
+    ctx.restore();
+}
+
+// 只畫印刷範圍裡的內容，不畫商品本身的外形與光影。3D 的杯子、瓶子把它捲在圓柱上，光影交給 3D 的燈光
+export function drawArtOnly(ctx, design, W, H, { getImage = null } = {}) {
+    const g = GEO[design.kind] || GEO.card, bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
+    ctx.save(); ctx.clearRect(0, 0, W, H); paintArt(ctx, g, design, bg, W, H, getImage); ctx.restore();
+}
 
 // 把設計稿畫在 (0,0)–(W,H)。selectedId 有值時加上選取框（預覽用，匯出與縮圖不要傳）
 export function drawDesign(ctx, design, W, H, { getImage = null, selectedId = null } = {}) {
@@ -1301,13 +1326,7 @@ export function drawDesign(ctx, design, W, H, { getImage = null, selectedId = nu
         g.outer(ctx, W, H); ctx.fillStyle = 'rgba(255,248,200,0.6)'; ctx.fill('evenodd'); ctx.restore();
     }
     g.body(ctx, W, H, bg);
-    ctx.save();
-    g.art(ctx, W, H);
-    ctx.clip('evenodd');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    design.layers.forEach(l => drawLayer(ctx, l, W, H, getImage));
-    paintFinish(ctx, design.finish, W, H, g.art.bind(g));
-    ctx.restore();
+    paintArt(ctx, g, design, bg, W, H, getImage);
     g.over(ctx, W, H, bg);
     const sel = selectedId && design.layers.find(l => l.id === selectedId);
     if (sel) drawSelection(ctx, sel, W, H);

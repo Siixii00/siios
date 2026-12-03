@@ -7,7 +7,7 @@ import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS
 } from './design.js';
-import { drawDesign, slotsOf } from './canvas-render.js';
+import { drawDesign, drawArtOnly, slotsOf } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
 import { runDesigns, commission } from './design-run.js';
 import { VERSIONS } from './char-design.js';
@@ -47,10 +47,10 @@ function imageGetter(characters) {
     };
 }
 
-function renderTo(design, width, getImage) {
+function renderTo(design, width, getImage, artOnly = false) {
     const c = document.createElement('canvas');
     c.width = width; c.height = Math.round(width / aspectOf(design.kind));
-    drawDesign(c.getContext('2d'), design, c.width, c.height, { getImage });
+    (artOnly ? drawArtOnly : drawDesign)(c.getContext('2d'), design, c.width, c.height, { getImage });
     return c;
 }
 
@@ -176,7 +176,9 @@ export async function drawDesignTab(page, ctx) {
     ed.innerHTML = `
       <div class="gz-label">商品</div><div class="gz-chips" data-groups></div>
       <div class="gz-chips" data-kinds></div>
+      <div class="gz-label">預覽</div><div class="gz-chips" data-view></div>
       <div class="gz-stage"><canvas class="gz-canvas"></canvas></div>
+      <div class="gz-stage3d" data-3d hidden></div>
       <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
       <div class="gz-label">底色</div><div class="gz-swatches" data-swatches></div>
       <div class="gz-label">加圖層<small data-count></small></div><div class="gz-chips" data-add></div>
@@ -200,8 +202,35 @@ export async function drawDesignTab(page, ctx) {
         const c = canvas.getContext('2d');
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawDesign(c, draft.design, w, h, { getImage, selectedId: draft.selected });
+        viewer?.show(draft.design);
     }
     redrawHook = redraw;
+
+    // 平面／3D：3D 是用同一張畫好的圖貼在立體的外形上（three-product.js）；要拖曳圖層請切回平面。載入或 WebGL 失敗就留在平面
+    let viewer = null, mode = 'flat', switching = false;
+    const stage2d = $('.gz-stage'), host3d = $('[data-3d]');
+    async function setMode(m) {
+        if (switching || m === mode) return;
+        switching = true;
+        try {
+            if (m === '3d') {
+                stage2d.hidden = true; host3d.hidden = false; // 先顯示出來，舞台才量得到寬度
+                const { mountProduct } = await import('./three-product.js');
+                viewer = await mountProduct(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
+                viewer.show(draft.design);
+                mode = '3d';
+            } else {
+                viewer?.dispose(); viewer = null; host3d.hidden = true; stage2d.hidden = false; mode = 'flat';
+                redraw();
+            }
+        } catch (e) {
+            viewer = null; host3d.hidden = true; stage2d.hidden = false; mode = 'flat';
+            createToast(e?.message || '3D 預覽沒有成功', 'error');
+        }
+        switching = false;
+        renderView();
+    }
+    const renderView = () => { $('[data-view]').replaceChildren(); chips($('[data-view]'), [['flat', '平面'], ['3d', '3D']], mode, setMode); };
 
     const chips = (host, entries, current, onPick) => {
         host.replaceChildren();
@@ -350,6 +379,7 @@ export async function drawDesignTab(page, ctx) {
     };
     $('[data-clear]').onclick = async () => { if (await askConfirm('清空這份設計？')) { draft = fresh(); ctx.refresh(); } };
 
+    renderView();
     renderStatic();
     renderPanel();
     requestAnimationFrame(redraw);
