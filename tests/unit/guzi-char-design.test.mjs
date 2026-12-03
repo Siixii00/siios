@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDesignMessages, parseDesignReply, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
+import { buildDesignMessages, parseDesignReply, parseDesignReplies, VERSIONS, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
 import { KINDS, FINISHES, priceOf } from '../../js/apps/guzi-guide/data.js';
 import { MAX_LAYERS, designCost, layerBox } from '../../js/apps/guzi-guide/design.js';
 import { slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
@@ -93,4 +93,37 @@ test('costOf：費用看種類與工藝；比較零用錢', () => {
 test('designMemoryText：說得出作品名、工藝、種類與花費', () => {
     const d = parseDesignReply(JSON.stringify(good)).design;
     assert.equal(designMemoryText('小明', '晚安月亮', d, 63), '小明自己設計並訂製了谷子「晚安月亮」（閃粉立牌，花 $63）。');
+});
+
+test('一次設計好幾個版本：提示詞要求不同的版本與 versions 格式；一個版本時提示詞不變', () => {
+    const one = buildDesignMessages({ charName: '小明', state: { balance: 180 } });
+    assert.doesNotMatch(one[0].content, /versions/);
+    assert.match(one[1].content, /設計一件你想做的谷子/);
+    const many = buildDesignMessages({ charName: '小明', state: { balance: 180 }, count: VERSIONS });
+    assert.match(many[0].content, new RegExp(`一次設計 ${VERSIONS} 個不同的版本`));
+    assert.match(many[0].content, /"versions":\[/);
+    assert.match(many[1].content, new RegExp(`設計 ${VERSIONS} 個`));
+});
+
+test('parseDesignReplies：{ versions }、純陣列、只給一份都收；壞掉的版本略過；最多留 max 個', () => {
+    const other = { ...good, name: '早安太陽', kind: 'badge', layers: [{ type: 'emoji', text: '☀️', x: 0.5, y: 0.5, scale: 2 }] };
+    const bad = { name: '空的', layers: [] };
+    const three = parseDesignReplies('好的\n```json\n' + JSON.stringify({ versions: [good, bad, other, good] }) + '\n```');
+    assert.deepEqual(three.map(r => r.name), ['晚安月亮', '早安太陽', '晚安月亮']); // 壞的略過，第四個超過上限
+    assert.equal(three[1].design.kind, 'badge');
+    assert.equal(parseDesignReplies(JSON.stringify([good, other]), { max: 1 }).length, 1);
+    assert.equal(parseDesignReplies(JSON.stringify(good)).length, 1); // 只給一份：當成一個版本
+    for (const nothing of ['', '沒有 JSON', JSON.stringify({ versions: [bad] }), JSON.stringify([1, null, 'x'])]) assert.deepEqual(parseDesignReplies(nothing), []);
+});
+
+test('parseDesignReplies：每個版本各自整理（avatar 規則、越界移回窗裡）', () => {
+    const raw = { ...good, kind: 'polaroid_4', layers: [{ type: 'emoji', text: '⭐', x: 0.5, y: 0.5, scale: 4 }, { type: 'avatar', x: 0.5, y: 0.5 }, { type: 'image', src: 'data:image/png;base64,xx' }] };
+    const [a, b] = parseDesignReplies(JSON.stringify({ versions: [raw, raw] }), { hasAvatar: true, avatarRef: 'c1' });
+    for (const r of [a, b]) {
+        assert.equal(r.design.layers.length, 2); // 圖片圖層丟掉
+        assert.equal(r.design.layers.find(l => l.type === 'avatar').ref, 'c1');
+        const l = r.design.layers.find(x => x.type === 'emoji'), slots = slotsOf('polaroid_4');
+        assert.ok(slots.some(s => Math.abs(l.x - s.x) <= s.rx && Math.abs(l.y - s.y) <= s.ry), '移進了某一格');
+    }
+    assert.equal(parseDesignReplies(JSON.stringify({ versions: [raw] }), { hasAvatar: false })[0].design.layers.some(l => l.type === 'avatar'), false);
 });

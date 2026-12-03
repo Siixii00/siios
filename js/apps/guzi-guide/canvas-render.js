@@ -1,6 +1,6 @@
 // 把設計稿畫到 Canvas，畫成像真的周邊：吧唧有金屬邊與亮面膜；立牌與掛件是有厚度、有反光的透明壓克力
 // （立牌有底座、掛件有金屬環）；色紙有金邊與白色留邊；卡貼有白邊；痛包有提把、拉鍊、車線與透明窗；
-// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得（單張、拼貼、四格、拍貼機四格條）、應援扇、馬克杯、帆布袋、亞克力磚、手機殼，以及貼紙、明信片、小卡、票券、書籤、筆記本、資料夾、拼圖、吊飾、透卡、燈牌、冰箱貼、滑鼠墊、桌墊、鐵盒、杯墊、保溫瓶、零錢包、抱枕、T恤，以及六角與貓咪吧唧、行李吊牌、信封、便利貼、二格與三格相片條、小圓鏡、畫框、盤子、毛巾、方巾、束口袋。
+// 吧唧另有方形、愛心、星形、花邊與琺瑯徽章，還有拍立得（單張、拼貼、四格、拍貼機四格條）、應援扇、馬克杯、帆布袋、亞克力磚、手機殼，以及貼紙、明信片、小卡、票券、書籤、筆記本、資料夾、拼圖、吊飾、透卡、燈牌、冰箱貼、滑鼠墊、桌墊、鐵盒、杯墊、保溫瓶、零錢包、抱枕、T恤，以及六角與貓咪吧唧、行李吊牌、信封、便利貼、二格與三格相片條、小圓鏡、畫框、盤子、毛巾、方巾、束口袋，再加熊與兔子吧唧、月曆、紙袋、御守、繪馬、金屬名牌、鍵帽、雨傘、毛毯、筆袋、香氛蠟燭。
 // 圖層裁在各商品的「印刷範圍」裡，工藝效果（閃粉／鐳射／燙色／夜光／雙閃）疊在印刷範圍上。
 // 只用到標準的 2D context 方法，沒有 DOM 相依，所以可以用假的 context 在 Node 裡測試。
 // 預覽、縮圖、匯出圖片都走這一支，看到的就是匯出的樣子。調查依據見 docs/GUZI_RESEARCH.md。
@@ -76,6 +76,20 @@ function acrylicBody(ctx, W, x, y, w, h) {
 // 吧唧家族：同一套金屬邊與亮膜，只換外形。outline(c, cx, cy, R) 在 (cx, cy) 畫出半徑約 R 的外形路徑。
 // 印刷範圍就是整個外形；金屬邊是沿外形描一條粗線、裁在外形裡、畫在圖層上面，所以不管什麼外形，邊的寬度都一樣。
 const SILVER = ['#fbfcfd', '#aeb4bd', '#f1f3f6', '#7f8791', '#e9ebef'];
+// parts 是 [中心 x, 中心 y, 半徑 x, 半徑 y]（以 R 計，相對外形的中心）；外形的中心要在其中一個圓裡面，耳朵要和頭相連
+const blob = parts => (c, cx, cy, R) => {
+    const N = 180;
+    for (let i = 0; i < N; i++) {
+        const a = (i / N) * TWO_PI, dx = Math.cos(a), dy = Math.sin(a);
+        let t = 0;
+        for (const [px, py, rx, ry] of parts) { // 從中心出發的射線，與橢圓的遠端交點（把座標除以半徑，就是解單位圓）
+            const ox = -px / rx, oy = -py / ry, ux = dx / rx, uy = dy / ry, A = ux * ux + uy * uy, B = 2 * (ox * ux + oy * uy), D = B * B - 4 * A * (ox * ox + oy * oy - 1);
+            if (D >= 0) t = Math.max(t, (-B + Math.sqrt(D)) / (2 * A));
+        }
+        c[i ? 'lineTo' : 'moveTo'](cx + dx * t * R, cy + dy * t * R);
+    }
+    c.closePath();
+};
 const outlines = {
     square: (c, cx, cy, R) => roundRect(c, cx - R * 0.96, cy - R * 0.96, R * 1.92, R * 1.92, R * 0.3),
     heart(c, cx, cy, R) {
@@ -111,6 +125,8 @@ const outlines = {
         c.arc(cx, hy, r, -30 * d, 210 * d);
         c.closePath();
     },
+    bear: blob([[0, 0.14, 0.82, 0.82], [-0.6, -0.58, 0.34, 0.34], [0.6, -0.58, 0.34, 0.34]]),
+    bunny: blob([[0, 0.32, 0.7, 0.7], [-0.34, -0.5, 0.2, 0.5], [0.34, -0.5, 0.2, 0.5]]),
     shield(c, cx, cy, R) {
         const w = R * 0.92, top = cy - R * 0.96, k = R * 0.32;
         c.moveTo(cx - w, top + k); c.quadraticCurveTo(cx - w, top, cx - w + k, top);
@@ -464,6 +480,8 @@ const GEO = {
     pin: badgeShape(outlines.shield, { stops: GOLD, rim: 0.1, dome: false }),
     badge_hex: badgeShape(outlines.hex),
     badge_cat: badgeShape(outlines.cat),
+    badge_bear: badgeShape(outlines.bear),
+    badge_bunny: badgeShape(outlines.bunny, { slot: [0.27, 0.4, 0.73, 0.9], ty: 0.84 }), // 耳朵中間有空隙，圖放在臉上
     // 亞克力磚：厚厚的透明壓克力塊，正面是印刷面，上面和右邊看得到磚的厚度
     block: {
         outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.05, H * 0.15, W * 0.76, H * 0.78, W * 0.015); },
@@ -963,6 +981,163 @@ const GEO = {
             c.strokeStyle = 'rgba(0,0,0,0.07)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); c.restore();
         }
     }),
+    // ───── 再後來加的 10 種 ─────
+    // 月曆：上面一張圖，下面是日期格，最上緣是線圈
+    calendar: sheet({
+        rect: [0.08, 0.03, 0.84, 0.94], r: 0.012, art: [0.13, 0.12, 0.74, 0.46], slot: [0.13, 0.12, 0.87, 0.58], glossA: 0.12,
+        decor(c, W, H) {
+            c.save(); c.lineCap = 'round';
+            for (let i = 0; i < 9; i++) {
+                const x = W * (0.16 + i * 0.085);
+                c.beginPath(); c.arc(x, H * 0.052, W * 0.011, 0, TWO_PI); c.fillStyle = '#4b4a52'; c.fill(); // 孔
+                c.beginPath(); c.moveTo(x, H * 0.024); c.lineTo(x, H * 0.07); c.strokeStyle = metal(c, x - 2, 0, x + 2, 0, SILVER); c.lineWidth = Math.max(1.5, W * 0.01); c.stroke(); // 環
+            }
+            c.restore();
+            c.save(); c.font = `${W * 0.034}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            '日一二三四五六'.split('').forEach((d, i) => { c.fillStyle = i ? '#9a8f86' : '#c25b5b'; c.fillText(d, W * (0.185 + i * 0.105), H * 0.625); });
+            for (let n = 0; n < 30; n++) { c.fillStyle = n % 7 ? '#6f655d' : '#c25b5b'; c.fillText(String(n + 1), W * (0.185 + ((n + 2) % 7) * 0.105), H * (0.685 + Math.floor((n + 2) / 7) * 0.053)); }
+            c.restore();
+        }
+    }),
+    // 紙袋：牛皮紙色的手提袋（底色會染到紙上），上緣有折邊與兩個提把孔，繩子從孔穿出去
+    paperbag: sheet({
+        rect: [0.12, 0.24, 0.76, 0.72], r: 0.012, art: [0.2, 0.42, 0.6, 0.44], slot: [0.2, 0.42, 0.8, 0.86], glossA: 0.1,
+        fill: bg => [mix(bg, '#b08850', 0.5), mix(bg, '#8f6a38', 0.58)],
+        back(c, W, H) {
+            c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(2, W * 0.024); c.strokeStyle = '#8a6a3f';
+            c.beginPath(); c.moveTo(W * 0.36, H * 0.27); c.bezierCurveTo(W * 0.36, H * 0.03, W * 0.64, H * 0.03, W * 0.64, H * 0.27); c.stroke(); c.restore();
+        },
+        decor(c, W, H) {
+            c.save(); c.beginPath(); c.rect(W * 0.12, H * 0.24, W * 0.76, H * 0.07); c.fillStyle = 'rgba(0,0,0,0.1)'; c.fill(); // 上緣的折邊
+            c.beginPath(); c.moveTo(W * 0.12, H * 0.31); c.lineTo(W * 0.88, H * 0.31); c.moveTo(W * 0.18, H * 0.31); c.lineTo(W * 0.18, H * 0.96); c.moveTo(W * 0.82, H * 0.31); c.lineTo(W * 0.82, H * 0.96); // 折邊與兩側的摺線
+            c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke();
+            for (const x of [0.36, 0.64]) { c.beginPath(); c.arc(W * x, H * 0.27, W * 0.018, 0, TWO_PI); c.fillStyle = '#4a3a26'; c.fill(); } // 提把孔
+            c.restore();
+        }
+    }),
+    // 御守：小小的布袋（底色染在袋布上），上緣折下來一塊，紅繩打結後在上面繞成一圈；正面是印刷範圍
+    omamori: {
+        slots: aspect => [boxSlot(aspect, [0.26, 0.4, 0.74, 0.9])],
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.2, H * 0.2, W * 0.6, H * 0.74, W * 0.04); },
+        art(c, W, H) { c.beginPath(); roundRect(c, W * 0.26, H * 0.4, W * 0.48, H * 0.5, W * 0.01); },
+        under(c, W, H) {
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.016);
+            c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(2, W * 0.02); c.strokeStyle = '#c0463c'; // 繩圈
+            c.beginPath(); c.moveTo(W * 0.43, H * 0.25); c.bezierCurveTo(W * 0.28, H * 0.01, W * 0.72, H * 0.01, W * 0.57, H * 0.25); c.stroke(); c.restore();
+        },
+        body(c, W, H, bg) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, H * 0.2, W, H * 0.94); g.addColorStop(0, mix(bg, '#7a3b2e', 0.42)); g.addColorStop(1, mix(bg, '#5a2a22', 0.58));
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.clip(); gloss(c, W, H, 0.16); c.restore();
+            c.save(); this.art(c, W, H); c.strokeStyle = metal(c, 0, 0, W, H); c.lineWidth = Math.max(1.5, W * 0.008); c.stroke(); c.restore(); // 正面的金邊
+            c.save(); this.outer(c, W, H); c.clip(); // 折下來的一塊
+            c.beginPath(); c.rect(W * 0.2, H * 0.2, W * 0.6, H * 0.14); c.fillStyle = 'rgba(255,255,255,0.16)'; c.fill();
+            c.beginPath(); c.moveTo(W * 0.2, H * 0.34); c.lineTo(W * 0.8, H * 0.34); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke(); c.restore();
+            c.beginPath(); c.arc(W / 2, H * 0.27, W * 0.03, 0, TWO_PI); c.fillStyle = '#c0463c'; c.fill(); // 繩結
+            c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+        }
+    },
+    // 繪馬：屋形的木牌，上面一個孔穿著繩子；木頭的紋路在外框，印刷範圍是中間
+    ema: {
+        slots: aspect => [boxSlot(aspect, [0.15, 0.45, 0.85, 0.86])],
+        outer(c, W, H) { c.beginPath(); c.moveTo(W / 2, H * 0.05); c.lineTo(W * 0.95, H * 0.32); c.lineTo(W * 0.95, H * 0.95); c.lineTo(W * 0.05, H * 0.95); c.lineTo(W * 0.05, H * 0.32); c.closePath(); },
+        art(c, W, H) { c.beginPath(); c.moveTo(W / 2, H * 0.26); c.lineTo(W * 0.88, H * 0.43); c.lineTo(W * 0.88, H * 0.88); c.lineTo(W * 0.12, H * 0.88); c.lineTo(W * 0.12, H * 0.43); c.closePath(); },
+        under(c, W, H) { shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.32)', W * 0.04, W * 0.01, H * 0.016); },
+        body(c, W, H) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#e0b982'); g.addColorStop(1, '#b4854f');
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+            c.save(); this.outer(c, W, H); c.clip(); c.beginPath(); // 木紋
+            for (let y = H * 0.12; y < H * 0.95; y += H * 0.045) { c.moveTo(W * 0.05, y); c.bezierCurveTo(W * 0.35, y - H * 0.012, W * 0.65, y + H * 0.012, W * 0.95, y); }
+            c.strokeStyle = 'rgba(90,55,20,0.16)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke(); c.clip(); gloss(c, W, H, 0.12); c.restore();
+            c.beginPath(); c.arc(W / 2, H * 0.14, W * 0.017, 0, TWO_PI); c.fillStyle = '#3a2a18'; c.fill(); // 孔
+            c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(2, W * 0.016); c.strokeStyle = '#c0463c'; // 紅白的繩子
+            c.beginPath(); c.moveTo(W / 2, H * 0.14); c.bezierCurveTo(W * 0.43, H * 0.01, W * 0.57, H * 0.01, W / 2, H * 0.14); c.stroke();
+            c.setLineDash([W * 0.012, W * 0.012]); c.strokeStyle = '#fbf8f0'; c.stroke(); c.restore();
+        }
+    },
+    // 金屬名牌：像軍牌的金屬片，上面一個孔，穿著一圈珠鍊；中間是印刷範圍
+    dogtag: sheet({
+        rect: [0.2, 0.2, 0.6, 0.74], r: 0.1, art: [0.27, 0.34, 0.46, 0.52], slot: [0.27, 0.34, 0.73, 0.86], fill: ['#f3f5f7', '#9aa3ad'], glossA: 0.34,
+        back(c, W, H) {
+            c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(2.5, W * 0.027); c.setLineDash([0.1, W * 0.036]); c.strokeStyle = metal(c, 0, 0, W, 0, ['#d3d7dc', '#6f7882', '#c6cacf']); // 珠鍊（要比白底深一點才看得到）
+            c.beginPath(); c.moveTo(W * 0.5, H * 0.28); c.bezierCurveTo(W * 0.08, -H * 0.02, W * 0.92, -H * 0.02, W * 0.5, H * 0.28); c.stroke(); c.restore();
+        },
+        decor(c, W, H, bg, path) {
+            c.save(); path(0.022); c.strokeStyle = 'rgba(0,0,0,0.16)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); c.restore(); // 壓出來的內框
+            c.beginPath(); c.arc(W / 2, H * 0.275, W * 0.034, 0, TWO_PI); c.fillStyle = '#5b626b'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke(); // 孔
+        }
+    }),
+    // 鍵帽：機械鍵盤的鍵帽，從上面看：帽緣與一塊微微凹下的頂面（印刷範圍）
+    keycap: sheet({
+        rect: [0.06, 0.06, 0.88, 0.88], r: 0.17, art: [0.2, 0.2, 0.6, 0.6], slot: [0.2, 0.2, 0.8, 0.8], fill: ['#f6f3ee', '#cfc9bf'], glossA: 0.3,
+        decor(c, W, H, bg, path) { c.save(); path(0.07); c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = Math.max(1, W * 0.007); c.stroke(); c.restore(); } // 頂面的斜邊
+    }),
+    // 雨傘：從上面看的傘面（滿版印刷），八片傘面的接縫、傘尖，邊上八個骨尖
+    umbrella: {
+        outer(c, W, H) { c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) * 0.46, 0, TWO_PI); },
+        art(c, W, H) { c.beginPath(); c.arc(W / 2, H / 2, Math.min(W, H) * 0.46 * 0.97, 0, TWO_PI); },
+        under(c, W, H) { const S = Math.min(W, H); shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.32)', S * 0.045, 0, S * 0.025); },
+        body(c, W, H) { this.outer(c, W, H); c.fillStyle = '#ebe8e2'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); },
+        over(c, W, H) {
+            const S = Math.min(W, H), R = S * 0.46, cx = W / 2, cy = H / 2;
+            c.save(); this.art(c, W, H); c.clip(); gloss(c, W, H, 0.22);
+            c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * TWO_PI) / 8 + Math.PI / 8; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); } // 傘面的接縫
+            c.strokeStyle = 'rgba(0,0,0,0.16)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke(); c.restore();
+            for (let i = 0; i < 8; i++) { const a = (i * TWO_PI) / 8 + Math.PI / 8; c.beginPath(); c.arc(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97, S * 0.012, 0, TWO_PI); c.fillStyle = '#7f8791'; c.fill(); } // 骨尖
+            c.beginPath(); c.arc(cx, cy, S * 0.026, 0, TWO_PI); c.fillStyle = metal(c, cx - S * 0.03, cy - S * 0.03, cx + S * 0.03, cy + S * 0.03, SILVER); c.fill(); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); // 傘尖
+        }
+    },
+    // 毛毯：長方形的毛毯（底色染在毯子上），中間是印刷範圍，兩端垂著流蘇，邊上一圈縫線
+    blanket: sheet({
+        rect: [0.06, 0.12, 0.88, 0.76], r: 0.012, art: [0.12, 0.2, 0.76, 0.6], slot: [0.12, 0.2, 0.88, 0.8], fill: bg => [mix(bg, '#6b5a45', 0.1), mix(bg, '#6b5a45', 0.24)], glossA: 0.06,
+        back(c, W, H, bg) {
+            c.save(); c.beginPath(); c.lineCap = 'round';
+            for (let y = H * 0.14; y <= H * 0.86; y += H * 0.03) { c.moveTo(W * 0.015, y); c.lineTo(W * 0.07, y); c.moveTo(W * 0.93, y); c.lineTo(W * 0.985, y); } // 流蘇
+            c.strokeStyle = mix(bg, '#6b5a45', 0.2); c.lineWidth = Math.max(1, W * 0.007); c.stroke(); c.restore();
+        },
+        decor(c, W, H, bg, path) {
+            stitched(0.03)(c, W, H, bg, path);
+            c.save(); path(0.055); c.strokeStyle = 'rgba(0,0,0,0.1)'; c.lineWidth = Math.max(1, W * 0.012); c.stroke(); c.restore(); // 一圈織出來的邊
+        }
+    }),
+    // 筆袋：布面的長形小包（底色染在袋布上），上緣一條拉鍊與拉片，正面是印刷範圍
+    pencilcase: sheet({
+        rect: [0.04, 0.14, 0.92, 0.72], r: 0.09, art: [0.1, 0.4, 0.8, 0.4], slot: [0.1, 0.4, 0.9, 0.8], fill: bg => [mix(bg, '#6b5a45', 0.12), mix(bg, '#6b5a45', 0.28)], glossA: 0.1,
+        decor(c, W, H) {
+            c.beginPath(); roundRect(c, W * 0.08, H * 0.2, W * 0.84, H * 0.12, W * 0.02); c.fillStyle = '#2f2f35'; c.fill(); // 拉鍊的布帶
+            c.save(); c.beginPath(); c.moveTo(W * 0.1, H * 0.26); c.lineTo(W * 0.9, H * 0.26); c.setLineDash([W * 0.008, W * 0.008]); c.strokeStyle = '#d6d8dc'; c.lineWidth = W * 0.012; c.stroke(); c.restore(); // 鍊齒
+            c.beginPath(); roundRect(c, W * 0.74, H * 0.215, W * 0.06, H * 0.09, W * 0.012); c.fillStyle = metal(c, W * 0.74, 0, W * 0.8, 0); c.fill(); // 拉片
+            c.beginPath(); c.arc(W * 0.77, H * 0.325, W * 0.016, 0, TWO_PI); c.strokeStyle = metal(c, W * 0.74, 0, W * 0.8, 0); c.lineWidth = Math.max(1.5, W * 0.01); c.stroke();
+        }
+    }),
+    // 香氛蠟燭：玻璃杯裡的蠟（蠟的顏色從底色來），金色的杯蓋，杯身貼著標籤（印刷範圍）
+    candle: {
+        slots: aspect => [boxSlot(aspect, [0.27, 0.42, 0.73, 0.8])],
+        outer(c, W, H) { c.beginPath(); roundRect(c, W * 0.2, H * 0.2, W * 0.6, H * 0.72, W * 0.07); },
+        art(c, W, H) { c.beginPath(); roundRect(c, W * 0.27, H * 0.42, W * 0.46, H * 0.38, W * 0.01); },
+        under(c, W, H) {
+            shadowOnly(c, () => this.outer(c, W, H), 'rgba(40,28,18,0.3)', W * 0.04, W * 0.01, H * 0.016);
+            groundShadow(c, W / 2, H * 0.93, W * 0.34, W * 0.05, 0.28);
+        },
+        body(c, W, H, bg) {
+            this.outer(c, W, H);
+            const g = c.createLinearGradient(W * 0.2, 0, W * 0.8, 0); g.addColorStop(0, mix(bg, '#fff3df', 0.5)); g.addColorStop(0.5, mix(bg, '#fffaf0', 0.7)); g.addColorStop(1, mix(bg, '#e8dcc4', 0.5));
+            c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(95,135,165,0.55)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke();
+        },
+        over(c, W, H) {
+            c.save(); this.art(c, W, H); c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.clip(); gloss(c, W, H, 0.12); c.restore();
+            c.save(); this.outer(c, W, H); c.clip(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(W * 0.235, H * 0.32, W * 0.03, H * 0.58); c.restore(); // 玻璃的反光
+            c.beginPath(); roundRect(c, W * 0.18, H * 0.2, W * 0.64, H * 0.1, W * 0.02); c.fillStyle = metal(c, 0, H * 0.2, 0, H * 0.3, GOLD); c.fill(); c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); // 杯蓋
+        }
+    },
+
     // 抱枕：布面的方枕（底色就是布的顏色），四個角尖尖的、邊微微鼓出，邊上一圈縫線
     cushion: {
         outer(c, W, H) { c.beginPath(); puffy(c, W, H, 1); },

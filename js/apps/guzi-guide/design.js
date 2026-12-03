@@ -10,12 +10,12 @@ export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data UR
 
 // 商品畫布的寬高比（寬 ÷ 高）
 export const ASPECT = {
-    badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, badge_hex: 1, badge_cat: 1, pin: 0.9,
-    standee: 0.7, lightstand: 0.7, block: 0.8, acrylic_card: 0.7, keychain: 1, charm_heart: 1, charm_star: 1, charm_round: 1, luggagetag: 0.6,
-    shikishi: 0.9, poster: 0.7, postcard: 1.45, envelope: 1.4, ticket: 1.9, bookmark: 0.34, card: 0.7, photocard: 0.64, sticker: 1, sticky: 1, notebook: 0.75, clearfile: 0.72,
+    badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, badge_hex: 1, badge_cat: 1, badge_bear: 1, badge_bunny: 1, pin: 0.9,
+    standee: 0.7, lightstand: 0.7, block: 0.8, acrylic_card: 0.7, keychain: 1, charm_heart: 1, charm_star: 1, charm_round: 1, luggagetag: 0.6, omamori: 0.62, ema: 1.15, dogtag: 0.62,
+    shikishi: 0.9, poster: 0.7, postcard: 1.45, envelope: 1.4, ticket: 1.9, bookmark: 0.34, card: 0.7, photocard: 0.64, sticker: 1, sticky: 1, calendar: 0.75, paperbag: 0.85, notebook: 0.75, clearfile: 0.72,
     polaroid: 0.82, polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33, photostrip_2: 0.6, photostrip_3: 0.4,
-    mug: 1.15, tumbler: 0.45, coaster: 1, plate: 1, magnet: 1, mirror: 1, mousepad: 1.25, deskmat: 1.9, tin: 1.1, puzzle: 1.25, frame: 0.8, fan: 0.74, phonecase: 0.52,
-    tote: 0.85, bag: 0.8, pouch: 1.25, drawstring: 0.85, tshirt: 0.95, towel: 0.5, bandana: 1, cushion: 1
+    mug: 1.15, tumbler: 0.45, coaster: 1, plate: 1, magnet: 1, mirror: 1, keycap: 1, umbrella: 1, candle: 0.9, mousepad: 1.25, deskmat: 1.9, tin: 1.1, puzzle: 1.25, frame: 0.8, fan: 0.74, phonecase: 0.52,
+    tote: 0.85, bag: 0.8, pouch: 1.25, drawstring: 0.85, pencilcase: 1.8, blanket: 1.3, tshirt: 0.95, towel: 0.5, bandana: 1, cushion: 1
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
 

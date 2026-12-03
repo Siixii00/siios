@@ -69,6 +69,12 @@
 .gz-tabs button { padding-left: 0; padding-right: 0; }
 .gz-thumb { width: 36px; height: 36px; object-fit: contain; border-radius: 6px; background: repeating-conic-gradient(#f3ece4 0 25%, #fff 0 50%) 0 0 / 10px 10px; flex: none; }
 .gz-banner { border: 1px solid var(--guzi-accent); }
+.gz-versions { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.gz-ver { flex: none; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 10px; border: 2px solid var(--gz-line); background: var(--guzi-card); color: var(--gz-ink); cursor: pointer; font-size: 12px; }
+.gz-ver.on { border-color: var(--guzi-accent); }
+.gz-ver canvas { height: 64px; width: auto; max-width: 80px; }
+.gz-ver span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gz-ver small { color: var(--gz-muted); font-size: 11px; }
 .gz-banner .gz-actions { margin-top: 10px; }
 .gz-editor { display: flex; flex-direction: column; gap: 4px; }
 .gz-editor .gz-chips { padding-bottom: 8px; flex-wrap: wrap; overflow: visible; }

@@ -9,7 +9,8 @@ import {
 } from './design.js';
 import { drawDesign, slotsOf } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
-import { runDesign, commission } from './design-run.js';
+import { runDesigns, commission } from './design-run.js';
+import { VERSIONS } from './char-design.js';
 import { chipRow } from './ui-shop.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,6 +23,8 @@ const SHAPE_LABEL = { circle: '圓', heart: '愛心', star: '星星', square: '�
 const fresh = () => ({ design: emptyDesign('badge'), name: '', by: 'me', why: '', selected: null });
 let draft = fresh();
 let designing = false;
+let versions = []; // 角色這次一次設計的幾個版本（就是 draft 同一種物件，改了會跟著留下）；挑到哪個，draft 就換成哪個
+let thumbHook = null; // 版本小圖在頭像載入完後要重畫
 const imageCache = new Map();
 let redrawHook = null;
 
@@ -36,7 +39,7 @@ function imageGetter(characters) {
         if (!img) {
             img = new Image();
             if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
-            img.onload = () => redrawHook?.();
+            img.onload = () => { redrawHook?.(); thumbHook?.(); };
             img.src = src;
             imageCache.set(src, img);
         }
@@ -86,18 +89,52 @@ export async function drawDesignTab(page, ctx) {
     // ── 請角色設計 ──
     if (designer) {
         const card = createElement('div', 'gz-card');
-        const ask = createElement('button', 'gz-btn gz-big', { textContent: `讓 ${designer.name} 設計一個` });
-        ask.style.marginBottom = '0';
-        ask.onclick = async () => {
+        const labels = [`讓 ${designer.name} 設計一個`, `一次設計 ${VERSIONS} 個版本`];
+        const ask = createElement('button', 'gz-btn gz-big', { textContent: labels[0] });
+        const many = createElement('button', 'gz-btn gz-ghost gz-big', { textContent: labels[1] });
+        ask.style.marginBottom = '0'; many.style.marginBottom = '0';
+        const start = async (count, btn, label) => {
             if (designing) return;
-            designing = true; ask.disabled = true; ask.textContent = `${designer.name} 構思中…`;
-            try { const r = await runDesign(designer.id); draft = { design: r.design, name: r.name, by: designer.id, why: r.why, selected: null }; }
-            catch (e) { createToast(e?.message || '沒有成功', 'error'); designing = false; ask.disabled = false; ask.textContent = `讓 ${designer.name} 設計一個`; return; }
+            designing = true; ask.disabled = many.disabled = true; btn.textContent = `${designer.name} 構思中…`;
+            try {
+                const drafts = (await runDesigns(designer.id, '', count)).map(r => ({ design: r.design, name: r.name, by: designer.id, why: r.why, selected: null }));
+                if (count > 1 && drafts.length < count) createToast(`只設計出 ${drafts.length} 個版本`);
+                versions = drafts.length > 1 ? drafts : [];
+                draft = drafts[0];
+            } catch (e) { createToast(e?.message || '沒有成功', 'error'); designing = false; ask.disabled = many.disabled = false; btn.textContent = label; return; }
             designing = false;
             ctx.refresh();
         };
-        card.append(chipRow(ctx), createElement('div', 'gz-muted', { textContent: `${designer.name} 的零用錢 $${charStateOf(map, designer.id).balance}・設計是草稿，訂製才會花她的錢` }), ask);
+        ask.onclick = () => start(1, ask, labels[0]);
+        many.onclick = () => start(VERSIONS, many, labels[1]);
+        const row = createElement('div', 'gz-actions');
+        row.append(ask, many);
+        card.append(chipRow(ctx), createElement('div', 'gz-muted', { textContent: `${designer.name} 的零用錢 $${charStateOf(map, designer.id).balance}・設計是草稿，訂製才會花她的錢・一次設計多個版本會用掉約 ${VERSIONS} 倍的 token` }), row);
         page.appendChild(card);
+
+        // 這次的幾個版本：點哪個，下面的編輯器就換成哪個
+        versions = versions.filter(v => characters.some(c => c.id === v.by)); // 設計者已經不在了
+        const thumbs = [];
+        if (versions.length) {
+            const strip = createElement('div', 'gz-card');
+            strip.appendChild(createElement('div', 'gz-label', { textContent: '她這次設計的版本（點一個來看、來改）' }));
+            const vrow = createElement('div', 'gz-versions');
+            versions.forEach((v, i) => {
+                const b = createElement('button', 'gz-ver' + (v === draft ? ' on' : ''));
+                const cv = document.createElement('canvas');
+                const paint = () => { const t = renderTo(v.design, 120, getImage); cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0); };
+                paint(); thumbs.push(paint);
+                const cost = designCost(v.design), bal = charStateOf(map, v.by).balance;
+                b.append(cv);
+                b.insertAdjacentHTML('beforeend', `<span>${esc(v.name)}</span><small>${esc(KINDS[v.design.kind].name)}・$${cost}${cost > bal ? '（不夠）' : ''}</small>`);
+                b.title = `版本 ${i + 1}`;
+                b.onclick = () => { draft = v; ctx.refresh(); };
+                vrow.appendChild(b);
+            });
+            strip.appendChild(vrow);
+            page.appendChild(strip);
+        }
+        thumbHook = thumbs.length ? () => thumbs.forEach(f => f()) : null;
     }
 
     // ── 角色草稿的橫幅（改了工藝或種類，訂製費會跟著變）──
@@ -123,11 +160,12 @@ export async function drawDesignTab(page, ctx) {
             } catch (e) { createToast(e?.message || '沒有成功', 'error'); order.disabled = false; return; }
             createToast(`${by.name} 訂製了「${draft.name}」`);
             const id = by.id;
+            versions = versions.filter(v => v !== draft);
             draft = fresh();
             ctx.go('album', id);
         };
         const drop = createElement('button', 'gz-btn gz-ghost', { textContent: '放棄草稿' });
-        drop.onclick = () => { draft = fresh(); ctx.refresh(); };
+        drop.onclick = () => { versions = versions.filter(v => v !== draft); draft = fresh(); ctx.refresh(); };
         row.append(order, drop);
         banner.appendChild(row);
         page.appendChild(banner);

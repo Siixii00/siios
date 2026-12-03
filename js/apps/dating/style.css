@@ -200,6 +200,15 @@
 .walking .dt-sprite { animation: dt-step .4s steps(1) infinite; }
 @keyframes dt-step { 0% { background-position: 0 0; } 50% { background-position: calc(-32px * var(--sp, 1)) 0; } }
 .dt-duo { display: flex; align-items: flex-end; gap: 2px; flex: none; }
+/* 立繪：圖片載不進來時（.dt-broken）藏起來，改顯示裡面的像素小人或大頭貼 */
+.dt-fig { display: inline-flex; flex: none; align-items: flex-end; }
+.dt-fig-fallback { display: none; }
+.dt-fig.dt-broken .dt-portrait { display: none; }
+.dt-fig.dt-broken .dt-fig-fallback { display: contents; }
+.dt-portrait { display: block; object-fit: contain; -webkit-user-drag: none; user-select: none; }
+.dt-fig-lg { display: flex; justify-content: center; margin-bottom: 8px; }
+.dt-fig-lg .dt-portrait { height: 190px; max-width: 70%; }
+.dt-fig-me .dt-portrait, .dt-fig-head .dt-portrait { height: 84px; max-width: 70px; }
 
 .dt-me-card { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 12px 14px; background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: var(--wa-radius); }
 .dt-me-info { flex: 1; min-width: 90px; display: flex; flex-direction: column; gap: 2px; color: var(--dt-text); }

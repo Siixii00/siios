@@ -5,6 +5,9 @@ import { KINDS, FINISHES } from './data.js';
 import { normalizeDesign, fitToWindows, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
 import { slotsOf } from './canvas-render.js';
 
+// 一次設計的版本數
+export const VERSIONS = 3;
+
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 const priceTable = () => Object.entries(KINDS).map(([id, k]) => `${id}（${k.name}）$${k.base}`).join('、');
@@ -21,12 +24,14 @@ const layoutLines = () => Object.entries(KINDS).flatMap(([id, k]) => {
 });
 
 // state：{ balance }；hasAvatar：她有沒有設定頭像（沒有的話不能用 avatar 圖層）
-export function buildDesignMessages({ systemPrompt = '', charName = '角色', userName = '用戶', state, hasAvatar = false, theme = '' }) {
+// count > 1：一次設計好幾個不同的版本，包在 { "versions": [...] } 裡
+export function buildDesignMessages({ systemPrompt = '', charName = '角色', userName = '用戶', state, hasAvatar = false, theme = '', count = 1 }) {
     const rules = [
         '# 設計谷子',
         `你是「${charName}」，想自己設計一件谷子（周邊小物）。這是你自己的創作，用你自己的零用錢訂製（零用錢 $${state.balance}），不是用戶的錢。`,
         '想做什麼由你的個性決定：可以是你自己的興趣、心情、口頭禪，或跟你和用戶之間的回憶有關的紀念；不要是現成作品的角色或圖案。',
         theme ? `這次的靈感提示：${clip(theme, 60)}` : '',
+        count > 1 ? `這次要一次設計 ${count} 個不同的版本讓用戶挑：種類、配色與想法至少要有兩項不同，每個版本都要完整，不要只改一點點。` : '',
         '',
         '## 規格',
         `- kind（種類與基本價）：${priceTable()}。`,
@@ -44,19 +49,18 @@ export function buildDesignMessages({ systemPrompt = '', charName = '角色', us
         `- 這是虛擬的遊戲，不要把「${userName}」的真實金錢扯進來。`,
         '',
         '## 輸出格式（只輸出 JSON 物件，不要其他文字）',
-        '{"name":"…","why":"…","kind":"badge","finish":"plain","bg":"#fff8f0","layers":[…]}'
+        count > 1 ? `{"versions":[{"name":"…","why":"…","kind":"badge","finish":"plain","bg":"#fff8f0","layers":[…]}，共 ${count} 個]}`
+            : '{"name":"…","why":"…","kind":"badge","finish":"plain","bg":"#fff8f0","layers":[…]}'
     ].filter((l, i, a) => l !== '' || a[i - 1] !== '');
     return [
         { role: 'system', content: [systemPrompt, rules.join('\n')].filter(Boolean).join('\n\n') },
-        { role: 'user', content: '設計一件你想做的谷子吧。' }
+        { role: 'user', content: count > 1 ? `設計 ${count} 個你想做的谷子版本吧。` : '設計一件你想做的谷子吧。' }
     ];
 }
 
-// 解析 AI 的草稿。回傳 { name, why, design } 或 null（讀不出來、或一個合法圖層都沒有）。
+// 把一份草稿（已解析的 JSON 物件）整理成 { name, why, design }，一個合法圖層都沒有就回傳 null。
 // 沒有頭像卻用了 avatar 圖層會被丟掉；有頭像的 avatar 圖層一律指向這個角色
-export function parseDesignReply(text, { avatarRef = '', hasAvatar = false } = {}) {
-    const j = extractJson(text);
-    if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+function fromJson(j, { avatarRef = '', hasAvatar = false } = {}) {
     const layers = (Array.isArray(j.layers) ? j.layers : [])
         .filter(l => l && (l.type !== 'avatar' || hasAvatar) && l.type !== 'image') // 圖片圖層只有使用者能上傳
         .map(l => (l.type === 'avatar' ? { ...l, ref: avatarRef } : l));
@@ -65,6 +69,19 @@ export function parseDesignReply(text, { avatarRef = '', hasAvatar = false } = {
     design.layers = design.layers.map(l => fitToWindows(slots, l));
     if (!design.layers.length) return null;
     return { name: clip(j.name, 14) || '無題', why: clip(j.why, 40), design };
+}
+
+// 解析 AI 的草稿。回傳 { name, why, design } 或 null（讀不出來、或一個合法圖層都沒有）
+export function parseDesignReply(text, opts = {}) {
+    const j = extractJson(text);
+    return !j || typeof j !== 'object' || Array.isArray(j) ? null : fromJson(j, opts);
+}
+
+// 解析一次設計好幾個版本的回覆：{ versions: [...] }、純陣列、或只給了一份都收；壞掉的版本略過，最多留 max 個
+export function parseDesignReplies(text, { max = VERSIONS, ...opts } = {}) {
+    const j = extractJson(text);
+    const list = Array.isArray(j) ? j : Array.isArray(j?.versions) ? j.versions : j && typeof j === 'object' ? [j] : [];
+    return list.map(x => (x && typeof x === 'object' && !Array.isArray(x) ? fromJson(x, opts) : null)).filter(Boolean).slice(0, max);
 }
 
 // 訂製費用與是否負擔得起

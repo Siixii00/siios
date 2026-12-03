@@ -5,21 +5,21 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { loadCharMap, charStateOf, commissionFor } from './store.js';
 import { NoApiError } from './visit.js';
-import { buildDesignMessages, parseDesignReply, designMemoryText } from './char-design.js';
+import { buildDesignMessages, parseDesignReplies, designMemoryText } from './char-design.js';
 
-// 讓角色設計一個草稿。回傳 { name, why, design }
-export async function runDesign(charId, theme = '') {
+// 讓角色設計草稿（count 個版本，一次呼叫）。回傳 [{ name, why, design }, ...]，至少一個，不夠 count 個也照給
+export async function runDesigns(charId, theme = '', count = 1) {
     const settings = await APIClient.getSettings();
     if (!settings.api_url || !settings.api_key) throw new NoApiError();
     const char = await CharactersDB.getById(charId);
     if (!char) throw new Error('找不到角色');
     const state = charStateOf(await loadCharMap(), charId);
     const ctx = await buildAppContext({ characterId: charId, userMessage: '設計一件谷子' });
-    const messages = buildDesignMessages({ systemPrompt: ctx.systemPrompt, charName: char.name, userName: ctx.user?.name || '用戶', state, hasAvatar: !!char.avatar, theme });
+    const messages = buildDesignMessages({ systemPrompt: ctx.systemPrompt, charName: char.name, userName: ctx.user?.name || '用戶', state, hasAvatar: !!char.avatar, theme, count });
     for (let attempt = 0; attempt < 2; attempt++) {
-        const text = await APIClient.complete(messages, { temperature: 0.95, maxTokens: 900 });
-        const parsed = parseDesignReply(text, { hasAvatar: !!char.avatar, avatarRef: char.id });
-        if (parsed) return parsed;
+        const text = await APIClient.complete(messages, { temperature: 0.95, maxTokens: 900 * count });
+        const parsed = parseDesignReplies(text, { hasAvatar: !!char.avatar, avatarRef: char.id, max: count });
+        if (parsed.length) return parsed;
     }
     throw new Error('這次沒有設計好，再試一次看看');
 }

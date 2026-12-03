@@ -4,7 +4,7 @@ import { CharactersDB, SettingsDB, UsersDB, ChatsDB, MessagesDB, GlobalSettingsD
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
-import { askConfirm } from '../../core/dialogs.js';
+import { askConfirm, askForm } from '../../core/dialogs.js';
 import { learnDislikesFromText } from '../../core/dislikes.js';
 import { recordGiftGiven } from '../../core/gift-log.js';
 import { GIFTS, getInventoryCounts, consumeGift } from '../../core/gifts.js';
@@ -17,6 +17,7 @@ import {
 } from './dating-data.js';
 import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS } from './pixel.js';
 import { lookTabs, lookRows, lookBox } from './look-editor.js';
+import { portraitUrl, sanitizePortraits, portraitFields, parsePortraitForm } from './portrait.js';
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
@@ -32,6 +33,7 @@ import { categoryOf, sanitizeOwned, eligibleItems, nextLocked, wornNames, descri
 const RELATIONS_KEY = 'dating_relations';
 const WARDROBE_KEY = 'dating_wardrobe'; // 收到的美甲、髮飾、吊飾：{ [使用者 id 或 'me']: { nails: [..], hairpin: [..], charm: [..] } }
 const LOOKS_KEY = 'dating_looks'; // 每個使用者身分一個小人：{ [使用者 id 或 'me']: look }
+const PORTRAITS_KEY = 'dating_portraits'; // 立繪（只存圖片網址）：{ [角色或使用者 id 或 'me']: { default, happy, … } }
 const STEP_MS = 230; // 小人走一格的時間（要和 CSS 的 transition 一致）
 const SHORT_NAME = { stars: '看星星' }; // 建築屋頂放不下的長名字
 const HISTORY_TURNS = 14; // 送給模型的最近訊息數
@@ -76,6 +78,20 @@ async function saveLook(persona, look) {
     looks[persona?.id || 'me'] = sanitizeLook(look);
     await SettingsDB.set(LOOKS_KEY, looks);
 }
+
+// ───── 立繪（只存圖片網址，不存圖片）─────
+let portraits = {};
+async function loadPortraits() { portraits = sanitizePortraits(await SettingsDB.get(PORTRAITS_KEY)); }
+async function savePortrait(id, entry) {
+    portraits = { ...portraits };
+    if (Object.keys(entry).length) portraits[id] = entry; else delete portraits[id];
+    await SettingsDB.set(PORTRAITS_KEY, portraits);
+}
+const meKey = () => st.persona?.id || 'me';
+// 有立繪就顯示立繪；圖載不進來（網址失效、圖床不給外連）時退回 fallback（error 事件在 renderDating 裡接）
+const figHtml = (url, fallback, cls) => url
+    ? `<span class="dt-fig ${cls}"><img class="dt-portrait" src="${esc(url)}" alt="" referrerpolicy="no-referrer" draggable="false"><span class="dt-fig-fallback">${fallback}</span></span>`
+    : fallback;
 // 約會裡的「你」是誰：關係裡指定的使用者 → 角色綁定的使用者 → 沒有（對方只知道你是「對方」）
 async function resolvePersona(c, rel) {
     for (const id of [rel.personaId, c.bound_user_id].filter(Boolean)) {
@@ -118,6 +134,7 @@ async function renderDating() {
     const container = createElement('div', 'app-container dating-app');
     await loadRelations();
     await loadLooks();
+    await loadPortraits();
     st = freshState();
     const characters = await CharactersDB.getAll();
     // 聊天室匯入：每個聊天室帶著「角色 + 使用者身分 + 最近的訊息」
@@ -137,6 +154,7 @@ async function renderDating() {
     const page = () => container.querySelector('#dating-page');
     const go = (view) => { st.view = view; draw(); };
     ui = { characters, go, imports };
+    container.addEventListener('error', e => { if (e.target.classList?.contains('dt-portrait')) e.target.closest('.dt-fig')?.classList.add('dt-broken'); }, true); // 立繪載不進來：退回像素小人或大頭貼
 
     container.querySelector('.ios-back-btn').onclick = async () => {
         if (st.busy) return;
@@ -216,7 +234,7 @@ function viewHub() {
     const hist = r.history.slice(0, 5);
     return `<div class="dt-wrap">
       <div class="dt-hub">
-        ${avatarHtml(c, 'dt-avatar-lg')}
+        ${figHtml(portraitUrl(portraits[c.id]), avatarHtml(c, 'dt-avatar-lg'), 'dt-fig-lg')}
         <h2>${esc(c.name)}</h2>
         <span class="dt-chip dt-chip-lg">${stage.name}</span>
         ${stageBar(r)}
@@ -227,12 +245,14 @@ function viewHub() {
         <button class="dt-primary" data-act="to-map"><i class="fas fa-map"></i> 出門約會</button>
         <button class="dt-link" data-act="to-scenes"><i class="fas fa-list"></i> 用清單選地點</button>
         <button class="dt-link" data-act="relation"><i class="fas fa-sliders-h"></i> 關係設定</button>
+        <button class="dt-link" data-act="portrait"><i class="fas fa-image"></i> ${esc(c.name)} 的立繪</button>
       </div>
       <div class="dt-me-card">
-        ${spriteHtml(lookOf(st.persona), { scale: 1.25 })}
+        ${figHtml(portraitUrl(portraits[meKey()]), spriteHtml(lookOf(st.persona), { scale: 1.25 }), 'dt-fig-me')}
         <div class="dt-me-info"><b>${esc(st.persona?.name || '你')}</b><small class="dt-muted">${r.historyChatId ? '已帶入聊天室的最近對話' : '約會身分'}</small></div>
         <div class="dt-me-btns">
           <button class="dt-act-btn" data-act="look"><i class="fas fa-palette"></i> 捏小人</button>
+          <button class="dt-act-btn" data-act="portrait-me"><i class="fas fa-image"></i> 立繪</button>
           <button class="dt-act-btn" data-act="import"><i class="fas fa-file-import"></i> 匯入聊天室</button>
         </div>
       </div>
@@ -642,7 +662,7 @@ function headerHtml() {
         ? `已收藏 ${sv.icon} ${esc(sv.name)}`
         : `<span class="dt-pips">${Array.from({ length: MISSION_TARGET }, (_, i) => i < st.done.size ? '●' : '○').join('')}</span> 做 ${MISSION_TARGET} 件事帶走 ${sv.icon}${esc(sv.name)}`}</div>`;
     return `<div class="dt-head" data-slot="${esc(st.slot.id)}">
-      <div class="dt-duo">${spriteHtml(lookOf(st.persona), { scale: 1 })}${spriteHtml(partnerLook(c), { scale: 1, flip: true })}</div>
+      <div class="dt-duo">${figHtml(portraitUrl(portraits[meKey()]), spriteHtml(lookOf(st.persona), { scale: 1 }), 'dt-fig-head')}${figHtml(portraitUrl(portraits[c.id], st.mood), spriteHtml(partnerLook(c), { scale: 1, flip: true }), 'dt-fig-head')}</div>
       <div class="dt-head-info">
         <h3>${esc(c.name)}<span class="dt-chip">${stage.name}</span>${st.mood ? `<span class="dt-chip dt-chip-mood">${moodEmoji(st.mood)} ${esc(st.mood)}</span>` : ''}</h3>
         ${stageBar(r)}
@@ -712,6 +732,22 @@ function viewSummary() {
 }
 
 // ───── 事件 ─────
+async function openPortraitSheet(go, id, name) {
+    let values = portraits[id] || {}, hint = `貼上圖片網址。只存網址、不存圖片；PNG 或 WebP 可以是透明背景。圖片載不進來時，會改顯示像素小人。Discord 的圖片網址會過期，建議放在圖床。表情沒填的會用預設那張。`;
+    for (;;) {
+        const form = await askForm({ title: `${name} 的立繪`, fields: portraitFields(values), hint, submitLabel: '儲存' });
+        if (!form) return;
+        const { entry, bad } = parsePortraitForm(form);
+        if (!bad.length) {
+            await savePortrait(id, entry);
+            createToast(Object.keys(entry).length ? '立繪已儲存' : '已清除立繪');
+            return go(st.view);
+        }
+        values = form;
+        hint = `「${bad.join('、')}」不是網址（要以 http:// 或 https:// 開頭），改一下再儲存。`;
+    }
+}
+
 function bind(container, characters, go) {
     const on = (sel, fn) => container.querySelectorAll(sel).forEach(el => { el.onclick = e => fn(el, e); });
 
@@ -738,6 +774,8 @@ function bind(container, characters, go) {
     on('[data-act="relation"]', () => openRelationSheet(container, go));
     on('[data-act="to-map"]', () => go('map'));
     on('[data-act="look"]', () => openLookEditor(container, go));
+    on('[data-act="portrait"]', () => openPortraitSheet(go, st.character.id, st.character.name));
+    on('[data-act="portrait-me"]', () => openPortraitSheet(go, meKey(), st.persona?.name || '你'));
     on('[data-act="import"]', () => openImportSheet(container, go));
     on('[data-act="wardrobe"]', () => { st.tab = 'char'; st.draft = partnerLook(st.character); st.wLine = ''; go('wardrobe'); });
     on('[data-tab]', el => { st.tab = el.dataset.tab; st.wLine = ''; go('wardrobe'); });
