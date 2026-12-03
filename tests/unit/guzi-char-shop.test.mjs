@@ -277,3 +277,32 @@ test('visitRecord / visitMemoryText：留言板的留言記在逛店紀錄與角
     assert.ok(!('comment' in visitRecord({ now: NOW, parsed, comment: null })));
     assert.ok(visitMemoryText('小明', { ...rec, story: 'x'.repeat(999) }).length <= 300);
 });
+
+const UNTIL = NOW + 30 * 86400000;
+const withSupply = (supply) => listings.map(i => (i.id === 101 ? { ...i, supply } : i));
+
+test('提示詞：預購中的設計寫明到貨日、限量與已訂、你訂了沒；現貨不多寫；有預購才加預購的規則', () => {
+    const d = new Date(UNTIL), md = `${d.getMonth() + 1}/${d.getDate()}`;
+    const text = describeListings(withSupply({ until: UNTIL, left: 30, limit: 5, ordered: 2, full: false, mine: false }));
+    assert.match(text, new RegExp(`101｜月白茶會｜標價 \\$150｜鐳射立牌，1 個圖層，文字「早安」｜預購：${md} 到貨（約 30 天後，限量 5 份、已訂 2 份）$`, 'm'));
+    assert.match(text, /102｜雲朵郵局｜標價 \$40｜一般吧唧，0 個圖層$/m, '現貨的跟以前一樣');
+    assert.match(describeListings(withSupply({ until: UNTIL, left: 30, limit: 1, ordered: 1, full: true, mine: false })), /已額滿不能再訂/);
+    assert.match(describeListings(withSupply({ until: UNTIL, left: 30, limit: null, ordered: 1, full: false, mine: true }), [101]), /你已經訂了｜你已經有了|你已經訂了.*你已經有了/);
+
+    const sys = buildVisitMessages({ ...askedBase, listings: withSupply({ until: UNTIL, left: 30, limit: null, ordered: 0, full: false, mine: false }) })[0].content;
+    assert.match(sys, /- 標了「預購」的設計：下單後要等到到貨日才會收到（是現實的日子/);
+    assert.match(sys, /等太久可以不買/);
+    assert.match(sys, /標了「已額滿」的不能買/);
+    assert.doesNotMatch(buildVisitMessages(askedBase)[0].content, /預購/, '沒有預購的設計就不多這一條，提示詞跟以前一樣');
+});
+
+test('visitRecord / visitMemoryText：預購的記下到貨日；記憶說「預購了」並寫約幾天後到貨', () => {
+    const parsed = { mood: '期待', story: '等得起', skip: '' };
+    const rec = visitRecord({ now: NOW, parsed, bought: [{ item: { name: '月白茶會', rarity: 'rare' }, price: 150, why: '想要', until: UNTIL }, { item: { name: '雲朵郵局', rarity: 'rare' }, price: 40, why: '' }] });
+    assert.equal(rec.bought[0].until, UNTIL);
+    assert.ok(!('until' in rec.bought[1]), '現貨的不帶 until');
+    assert.match(visitMemoryText('小明', rec, '', '阿花'), /買了阿花設計的「月白茶會」（標價 \$150，預購，約 30 天後到貨）、「雲朵郵局」（標價 \$40）/);
+    const only = visitRecord({ now: NOW, parsed, bought: [{ item: { name: '月白茶會', rarity: 'rare' }, price: 150, why: '', until: UNTIL }] });
+    assert.match(visitMemoryText('小明', only, '', '阿花'), /小明逛了阿花的谷子小店：預購了阿花設計的「月白茶會」/);
+    assert.equal(visitImportance(only), 0.6);
+});

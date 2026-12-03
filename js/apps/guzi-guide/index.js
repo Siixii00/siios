@@ -6,6 +6,7 @@ import { CATEGORIES } from './data.js';
 import { loadItems, addItem, removeItem, loadCharMap, charStateOf } from './store.js';
 import { chipRow, charCard, drawShop, rarityChip } from './ui-shop.js';
 import { drawDesignTab, openDraft } from './ui-design.js';
+import { settleShop } from './visit.js';
 
 const TABS = [['album', '圖鑑'], ['shop', '我的店'], ['design', '設計']];
 
@@ -90,6 +91,8 @@ async function drawAlbum(page, ctx) {
 
 async function renderGuziGuide() {
   const characters = await CharactersDB.getAll();
+  const settled = await settleShop().catch(() => null); // 到貨日到了的預購到貨（圖鑑與我的店都要看到最新的）
+  if (settled?.arrivals.length) createToast(`有 ${settled.arrivals.length} 份預購到貨了`);
   if (who !== 'me' && !characters.some(c => c.id === who)) who = 'me';
   const container = createElement('div', 'app-container guzi-app');
   container.innerHTML = `

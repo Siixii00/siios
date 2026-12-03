@@ -7,6 +7,7 @@ import { describeDesign } from './design.js';
 import { WEEK } from '../../core/allowance.js';
 import { MAX_NOTE } from './shop-keeper.js';
 import { MAX_COMMENT, MAX_STARS, starsText } from './shop-board.js';
+import { supplyText, DAY } from './shop-orders.js';
 
 export const MAX_BUY = 2;
 export const MAX_VISITS_KEPT = 10;
@@ -23,7 +24,7 @@ export function describeCollection(items, limit = 12) {
 // 上架中的設計（給 AI 看）：id、名稱、標價、設計的內容；她已經有的標出來（ownedIds 是她收藏裡每一件來自哪個設計）
 export function describeListings(listings, ownedIds = []) {
     const own = new Set(ownedIds.map(String));
-    return (listings || []).map(i => `- ${i.id}｜${i.name}｜標價 $${i.listPrice}｜${describeDesign(i.design)}${own.has(String(i.id)) ? '｜你已經有了' : ''}`).join('\n');
+    return (listings || []).map(i => `- ${i.id}｜${i.name}｜標價 $${i.listPrice}｜${describeDesign(i.design)}${i.supply ? '｜' + supplyText(i.supply) : ''}${own.has(String(i.id)) ? '｜你已經有了' : ''}`).join('\n');
 }
 
 // 這 7 天她給了使用者多少零用錢與紅包。資料來自錢包交易紀錄（經濟系統入帳時記了 category 'allowance' 與 ref＝角色 id）
@@ -81,6 +82,7 @@ export function buildVisitMessages({ systemPrompt = '', charName = '角色', use
         '- story：用第一人稱寫這次逛店發生的事，一到兩句（60 字內），要有你的個性；mood：此刻心情的一個詞或短語。',
         '- 每個決定的 why 用你的口吻說一句（25 字內）；skip：看了但沒買的東西與原因（沒有就空字串）。',
         canNote ? `- note：想在櫃檯留給「${userName}」的一句話（${MAX_NOTE} 字內）；沒有想說的就填空字串，不必每次都留。` : '',
+        (listings || []).some(i => i.supply) ? '- 標了「預購」的設計：下單後要等到到貨日才會收到（是現實的日子，不是遊戲裡假的）；要不要等、等不等得起，依你的個性決定——等太久可以不買，也可以買了之後在 story 或 why 裡說說你對等待的想法。標了「已額滿」的不能買，標了「你已經訂了」的不能再訂。' : '',
         board ? `- comment：店裡有「顧客留言板」，不管有沒有買，你都可以留一則：給 1～${MAX_STARS} 顆星、寫一句話（${MAX_COMMENT} 字內）。理性的人可能寫看法、不買的理由，覺得風格不合也可以直說（用你的口吻、對事不對人）；id 填你評論的上架設計 id，評論整間店就填空字串。沒有想留就填 null，不必每次都留。` : '',
         hasProfile ? '' : `- 這是你第一次逛：請順便給 profile：weekly 是你覺得自己每週合理的零用錢（60～400 的整數，依個性與生活習慣${state.weeklyBy === 'income' ? '；你的零用錢已經由月入決定，填 ' + (state.weekly || DEFAULT_WEEKLY) + ' 就好' : ''}），style 是 16 字內的花錢個性。`,
         `- 這是虛擬的遊戲，不要把「${userName}」的真實金錢扯進來。`,
@@ -146,7 +148,7 @@ export function fallbackFavorite(items) {
 export function visitRecord({ now, parsed, bought = [], failed = [], keeper = null, heard = [], comment = null }) {
     return {
         at: now, mood: parsed.mood, story: parsed.story, skip: parsed.skip,
-        bought: bought.map(b => ({ name: b.item.name, price: b.price, rarity: b.item.rarity, why: b.why })),
+        bought: bought.map(b => ({ name: b.item.name, price: b.price, rarity: b.item.rarity, why: b.why, ...(b.until ? { until: b.until } : {}) })),
         failed: failed.map(f => ({ name: f.name, reason: f.reason })),
         ...(keeper ? { keeper: { name: keeper.name, line: keeper.line } } : {}),
         ...(parsed.note ? { note: parsed.note } : {}),
@@ -158,7 +160,7 @@ export function visitRecord({ now, parsed, bought = [], failed = [], keeper = nu
 // 存成角色記憶的一段話（之後聊天、約會、Discord 都會用到）
 export function visitMemoryText(charName, v, favoriteName = '', userName = '用戶') {
     const parts = [];
-    if (v.bought.length) parts.push(`買了${userName}設計的${v.bought.map(b => `「${b.name}」（標價 $${b.price}）`).join('、')}`);
+    if (v.bought.length) parts.push(`${v.bought.every(b => b.until) ? '預購了' : '買了'}${userName}設計的${v.bought.map(b => `「${b.name}」（標價 $${b.price}${b.until ? `，預購，約 ${Math.max(1, Math.round((b.until - v.at) / DAY))} 天後到貨` : ''}）`).join('、')}`);
     else parts.push(v.skip ? `什麼都沒買（${v.skip}）` : '只是逛逛，什麼都沒買');
     const talk = `${v.heard?.length ? `${userName}回了她上次在櫃檯的留言：「${v.heard.map(h => h.reply).join('」「')}」。` : ''}${v.note ? `她在櫃檯留言給${userName}：「${v.note}」。` : ''}${v.comment ? `她在留言板給${v.comment.name ? `「${v.comment.name}」` : '小店'}留了 ${v.comment.stars} 顆星：「${v.comment.text}」。` : ''}`;
     return `${charName}逛了${userName}的谷子小店：${parts.join('；')}。${talk}${v.story ? '心裡想的是：' + v.story : ''}${favoriteName ? `最近最愛的收藏是「${favoriteName}」。` : ''}`.slice(0, 300);

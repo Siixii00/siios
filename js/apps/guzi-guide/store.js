@@ -2,7 +2,8 @@
 // 規則在 shop-core.js，這裡只負責「讀 → 套規則 → 存」，並把所有變動排成單一佇列，避免連點時互相覆蓋。
 import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
-import { setListing, setDescription, applySale, applyCommission } from './shop-core.js';
+import { setListing, setDescription, applyCommission } from './shop-core.js';
+import { setSupply, buyItem, recordMissed, settle } from './shop-orders.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 import { normalizeBoard, addComment, togglePin } from './shop-board.js';
 
@@ -11,6 +12,7 @@ const CHARS_KEY = 'guzi_chars';
 const SHOP_KEY = 'guzi_shop'; // 營業時間與看店的人
 const NOTES_KEY = 'guzi_counter'; // 櫃檯留言（看店的人是你自己時）
 const BOARD_KEY = 'guzi_board'; // 顧客留言板
+const ORDERS_KEY = 'guzi_orders'; // 預購訂單
 
 let queue = Promise.resolve();
 const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
@@ -59,10 +61,13 @@ export const describeItem = (itemId, desc) => serial(async () => {
     return r;
 });
 
-// 角色買你上架的設計：複製一份進她的收藏（不涉及金錢）
+// 角色買你上架的設計（不涉及金錢）。現貨：複製一份進她的收藏；預購：下一張訂單，等到貨日才收到；預購額滿：記下她來不及買。
+// 回傳 shop-orders 的 buyItem 結果
 export const sellTo = (charId, itemId, now = Date.now()) => serial(async () => {
-    const r = applySale(await loadItems(), itemId, charId, now);
-    if (r.ok) await saveItems(r.items);
+    const [items, orders] = [await loadItems(), await loadOrders()];
+    const r = buyItem(items, orders, itemId, charId, now);
+    if (r.ok) { await saveItems(r.items); await SettingsDB.set(ORDERS_KEY, r.orders); }
+    else if (r.full) await saveItems(recordMissed(items, itemId, charId));
     return r;
 });
 
@@ -124,3 +129,21 @@ export const replyComment = (id, text, now = Date.now()) => editBoard(list => { 
 export const markCommentsHeard = ids => editBoard(list => ({ ok: true, comments: markHeard(list, ids) }));
 export const pinComment = id => editBoard(list => togglePin(list, id));
 export const deleteComment = id => editBoard(list => ({ ok: true, comments: removeNote(list, id) }));
+
+// ───── 現貨與預購（規則在 shop-orders.js）─────
+export async function loadOrders() {
+    const v = await SettingsDB.get(ORDERS_KEY);
+    return Array.isArray(v) ? v : [];
+}
+// 設成現貨或預購。成功回傳 { ok, preorder }，失敗回傳 { ok: false, reason }
+export const supplyFor = (itemId, supply, now = Date.now()) => serial(async () => {
+    const r = setSupply(await loadItems(), itemId, supply, now);
+    if (r.ok) await saveItems(r.items);
+    return r;
+});
+// 到貨日到了的預購到貨（把設計放進下過單的角色收藏）。回傳 shop-orders 的 settle 結果，沒變動就不寫檔
+export const settleOrders = (now = Date.now()) => serial(async () => {
+    const r = settle(await loadItems(), await loadOrders(), now);
+    if (r.changed) { await saveItems(r.items); await SettingsDB.set(ORDERS_KEY, r.orders); }
+    return r;
+});
