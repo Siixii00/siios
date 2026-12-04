@@ -1,219 +1,240 @@
 {
   "metadata": {
-    "last_updated": "2026-12-03T20:53:39.183387",
-    "total_items": 63
+    "last_updated": "2026-12-04T10:32:10.099801",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
-        "title": "Prelude 9B open European model",
-        "url": "https://openeurollm.eu/blog/prelude-announcement",
+        "title": "How I almost found the eMudhra d=4 Private Key",
+        "url": "https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html",
         "source": "Hacker News",
-        "score": 470
+        "score": 62
       },
       {
-        "title": "NixOS 26.11",
-        "url": "https://nixos.org/blog/announcements/2026/nixos-2611/",
+        "title": "Keeping HTTPS Connections Safe in Chrome",
+        "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
         "source": "Hacker News",
-        "score": 126
+        "score": 255
       },
       {
-        "title": "How Far Behind Are Open-Weight Models?",
+        "title": "Avoiding embarrassment is getting expensive",
+        "url": "https://tornikeo.com/avoiding-embarrassment/",
+        "source": "Hacker News",
+        "score": 53
+      },
+      {
+        "title": "Future of Software Is Open Source",
+        "url": "https://bexx.io/post/future-of-software-is-open-source/",
+        "source": "Hacker News",
+        "score": 91
+      },
+      {
+        "title": "Intellectual Debt After Generative AI",
+        "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
+        "source": "Hacker News",
+        "score": 162
+      },
+      {
+        "title": "An OS with no threads: The Actor Model",
+        "url": "https://www.timdbg.com/posts/dbgos-actor-model/",
+        "source": "Hacker News",
+        "score": 20
+      },
+      {
+        "title": "I quit big tech to build with AI",
+        "url": "https://drawsolve.com/blog/building-with-ai",
+        "source": "Hacker News",
+        "score": 605
+      },
+      {
+        "title": "Memtest86 v9.10 adds NUMA support for multi-socket servers",
+        "url": "https://github.com/memtest86plus/memtest86plus/releases/tag/v9.10",
+        "source": "Hacker News",
+        "score": 96
+      },
+      {
+        "title": "How far behind are open-weight models?",
         "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
         "source": "Hacker News",
-        "score": 344
-      },
-      {
-        "title": "Post-quantum key exchange in Tailscale v1.106",
-        "url": "https://tailscale.com/blog/pqc-key-exchange",
-        "source": "Hacker News",
-        "score": 139
+        "score": 678
       },
       {
         "title": "Rex is now available to everyone",
         "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
         "source": "Hacker News",
-        "score": 376
+        "score": 879
       },
       {
-        "title": "Laravel for COBOL",
-        "url": "https://github.com/pihedy/laravel-cobol",
+        "title": "Unmodified 748B DeepSeek-v4.1-Flash on one RTX 4090",
+        "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
         "source": "Hacker News",
-        "score": 295
+        "score": 339
       },
       {
-        "title": "MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts (MoE) model",
-        "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+        "title": "Qwen4-35B-A3B",
+        "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
         "source": "Hacker News",
-        "score": 317
+        "score": 718
       },
       {
         "title": "Cloudflare will be fully post-quantum in 2027",
         "url": "https://blog.cloudflare.com/project-quantum-leap/",
         "source": "Hacker News",
-        "score": 658
+        "score": 854
       },
       {
-        "title": "Vitalik Buterin 2024: How to hard-fork to save most funds in a quantum emergency",
-        "url": "https://ethresear.ch/t/how-to-hard-fork-to-save-most-users-funds-in-a-quantum-emergency/18901",
+        "title": "Post-quantum key exchange in Tailscale v1.106",
+        "url": "https://tailscale.com/blog/pqc-key-exchange",
         "source": "Hacker News",
-        "score": 30
+        "score": 440
       },
       {
-        "title": "Man Hooks Up His 1994 Jeep Cherokee to ChatGPT",
-        "url": "https://www.thedrive.com/news/man-hooks-up-his-1994-jeep-cherokee-to-chatgpt-and-the-results-are-astounding",
+        "title": "MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts model",
+        "url": "https://github.com/MiniMax-AI/MiniMax-M4",
         "source": "Hacker News",
-        "score": 81
-      },
-      {
-        "title": "Launching S3 Wormhole",
-        "url": "https://www.daemonology.net/blog/2026-12-02-Launching-S3-Wormhole.html",
-        "source": "Hacker News",
-        "score": 118
-      },
-      {
-        "title": "Steller's sea cow: First historical extinction of a marine mammal at human hands",
-        "url": "https://www.nhm.ac.uk/discover/stellers-sea-cow-first-historical-extinction-of-marine-mammal-at-human-hands.html",
-        "source": "Hacker News",
-        "score": 116
-      },
-      {
-        "title": "Show HN: ArkType 3.0 – Set-theoretic precompiled TS validator",
-        "url": "https://arktype.io/docs/blog/3.0",
-        "source": "Hacker News",
-        "score": 20
-      },
-      {
-        "title": "Fingerprinting Chess Players by Their Move Timings",
-        "url": "https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings",
-        "source": "Hacker News",
-        "score": 16
-      },
-      {
-        "title": "All software sucks (2007)",
-        "url": "https://harmful.cat-v.org/software/",
-        "source": "Hacker News",
-        "score": 153
+        "score": 506
       }
     ],
     "ai": [
       {
-        "title": "Post-quantum key exchange in Tailscale v1.106",
-        "url": "https://tailscale.com/blog/pqc-key-exchange",
+        "title": "Intellectual Debt After Generative AI",
+        "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
         "source": "Hacker News AI",
-        "score": 139
+        "score": 162
+      },
+      {
+        "title": "I quit big tech to build with AI",
+        "url": "https://drawsolve.com/blog/building-with-ai",
+        "source": "Hacker News AI",
+        "score": 605
       },
       {
         "title": "Rex is now available to everyone",
         "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
         "source": "Hacker News AI",
-        "score": 376
+        "score": 879
       },
       {
-        "title": "MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts (MoE) model",
+        "title": "Post-quantum key exchange in Tailscale v1.106",
+        "url": "https://tailscale.com/blog/pqc-key-exchange",
+        "source": "Hacker News AI",
+        "score": 440
+      },
+      {
+        "title": "MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts model",
         "url": "https://github.com/MiniMax-AI/MiniMax-M4",
         "source": "Hacker News AI",
-        "score": 317
+        "score": 506
       },
       {
-        "title": "Man Hooks Up His 1994 Jeep Cherokee to ChatGPT",
+        "title": "Man hooks up his 1994 Jeep Cherokee to ChatGPT",
         "url": "https://www.thedrive.com/news/man-hooks-up-his-1994-jeep-cherokee-to-chatgpt-and-the-results-are-astounding",
         "source": "Hacker News AI",
-        "score": 81
+        "score": 228
+      },
+      {
+        "title": "OpenAI Is Struggling to Raise Capital: \"Air has come out of the bubble\"",
+        "url": "https://futurism.com/artificial-intelligence/openai-financial-trouble",
+        "source": "Hacker News AI",
+        "score": 210
+      },
+      {
+        "title": "Plain Text Accounting",
+        "url": "https://plaintextaccounting.org/",
+        "source": "Hacker News AI",
+        "score": 15
+      },
+      {
+        "title": "Personal Finance in Claude",
+        "url": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+        "source": "Hacker News AI",
+        "score": 173
       },
       {
         "title": "Show HN: Nixorium – NixOS fleet management, in daily use in my school's labs",
         "url": "https://github.com/giovantenne/nixorium",
         "source": "Hacker News AI",
-        "score": 99
+        "score": 139
       },
       {
         "title": "Mistral Crash Dynamics, aka Crashtral",
         "url": "https://mistral.ai/news/mistral-crash-dynamics/",
         "source": "Hacker News AI",
-        "score": 92
+        "score": 164
       },
       {
         "title": "Bayer's 'Feed a Bee' campaign was used to fight bee protections",
         "url": "https://www.grilled.media/feed-a-bee/",
         "source": "Hacker News AI",
-        "score": 442
+        "score": 525
       },
       {
-        "title": "Anatomy of an AI Kill Chain",
-        "url": "https://ai-killchain.airwars.org",
+        "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
+        "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
         "source": "Hacker News AI",
-        "score": 522
+        "score": 988
       },
       {
         "title": "Jiga (YC W21) Is Hiring Staff Product Manager to Make Manufacturing Great Again",
         "url": "https://jiga.io/about-us/",
         "source": "Hacker News AI",
         "score": 1
-      },
-      {
-        "title": "7-OH-mitragynine: the \"gas station heroin\"",
-        "url": "https://psychotechnology.substack.com/p/7-oh-mitragynine-the-gas-station",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
-        "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
-        "source": "Hacker News AI",
-        "score": 977
-      },
-      {
-        "title": "Huang Says He Had Security Clearance but Did Not Report His Affair",
-        "url": "https://www.nytimes.com/2026/12/03/business/jensen-huang-security-clearance-testimony.html",
-        "source": "Hacker News AI",
-        "score": 66
-      },
-      {
-        "title": "Frontier AI has found a classical attack on elliptic curve discrete log",
-        "url": "https://twitter.com/drakefjustin/status/2128545577956782355",
-        "source": "Hacker News AI",
-        "score": 15
       }
     ],
     "news": [
       {
-        "title": "Jensen Huang says AI chips likely were smuggled into China in brutal Senate hearing",
+        "title": "Five dead in serious incident at Russian nuclear centre, officials say",
+        "url": "https://www.bbc.co.uk/news/articles/c8zx9325q13eo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
         "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Tech companies issue urgent call for advanced security over AI threat",
-        "url": "https://www.bbc.co.uk/news/articles/cm9w9xrkqk5no?at_medium=RSS&at_campaign=rss",
+        "title": "Hong Kong influencer Abby Choi's ex-husband and in-laws convicted of her brutal murder",
+        "url": "https://www.bbc.co.uk/news/articles/ckm2my74gn6ro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Naval chief was killed during Saudi exercise, Syria says, as Houthis claim attack",
-        "url": "https://www.bbc.co.uk/news/articles/cmwy8161dg59o?at_medium=RSS&at_campaign=rss",
+        "title": "US 'concerned' by reported plans to extend BBC licence fee to streaming platforms",
+        "url": "https://www.bbc.co.uk/news/articles/cm5y1526nr29o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Ethiopia backs plans for Prime Minister Abiy to become president",
-        "url": "https://www.bbc.co.uk/news/articles/cwkgrj32pmm1o?at_medium=RSS&at_campaign=rss",
+        "title": "Exiled opposition leader Edmundo González returns to Venezuela",
+        "url": "https://www.bbc.co.uk/news/articles/c3702117kdj5o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "China seeks to regulate relationships between humans and robots",
-        "url": "https://www.bbc.co.uk/news/articles/ckpdwyxg0nn7o?at_medium=RSS&at_campaign=rss",
+        "title": "Carney abandons 2030 climate target as his major projects bill advances",
+        "url": "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Russia strikes shopping centre as wave of deadly attacks causes chaos in Kyiv",
-        "url": "https://www.bbc.co.uk/news/articles/ck879rx3ywxxo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "'Seven of my relatives secretly left on a boat from Senegal for Europe, they all died'",
-        "url": "https://www.bbc.co.uk/news/articles/c63egdj4p3wqo?at_medium=RSS&at_campaign=rss",
+        "title": "Number of billionaires hits record high, banking giant says",
+        "url": "https://www.bbc.co.uk/news/articles/cm742wxl49p1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " IShowSpeed’s Balun footwear logo design is raising eyebrows ",
+        "url": "https://www.creativebloq.com/news/ishowspeeds-balun-footwear-logo-design-is-raising-eyebrows",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " This beautiful Louvre-inspired game helps you learn to draw ",
+        "url": "https://www.creativebloq.com/news/this-beautiful-louvre-inspired-game-helps-you-learn-to-draw",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " A new way to detect AI bots is freaking people out ",
+        "url": "https://www.creativebloq.com/news/a-new-way-to-detect-ai-bots-is-freaking-people-out",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Up to $250 off 3D printers makes the Elegoo Christmas sale even better than Black Friday ",
         "url": "https://www.creativebloq.com/deals/up-to-usd250-off-3d-printers-makes-the-elegoo-christmas-sale-even-better-than-black-friday",
@@ -233,24 +254,14 @@
         "title": " Everyone's saying the same thing about Spotify Wrapped's Audio Twin feature ",
         "url": "https://www.creativebloq.com/news/everyones-saying-the-same-thing-about-spotify-wrappeds-audio-twin-feature",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " UV mapping explained: how to make 2D images work with 3D models ",
-        "url": "https://www.creativebloq.com/how-to/uv-mapping-explained-how-to-make-2d-images-work-with-3d-models",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Patreon trashes delivery drones for ingenious holiday campaign ",
-        "url": "https://www.creativebloq.com/news/patreons-ingenious-holiday-campaign-revalues-the-worst-gift",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Royal Mail pays homage to 70s logo in cheeky festive campaign ",
-        "url": "https://www.creativebloq.com/news/royal-mail-pays-homage-to-70s-logo-in-cheeky-festive-campaign",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "Eagles hunting human-sized baboons could rewrite the story of our evolution",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202080908.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Oxford scientists discover a material that breaks a fundamental rule of solar energy",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202080901.htm",
@@ -259,6 +270,11 @@
       {
         "title": "This popular fermented food could help flush nanoplastics from your body",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202040834.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Scientists discover a hidden bone-building switch that could fight osteoporosis",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202040430.htm",
         "source": "Science Daily"
       },
       {
@@ -275,52 +291,42 @@
         "title": "New drug burns fat even on a diet packed with fat and sugar",
         "url": "https://www.sciencedaily.com/releases/2026/11/261130230713.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "A common vitamin could help fight fatty liver disease at its roots",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261130220647.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Popular brain-boosting supplement ingredient linked to shorter lifespan in men",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261130220504.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Amazon Prime Officially Makes 6 Games Free to Keep Forever in December",
-        "url": "https://www.polygon.com/amazon-prime-free-games-luna-december-2026-warhammer-40k-lego-star-wars/",
+        "title": "Tim Burton's Forgotten 10/10 Fantasy Masterpiece is Officially Streaming on Netflix",
+        "url": "https://www.polygon.com/tim-burton-big-fish-streaming-on-netflix-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Path of Exile 2's Brand-New Classes Are Both Amazing For Completely Different Reasons",
-        "url": "https://www.polygon.com/path-of-exile-2-poe2-shadow-duelist-preview/",
+        "title": "76 Years Ago, 'Peanuts' Officially Debuted with a Delightfully Cruel First Comic",
+        "url": "https://www.polygon.com/peanuts-first-comic-strip-76th-anniversary-retrospective/",
         "source": "Polygon"
       },
       {
-        "title": "How to get the EMT tool in Subnautica 2",
-        "url": "https://www.polygon.com/subnautica-2-emt-tool-blueprint-location-how-to-get/",
+        "title": "Doctor Who Director Reveals Big-Screen Wish for the Sci-Fi Saga's Entire Run",
+        "url": "https://www.polygon.com/doctor-who-movie-2027/",
         "source": "Polygon"
       },
       {
-        "title": "Sunrise RV Park safe code location in GTA 6",
-        "url": "https://www.polygon.com/gta-6-sunrise-rv-park-safe-code-location/",
+        "title": "36 Years Later, Kevin Bacon's Legendary Sci-Fi Thriller Is Free to Watch on YouTube",
+        "url": "https://www.polygon.com/tremors-free-youtube/",
         "source": "Polygon"
       },
       {
-        "title": "BG3's Former Romance Lead Says Larian Fumbled Gortash, and a Mod is Fixing It",
-        "url": "https://www.polygon.com/baldurs-gate-3-gortash-romance-mod/",
+        "title": "Pokémon Emerald and Crystal Collection Officially Releasing for Series' 30th Anniversary",
+        "url": "https://www.polygon.com/pokemon-emerald-crystal-collection-30th-anniversary/",
         "source": "Polygon"
       },
       {
-        "title": "The Game Awards 2026: All the Confirmed Game Announcements at This Year’s Show",
-        "url": "https://www.polygon.com/game-awards-2026-confirmed-announcements-reveals-witcher-4/",
+        "title": "10 beginner's tips to help your planet flourish in Petit Planet",
+        "url": "https://www.polygon.com/petit-planet-beginners-tips-tricks-guide/",
         "source": "Polygon"
       },
       {
-        "title": "Ryan Gosling's Sci-Fi Epic is Officially Named the Best Movie of 2026",
-        "url": "https://www.polygon.com/ryan-gosling-project-hail-mary-best-film-2026/",
+        "title": "Should you start in the Hexia or Taffeh Galaxy in Petit Planet?",
+        "url": "https://www.polygon.com/petit-planet-hexia-taffeh-galaxy-which-to-pick/",
         "source": "Polygon"
       }
     ],
