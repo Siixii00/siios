@@ -1,6 +1,7 @@
 // 設計稿的資料格式與圖層操作（純函式，不碰畫面）。畫面與畫布繪製在 canvas-render.js 與設計編輯器。
 // 座標一律用 0～1 的比例（x 對寬、y 對高），大小以「寬度的比例」計，所以預覽和匯出圖片大小無關。
 import { KINDS, FINISHES, priceOf } from './data.js';
+import { normalizeParts, mainOf, partsText } from './form3d.js';
 
 export const MAX_LAYERS = 20;
 export const LAYER_TYPES = ['text', 'emoji', 'shape', 'avatar', 'image'];
@@ -15,7 +16,8 @@ export const ASPECT = {
     shikishi: 0.9, poster: 0.7, postcard: 1.45, envelope: 1.4, ticket: 1.9, bookmark: 0.34, card: 0.7, photocard: 0.64, sticker: 1, sticky: 1, calendar: 0.75, paperbag: 0.85, notebook: 0.75, clearfile: 0.72,
     polaroid: 0.82, polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33, photostrip_2: 0.6, photostrip_3: 0.4,
     mug: 1.15, tumbler: 0.45, coaster: 1, plate: 1, magnet: 1, mirror: 1, keycap: 1, umbrella: 1, candle: 0.9, mousepad: 1.25, deskmat: 1.9, tin: 1.1, puzzle: 1.25, frame: 0.8, fan: 0.74, phonecase: 0.52,
-    tote: 0.85, bag: 0.8, pouch: 1.25, drawstring: 0.85, pencilcase: 1.8, blanket: 1.3, tshirt: 0.95, towel: 0.5, bandana: 1, cushion: 1
+    tote: 0.85, bag: 0.8, pouch: 1.25, drawstring: 0.85, pencilcase: 1.8, blanket: 1.3, tshirt: 0.95, towel: 0.5, bandana: 1, cushion: 1,
+    figure: 0.62, plush: 0.9, capsule: 0.85, acrylic_cube: 0.95
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
 
@@ -80,9 +82,11 @@ export function normalizeLayer(raw, id) {
 export function normalizeDesign(raw) {
     const d = emptyDesign(raw?.kind);
     d.finish = FINISHES[raw?.finish] ? raw.finish : 'plain';
-    d.bg = color(raw?.bg, BG_DEFAULT);
+    d.bg = color(raw?.bg, mainOf(d.kind) ?? BG_DEFAULT); // 沒給的話用這一種商品的預設主色
     const desc = clip(raw?.desc, MAX_DESC);
     if (desc) d.desc = desc;
+    const parts = normalizeParts(d.kind, raw?.parts); // 立體實物的部位顏色與款式（其他商品沒有）
+    if (parts) d.parts = parts;
     const seen = new Set();
     for (const r of Array.isArray(raw?.layers) ? raw.layers : []) {
         if (d.layers.length >= MAX_LAYERS) break;
@@ -93,6 +97,14 @@ export function normalizeDesign(raw) {
         d.layers.push(l);
     }
     return d;
+}
+
+// 換商品種類：立體實物的部位（parts）跟著種類換成預設值；主色（bg）如果還是舊種類的預設就換成新種類的預設，自己挑過的保留
+export function setKind(design, kind) {
+    if (!KINDS[kind] || kind === design.kind) return design;
+    const { parts: _old, ...rest } = design, parts = normalizeParts(kind, null);
+    const bg = design.bg === (mainOf(design.kind) ?? BG_DEFAULT) ? (mainOf(kind) ?? BG_DEFAULT) : design.bg;
+    return { ...rest, kind, bg, ...(parts ? { parts } : {}) };
 }
 
 const nextId = d => 'l' + (d.layers.reduce((m, l) => Math.max(m, parseInt(String(l.id).replace(/\D/g, ''), 10) || 0), 0) + 1);
@@ -160,5 +172,6 @@ export function describeDesign(d, name = '') {
     const texts = d.layers.filter(l => l.type === 'text').map(l => `「${l.text}」`).join('');
     const emojis = d.layers.filter(l => l.type === 'emoji').map(l => l.text).join('');
     const pics = pictures(d) ? `，含 ${pictures(d)} 張圖片或頭像${d.desc ? '' : '（沒有敘述，看不出內容）'}` : '';
-    return `${name ? name + '：' : ''}${FINISHES[d.finish].name}${KINDS[d.kind].name}，${d.layers.length} 個圖層${texts ? '，文字' + texts : ''}${emojis ? '，圖樣 ' + emojis : ''}${pics}${d.desc ? '，敘述：' + d.desc : ''}`;
+    const look = partsText(d);
+    return `${name ? name + '：' : ''}${FINISHES[d.finish].name}${KINDS[d.kind].name}${look ? `（${look}）` : ''}，${d.layers.length} 個圖層${texts ? '，文字' + texts : ''}${emojis ? '，圖樣 ' + emojis : ''}${pics}${d.desc ? '，敘述：' + d.desc : ''}`;
 }

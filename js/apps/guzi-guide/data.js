@@ -5,7 +5,7 @@
 export const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
 
 // 編輯器裡商品按鈕的分組（跟圖鑑的 category 分開：category 是收藏的分類，group 只是選商品時分組方便找）
-export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '拍立得', '生活雜貨', '布品包袋'];
+export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '拍立得', '生活雜貨', '布品包袋', '立體實物'];
 
 // 種類：base 是一般工藝、常見款的單價（$）；group 是編輯器裡的分組
 export const KINDS = {
@@ -77,7 +77,11 @@ export const KINDS = {
     tshirt: { name: 'T恤', category: '其他', base: 130, group: '布品包袋', icon: '👕' },
     towel: { name: '毛巾', category: '其他', base: 58, group: '布品包袋', icon: '🛁' },
     bandana: { name: '方巾', category: '其他', base: 40, group: '布品包袋', icon: '🧣' },
-    cushion: { name: '抱枕', category: '其他', base: 95, group: '布品包袋', icon: '🛋️' }
+    cushion: { name: '抱枕', category: '其他', base: 95, group: '布品包袋', icon: '🛋️' },
+    figure: { name: '公仔', category: '其他', base: 150, group: '立體實物', icon: '🪆' },
+    plush: { name: '絨毛玩偶', category: '其他', base: 110, group: '立體實物', icon: '🧸' },
+    capsule: { name: '扭蛋', category: '其他', base: 45, group: '立體實物', icon: '🥚' },
+    acrylic_cube: { name: '亞克力立方', category: '其他', base: 85, group: '立體實物', icon: '💠' }
 };
 
 // 工藝：同一張圖換工藝就是另一個「款」，價格倍率越高越有質感

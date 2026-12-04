@@ -1,10 +1,12 @@
 // 谷子的 3D 預覽：外形取自 2D 的輪廓（canvas-render 的 outlineOf），正面貼上設計稿畫好的樣子。
-// 板狀的商品把輪廓擠出厚度；杯子、瓶子、蠟燭把印刷範圍捲在圓柱上。Three.js 用的是約會系統那個舞台（three-stage.js）。
+// 板狀的商品把輪廓擠出厚度；杯子、瓶子、蠟燭把印刷範圍捲在圓柱上；公仔、玩偶、扭蛋、亞克力立方是立體實物，交給 three-solid.js 用基本形狀組起來。
+// Three.js 用的是約會系統那個舞台（three-stage.js）。
 // 只在瀏覽器裡用：呼叫端要處理「這台裝置不支援 3D」的錯誤，退回平面預覽。
 import { createStage } from '../dating/three-stage.js';
 import { outlineOf } from './canvas-render.js';
 import { boundsOf } from './outline.js';
 import { formOf, MATERIALS } from './form3d.js';
+import { buildSolid } from './three-solid.js';
 
 const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
 const LIFT = 0.004; // 正面的貼圖板離本體的距離，免得兩個面搶同一個位置
@@ -86,6 +88,7 @@ function cylinder(THREE, design, art, form) {
 // render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
 export function buildProduct(THREE, design, render) {
     const form = formOf(design.kind);
+    if (form.type === 'solid') return buildSolid(THREE, design, render(design, true)); // 立體實物：用基本形狀組起來，臉用印刷範圍的圖
     return form.type === 'cylinder' ? cylinder(THREE, design, render(design, true), form) : plate(THREE, design, render(design, false), form);
 }
 

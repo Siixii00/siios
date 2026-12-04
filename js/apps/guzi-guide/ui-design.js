@@ -5,8 +5,9 @@ import { askConfirm } from '../../core/dialogs.js';
 import { KINDS, KIND_GROUPS, FINISHES } from './data.js';
 import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
-    aspectOf, placeNew, designCost, describeDesign, needsDescription, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
+    aspectOf, placeNew, designCost, describeDesign, needsDescription, setKind, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
 } from './design.js';
+import { solidOf, partsOf } from './form3d.js';
 import { drawDesign, drawArtOnly, slotsOf } from './canvas-render.js';
 import { loadCharMap, charStateOf, addMyDesign } from './store.js';
 import { runDesigns, commission } from './design-run.js';
@@ -188,7 +189,8 @@ export async function drawDesignTab(page, ctx) {
       <div class="gz-stage"><canvas class="gz-canvas"></canvas></div>
       <div class="gz-stage3d" data-3d hidden></div>
       <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
-      <div class="gz-label">底色</div><div class="gz-swatches" data-swatches></div>
+      <div class="gz-label" data-bglabel>底色</div><div class="gz-swatches" data-swatches></div>
+      <div data-parts hidden></div>
       <div class="gz-label">加圖層<small data-count></small></div><div class="gz-chips" data-add></div>
       <div class="gz-card gz-panel" data-panel></div>
       <div class="gz-layers" data-layers></div>
@@ -260,12 +262,14 @@ export async function drawDesignTab(page, ctx) {
         });
     };
     const setDesign = patch => { draft.design = { ...draft.design, ...patch }; redraw(); renderStatic(); updateBanner(); };
+    // 立體實物的部位：顏色拖動時只重畫（不重建面板，色盤才不會被關掉），款式換了才重建面板
+    const setParts = (patch, rebuild) => { draft.design = { ...draft.design, parts: { ...partsOf(draft.design), ...patch } }; redraw(); if (rebuild) renderStatic(); };
 
     let shownKind = null, kindGroup = null; // 商品按鈕分兩排：先選分組，再選商品；換了商品（含載入別的稿）就跟著換到那一組
     function renderStatic() {
         if (draft.design.kind !== shownKind) { shownKind = draft.design.kind; kindGroup = KINDS[shownKind].group; }
         chips($('[data-groups]'), KIND_GROUPS.map(g => [g, g]), kindGroup, g => { kindGroup = g; renderStatic(); });
-        chips($('[data-kinds]'), Object.entries(KINDS).filter(([, k]) => k.group === kindGroup).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => setDesign({ kind: id }));
+        chips($('[data-kinds]'), Object.entries(KINDS).filter(([, k]) => k.group === kindGroup).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => { draft.design = setKind(draft.design, id); redraw(); renderStatic(); updateBanner(); });
         chips($('[data-finishes]'), Object.entries(FINISHES).map(([id, f]) => [id, f.mult === 1 ? f.name : `${f.name} ×${f.mult}`]), draft.design.finish, id => setDesign({ finish: id }));
         const sw = $('[data-swatches]');
         sw.replaceChildren();
@@ -277,6 +281,20 @@ export async function drawDesignTab(page, ctx) {
         const pick = createElement('input', 'gz-colorpick sx-keep', { type: 'color', value: draft.design.bg, 'aria-label': '自訂底色' });
         pick.oninput = () => { draft.design = { ...draft.design, bg: pick.value }; redraw(); };
         sw.appendChild(pick);
+        const solid = solidOf(draft.design.kind), box = $('[data-parts]');
+        $('[data-bglabel]').textContent = solid ? `${solid.main.label}（主色）` : '底色';
+        box.hidden = !solid; box.replaceChildren();
+        if (solid) {
+            const parts = partsOf(draft.design);
+            box.appendChild(createElement('div', 'gz-label', { textContent: '部位（立體商品）' }));
+            solid.parts.forEach(s => {
+                if (s.choices) { const name = box.appendChild(createElement('div', 'gz-muted', { textContent: s.label })); name.style.marginTop = '6px'; chips(box.appendChild(createElement('div', 'gz-chips')), s.choices, parts[s.key], id => setParts({ [s.key]: id }, true)); return; }
+                const pick = createElement('input', 'gz-colorpick sx-keep', { type: 'color', value: parts[s.key], 'aria-label': s.label });
+                pick.oninput = () => setParts({ [s.key]: pick.value });
+                box.appendChild(createElement('label', 'gz-slider')).append(createElement('span', '', { textContent: s.label }), pick);
+            });
+            box.appendChild(createElement('div', 'gz-note', { textContent: '臉（印刷範圍）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。平面是正面的樣子，切到上面的「3D」看整個立體的外形。' }));
+        }
         $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
         $('[data-name]').value = draft.name;
         $('[data-desc]').value = draft.design.desc || '';

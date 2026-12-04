@@ -7,6 +7,7 @@
 import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
 import { recordPath, shapesOf } from './outline.js';
+import { solidGeo } from './canvas-solid.js';
 
 const TWO_PI = Math.PI * 2;
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -1177,6 +1178,7 @@ const GEO = {
         }
     }
 };
+Object.assign(GEO, solidGeo({ roundRect, mix, groundShadow, gloss, boxSlot })); // 立體實物（公仔、玩偶、扭蛋、立體方塊）的 2D 正面圖
 function paintFinish(ctx, finish, W, H, artPath) {
     if (finish === 'glitter') {
         const rng = seededRng(7);
@@ -1320,14 +1322,14 @@ export function drawDesign(ctx, design, W, H, { getImage = null, selectedId = nu
     const g = GEO[design.kind] || GEO.card, bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
     ctx.save();
     ctx.clearRect(0, 0, W, H);
-    g.under(ctx, W, H, bg);
+    g.under(ctx, W, H, bg, design);
     if (design.finish === 'glow') { // 夜光：整件外圍一圈淡淡的光
         ctx.save(); ctx.shadowColor = 'rgba(255,236,120,0.9)'; ctx.shadowBlur = W * 0.05 * scaleOf(ctx);
         g.outer(ctx, W, H); ctx.fillStyle = 'rgba(255,248,200,0.6)'; ctx.fill('evenodd'); ctx.restore();
     }
-    g.body(ctx, W, H, bg);
+    g.body(ctx, W, H, bg, design);
     paintArt(ctx, g, design, bg, W, H, getImage);
-    g.over(ctx, W, H, bg);
+    g.over(ctx, W, H, bg, design);
     const sel = selectedId && design.layers.find(l => l.id === selectedId);
     if (sel) drawSelection(ctx, sel, W, H);
     ctx.restore();

@@ -52,11 +52,81 @@ const CYLINDERS = {
     candle: { material: 'ceramic', wrap: '#f3ecdc', lid: { color: '#d9b04a', h: 0.14, metal: true } }
 };
 
+// 立體實物（公仔、絨毛玩偶、扭蛋、亞克力立方）：外形不是從 2D 輪廓擠出來，而是 three-solid.js 用球、圓柱、方塊這些基本形狀組起來。
+// 設計稿的底色 bg 就是主色（main：名稱與預設色），圖層印在「臉」（印刷範圍）上；其他部位寫在 parts：
+// { key, label, def } 是顏色，多了 choices（[id, 名稱]…）的是款式。face 是臉貼在球面上的位置（el 仰角、half 半個張角，單位是度；
+// 亞克力立方沒有，它是浮在方塊中間的一張插片）。要改部位，這裡、canvas-solid.js（2D 正面圖）與 three-solid.js（3D）要一起改。
+const SOLIDS = {
+    figure: {
+        main: { label: '膚色', def: '#fbe3d0' }, face: { el: -6, half: 46 },
+        parts: [
+            { key: 'hair', label: '髮色', def: '#5b4636' }, { key: 'outfit', label: '衣服', def: '#8fb8de' }, { key: 'base', label: '底座', def: '#f2e4cf' },
+            { key: 'style', label: '髮型', def: 'cap', choices: [['cap', '短髮'], ['twin', '雙馬尾'], ['bun', '包包頭']] }
+        ]
+    },
+    plush: {
+        main: { label: '毛色', def: '#f1d6b8' }, face: { el: -6, half: 44 },
+        parts: [
+            { key: 'inner', label: '耳朵內側', def: '#f2b5b5' }, { key: 'belly', label: '肚皮', def: '#fff3df' }, { key: 'paw', label: '手腳', def: '#d9a679' },
+            { key: 'style', label: '耳朵', def: 'bear', choices: [['bear', '熊耳'], ['cat', '貓耳'], ['bunny', '兔耳']] }
+        ]
+    },
+    capsule: {
+        main: { label: '下半殼', def: '#ffd0dc' }, face: { el: -33, half: 24 },
+        parts: [{ key: 'top', label: '上半殼', def: '#bfe3f5' }, { key: 'ring', label: '接縫與底座', def: '#f6f2ea' }, { key: 'prize', label: '裡面的小東西', def: '#ffd34f' }]
+    },
+    acrylic_cube: {
+        main: { label: '插片底色', def: '#fff8f0' }, face: null,
+        parts: [{ key: 'tint', label: '方塊的顏色', def: '#cfe8f7' }, { key: 'base', label: '燈座', def: '#2f2f36' }]
+    }
+};
+
 const FORMS = {};
 for (const [material, depth, kinds, extra] of PLATES) for (const k of kinds) FORMS[k] = { type: 'plate', material, depth, ...extra };
 for (const [k, f] of Object.entries(CYLINDERS)) FORMS[k] = { type: 'cylinder', ...f };
+for (const [k, f] of Object.entries(SOLIDS)) FORMS[k] = { type: 'solid', ...f };
 
 export const hasForm = kind => kind in FORMS;
 // 沒有登記的種類（不該發生，測試會擋）退回薄薄的紙片，跟 2D 畫不出來時退回卡貼一樣
 export const formOf = kind => FORMS[kind] || { type: 'plate', material: 'paper', depth: 0.012 };
 export const formKinds = () => Object.keys(FORMS);
+
+// ───── 立體實物的部位 ─────
+const HEX = /^#[0-9a-f]{6}$/i;
+export const isSolid = kind => FORMS[kind]?.type === 'solid';
+export const solidOf = kind => (isSolid(kind) ? FORMS[kind] : null);
+export const mainOf = kind => solidOf(kind)?.main.def ?? null;
+
+// 把來路不明的 parts 整理成這一種商品該有的部位：沒有的用預設、顏色要是 #rrggbb、款式要在選項裡；不是立體商品回傳 null
+export function normalizeParts(kind, raw) {
+    const s = solidOf(kind);
+    if (!s) return null;
+    return Object.fromEntries(s.parts.map(p => {
+        const v = raw?.[p.key];
+        return [p.key, p.choices ? (p.choices.some(([id]) => id === v) ? v : p.def) : (HEX.test(String(v)) ? String(v).toLowerCase() : p.def)];
+    }));
+}
+export const partsOf = design => normalizeParts(design.kind, design.parts);
+
+// 顏色大致叫什麼（只給 AI 看個大概，不求精準）
+export function colorName(hex) {
+    const n = parseInt(String(hex).slice(1), 16), r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (l < 0.16) return '黑';
+    if (l > 0.94) return '白';
+    if (s < 0.14) return l < 0.35 ? '深灰' : l > 0.75 ? '淺灰' : '灰';
+    const h = ((((max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) % 360) + 360) % 360;
+    const base = h < 15 || h >= 345 ? '紅' : h < 40 ? '橘' : h < 65 ? '黃' : h < 165 ? '綠' : h < 200 ? '青' : h < 255 ? '藍' : h < 290 ? '紫' : '粉紅';
+    if (base === '粉紅') return l > 0.6 ? '粉紅' : '紫紅';
+    if (base === '紅' && l > 0.7) return '粉紅';
+    if (base === '橘' && l < 0.45) return (l < 0.3 ? '深' : '') + '棕';
+    return (l > 0.78 ? '淺' : l < 0.3 ? '深' : '') + base;
+}
+
+// 給記憶或 AI 看的：主色與各部位（顏色用名稱，款式用選項名稱），例如「膚色淺橘、髮色深棕、衣服藍、底座淺橘、雙馬尾」；不是立體商品回傳空字串
+export function partsText(design) {
+    const s = solidOf(design.kind), p = partsOf(design);
+    if (!s) return '';
+    return [`${s.main.label}${colorName(HEX.test(String(design.bg)) ? design.bg : s.main.def)}`,
+        ...s.parts.map(x => (x.choices ? x.choices.find(([id]) => id === p[x.key])[1] : `${x.label}${colorName(p[x.key])}`))].join('、');
+}

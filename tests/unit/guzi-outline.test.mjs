@@ -90,7 +90,8 @@ test('3D 外形表：每一種商品都有登記，也沒有登記到不存在�
     for (const kind of formKinds()) assert.ok(KINDS[kind], `${kind} 不是商品種類`);
     for (const kind of Object.keys(KINDS)) {
         const f = formOf(kind);
-        assert.ok(['plate', 'cylinder'].includes(f.type), kind);
+        assert.ok(['plate', 'cylinder', 'solid'].includes(f.type), kind);
+        if (f.type === 'solid') continue; // 立體實物不用材質表，部位與顏色在 guzi-solid.test.mjs 檢查
         assert.ok(MATERIALS[f.material], `${kind} 的材質 ${f.material} 不存在`);
         if (f.type === 'plate') assert.ok(f.depth > 0 && f.depth <= 0.3, `${kind} 厚度`);
         else assert.ok(/^#[0-9a-f]{6}$/i.test(f.wrap), `${kind} 的 wrap 顏色`);
