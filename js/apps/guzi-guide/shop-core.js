@@ -37,15 +37,17 @@ export function setDescription(items, itemId, desc) {
 // 角色買你上架的設計：複製一份放進她的收藏（原本那件還是你的、還在架上）。同一個角色不重複買同一件。
 // 成功回傳 { ok, items, item, price }；失敗回傳 { ok: false, reason }
 // delivery：預購到貨（設計後來下架了也照樣送到；price 是下單當時的標價）
-export function applySale(items, itemId, charId, now = Date.now(), { delivery = false, price } = {}) {
+// rarity、serial：同擔模式的盲盒隱藏款、限量品編號
+export function applySale(items, itemId, charId, now = Date.now(), { delivery = false, price, rarity, serial } = {}) {
     const source = items.find(i => String(i.id) === String(itemId));
     if (!(delivery ? source && !source.owner && source.design : isListed(source))) return { ok: false, reason: delivery ? '找不到這件設計' : '這件沒有上架' };
     if (items.some(i => i.owner === charId && String(i.fromId) === String(source.id))) return { ok: false, reason: '她已經有這一件了' };
     const item = {
         id: `g${now.toString(36)}s${Math.random().toString(36).slice(2, 5)}`,
         name: source.name, category: KINDS[source.kind]?.category || '其他',
-        kind: source.kind, finish: source.finish, rarity: 'rare', source: 'user', owner: charId, price: price ?? source.listPrice,
-        design: source.design, thumb: source.thumb || '', fromId: source.id, addedAt: new Date(now).toISOString()
+        kind: source.kind, finish: source.finish, rarity: rarity || 'rare', source: 'user', owner: charId, price: price ?? source.listPrice,
+        design: source.design, thumb: source.thumb || '', fromId: source.id, addedAt: new Date(now).toISOString(),
+        ...(serial ? { serial } : {})
     };
     return { ok: true, items: [...items, item], item, price: price ?? source.listPrice };
 }

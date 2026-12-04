@@ -5,6 +5,7 @@ import {
     buyItem, recordMissed, settle, arrivalLine, regretLine, arrivalMemoryText, regretMemoryText
 } from '../../js/apps/guzi-guide/shop-orders.js';
 import { applySale } from '../../js/apps/guzi-guide/shop-core.js';
+import { hash, fanTaken, serialFor, isLucky, serialText } from '../../js/apps/guzi-guide/shop-orders.js';
 
 const NOW = new Date(2026, 11, 1, 12).getTime();
 const design = { v: 1, kind: 'standee', finish: 'laser', bg: '#ffffff', layers: [] };
@@ -27,7 +28,7 @@ test('setSupply：設成預購——算出到貨日、限量；不改傳入的�
     const items = [mine()];
     const r = setSupply(items, 101, { mode: 'preorder', days: 90, limit: 5 }, NOW);
     assert.ok(r.ok);
-    assert.deepEqual(r.preorder, { days: 90, limit: 5, until: NOW + 90 * DAY, missed: [] });
+    assert.deepEqual(r.preorder, { days: 90, limit: 5, until: NOW + 90 * DAY, start: NOW, missed: [] });
     assert.equal(r.items[0].preorder, r.preorder);
     assert.ok(!('preorder' in items[0]));
     assert.equal(setSupply(items, 101, { mode: 'preorder', days: 14.4, limit: '' }, NOW).preorder.limit, null, '限量留空是不限量');
@@ -78,7 +79,7 @@ test('supplyOf／supplyText：到貨日、還剩幾天、限量與已訂、額�
     const item = mine({ preorder: pre(30, { limit: 2 }) });
     const orders = [{ id: 'o1', itemId: 101, charId: 'c1', at: NOW }, { id: 'o2', itemId: '101', charId: 'c2', at: NOW, arrivedAt: NOW }, { id: 'o3', itemId: 999, charId: 'c3', at: NOW }];
     const s = supplyOf(item, orders, 'c1', NOW);
-    assert.deepEqual({ ...s, until: undefined }, { until: undefined, left: 30, limit: 2, ordered: 1, full: false, mine: true });
+    assert.deepEqual({ ...s, until: undefined }, { until: undefined, left: 30, limit: 2, ordered: 1, fans: 0, full: false, mine: true });
     assert.equal(supplyOf(item, orders, 'c2', NOW).mine, false, '已經到貨的訂單不算在等的');
     assert.ok(supplyOf(item, [...orders, { id: 'o4', itemId: 101, charId: 'c4', at: NOW }], 'c9', NOW).full);
     assert.equal(supplyOf(item, [], 'c1', NOW + 29.5 * DAY).left, 1, '最後半天也算 1 天');
@@ -261,4 +262,119 @@ test('applySale 的 delivery：已經下架的設計也能送到、用指定的�
     assert.match(applySale([mine({ design: undefined })], 101, 'c1', NOW, { delivery: true }).reason, /找不到/);
     const dup = applySale(r.items, 101, 'c1', NOW + 1, { delivery: true });
     assert.match(dup.reason, /已經有這一件/);
+});
+
+// ───── 同擔（模擬的粉絲）─────
+const HOUR = 3600000;
+const hoursOf = id => 2 + hash(id) % 22;
+const preFrom = (days, over = {}) => ({ days, limit: 10, start: NOW, until: NOW + days * DAY, missed: [], ...over });
+
+test('fanTaken：同擔從預購開始按比例搶，搶光的時間是 2～23 小時，只搶限量品，而且不會搶走已經成立的訂單', () => {
+    const item = mine({ preorder: preFrom(30) }), h = hoursOf(101);
+    assert.ok(h >= 2 && h <= 23);
+    assert.equal(fanTaken(item, 0, NOW), 0, '剛開賣還沒人搶');
+    assert.equal(fanTaken(item, 0, NOW - HOUR), 0, '開賣之前不會是負的');
+    assert.equal(fanTaken(item, 0, NOW + h * HOUR / 2), 5, '搶光時間的一半，搶走一半');
+    assert.equal(fanTaken(item, 0, NOW + h * HOUR), 10);
+    assert.equal(fanTaken(item, 0, NOW + 20 * DAY), 10, '最多搶到限量');
+    assert.equal(fanTaken(item, 3, NOW + 20 * DAY), 7, '你家角色已經訂的 3 份不會被搶走');
+    assert.equal(fanTaken(item, 10, NOW + 20 * DAY), 0);
+    assert.equal(fanTaken(mine({ preorder: preFrom(30, { limit: null }) }), 0, NOW + 20 * DAY), 0, '不限量的搶不完');
+    assert.equal(fanTaken(mine(), 0, NOW), 0, '現貨沒有');
+    const speeds = new Set([101, 102, 103, 104, 105, 106].map(hoursOf));
+    assert.ok(speeds.size > 1, '每件的速度不一樣');
+    assert.equal(fanTaken(item, 0, NOW + 3 * HOUR), fanTaken(item, 0, NOW + 3 * HOUR), '同一刻每次算出來都一樣');
+    const old = mine({ preorder: { days: 30, limit: 10, until: NOW + 30 * DAY, missed: [] } });
+    assert.equal(fanTaken(old, 0, NOW + h * HOUR), 10, '舊資料沒有 start：用到貨日往前推');
+});
+
+test('serialFor：編號在 1～限量之間、不重複、同一張訂單每次一樣；編號用完回傳 null', () => {
+    const taken = new Set(), got = [];
+    for (let i = 0; i < 5; i++) { const n = serialFor(`o${i}`, 5, taken); got.push(n); taken.add(n); }
+    assert.deepEqual([...got].sort(), [1, 2, 3, 4, 5]);
+    assert.equal(serialFor('o9', 5, taken), null);
+    assert.equal(serialFor('abc', 100, new Set()), serialFor('abc', 100, new Set()));
+    const n = serialFor('abc', 100, new Set());
+    assert.ok(n >= 1 && n <= 100);
+    assert.notEqual(serialFor('abc', 100, new Set([n])), n, '被用掉了就換下一個');
+    assert.equal(serialFor('x', 1, new Set()), 1);
+});
+
+test('serialText／isLucky：No.037/100；補零補到限量的位數；第一份、最後一份與吉祥數字是幸運號', () => {
+    assert.equal(serialText({ no: 37, of: 100 }), 'No.037/100');
+    assert.equal(serialText({ no: 3, of: 5 }), 'No.3/5');
+    assert.equal(serialText({ no: 7, of: 50 }), 'No.07/50');
+    for (const s of [{ no: 1, of: 100 }, { no: 100, of: 100 }, { no: 7, of: 100 }, { no: 88, of: 300 }, { no: 5, of: 5 }]) assert.ok(isLucky(s), serialText(s));
+    for (const s of [{ no: 37, of: 100 }, { no: 2, of: 100 }, { no: 99, of: 100 }]) assert.ok(!isLucky(s), serialText(s));
+});
+
+test('同擔：supplyOf 把同擔搶走的算進已訂與額滿；沒開同擔就跟以前一樣', () => {
+    const item = mine({ preorder: preFrom(30, { limit: 5 }) });
+    const orders = [{ id: 'o1', itemId: 101, charId: 'c1', at: NOW }];
+    const t = NOW + 30 * DAY;
+    const without = supplyOf(item, orders, 'c2', NOW + HOUR);
+    assert.deepEqual([without.ordered, without.fans, without.full], [1, 0, false]);
+    const withFans = supplyOf(item, orders, 'c2', NOW + 29 * DAY, true);
+    assert.deepEqual([withFans.ordered, withFans.fans, withFans.full], [5, 4, true], '限量 5、你家角色訂了 1、同擔搶走 4');
+    assert.equal(supplyOf(item, orders, 'c2', t, false) === null, true, '到貨日一到就不是預購了');
+    const mid = supplyOf(item, orders, 'c2', NOW + hoursOf(101) * HOUR / 2, true);
+    assert.equal(mid.fans, 2);
+    assert.match(supplyText(mid), /限量 5 份、已訂 3 份（同擔搶走 2 份）/);
+    assert.doesNotMatch(supplyText(supplyOf(item, orders, 'c2', NOW + HOUR)), /同擔/);
+});
+
+test('同擔：buyItem 在同擔搶光之後買不到（額滿、記她來不及買）；沒開同擔還買得到', () => {
+    const items = [mine({ preorder: preFrom(30, { limit: 5 }) })];
+    const later = NOW + 2 * DAY;
+    assert.ok(buyItem(items, [], 101, 'c1', later).ok, '沒開同擔：一份都還沒人訂');
+    const r = buyItem(items, [], 101, 'c1', later, { fans: true });
+    assert.equal(r.ok, false);
+    assert.equal(r.full, true);
+    assert.match(r.reason, /額滿/);
+    assert.ok(buyItem(items, [], 101, 'c1', NOW, { fans: true }).ok, '剛開賣的時候搶得到');
+    const half = buyItem(items, [], 101, 'c1', NOW + hoursOf(101) * HOUR / 2, { fans: true });
+    assert.ok(half.ok, '同擔搶到一半的時候還有位子');
+});
+
+test('同擔：到貨時限量品有隨機編號（不重複、稀有度升成限定），而且標成 soldOut；沒開同擔就跟以前一樣', () => {
+    const items = [mine({ preorder: preFrom(30, { limit: 3 }) })];
+    let orders = [];
+    for (const c of ['c1', 'c2']) orders = buyItem(items, orders, 101, c, NOW + 1000).orders;
+    const later = NOW + 31 * DAY;
+    const r = settle(items, orders, later, { fans: true });
+    const copies = r.items.filter(i => i.owner);
+    assert.equal(copies.length, 2);
+    const nos = copies.map(c => c.serial.no);
+    assert.equal(new Set(nos).size, 2, '編號不重複');
+    assert.ok(nos.every(n => n >= 1 && n <= 3));
+    assert.ok(copies.every(c => c.serial.of === 3 && c.rarity === 'limited'));
+    assert.equal(r.items[0].soldOut, true);
+    assert.ok(!('preorder' in r.items[0]));
+    assert.deepEqual(settle(items, orders, later, { fans: true }).items.filter(i => i.owner).map(c => c.serial.no), nos, '同樣的訂單算出同樣的編號');
+
+    const plain = settle(items, orders, later);
+    const c0 = plain.items.filter(i => i.owner);
+    assert.ok(c0.every(c => !('serial' in c) && c.rarity === 'rare'), '沒開同擔：沒有編號');
+    assert.ok(!('soldOut' in plain.items[0]));
+    const unlimited = settle([mine({ preorder: preFrom(30, { limit: null }) })], buyItem([mine({ preorder: preFrom(30, { limit: null }) })], [], 101, 'c1', NOW).orders, later, { fans: true });
+    assert.ok(!('serial' in unlimited.items.find(i => i.owner)), '不限量的沒有編號');
+    assert.ok(!('soldOut' in unlimited.items[0]));
+});
+
+test('同擔：提早結束的預購，同擔還沒搶光就不算完售', () => {
+    const slow = [...Array(300).keys()].find(n => hoursOf(n) >= 12);
+    const item = mine({ id: slow, preorder: preFrom(90, { limit: 100 }) });
+    const stopped = setSupply([item], slow, { mode: 'stock' }, NOW + HOUR).items;
+    assert.equal(stopped[0].preorder.start, NOW);
+    assert.ok(!('soldOut' in settle(stopped, [], NOW + HOUR, { fans: true }).items[0]), '開賣 1 小時就收掉：才搶走一小部分');
+    const late = setSupply([item], slow, { mode: 'stock' }, NOW + 2 * DAY).items;
+    assert.equal(settle(late, [], NOW + 2 * DAY, { fans: true }).items[0].soldOut, true, '兩天都過去了：早就搶光');
+});
+
+test('applySale：rarity 與 serial 會放進角色的那份', () => {
+    const r = applySale([mine()], 101, 'c1', NOW, { rarity: 'limited', serial: { no: 37, of: 100 } });
+    assert.equal(r.item.rarity, 'limited');
+    assert.deepEqual(r.item.serial, { no: 37, of: 100 });
+    assert.ok(!('serial' in applySale([mine()], 101, 'c1', NOW).item));
+    assert.equal(applySale([mine()], 101, 'c1', NOW).item.rarity, 'rare');
 });

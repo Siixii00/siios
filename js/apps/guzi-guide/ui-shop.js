@@ -4,10 +4,11 @@ import { createElement, createToast } from '../../components.js';
 import { KINDS, FINISHES, RARITIES } from './data.js';
 import { askForm } from '../../core/dialogs.js';
 import { priceRange, listingsOf, isListed } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote, loadBoard, replyComment, pinComment, deleteComment, loadOrders, supplyFor } from './store.js';
+import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote, loadBoard, replyComment, pinComment, deleteComment, loadOrders, supplyFor, loadBoxes, saveBoxFor, deleteBox } from './store.js';
+import { MAX_BOX_ITEMS, marketOf } from './shop-fans.js';
 import { isPreorder, supplyOf, pendingOrders, PREORDER_DAYS, MAX_PREORDER_DAYS, DAY } from './shop-orders.js';
 import { starsText, ratingOf, orderBoard } from './shop-board.js';
-import { isOpen, statusText, setHours, setKeeper, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
+import { isOpen, statusText, setHours, setKeeper, setFans, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
 import { needsDescription } from './design.js';
 import { getVisionMode, describeImage } from '../../core/vision-describe.js';
 import { runVisit } from './visit.js';
@@ -58,7 +59,7 @@ export function visitCard(v, name) {
     const card = createElement('div', 'gz-card gz-visit');
     const parts = [];
     if (v.keeper) parts.push(`<div class="gz-line">🧑‍💼 ${esc(v.keeper.name)}：「${esc(v.keeper.line)}」</div>`);
-    if (v.bought?.length) parts.push(`<div class="gz-line">🛍 ${v.bought.map(b => `${b.until ? '預購了' : '買了'} <b>${esc(b.name)}</b>（標價 $${b.price}${b.until ? `・預計 ${md(b.until)} 到貨` : ''}）${b.why ? `<small>「${esc(b.why)}」</small>` : ''}`).join('<br>🛍 ')}</div>`);
+    if (v.bought?.length) parts.push(`<div class="gz-line">🛍 ${v.bought.map(b => `${b.until ? '預購了' : '買了'} <b>${esc(b.name)}</b>（標價 $${b.price}${b.until ? `・預計 ${md(b.until)} 到貨` : ''}）${b.drew ? ` → 抽到《${esc(b.drew.name)}》${b.drew.hidden ? '✨隱藏款！' : ''}` : ''}${b.why ? `<small>「${esc(b.why)}」</small>` : ''}`).join('<br>🛍 ')}</div>`);
     if (!v.bought?.length) parts.push(`<div class="gz-line gz-muted">這次什麼都沒買${v.skip ? '：' + esc(v.skip) : ''}</div>`);
     else if (v.skip) parts.push(`<div class="gz-line gz-muted">沒買：${esc(v.skip)}</div>`);
     (v.failed || []).forEach(f => parts.push(`<div class="gz-line gz-muted">想買「${esc(f.name)}」但${esc(f.reason)}</div>`));
@@ -164,7 +165,7 @@ function shopCard(ctx, shop, now) {
     const card = createElement('details', 'gz-card gz-shopcfg');
     card.open = cfgOpen;
     card.ontoggle = () => { cfgOpen = card.open; };
-    card.insertAdjacentHTML('afterbegin', `<summary><strong>🏪 店面</strong><small>${esc(statusText(shop, now))}・看店：${k.mode === 'self' ? '你自己' : `${esc(k.name)}（${esc(PERSONAS[k.persona].name)}）`}</small></summary>`);
+    card.insertAdjacentHTML('afterbegin', `<summary><strong>🏪 店面</strong><small>${esc(statusText(shop, now))}・看店：${k.mode === 'self' ? '你自己' : `${esc(k.name)}（${esc(PERSONAS[k.persona].name)}）`}${shop.fans.on ? '・同擔：有' : ''}</small></summary>`);
     const change = async fn => { const r = await updateShop(fn); if (!r.ok) createToast(r.reason, 'error'); ctx.refresh(); };
     const label = text => createElement('div', 'gz-label', { textContent: text });
     const chips = (options, isOn, pick) => {
@@ -201,6 +202,8 @@ function shopCard(ctx, shop, now) {
         card.append(label('店員的名字'), name, label('個性（換個性會換成那個個性的預設台詞）'),
             chips(Object.entries(PERSONAS).map(([key, p]) => [key, p.name]), key => k.persona === key, key => change(s => setKeeper(s, { persona: key, lines: null }))), edit);
     } else card.appendChild(createElement('p', 'gz-hint', { textContent: '角色逛店時會在櫃檯留話（想問的、想說的），你上線再回覆；她下次逛店就會知道。留言在下面的「櫃檯留言」。' }));
+    card.append(label('同擔（模擬的粉絲，不是真人）'), chips([['off', '沒有'], ['on', '有']], key => (key === 'on') === shop.fans.on, key => change(s => setFans(s, key === 'on'))));
+    if (shop.fans.on) card.appendChild(createElement('p', 'gz-hint', { textContent: '限量預購會被同擔搶光、可以組盲盒賣、完售的限量品有二手行情（只是數字）、限量品到貨有隨機編號。關掉就都不會發生。' }));
     return card;
 }
 
@@ -279,6 +282,50 @@ function drawBoard(page, ctx, board, nameOf) {
     }
 }
 
+// 盲盒組（同擔模式才有）：用你自己設計的谷子組成，角色買了才知道抽到哪一款；可以指定一款隱藏款
+function drawBoxes(page, ctx, boxes, items) {
+    page.appendChild(section('盲盒組', boxes.length ? `${boxes.length} 組・買了才知道抽到哪款` : '還沒有'));
+    const nameOf = id => items.find(i => String(i.id) === String(id) && !i.owner)?.name;
+    boxes.forEach(b => {
+        const names = b.itemIds.map(nameOf).filter(Boolean), hidden = b.hiddenId != null ? nameOf(b.hiddenId) : '';
+        const card = createElement('div', 'gz-card');
+        card.innerHTML = `<div class="gz-visit-head"><strong>${esc(b.name)}</strong><small>$${b.price}・${names.length} 款</small></div>
+          <div class="gz-line gz-muted">${names.map(esc).join('、')}${hidden ? `<br>隱藏款：${esc(hidden)}（抽中機率約 1/12）` : ''}</div>`;
+        const row = createElement('div', 'gz-actions');
+        const edit = createElement('button', 'gz-btn gz-ghost', { textContent: '編輯' });
+        edit.onclick = () => editBox(ctx, items, b);
+        const del = createElement('button', 'gz-btn gz-ghost', { textContent: '刪除' });
+        del.onclick = async () => { await deleteBox(b.id); ctx.refresh(); };
+        row.append(edit, del);
+        card.appendChild(row);
+        page.appendChild(card);
+    });
+    const add = createElement('button', 'gz-btn gz-ghost gz-big', { textContent: '＋新增盲盒組' });
+    add.onclick = () => editBox(ctx, items, null);
+    page.appendChild(add);
+}
+
+// 新增或編輯盲盒：最多 6 款（用選單挑你自己的設計）、一款隱藏款、標價
+async function editBox(ctx, items, box) {
+    const mine = items.filter(i => !i.owner && i.design);
+    if (mine.length < 2) { createToast('先設計至少 2 個谷子，才能組盲盒', 'error'); return; }
+    const pick = [{ value: '', label: '（不放）' }, ...mine.map(i => ({ value: String(i.id), label: i.name }))];
+    const form = await askForm({
+        title: box ? `編輯「${box.name}」` : '新增盲盒組', submitLabel: '儲存',
+        hint: `把你自己設計的 2～${MAX_BOX_ITEMS} 款放進盲盒，角色買了才知道抽到哪一款；可以指定一款當隱藏款（抽中的機率很低）。標價是款式平均成本的 1～3 倍。`,
+        fields: [
+            { key: 'name', label: '盲盒名稱', value: box?.name || '', required: true },
+            { key: 'price', label: '標價', type: 'number', value: box?.price || '', required: true },
+            ...Array.from({ length: MAX_BOX_ITEMS }, (_, n) => ({ key: `s${n}`, label: `第 ${n + 1} 款`, type: 'select', options: pick, value: String(box?.itemIds[n] ?? '') })),
+            { key: 'hidden', label: '隱藏款（要是上面放的其中一款）', type: 'select', options: [{ value: '', label: '沒有隱藏款' }, ...pick.slice(1)], value: String(box?.hiddenId ?? '') }
+        ]
+    });
+    if (!form) return;
+    const r = await saveBoxFor({ id: box?.id, name: form.name, price: form.price, hiddenId: form.hidden, itemIds: Array.from({ length: MAX_BOX_ITEMS }, (_, n) => form[`s${n}`]).filter(Boolean) });
+    if (r.ok) createToast(`已儲存「${r.box.name}」`); else createToast(r.reason, 'error');
+    ctx.refresh();
+}
+
 // 預購訂單：還在等的（預計到貨日）與最近到貨的（她收到時說的話）
 function drawOrders(page, orders, items, nameOf, now) {
     if (!orders.length) return;
@@ -323,7 +370,7 @@ const noChars = page => { page.appendChild(createElement('div', 'empty-items', {
 export async function drawShop(page, ctx) {
     const char = ctx.char();
     if (!char) return noChars(page);
-    const [items, map, shop, notes, board, orders] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes(), await loadBoard(), await loadOrders()];
+    const [items, map, shop, notes, board, orders, boxes] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes(), await loadBoard(), await loadOrders(), await loadBoxes()];
     const state = charStateOf(map, char.id);
     const open = listingsOf(items), idle = items.filter(i => !i.owner && i.design && !isListed(i));
     const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
@@ -335,13 +382,14 @@ export async function drawShop(page, ctx) {
     if (shop.keeper.mode === 'self' || notes.length) notesSection(page, ctx, notes, nameOf);
     drawBoard(page, ctx, board, nameOf);
     drawOrders(page, orders, items, nameOf, now);
+    if (shop.fans.on) drawBoxes(page, ctx, boxes, items);
 
     page.appendChild(section('架上的設計', open.length ? `${open.length} 件・她買了不用付錢，標價只是參考` : '還沒有上架'));
     const shelf = createElement('div', 'gz-grid');
     open.forEach(item => {
         const buyers = items.filter(i => i.owner && String(i.fromId) === String(item.id)).map(i => nameOf(i.owner));
         const orderers = pendingOrders(orders).filter(o => String(o.itemId) === String(item.id)).map(o => nameOf(o.charId));
-        const supply = supplyOf(item, orders, null, now);
+        const supply = supplyOf(item, orders, null, now, shop.fans.on);
         const rating = ratingOf(board, item.id);
         const tile = designTile(item, `<b>$${item.listPrice}</b><small>${[buyers.length ? esc(buyers.join('、')) + ' 買了' : '', orderers.length ? esc(orderers.join('、')) + ' 預購了' : ''].filter(Boolean).join('・') || '還沒人買'}${rating ? `・<span class="gz-stars">★</span>${rating.avg}（${rating.count}）` : ''}</small>${warn(item)}`);
         const row = createElement('div', 'gz-actions');
@@ -352,7 +400,9 @@ export async function drawShop(page, ctx) {
         const sup = createElement('button', 'gz-btn gz-ghost', { textContent: '供貨' });
         sup.onclick = () => editSupply(ctx, item);
         row.append(edit, sup, descButton(ctx, item), off);
-        if (supply) tile.querySelector('.gz-tags').insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">預購・${md(supply.until)} 到貨・已訂 ${supply.ordered}${supply.limit ? '/' + supply.limit : ''}</span>`);
+        const tags = tile.querySelector('.gz-tags'), market = shop.fans.on ? marketOf(item) : null;
+        if (supply) tags.insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">預購・${md(supply.until)} 到貨・已訂 ${supply.ordered}${supply.limit ? '/' + supply.limit : ''}${supply.fans ? `（同擔 ${supply.fans}）` : ''}</span>`);
+        if (market) tags.insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">完售・二手行情 $${market.price}</span>`);
         tile.appendChild(row);
         shelf.appendChild(tile);
     });

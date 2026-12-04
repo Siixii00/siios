@@ -3,7 +3,9 @@ import { createElement, createToast } from '../../components.js';
 import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
-import { loadItems, addItem, removeItem, loadCharMap, charStateOf } from './store.js';
+import { loadItems, addItem, removeItem, loadCharMap, charStateOf, loadShop } from './store.js';
+import { serialText, isLucky } from './shop-orders.js';
+import { marketOf } from './shop-fans.js';
 import { chipRow, charCard, drawShop, rarityChip } from './ui-shop.js';
 import { drawDesignTab, openDraft } from './ui-design.js';
 import { settleShop } from './visit.js';
@@ -23,6 +25,7 @@ async function drawAlbum(page, ctx) {
   const char = mine ? null : ctx.char();
   const state = char ? charStateOf(await loadCharMap(), char.id) : null;
   if (char) page.appendChild(charCard(char, state, all));
+  const fans = (await loadShop()).fans.on; // 同擔模式：角色收藏裡被炒高的顯示二手行情
 
   const body = createElement('div');
   body.innerHTML = `
@@ -50,7 +53,10 @@ async function drawAlbum(page, ctx) {
     const row = createElement('div', 'item-row');
     const isFav = !mine && item.id === state.favoriteId;
     if (item.thumb) row.append(Object.assign(document.createElement('img'), { className: 'gz-thumb', alt: '', src: item.thumb }));
-    row.append(createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name }), createElement('span', 'item-cat', { textContent: item.category }));
+    const nameEl = createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name });
+    const extra = [item.serial ? serialText(item.serial) + (isLucky(item.serial) ? '✨' : '') : '', fans && marketOf(item) ? `二手行情 $${marketOf(item).price}` : ''].filter(Boolean);
+    if (extra.length) nameEl.appendChild(createElement('small', 'gz-serial', { textContent: extra.join('・') }));
+    row.append(nameEl, createElement('span', 'item-cat', { textContent: item.category }));
     if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
     if (item.design) {
       const edit = createElement('button', 'item-del', { textContent: '再編輯', 'aria-label': '再編輯：' + item.name });

@@ -4,6 +4,7 @@ import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
 import { setListing, setDescription, applyCommission } from './shop-core.js';
 import { setSupply, buyItem, recordMissed, settle } from './shop-orders.js';
+import { normalizeBoxes, saveBox, removeBox, buyBox, BOX_PREFIX } from './shop-fans.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 import { normalizeBoard, addComment, togglePin } from './shop-board.js';
 
@@ -13,6 +14,7 @@ const SHOP_KEY = 'guzi_shop'; // 營業時間與看店的人
 const NOTES_KEY = 'guzi_counter'; // 櫃檯留言（看店的人是你自己時）
 const BOARD_KEY = 'guzi_board'; // 顧客留言板
 const ORDERS_KEY = 'guzi_orders'; // 預購訂單
+const BOXES_KEY = 'guzi_boxes'; // 盲盒組（同擔模式）
 
 let queue = Promise.resolve();
 const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
@@ -62,10 +64,15 @@ export const describeItem = (itemId, desc) => serial(async () => {
 });
 
 // 角色買你上架的設計（不涉及金錢）。現貨：複製一份進她的收藏；預購：下一張訂單，等到貨日才收到；預購額滿：記下她來不及買。
-// 回傳 shop-orders 的 buyItem 結果
+// 盲盒（id 帶 box: 前綴，只有同擔模式開著才賣）：抽一款複製進她的收藏。回傳 shop-orders 的 buyItem 或 shop-fans 的 buyBox 結果
 export const sellTo = (charId, itemId, now = Date.now()) => serial(async () => {
-    const [items, orders] = [await loadItems(), await loadOrders()];
-    const r = buyItem(items, orders, itemId, charId, now);
+    const [items, orders, shop] = [await loadItems(), await loadOrders(), await loadShop()];
+    if (String(itemId).startsWith(BOX_PREFIX)) {
+        const r = shop.fans.on ? buyBox(items, await loadBoxes(), itemId, charId, now) : { ok: false, reason: '這組盲盒已經不賣了' };
+        if (r.ok) await saveItems(r.items);
+        return r;
+    }
+    const r = buyItem(items, orders, itemId, charId, now, { fans: shop.fans.on });
     if (r.ok) { await saveItems(r.items); await SettingsDB.set(ORDERS_KEY, r.orders); }
     else if (r.full) await saveItems(recordMissed(items, itemId, charId));
     return r;
@@ -143,7 +150,17 @@ export const supplyFor = (itemId, supply, now = Date.now()) => serial(async () =
 });
 // 到貨日到了的預購到貨（把設計放進下過單的角色收藏）。回傳 shop-orders 的 settle 結果，沒變動就不寫檔
 export const settleOrders = (now = Date.now()) => serial(async () => {
-    const r = settle(await loadItems(), await loadOrders(), now);
+    const r = settle(await loadItems(), await loadOrders(), now, { fans: (await loadShop()).fans.on });
     if (r.changed) { await saveItems(r.items); await SettingsDB.set(ORDERS_KEY, r.orders); }
     return r;
 });
+
+// ───── 盲盒組（同擔模式；規則在 shop-fans.js）─────
+export async function loadBoxes() { return normalizeBoxes(await SettingsDB.get(BOXES_KEY)); }
+// 新增或修改（draft 有 id 就是修改）。成功回傳 { ok, box }，失敗回傳 { ok: false, reason }
+export const saveBoxFor = (draft, now = Date.now()) => serial(async () => {
+    const r = saveBox(await loadBoxes(), await loadItems(), draft, now);
+    if (r.ok) await SettingsDB.set(BOXES_KEY, r.boxes);
+    return r;
+});
+export const deleteBox = id => serial(async () => { await SettingsDB.set(BOXES_KEY, removeBox(await loadBoxes(), id)); });

@@ -306,3 +306,45 @@ test('visitRecord / visitMemoryText：預購的記下到貨日；記憶說「預
     assert.match(visitMemoryText('小明', only, '', '阿花'), /小明逛了阿花的谷子小店：預購了阿花設計的「月白茶會」/);
     assert.equal(visitImportance(only), 0.6);
 });
+
+test('提示詞：同擔模式——說明同擔、盲盒、二手行情與編號；盲盒寫內含款數與隱藏款；沒開就跟以前一樣', () => {
+    const box = { id: 'box:b1', name: '春日盲盒', listPrice: 60, box: { count: 3, hidden: true, left: 3 } };
+    const sys = buildVisitMessages({ ...askedBase, listings: [...listings, box], fans: true })[0].content;
+    assert.match(sys, /^- box:b1｜春日盲盒｜標價 \$60｜盲盒：內含 3 款（含隱藏款），拆開才知道抽到哪一款$/m);
+    assert.match(sys, /- 這家店有一群「同擔」（模擬的粉絲，不是真人）/);
+    assert.match(sys, /想要隱藏款就得多抽/);
+    assert.match(sys, /二手市場會被炒高價（只是行情，這裡不能買賣）/);
+    assert.match(sys, /^- 101｜月白茶會｜標價 \$150｜鐳射立牌/m, '一般的設計還是照常列出');
+    const off = buildVisitMessages({ ...askedBase, listings })[0].content;
+    assert.doesNotMatch(off, /同擔|盲盒|二手/);
+    assert.match(describeListings([box]), /盲盒：內含 3 款/);
+    assert.match(describeListings([{ ...box, box: { count: 3, hidden: false, left: 0 } }]), /你已經集滿了/);
+});
+
+test('describeCollection：限量品的編號與幸運號照常寫；二手行情只有同擔模式才寫', () => {
+    const things = [
+        { id: 'g1', name: '限量徽章', rarity: 'limited', price: 40, serial: { no: 37, of: 100 } },
+        { id: 'g2', name: '幸運徽章', rarity: 'limited', price: 40, serial: { no: 1, of: 100 } },
+        { id: 'g3', name: '隱藏款', rarity: 'hidden', price: 50, owner: 'c1' },
+        { id: 'g4', name: '一般', rarity: 'rare', price: 30 }
+    ];
+    const plain = describeCollection(things);
+    assert.match(plain, /^- g1｜限量徽章｜限定｜市價 \$40｜No\.037\/100$/m);
+    assert.match(plain, /^- g2｜幸運徽章｜限定｜市價 \$40｜No\.001\/100（幸運號）$/m);
+    assert.match(plain, /^- g3｜隱藏款｜隱藏｜市價 \$50$/m, '沒開同擔：沒有行情');
+    assert.doesNotMatch(plain, /二手行情/);
+    const fans = describeCollection(things, 12, true);
+    assert.match(fans, /^- g3｜隱藏款｜隱藏｜市價 \$50｜二手行情約 \$\d+$/m);
+    assert.match(fans, /^- g4｜一般｜稀有｜市價 \$30$/m, '一般的沒有行情');
+    assert.doesNotMatch(fans.split('\n').find(l => l.includes('g4')), /二手/);
+});
+
+test('visitRecord / visitMemoryText：盲盒抽到哪一款記在逛店紀錄與角色記憶裡', () => {
+    const parsed = { mood: '期待', story: '抽盲盒', skip: '' };
+    const rec = visitRecord({ now: NOW, parsed, bought: [{ item: { name: '月白茶會', rarity: 'hidden' }, price: 60, why: '想抽隱藏款', drew: { name: '月白茶會', hidden: true } }, { item: { name: '雲朵郵局', rarity: 'rare' }, price: 40, why: '' }] });
+    assert.deepEqual(rec.bought[0].drew, { name: '月白茶會', hidden: true });
+    assert.ok(!('drew' in rec.bought[1]));
+    assert.match(visitMemoryText('小明', rec, '', '阿花'), /（標價 \$60，抽到「月白茶會」（隱藏款））/);
+    const normal = visitRecord({ now: NOW, parsed, bought: [{ item: { name: '小熊', rarity: 'rare' }, price: 60, why: '', drew: { name: '小熊', hidden: false } }] });
+    assert.match(visitMemoryText('小明', normal, '', '阿花'), /（標價 \$60，抽到「小熊」）/);
+});

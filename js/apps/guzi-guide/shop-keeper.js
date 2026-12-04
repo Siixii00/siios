@@ -39,7 +39,8 @@ export function normalizeShop(raw) {
             persona: Object.hasOwn(PERSONAS, k.persona) ? k.persona : 'gentle',
             lines: lines.length ? lines : null, // null：用個性預設的台詞
             cursor: Number.isInteger(k.cursor) && k.cursor > 0 ? k.cursor : 0 // 下一句說哪一句（每次逛完 +1）
-        }
+        },
+        fans: { on: raw?.fans?.on === true } // 同擔模式（模擬的粉絲）：預設關；關的時候搶購、盲盒、二手行情、編號全都不會發生
     };
 }
 
@@ -54,6 +55,9 @@ export function setHours(shop, patch) {
 
 // 改看店的人（patch 是 keeper 的欄位）
 export const setKeeper = (shop, patch) => ({ ok: true, shop: normalizeShop({ ...shop, keeper: { ...shop.keeper, ...patch } }) });
+
+// 開關同擔模式
+export const setFans = (shop, on) => ({ ok: true, shop: normalizeShop({ ...shop, fans: { on } }) });
 
 // 現在有沒有營業。沒開「限定時段」就是全天營業
 export function isOpen({ hours: h }, now) {

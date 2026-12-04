@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    normalizeShop, setHours, setKeeper, isOpen, nextOpen, statusText, keeperGreeting, advanceKeeper, linesOf, PERSONAS,
+    normalizeShop, setHours, setKeeper, setFans, isOpen, nextOpen, statusText, keeperGreeting, advanceKeeper, linesOf, PERSONAS,
     normalizeNotes, leaveNote, replyNote, pendingNotes, canLeaveNote, waitingOf, heardBy, markHeard, removeNote,
     MAX_PENDING_NOTES, MAX_NOTES_KEPT, MAX_LINES, MAX_LINE, MAX_NOTE, MAX_REPLY
 } from '../../js/apps/guzi-guide/shop-keeper.js';
@@ -187,4 +187,17 @@ test('櫃檯留言：刪除；讀進來的資料壞了也不會炸', () => {
     // 角色 id 可能是數字：比對不挑型別
     const n = leaveNote([], 12, '數字 id', 1).notes;
     assert.equal(waitingOf(n, '12').length, 1);
+});
+
+test('同擔模式：預設關；只認 true；開關不動別的設定', () => {
+    assert.deepEqual(normalizeShop(null).fans, { on: false });
+    assert.deepEqual(normalizeShop({ fans: { on: 'yes' } }).fans, { on: false });
+    assert.deepEqual(normalizeShop({ fans: { on: true } }).fans, { on: true });
+    const base = normalizeShop({ hours: { on: true, open: '09:00', close: '18:00' }, keeper: { mode: 'self' } });
+    const on = setFans(base, true);
+    assert.ok(on.ok);
+    assert.equal(on.shop.fans.on, true);
+    assert.deepEqual([on.shop.hours, on.shop.keeper], [base.hours, base.keeper]);
+    assert.equal(base.fans.on, false, '不改傳入的設定');
+    assert.equal(setFans(on.shop, false).shop.fans.on, false);
 });
