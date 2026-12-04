@@ -3,7 +3,9 @@ import { createElement, createToast } from '../../components.js';
 import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
-import { loadItems, addItem, removeItem, loadCharMap, charStateOf, loadShop } from './store.js';
+import { loadItems, addItem, removeItem, loadCharMap, charStateOf, loadShop, loadOrders } from './store.js';
+import { filterItems, sortItems, seriesList, rarityCounts, seriesOf } from './album-core.js';
+import { drawControls, drawStats, openDetail } from './ui-album.js';
 import { serialText, isLucky } from './shop-orders.js';
 import { marketOf } from './shop-fans.js';
 import { chipRow, charCard, drawShop, rarityChip } from './ui-shop.js';
@@ -15,6 +17,7 @@ const TABS = [['album', '圖鑑'], ['shop', '我的店'], ['design', '設計']];
 let tab = 'album';
 let filter = 'all';
 let who = 'me'; // 圖鑑看誰的收藏（'me' 是自己，其他是角色 id）；我的店分頁也用它選角色
+const view = { query: '', sort: 'new', rarity: 'all', series: 'all' }; // 圖鑑的搜尋、排序、稀有度與系列篩選（換頁回來還在）
 
 // 圖鑑：自己或某個角色的收藏
 async function drawAlbum(page, ctx) {
@@ -26,11 +29,13 @@ async function drawAlbum(page, ctx) {
   const state = char ? charStateOf(await loadCharMap(), char.id) : null;
   if (char) page.appendChild(charCard(char, state, all));
   const fans = (await loadShop()).fans.on; // 同擔模式：角色收藏裡被炒高的顯示二手行情
+  const orders = await loadOrders();
 
   const body = createElement('div');
   body.innerHTML = `
       <div class="stats-grid"></div>
       <div class="total-count"><span>總計</span><span class="total">${items.length} 件</span></div>
+      <div class="gz-tools"></div>
       <div class="item-list"></div>
       ${mine ? '<button class="add-btn"><i class="fas fa-plus"></i> 新增收藏</button>' : ''}`;
   page.appendChild(body);
@@ -44,38 +49,52 @@ async function drawAlbum(page, ctx) {
     stats.appendChild(card);
   });
 
+  // 搜尋、排序、稀有度與系列的篩選，加上收藏統計；點一件收藏看詳情（可以切 3D）
+  if (!rarityCounts(items).some(r => r.id === view.rarity)) view.rarity = 'all';
+  if (!seriesList(items, all).some(s => s.name === view.series)) view.series = 'all';
+  const tools = body.querySelector('.gz-tools');
   const list = body.querySelector('.item-list');
-  const shown = items.filter(i => filter === 'all' || i.category === filter).slice().reverse();
-  if (shown.length === 0) {
-    list.appendChild(createElement('div', 'empty-items', { textContent: items.length ? '這個分類還沒有收藏' : (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') }));
-  }
-  shown.forEach(item => {
-    const row = createElement('div', 'item-row');
-    const isFav = !mine && item.id === state.favoriteId;
-    if (item.thumb) row.append(Object.assign(document.createElement('img'), { className: 'gz-thumb', alt: '', src: item.thumb }));
-    const nameEl = createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name });
-    const extra = [item.serial ? serialText(item.serial) + (isLucky(item.serial) ? '✨' : '') : '', fans && marketOf(item) ? `二手行情 $${marketOf(item).price}` : ''].filter(Boolean);
-    if (extra.length) nameEl.appendChild(createElement('small', 'gz-serial', { textContent: extra.join('・') }));
-    row.append(nameEl, createElement('span', 'item-cat', { textContent: item.category }));
-    if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
-    if (item.design) {
-      const edit = createElement('button', 'item-del', { textContent: '再編輯', 'aria-label': '再編輯：' + item.name });
-      edit.style.color = 'var(--guzi-accent)';
-      edit.onclick = () => { openDraft(item); ctx.go('design'); };
-      row.appendChild(edit);
+  const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
+  const renderList = () => {
+    list.replaceChildren();
+    const shown = sortItems(filterItems(items, { category: filter, rarity: view.rarity, series: view.series, query: view.query }, all), view.sort);
+    if (shown.length === 0) {
+      list.appendChild(createElement('div', 'empty-items', { textContent: !items.length ? (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') : '沒有符合的收藏' }));
     }
-    if (mine) {
-      const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
-      del.onclick = async () => {
-        if (!await askConfirm('刪除「' + item.name + '」？')) return;
-        await removeItem(item.id);
-        createToast('已刪除');
-        Router.handleRoute();
-      };
-      row.appendChild(del);
-    }
-    list.appendChild(row);
-  });
+    shown.forEach(item => {
+      const row = createElement('div', 'item-row gz-clickable');
+      row.onclick = () => openDetail(ctx, item, { all, orders, fans, nameOf });
+      const isFav = !mine && item.id === state.favoriteId;
+      if (item.thumb) row.append(Object.assign(document.createElement('img'), { className: 'gz-thumb', alt: '', src: item.thumb }));
+      const nameEl = createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name });
+      const series = seriesOf(item, all);
+      const extra = [series ? `系列：${series}` : '', item.serial ? serialText(item.serial) + (isLucky(item.serial) ? '✨' : '') : '', fans && marketOf(item) ? `二手行情 $${marketOf(item).price}` : ''].filter(Boolean);
+      if (extra.length) nameEl.appendChild(createElement('small', 'gz-serial', { textContent: extra.join('・') }));
+      row.append(nameEl, createElement('span', 'item-cat', { textContent: item.category }));
+      if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
+      if (item.design) {
+        const edit = createElement('button', 'item-del', { textContent: '再編輯', 'aria-label': '再編輯：' + item.name });
+        edit.style.color = 'var(--guzi-accent)';
+        edit.onclick = e => { e.stopPropagation(); openDraft(item); ctx.go('design'); };
+        row.appendChild(edit);
+      }
+      if (mine) {
+        const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
+        del.onclick = async e => {
+          e.stopPropagation();
+          if (!await askConfirm('刪除「' + item.name + '」？')) return;
+          await removeItem(item.id);
+          createToast('已刪除');
+          Router.handleRoute();
+        };
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    });
+  };
+  drawStats(tools, { mine, items, all });
+  if (items.length) drawControls(tools, view, { items, all, onList: renderList, onRefresh: () => Router.handleRoute() });
+  renderList();
 
   if (!mine) return;
   body.querySelector('.add-btn').onclick = async () => {

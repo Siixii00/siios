@@ -32,7 +32,7 @@ let redrawHook = null;
 // 從圖鑑的設計作品「再編輯」：當成新草稿打開（存檔會是新的一筆）
 export function openDraft(item) { draft = { design: normalizeDesign(item.design), name: item.name, by: 'me', why: '', selected: null }; }
 
-function imageGetter(characters) {
+export function imageGetter(characters) {
     return layer => {
         const src = layer.type === 'avatar' ? characters.find(c => c.id === layer.ref)?.avatar : layer.src;
         if (!src) return null;
@@ -48,11 +48,17 @@ function imageGetter(characters) {
     };
 }
 
-function renderTo(design, width, getImage, artOnly = false) {
+export function renderTo(design, width, getImage, artOnly = false) {
     const c = document.createElement('canvas');
     c.width = width; c.height = Math.round(width / aspectOf(design.kind));
     (artOnly ? drawArtOnly : drawDesign)(c.getContext('2d'), design, c.width, c.height, { getImage });
     return c;
+}
+
+// 設計裡的圖片（上傳的、頭像）要載入完才畫得出來，不然會缺一塊；最多等 ms 毫秒（圖片壞掉或頭像已經不在了就不再等）
+export async function imagesReady(design, getImage, ms = 1500) {
+    const layers = design.layers.filter(l => l.type === 'image' || l.type === 'avatar');
+    for (let t = 0; t < ms && layers.some(l => !getImage(l)); t += 100) await new Promise(r => setTimeout(r, 100));
 }
 
 // 上傳的圖縮小成 data URL（越縮越小直到夠小），設計稿只收小圖

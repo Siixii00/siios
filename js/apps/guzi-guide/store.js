@@ -5,6 +5,7 @@ import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
 import { setListing, setDescription, applyCommission } from './shop-core.js';
 import { setSupply, buyItem, recordMissed, settle } from './shop-orders.js';
 import { normalizeBoxes, saveBox, removeBox, buyBox, BOX_PREFIX } from './shop-fans.js';
+import { setSeries } from './album-core.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 import { normalizeBoard, addComment, togglePin } from './shop-board.js';
 
@@ -52,6 +53,13 @@ export const commissionFor = (charId, work, now = Date.now()) => transact(charId
 // 上架、改價、下架（price 是 null）。成功回傳 { ok, price }，失敗回傳 { ok: false, reason }
 export const listFor = (itemId, price) => serial(async () => {
     const r = setListing(await loadItems(), itemId, price);
+    if (r.ok) await saveItems(r.items);
+    return r;
+});
+
+// 改系列（你自己的收藏）。成功回傳 { ok, series }，失敗回傳 { ok: false, reason }
+export const seriesFor = (itemId, name) => serial(async () => {
+    const r = setSeries(await loadItems(), itemId, name);
     if (r.ok) await saveItems(r.items);
     return r;
 });
