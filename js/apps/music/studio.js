@@ -1,10 +1,12 @@
-// 音樂 App 的「作曲室」：用種子＋參數作曲、看鋼琴卷軸、播放、下載 WAV、存曲子；專輯在 albums.js。
+// 音樂 App 的「作曲室」：用種子＋參數作曲、看鋼琴卷軸、播放、下載 WAV、存曲子、請角色定調性取名；專輯在 albums.js。
 // 合成與播放的共用工具在 playback.js。
 import { createToast } from '../../components.js';
+import APIClient from '../../api.js';
 import { SettingsDB } from '../../db.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
 import { composeSong, describeParams, defaultTitle, coverGradient, songSeconds, normalizeSeed, MODES, TIMBRES, DRUM_STYLES, LENGTHS, KEY_NAMES } from '../../core/music-compose.js';
 import { SONGS_KEY, ALBUMS_KEY, normalizeSongs, normalizeAlbums, addSong, renameSong, deleteSong } from '../../core/music-library.js';
+import { buildSuggestMessages, parseSuggestion, personaOf } from '../../core/music-suggest.js';
 import { mountAlbums } from './albums.js';
 import { esc, formatDuration, releaseUrls, downloadSong, trackOf } from './playback.js';
 
@@ -64,6 +66,9 @@ export function mountStudio(root, host) {
                 <canvas id="piano-roll-canvas"></canvas>
             </div>
             <label class="studio-name">曲名 <input type="text" id="st-name" maxlength="30"></label>
+            <label class="studio-name">感覺 <input type="text" id="st-mood" maxlength="40" placeholder="選填，例如：下雨天的咖啡店"></label>
+            <button class="ai-btn studio-ai-btn" id="st-ai-btn" type="button"><i class="fas fa-wand-magic-sparkles"></i> 請角色定調性＋取名</button>
+            <p class="hint" id="st-ai-note">按了才會呼叫一次 AI（花一點 token），用「角色陪伴」選的角色；沒選角色就當一般的音樂朋友。</p>
             <div class="studio-actions">
                 <button class="ai-btn" id="st-roll-btn" type="button"><i class="fas fa-dice"></i> 換一首</button>
                 <button class="ai-btn" id="st-play-btn" type="button"><i class="fas fa-play"></i> 播放</button>
@@ -86,6 +91,28 @@ export function mountStudio(root, host) {
         $('#st-name').placeholder = defaultTitle(current.params);
         drawRoll($('#piano-roll-canvas'), current);
     }
+
+    // ───── 請角色幫忙定調性與取名：只有按了按鈕才呼叫一次 AI，預設完全不呼叫 ─────
+    $('#st-ai-btn').onclick = async () => {
+        const note = $('#st-ai-note'), btn = $('#st-ai-btn');
+        btn.disabled = true; // 一開始就鎖住：按一次只呼叫一次，回來之前不能再按
+        try {
+            const settings = await APIClient.getSettings();
+            if (!settings.api_url || !settings.api_key) {
+                note.textContent = '還沒設定 AI 服務：到「設定」填好 API 網址與金鑰，角色才能幫忙。不設定也沒關係，調性和曲名都可以自己選、自己取。';
+                return;
+            }
+            note.textContent = '角色想一下…';
+            const persona = personaOf(await host.getCharacter());
+            const text = await APIClient.complete(buildSuggestMessages({ persona, mood: $('#st-mood').value.trim(), params: current.params }), { temperature: 0.9, maxTokens: 200 });
+            const { title, ...picked } = parseSuggestion(text) || {};
+            if (!title && !Object.keys(picked).length) { note.textContent = '角色的回覆讀不懂，沒有改任何設定。可以再按一次，或自己選。'; return; }
+            for (const [field, value] of Object.entries(picked)) { choices[field] = String(value); $(`#st-${field}`).value = choices[field]; }
+            if (title) $('#st-name').value = title;
+            regenerate();
+            note.textContent = `角色幫你定了：${title ? `《${title}》` : ''}${describeParams(current.params)}。不喜歡可以直接改，或再按一次。`;
+        } catch (err) { note.textContent = `請角色幫忙失敗：${err.message}`; } finally { btn.disabled = false; }
+    };
 
     // ───── 存起來的曲子（存名稱＋種子＋參數，不存聲音）─────
     let songs = [], albums = [];

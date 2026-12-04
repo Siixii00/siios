@@ -347,7 +347,14 @@ async function renderMusic(params) {
 
     renderPlaylistUI();
     if (playlist.length > 0) updateTrackUI(playlist[0]);
-    const studio = mountStudio(container.querySelector('#studio-root'), { playTracks });
+    const studio = mountStudio(container.querySelector('#studio-root'), {
+        playTracks,
+        getCharacter: async () => { // 「角色陪伴」選的角色（沒選就是 null）
+            const sel = container.querySelector('#char-select');
+            if (!sel.value) return null;
+            return (await CharactersDB.getById(sel.value).catch(() => null)) || { name: sel.options[sel.selectedIndex].text };
+        }
+    });
 
     return { element: container, cleanup: () => { stopDanmaku(); audio.pause(); studio.destroy(); } };
 }
