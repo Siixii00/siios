@@ -4,6 +4,7 @@ import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { mountStudio, urlForTrack, unlockAudio } from './studio.js';
 
 // 這次開啟音樂 App 期間已經記過的（角色＋歌曲），避免重複存記憶
 const listenedKeys = new Set();
@@ -16,13 +17,6 @@ async function generateTrackComment(characterId, track) {
     ], { temperature: 0.9, maxTokens: 80 });
     return text.replace(/^["「『]+|["」』]+$/g, '').trim();
 }
-
-const SCALES = {
-    major: [0, 2, 4, 5, 7, 9, 11],
-    minor: [0, 2, 3, 5, 7, 8, 10],
-    pentatonic: [0, 2, 4, 7, 9],
-    blues: [0, 3, 5, 6, 7, 10]
-};
 
 const MOOD_CONFIGS = {
     calm: { tempo: 70, scale: 'pentatonic', noteDensity: 0.4, avgPitch: 62 },
@@ -50,9 +44,6 @@ let playlist = [];
 let currentIndex = -1;
 let isPlaying = false;
 let activePlatform = 'spotify';
-let aiMelody = [];
-let audioCtx = null;
-let currentPublishTrack = null;
 let currentCharacter = null;
 
 function formatTime(sec = 0) {
@@ -62,103 +53,10 @@ function formatTime(sec = 0) {
     return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 function parseJSON(value, fallback) {
     try { return JSON.parse(value); } catch { return fallback; }
-}
-
-function getAudioContext() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    return audioCtx;
-}
-
-function midiToFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-}
-
-function generateMelody(bars = 4, scale = 'major', temperature = 1) {
-    const scaleNotes = SCALES[scale] || SCALES.major;
-    const baseNote = 60;
-    const notesPerBar = 8;
-    const totalNotes = bars * notesPerBar;
-    const melody = [];
-    let lastNote = baseNote + scaleNotes[Math.floor(scaleNotes.length / 2)];
-
-    for (let i = 0; i < totalNotes; i++) {
-        const rand = Math.random();
-        if (rand < 0.15 * temperature) {
-            melody.push({ pitch: null, duration: 1, time: i });
-            continue;
-        }
-        const interval = scaleNotes[Math.floor(Math.random() * scaleNotes.length)];
-        const octaveJump = Math.floor(Math.random() * 3) - 1;
-        const targetNote = baseNote + (octaveJump * 12) + interval;
-        const smoothFactor = 0.7 - (temperature * 0.2);
-        const pitch = Math.round(lastNote * smoothFactor + targetNote * (1 - smoothFactor));
-        lastNote = pitch;
-        const duration = Math.random() < 0.3 ? 0.5 : 1;
-        const velocity = 0.6 + Math.random() * 0.4;
-        melody.push({ pitch, duration, time: i, velocity });
-    }
-    return melody;
-}
-
-async function playMelody(melody, tempo = 120) {
-    if (!melody || melody.length === 0) return;
-    const ctx = getAudioContext();
-    if (ctx.state === 'suspended') await ctx.resume();
-    const beatDuration = 60 / tempo;
-    const sixteenthNote = beatDuration / 2;
-    const sortedNotes = [...melody].filter(n => n.pitch).sort((a, b) => a.time - b.time);
-    sortedNotes.forEach(note => {
-        const startTime = note.time * sixteenthNote;
-        const duration = (note.duration || 1) * sixteenthNote;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = midiToFreq(note.pitch);
-        gain.gain.setValueAtTime(0, ctx.currentTime + startTime);
-        gain.gain.linearRampToValueAtTime(0.15 * (note.velocity || 0.7), ctx.currentTime + startTime + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration * 0.9);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + startTime);
-        osc.stop(ctx.currentTime + startTime + duration);
-    });
-}
-
-function drawPianoRoll(canvas, melody) {
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width = canvas.offsetWidth || 300;
-    const height = canvas.height = 120;
-    ctx.fillStyle = '#060a10';
-    ctx.fillRect(0, 0, width, height);
-    if (!melody || melody.length === 0) {
-        ctx.fillStyle = '#4a5568';
-        ctx.font = '12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('尚未生成旋律', width / 2, height / 2);
-        return;
-    }
-    const pitches = melody.filter(n => n.pitch).map(n => n.pitch);
-    if (pitches.length === 0) return;
-    const minPitch = Math.min(...pitches) - 2;
-    const maxPitch = Math.max(...pitches) + 2;
-    const pitchRange = maxPitch - minPitch || 1;
-    const maxTime = Math.max(...melody.map(n => n.time)) + 1;
-    const cellWidth = width / maxTime;
-    const cellHeight = height / pitchRange;
-    melody.forEach(note => {
-        if (!note.pitch) return;
-        const x = note.time * cellWidth;
-        const y = height - (note.pitch - minPitch) * cellHeight;
-        const w = (note.duration || 1) * cellWidth * 0.9;
-        const h = cellHeight * 0.85;
-        ctx.fillStyle = '#6366f1';
-        ctx.beginPath();
-        ctx.roundRect(x + 1, y - h, w - 2, h, 3);
-        ctx.fill();
-    });
 }
 
 async function loadPlaylistFromStorage() {
@@ -267,33 +165,7 @@ async function renderMusic(params) {
                 <p class="listen-status" id="listen-status"></p>
             </div>
 
-            <div class="card ai-lab-card">
-                <div class="ai-lab-header">
-                    <h2>AI 旋律生成</h2>
-                    <span class="ai-badge">Magenta</span>
-                </div>
-                <div class="ai-tools-grid">
-                    <div class="ai-tool">
-                        <div class="ai-tool-icon"><i class="fas fa-music"></i></div>
-                        <h3>生成旋律</h3>
-                        <div class="ai-tool-controls">
-                            <label>音階 <select id="gen-scale"><option value="major">大調</option><option value="minor">小調</option><option value="pentatonic">五聲</option></select></label>
-                            <label>隨機性 <input type="range" id="gen-temp" min="0.1" max="2" step="0.1" value="1"></label>
-                        </div>
-                        <button class="ai-btn" id="generate-btn"><i class="fas fa-wand-magic-sparkles"></i> 生成</button>
-                    </div>
-                </div>
-                <div class="ai-piano-roll">
-                    <div class="piano-roll-header">
-                        <span>鋼琴卷軸</span>
-                        <div class="piano-roll-actions">
-                            <button class="ai-btn-small" id="play-ai-btn"><i class="fas fa-play"></i></button>
-                            <button class="ai-btn-small" id="add-to-playlist-btn"><i class="fas fa-plus"></i> 加入清單</button>
-                        </div>
-                    </div>
-                    <canvas id="piano-roll-canvas"></canvas>
-                </div>
-            </div>
+            <div id="studio-root"></div>
         </div>
 
         <audio id="audio-player" style="display:none"></audio>
@@ -332,7 +204,7 @@ async function renderMusic(params) {
         }
         playlistList.innerHTML = playlist.map((track, index) => `
             <li><button class="playlist-item ${index === currentIndex ? 'active' : ''}" data-index="${index}" type="button">
-                <div><div class="title">${track.title}</div><div class="meta">${track.artist} · ${track.duration}</div></div>
+                <div><div class="title">${esc(track.title)}</div><div class="meta">${esc(track.artist)} · ${track.duration}</div></div>
                 <i class="fas ${index === currentIndex ? 'fa-volume-high' : 'fa-play'}"></i>
             </button></li>
         `).join('');
@@ -369,18 +241,42 @@ async function renderMusic(params) {
         if (!playlist[index]) return;
         currentIndex = index;
         const track = playlist[index];
-        audio.src = track.url;
-        audio.load();
         updateTrackUI(track);
         renderPlaylistUI();
+        let src = track.url;
+        if (!src) { // 作曲室的曲子：現在才合成成 WAV，聲音走 <audio>（iPhone 靜音鍵擋不到）
+            if (autoPlay) unlockAudio(audio); // 要在點擊的當下就呼叫，不能等合成完
+            trackMeta.textContent = '合成中…';
+            try { src = await urlForTrack(track); } catch (e) {
+                audio.pause(); audio.loop = false;
+                trackMeta.textContent = '合成失敗';
+                createToast(`合成失敗：${e.message}`, 'error');
+                return;
+            }
+            if (currentIndex !== index) return; // 合成的時候使用者已經點了別首
+            trackMeta.textContent = `${track.artist} · ${track.duration}`;
+        }
+        audio.loop = false; // 解鎖用的靜音有設 loop，換成真正的曲子前要關掉
+        audio.src = src;
+        audio.load();
         if (autoPlay) {
             try {
                 await audio.play();
                 isPlaying = true;
                 playBtn.innerHTML = '<i class="fas fa-pause"></i>';
                 startDanmaku();
+                const upcoming = playlist[(index + 1) % playlist.length];
+                if (upcoming?.song) urlForTrack(upcoming).catch(() => {}); // 連續播放：先把下一首合成好，換歌才不會空等
             } catch { pushDanmaku(danmakuLayer, '系統：請手動點擊播放'); }
         }
+    }
+
+    // 把一串曲目換成播放佇列並從 startIndex 開始播（要在點擊事件裡直接呼叫）
+    function playTracks(tracks, startIndex = 0) {
+        playlist = tracks;
+        currentIndex = -1;
+        renderPlaylistUI();
+        loadTrack(startIndex, true);
     }
 
     function togglePlay() {
@@ -448,35 +344,11 @@ async function renderMusic(params) {
     progressEl.oninput = () => { if (audio.duration) audio.currentTime = (progressEl.value / 100) * audio.duration; };
     audio.onended = playNext;
 
-    const canvas = container.querySelector('#piano-roll-canvas');
-    drawPianoRoll(canvas, []);
-
-    container.querySelector('#generate-btn').onclick = () => {
-        const scale = container.querySelector('#gen-scale').value;
-        const temp = parseFloat(container.querySelector('#gen-temp').value) || 1;
-        aiMelody = generateMelody(4, scale, temp);
-        drawPianoRoll(canvas, aiMelody);
-        currentPublishTrack = { title: `AI 生成 #${playlist.length + 1}`, artist: 'Magenta 靈感', duration: `${Math.ceil(aiMelody.length / 8)}:00`, cover: 'linear-gradient(135deg,#6366f1,#8b5cf6)', aiMelody };
-        pushDanmaku(danmakuLayer, `AI：已生成 4 小節 ${scale} 旋律`);
-    };
-
-    container.querySelector('#play-ai-btn').onclick = async () => {
-        if (aiMelody.length === 0) { pushDanmaku(danmakuLayer, 'AI：尚未生成旋律'); return; }
-        await playMelody(aiMelody);
-    };
-
-    container.querySelector('#add-to-playlist-btn').onclick = () => {
-        if (aiMelody.length === 0) { pushDanmaku(danmakuLayer, 'AI：尚未生成旋律'); return; }
-        const track = { title: `AI 生成 #${playlist.length + 1}`, artist: 'Magenta 靈感', duration: `${Math.ceil(aiMelody.length / 8)}:00`, mood: 'generated', cover: 'linear-gradient(135deg,#6366f1,#8b5cf6)', url: null, aiMelody };
-        playlist.push(track);
-        renderPlaylistUI();
-        pushDanmaku(danmakuLayer, `系統：已將 AI 旋律加入清單`);
-    };
-
     renderPlaylistUI();
     if (playlist.length > 0) updateTrackUI(playlist[0]);
+    const studio = mountStudio(container.querySelector('#studio-root'), { playTracks });
 
-    return { element: container, cleanup: () => { stopDanmaku(); audio.pause(); } };
+    return { element: container, cleanup: () => { stopDanmaku(); audio.pause(); studio.destroy(); } };
 }
 
 export default {

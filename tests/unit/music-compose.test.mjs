@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-    composeSong, resolveParams, normalizeSeed, songBars, songSeconds, defaultTitle, describeParams, chordName,
+    composeSong, resolveParams, normalizeSeed, songBars, songSeconds, defaultTitle, describeParams, chordName, coverGradient,
     MODES, TIMBRES, DRUM_STYLES, SECTIONS, LENGTHS, RHYTHM_POOLS, KEY_NAMES, BEATS_PER_BAR
 } from '../../js/core/music-compose.js';
 import { hashString } from '../../js/core/seeded.js';
@@ -191,4 +191,11 @@ test('defaultTitle、describeParams：給人看的文字', () => {
     assert.equal(defaultTitle(p), 'A小調 #4567');
     assert.equal(describeParams(p), 'A 小調 · 84 BPM · 鋼琴');
     assert.equal(KEY_NAMES.length, 12);
+});
+
+test('coverGradient：同一個種子（或專輯代號）永遠同一張封面，不同的不一樣', () => {
+    assert.equal(coverGradient(5), coverGradient(5));
+    assert.equal(coverGradient('album-1'), coverGradient('album-1'));
+    assert.notEqual(coverGradient(5), coverGradient(6));
+    assert.match(coverGradient(5), /^linear-gradient\(135deg,hsl\(\d+,70%,58%\),hsl\(\d+,65%,45%\)\)$/);
 });

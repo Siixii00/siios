@@ -62,6 +62,12 @@ export const songBars = params => barsOf(resolveParams(params));
 // 不用真的作曲就能知道長度（專輯曲目表顯示時間用）
 export const songSeconds = params => { const p = resolveParams(params); return barsOf(p) * BEATS_PER_BAR * 60 / p.bpm; };
 export const defaultTitle = params => { const p = resolveParams(params); return `${KEY_NAMES[p.key]}${MODES[p.mode].label} #${p.seed % 10000}`; };
+// 自動封面：色相由種子（或專輯代號等字串）決定，兩個色相疊成斜向漸層
+export function coverGradient(seed) {
+    const r = stream(normalizeSeed(seed), 'cover');
+    const h = Math.floor(r() * 360), h2 = (h + 40 + Math.floor(r() * 80)) % 360;
+    return `linear-gradient(135deg,hsl(${h},70%,58%),hsl(${h2},65%,45%))`;
+}
 export const describeParams = params => { const p = resolveParams(params); return `${KEY_NAMES[p.key]} ${MODES[p.mode].label} · ${p.bpm} BPM · ${TIMBRES[p.timbre].label}`; };
 
 // ───────── 和弦 ─────────
