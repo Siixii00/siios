@@ -308,6 +308,7 @@ const APP_ASSETS = [
   '/siios/js/core/memory-system/sleep-engine.js',
   '/siios/js/core/memory-system/spatiotemporal-tagger.js',
   '/siios/js/core/motion.js',
+  '/siios/js/core/music-compose.js',
   '/siios/js/core/onboarding-core.js',
   '/siios/js/core/onboarding.js',
   '/siios/js/core/orders.js',
