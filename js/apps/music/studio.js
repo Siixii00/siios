@@ -1,60 +1,14 @@
-// 音樂 App 的「作曲室」：用種子＋參數作曲、看鋼琴卷軸、播放、下載 WAV。
-// 聲音一律先渲染成 WAV（js/core/music-render.js）再交給 <audio> 播放——iPhone 的靜音鍵會擋掉 Web Audio，<audio> 不會。
+// 音樂 App 的「作曲室」：用種子＋參數作曲、看鋼琴卷軸、播放、下載 WAV、存曲子；專輯在 albums.js。
+// 合成與播放的共用工具在 playback.js。
 import { createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
-import {
-    composeSong, resolveParams, describeParams, defaultTitle, coverGradient, songSeconds, normalizeSeed,
-    MODES, TIMBRES, DRUM_STYLES, LENGTHS, KEY_NAMES
-} from '../../core/music-compose.js';
-import { renderWav, encodeWav } from '../../core/music-render.js';
-import { SONGS_KEY, normalizeSongs, addSong, renameSong, removeSong } from '../../core/music-library.js';
+import { composeSong, describeParams, defaultTitle, coverGradient, songSeconds, normalizeSeed, MODES, TIMBRES, DRUM_STYLES, LENGTHS, KEY_NAMES } from '../../core/music-compose.js';
+import { SONGS_KEY, ALBUMS_KEY, normalizeSongs, normalizeAlbums, addSong, renameSong, deleteSong } from '../../core/music-library.js';
+import { mountAlbums } from './albums.js';
+import { esc, formatDuration, releaseUrls, downloadSong, trackOf } from './playback.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const formatDuration = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 const randomSeed = () => globalThis.crypto?.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now() >>> 0;
-const nextTick = () => new Promise(r => setTimeout(r, 30)); // 渲染會占住主執行緒一陣子，先讓畫面更新「合成中…」
-
-// ───────── 渲染與快取（要播放或下載時才合成；不存 WAV 位元組）─────────
-const MAX_CACHED = 8;
-const rendered = new Map(); // 參數 JSON → Promise<blob 網址>
-
-export function urlForParams(params) {
-    const p = resolveParams(params), key = JSON.stringify(p);
-    if (!rendered.has(key)) {
-        rendered.set(key, nextTick().then(() => URL.createObjectURL(new Blob([renderWav(composeSong(p))], { type: 'audio/wav' }))).catch(e => { rendered.delete(key); throw e; }));
-        if (rendered.size > MAX_CACHED) { const [oldKey, old] = rendered.entries().next().value; rendered.delete(oldKey); old.then(u => URL.revokeObjectURL(u), () => {}); }
-    }
-    return rendered.get(key);
-}
-export const urlForTrack = track => urlForParams(track.song.params);
-export function releaseUrls() { for (const p of rendered.values()) p.then(u => URL.revokeObjectURL(u), () => {}); rendered.clear(); }
-
-// iPhone：<audio> 要在「使用者點擊的當下」開始播放過一次，之後程式才能自己換歌、連續播放。
-// 合成要花一點時間，所以點下去先讓它播一段靜音（loop 起來，免得播完觸發「下一首」），合成好再換成真正的曲子。
-let silentUrl = null;
-export function unlockAudio(audio) {
-    silentUrl ||= URL.createObjectURL(new Blob([encodeWav(new Float32Array(2205), 22050)], { type: 'audio/wav' }));
-    audio.loop = true;
-    audio.src = silentUrl;
-    audio.play().catch(() => {});
-}
-
-const safeFile = name => String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 60) || '未命名';
-export async function downloadSong(name, params) {
-    const a = document.createElement('a');
-    a.href = await urlForParams(params);
-    a.download = `${safeFile(name)}.wav`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-}
-
-// 交給主播放器的曲目（url 先留空，播放前才合成）
-export const trackOf = (name, params) => ({
-    title: name, artist: '作曲室', duration: formatDuration(songSeconds(params)), mood: 'composed',
-    cover: coverGradient(params.seed), url: null, song: { params: resolveParams(params) }
-});
 
 // ───────── 鋼琴卷軸 ─────────
 function drawRoll(canvas, song) {
@@ -120,7 +74,8 @@ export function mountStudio(root, host) {
         <div class="card songs-card">
             <div class="queue-head"><h2>我的曲子</h2><span id="song-count"></span></div>
             <ul class="song-list" id="song-list"></ul>
-        </div>`;
+        </div>
+        <div id="album-root"></div>`;
     const $ = sel => root.querySelector(sel);
 
     const currentName = () => $('#st-name').value.trim() || defaultTitle(current.params);
@@ -133,9 +88,22 @@ export function mountStudio(root, host) {
     }
 
     // ───── 存起來的曲子（存名稱＋種子＋參數，不存聲音）─────
-    let songs = [];
-    const ready = SettingsDB.get(SONGS_KEY).then(list => { songs = normalizeSongs(list); renderSongs(); }).catch(() => renderSongs());
+    let songs = [], albums = [];
     const persist = () => SettingsDB.set(SONGS_KEY, songs);
+    const albumsView = mountAlbums($('#album-root'), {
+        host,
+        songs: () => songs,
+        albums: () => albums,
+        commit: async next => {
+            albums = next;
+            try { await SettingsDB.set(ALBUMS_KEY, albums); } catch (err) { createToast(`存檔失敗：${err.message}`, 'error'); }
+            albumsView.render();
+        }
+    });
+    const ready = Promise.all([SettingsDB.get(SONGS_KEY), SettingsDB.get(ALBUMS_KEY)])
+        .then(([songList, albumList]) => { songs = normalizeSongs(songList); albums = normalizeAlbums(albumList, songs); })
+        .catch(() => {})
+        .then(() => renderSongs());
 
     function renderSongs() {
         $('#song-count').textContent = `${songs.length} 首`;
@@ -148,6 +116,7 @@ export function mountStudio(root, host) {
                 <button class="ai-btn-small" data-act="dl" type="button" title="下載 WAV"><i class="fas fa-download"></i></button>
                 <button class="ai-btn-small" data-act="del" type="button" title="刪除"><i class="fas fa-trash"></i></button>
             </li>`).join('') : '<li class="hint">還沒有存過曲子。作一首喜歡的，按「存起來」。</li>';
+        albumsView.render();
     }
 
     $('#st-save-btn').onclick = async () => {
@@ -176,9 +145,9 @@ export function mountStudio(root, host) {
             await persist(); renderSongs();
         } else if (act === 'del') {
             if (!await askConfirm(`刪除《${song.name}》？
-只會刪掉這首曲子的設定，之後想找回來要有同樣的種子與參數。`, { title: '刪除曲子', confirmLabel: '刪除' })) return;
-            songs = removeSong(songs, song.id);
-            await persist(); renderSongs();
+只會刪掉這首曲子的設定（也會從專輯拿掉），之後想找回來要有同樣的種子與參數。`, { title: '刪除曲子', confirmLabel: '刪除' })) return;
+            ({ songs, albums } = deleteSong(songs, albums, song.id)); // 專輯的曲目表也要拿掉它
+            await persist(); await SettingsDB.set(ALBUMS_KEY, albums); renderSongs();
         }
     };
 

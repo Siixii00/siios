@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v267';
+const CACHE_NAME = 'sxios-v268';
 
 // 外部資源（資料庫函式庫、圖示與字型）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字。
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -161,7 +161,9 @@ const APP_ASSETS = [
   '/siios/js/apps/mcp-market/ziwei-engine-template.js',
   '/siios/js/apps/memory/index.js',
   '/siios/js/apps/memory/style.css',
+  '/siios/js/apps/music/albums.js',
   '/siios/js/apps/music/index.js',
+  '/siios/js/apps/music/playback.js',
   '/siios/js/apps/music/studio.js',
   '/siios/js/apps/music/style.css',
   '/siios/js/apps/passkey/index.js',
@@ -338,6 +340,7 @@ const APP_ASSETS = [
   '/siios/js/core/world-info-loader.js',
   '/siios/js/core/worldbook-installer.js',
   '/siios/js/core/worldbook-parser.js',
+  '/siios/js/core/zip-store.js',
   '/siios/js/core/ziwei-lazy-loader.js',
   '/siios/js/core/ziwei-mcp-client.js',
   '/siios/js/core/ziwei-service.js',

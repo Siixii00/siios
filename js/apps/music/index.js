@@ -4,7 +4,8 @@ import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
-import { mountStudio, urlForTrack, unlockAudio } from './studio.js';
+import { mountStudio } from './studio.js';
+import { urlForTrack, unlockAudio } from './playback.js';
 
 // 這次開啟音樂 App 期間已經記過的（角色＋歌曲），避免重複存記憶
 const listenedKeys = new Set();

@@ -63,3 +63,85 @@ test('normalizeSongs：壞資料不會讓畫面壞掉；缺的參數補齊、重
     assert.equal(out[1].createdAt, 0);
     assert.deepEqual(normalizeSongs(out), out, '整理過的資料再整理一次不會變');
 });
+
+// ───────── 專輯 ─────────
+import {
+    ALBUMS_KEY, normalizeCover, coverBackground, normalizeAlbums, createAlbum, updateAlbum, removeAlbum, addToAlbum, removeFromAlbum,
+    moveInAlbum, deleteSong, albumTracks, albumSeconds
+} from '../../js/core/music-library.js';
+import { songSeconds, coverGradient } from '../../js/core/music-compose.js';
+
+const threeSongs = () => [1, 2, 3].reduce((list, seed) => addSong(list, { name: `曲${seed}`, params: { seed, length: seed === 3 ? 'short' : 'normal' } }, seed).songs, []);
+
+test('createAlbum：名稱／演出者整理、封面只收 http(s) 網址、代號不重複、一開始沒有曲子', () => {
+    let { albums, album } = createAlbum([], { name: '  第一張  ', artist: ' 我 ', cover: ' https://example.com/a.png ' }, 100);
+    assert.deepEqual(album, { id: album.id, name: '第一張', artist: '我', cover: 'https://example.com/a.png', songIds: [], createdAt: 100 });
+    assert.equal(ALBUMS_KEY, 'music_albums');
+    const second = createAlbum(albums, { name: '', artist: '', cover: 'javascript:alert(1)' }, 100);
+    assert.equal(second.album.name, '未命名專輯');
+    assert.equal(second.album.cover, '', '不是 http(s) 網址的封面不收');
+    assert.notEqual(second.album.id, album.id);
+    for (const bad of ['data:image/png;base64,AAA', 'ftp://x/y.png', 'https://a b.png', '', null, 'https://' + 'x'.repeat(1001)]) assert.equal(normalizeCover(bad), '', String(bad).slice(0, 30));
+});
+
+test('coverBackground：有封面網址就用圖片（網址被安全包起來），沒有就用代號自動產生的漸層', () => {
+    assert.equal(coverBackground('', 'a1'), coverGradient('a1'));
+    assert.equal(coverBackground('nope', 'a1'), coverGradient('a1'));
+    assert.equal(coverBackground('https://example.com/a.png', 'a1'), 'url("https://example.com/a.png") center/cover');
+    const tricky = coverBackground('https://example.com/a"),url(javascript:1).png', 'a1');
+    assert.equal(tricky, 'url("https://example.com/a\\"),url(javascript:1).png") center/cover', '引號被跳脫，跳不出 url()');
+});
+
+test('專輯曲目：加入（不重複）、移出、前後移動、依序取出曲子與總長度', () => {
+    const songs = threeSongs();
+    let { albums, album } = createAlbum([], { name: 'A' }, 1);
+    const [s1, s2, s3] = songs;
+    for (const s of [s1, s2, s3, s2]) albums = addToAlbum(albums, album.id, s.id);
+    assert.deepEqual(albums[0].songIds, [s1.id, s2.id, s3.id], '同一首不會加兩次');
+    albums = moveInAlbum(albums, album.id, s3.id, -1);
+    assert.deepEqual(albums[0].songIds, [s1.id, s3.id, s2.id]);
+    albums = moveInAlbum(albums, album.id, s1.id, -1); // 已經是第一首：不動
+    albums = moveInAlbum(albums, album.id, s2.id, +1); // 已經是最後一首：不動
+    assert.deepEqual(albums[0].songIds, [s1.id, s3.id, s2.id]);
+    assert.deepEqual(albumTracks(albums[0], songs).map(s => s.name), ['曲1', '曲3', '曲2']);
+    assert.ok(Math.abs(albumSeconds(albums[0], songs) - (songSeconds(s1.params) + songSeconds(s3.params) + songSeconds(s2.params))) < 1e-9);
+    albums = removeFromAlbum(albums, album.id, s3.id);
+    assert.deepEqual(albums[0].songIds, [s1.id, s2.id]);
+    assert.deepEqual(addToAlbum(albums, 'nope', s3.id), albums, '指到不存在的專輯就什麼都不做');
+});
+
+test('updateAlbum、removeAlbum：只動指定的專輯；曲目不受改名影響', () => {
+    const songs = threeSongs();
+    let albums = createAlbum([], { name: 'A', artist: 'x' }, 1).albums;
+    albums = createAlbum(albums, { name: 'B' }, 2).albums;
+    albums = addToAlbum(albums, albums[0].id, songs[0].id);
+    albums = updateAlbum(albums, albums[0].id, { name: '新名', artist: '', cover: 'https://example.com/c.jpg' });
+    assert.deepEqual([albums[0].name, albums[0].artist, albums[0].cover, albums[0].songIds.length, albums[1].name], ['新名', '', 'https://example.com/c.jpg', 1, 'B']);
+    assert.equal(updateAlbum(albums, albums[0].id, { name: '  ', artist: '', cover: '' })[0].name, '新名', '空白名稱保留原名');
+    assert.deepEqual(removeAlbum(albums, albums[0].id).map(a => a.name), ['B']);
+});
+
+test('刪掉曲子：所有專輯的曲目表一起拿掉它，其他曲子與順序不變', () => {
+    const songs = threeSongs();
+    let albums = createAlbum([], { name: 'A' }, 1).albums;
+    albums = createAlbum(albums, { name: 'B' }, 2).albums;
+    for (const s of songs) albums = addToAlbum(albums, albums[0].id, s.id);
+    albums = addToAlbum(albums, albums[1].id, songs[1].id);
+    const r = deleteSong(songs, albums, songs[1].id);
+    assert.deepEqual(r.songs.map(s => s.name), ['曲1', '曲3']);
+    assert.deepEqual(r.albums[0].songIds, [songs[0].id, songs[2].id]);
+    assert.deepEqual(r.albums[1].songIds, []);
+});
+
+test('normalizeAlbums：壞資料不會讓畫面壞掉；指到已不存在曲子的曲目拿掉；整理過再整理不變', () => {
+    const songs = threeSongs();
+    assert.deepEqual(normalizeAlbums(undefined, songs), []);
+    const out = normalizeAlbums([
+        null, { id: 5 }, { id: 'a', name: '好專輯', artist: '我', cover: 'https://example.com/x.png', songIds: [songs[0].id, 'gone', songs[0].id, songs[2].id], createdAt: 9 },
+        { id: 'a', name: '重複' }, { id: 'b', songIds: 'x', cover: 'bad' }
+    ], songs);
+    assert.deepEqual(out.map(a => a.id), ['a', 'b']);
+    assert.deepEqual(out[0].songIds, [songs[0].id, songs[2].id]);
+    assert.deepEqual([out[1].name, out[1].cover, out[1].songIds, out[1].createdAt], ['未命名專輯', '', [], 0]);
+    assert.deepEqual(normalizeAlbums(out, songs), out);
+});
