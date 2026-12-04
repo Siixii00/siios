@@ -449,6 +449,55 @@
     width: auto;
 }
 
+.song-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.song-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto auto auto auto;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--music-border);
+    background: #101824;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+.song-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+}
+
+.song-info {
+    min-width: 0;
+}
+
+.song-info .title,
+.song-info .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.song-info .title {
+    font-size: 14px;
+}
+
+.song-info .meta {
+    color: var(--music-muted);
+    font-size: 11px;
+}
+
+.song-row .ai-btn-small {
+    padding: 8px;
+    min-width: 30px;
+}
+
 #piano-roll-canvas {
     display: block;
     width: 100%;

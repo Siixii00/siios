@@ -1,11 +1,14 @@
 // 音樂 App 的「作曲室」：用種子＋參數作曲、看鋼琴卷軸、播放、下載 WAV。
 // 聲音一律先渲染成 WAV（js/core/music-render.js）再交給 <audio> 播放——iPhone 的靜音鍵會擋掉 Web Audio，<audio> 不會。
 import { createToast } from '../../components.js';
+import { SettingsDB } from '../../db.js';
+import { askForm, askConfirm } from '../../core/dialogs.js';
 import {
     composeSong, resolveParams, describeParams, defaultTitle, coverGradient, songSeconds, normalizeSeed,
     MODES, TIMBRES, DRUM_STYLES, LENGTHS, KEY_NAMES
 } from '../../core/music-compose.js';
 import { renderWav, encodeWav } from '../../core/music-render.js';
+import { SONGS_KEY, normalizeSongs, addSong, renameSong, removeSong } from '../../core/music-library.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const formatDuration = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
@@ -110,8 +113,13 @@ export function mountStudio(root, host) {
             <div class="studio-actions">
                 <button class="ai-btn" id="st-roll-btn" type="button"><i class="fas fa-dice"></i> 換一首</button>
                 <button class="ai-btn" id="st-play-btn" type="button"><i class="fas fa-play"></i> 播放</button>
+                <button class="ai-btn" id="st-save-btn" type="button"><i class="fas fa-floppy-disk"></i> 存起來</button>
                 <button class="ai-btn" id="st-dl-btn" type="button"><i class="fas fa-download"></i> 下載 WAV</button>
             </div>
+        </div>
+        <div class="card songs-card">
+            <div class="queue-head"><h2>我的曲子</h2><span id="song-count"></span></div>
+            <ul class="song-list" id="song-list"></ul>
         </div>`;
     const $ = sel => root.querySelector(sel);
 
@@ -123,6 +131,56 @@ export function mountStudio(root, host) {
         $('#st-name').placeholder = defaultTitle(current.params);
         drawRoll($('#piano-roll-canvas'), current);
     }
+
+    // ───── 存起來的曲子（存名稱＋種子＋參數，不存聲音）─────
+    let songs = [];
+    const ready = SettingsDB.get(SONGS_KEY).then(list => { songs = normalizeSongs(list); renderSongs(); }).catch(() => renderSongs());
+    const persist = () => SettingsDB.set(SONGS_KEY, songs);
+
+    function renderSongs() {
+        $('#song-count').textContent = `${songs.length} 首`;
+        $('#song-list').innerHTML = songs.length ? songs.map(s => `
+            <li class="song-row" data-id="${esc(s.id)}">
+                <span class="song-cover" style="background:${coverGradient(s.params.seed)}"></span>
+                <div class="song-info"><div class="title">${esc(s.name)}</div><div class="meta">${esc(describeParams(s.params))} · ${formatDuration(songSeconds(s.params))}</div></div>
+                <button class="ai-btn-small" data-act="play" type="button" title="播放"><i class="fas fa-play"></i></button>
+                <button class="ai-btn-small" data-act="rename" type="button" title="改名"><i class="fas fa-pen"></i></button>
+                <button class="ai-btn-small" data-act="dl" type="button" title="下載 WAV"><i class="fas fa-download"></i></button>
+                <button class="ai-btn-small" data-act="del" type="button" title="刪除"><i class="fas fa-trash"></i></button>
+            </li>`).join('') : '<li class="hint">還沒有存過曲子。作一首喜歡的，按「存起來」。</li>';
+    }
+
+    $('#st-save-btn').onclick = async () => {
+        await ready;
+        const r = addSong(songs, { name: $('#st-name').value, params: current.params });
+        if (!r.added) { createToast(`這首已經存過了：《${r.song.name}》`); return; }
+        songs = r.songs;
+        try { await persist(); createToast('已存起來'); } catch (err) { createToast(`存檔失敗：${err.message}`, 'error'); }
+        renderSongs();
+    };
+
+    $('#song-list').onclick = async e => {
+        const btn = e.target.closest('[data-act]');
+        const song = songs.find(s => s.id === btn?.closest('.song-row')?.dataset.id);
+        if (!btn || !song) return;
+        const act = btn.dataset.act;
+        if (act === 'play') host.playTracks([trackOf(song.name, song.params)], 0); // 要在點擊事件裡直接呼叫
+        else if (act === 'dl') {
+            btn.disabled = true;
+            try { await downloadSong(song.name, song.params); } catch (err) { createToast(`合成失敗：${err.message}`, 'error'); }
+            btn.disabled = false;
+        } else if (act === 'rename') {
+            const res = await askForm({ title: '曲子改名', fields: [{ key: 'name', label: '曲名', value: song.name, required: true }] });
+            if (!res) return;
+            songs = renameSong(songs, song.id, res.name);
+            await persist(); renderSongs();
+        } else if (act === 'del') {
+            if (!await askConfirm(`刪除《${song.name}》？
+只會刪掉這首曲子的設定，之後想找回來要有同樣的種子與參數。`, { title: '刪除曲子', confirmLabel: '刪除' })) return;
+            songs = removeSong(songs, song.id);
+            await persist(); renderSongs();
+        }
+    };
 
     for (const [id, field] of [['st-mode', 'mode'], ['st-key', 'key'], ['st-bpm', 'bpm'], ['st-timbre', 'timbre'], ['st-drums', 'drums'], ['st-length', 'length']]) {
         $(`#${id}`).onchange = e => { choices[field] = e.target.value; regenerate(); };
