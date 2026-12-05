@@ -1,202 +1,182 @@
 {
   "metadata": {
-    "last_updated": "2026-12-05T02:17:49.412927",
-    "total_items": 65
+    "last_updated": "2026-12-05T11:35:02.407002",
+    "total_items": 60
   },
   "content": {
     "tech": [
       {
+        "title": "Attention Costs $100k",
+        "url": "https://tornikeo.com/your-attention-costs-100k/",
+        "source": "Hacker News",
+        "score": 65
+      },
+      {
+        "title": "Google Play Integrity locks out alternative operating systems",
+        "url": "https://consumerrights.wiki/w/Google_Play_Integrity_locks_out_alternative_operating_systems",
+        "source": "Hacker News",
+        "score": 285
+      },
+      {
+        "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
+        "url": "https://blog.euhe.eu/posts/second-hand-router-backdoor/",
+        "source": "Hacker News",
+        "score": 33
+      },
+      {
+        "title": "California to require businesses to provide customers with human support",
+        "url": "https://calmatters.digitaldemocracy.org/bills/b-29278",
+        "source": "Hacker News",
+        "score": 69
+      },
+      {
         "title": "My OpenAI Dot made a discovery without me asking",
         "url": "https://echo.ls/dots-cwc/",
         "source": "Hacker News",
-        "score": 150
+        "score": 636
       },
       {
-        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
-        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+        "title": "BetterSPICE is a free, open-source SPICE circuit simulator",
+        "url": "https://bspicesim.com/",
         "source": "Hacker News",
-        "score": 13
+        "score": 127
+      },
+      {
+        "title": "What broke when I enabled PQC for Git and SSH",
+        "url": "https://nordlenord.github.io/my-shared-notes/?id=f86ed9e6f4ac17225617717a5a14255f",
+        "source": "Hacker News",
+        "score": 131
+      },
+      {
+        "title": "Making cement in seconds just needs a big microwave",
+        "url": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
+        "source": "Hacker News",
+        "score": 37
       },
       {
         "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
         "url": "https://an.dywa.ng/ecc.html",
         "source": "Hacker News",
-        "score": 776
+        "score": 910
       },
       {
-        "title": "How to find and upgrade SSH and PGP keys using P‑256, ED25519, and Curve25519",
-        "url": "https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys",
+        "title": "NSA, NIST, and post-quantum cryptography",
+        "url": "https://blog.cr.yp.to/20220805-nsa.html",
         "source": "Hacker News",
-        "score": 119
+        "score": 107
       },
       {
-        "title": "Tinybrowser: A browser running directly in the browser",
-        "url": "https://tinybrowser.ericc.ch/",
+        "title": "Make Me a Million-Bench: a benchmark where AIs build companies in the real world",
+        "url": "https://andonlabs.com/evals/mmm-bench",
         "source": "Hacker News",
-        "score": 11
+        "score": 147
       },
       {
-        "title": "OpenAI math papers: exotic four-spheres, smooth Poincaré conjecture false",
-        "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+        "title": "FreeHand",
+        "url": "https://microsoft.github.io/FreeHand/",
         "source": "Hacker News",
-        "score": 23
-      },
-      {
-        "title": "Claude still falls for old jailbreak exploits",
-        "url": "https://spectrum.ieee.org/anthropic-ipo-security",
-        "source": "Hacker News",
-        "score": 311
-      },
-      {
-        "title": "Into which trinitarian heresy hath ye fallen?",
-        "url": "https://blesswrong.com",
-        "source": "Hacker News",
-        "score": 373
+        "score": 80
       },
       {
         "title": "CleanYourTV: Remove Ads and Bloat from Android TV and Google TV",
         "url": "https://cleanyour.tv",
         "source": "Hacker News",
-        "score": 420
+        "score": 536
       },
       {
-        "title": "OpenAI's matrix multiplication paper solved a harder problem in computer science",
-        "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
+        "title": "How to find and upgrade SSH and PGP keys using P‑256, ED25519, and Curve25519",
+        "url": "https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys",
         "source": "Hacker News",
-        "score": 65
+        "score": 276
       },
       {
-        "title": "Millennium Prize Problems Update",
-        "url": "https://www.claymath.org/news/millennium-prize-problems-update/",
+        "title": "Into which trinitarian heresy hath ye fallen?",
+        "url": "https://blesswrong.com",
         "source": "Hacker News",
-        "score": 14
-      },
-      {
-        "title": "Rare books destroyed in truck crash, upending Oakland man's future",
-        "url": "https://oaklandside.org/2026/11/25/pratum-rare-books-big-rig-crash-wuum/",
-        "source": "Hacker News",
-        "score": 210
-      },
-      {
-        "title": "Our next chapter: Thunderbird Technologies Corporation",
-        "url": "https://blog.thunderbird.net/2026/12/our-next-chapter-thunderbird-technologies-corporation/",
-        "source": "Hacker News",
-        "score": 180
-      },
-      {
-        "title": "Measuring model capabilities for pacing the frontier",
-        "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
-        "source": "Hacker News",
-        "score": 143
-      },
-      {
-        "title": "Intellectual Debt After Generative AI",
-        "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
-        "source": "Hacker News",
-        "score": 487
+        "score": 503
       }
     ],
     "ai": [
       {
+        "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
+        "url": "https://blog.euhe.eu/posts/second-hand-router-backdoor/",
+        "source": "Hacker News AI",
+        "score": 33
+      },
+      {
         "title": "My OpenAI Dot made a discovery without me asking",
         "url": "https://echo.ls/dots-cwc/",
         "source": "Hacker News AI",
-        "score": 150
-      },
-      {
-        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
-        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
-        "source": "Hacker News AI",
-        "score": 13
+        "score": 636
       },
       {
         "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
         "url": "https://an.dywa.ng/ecc.html",
         "source": "Hacker News AI",
-        "score": 776
+        "score": 910
       },
       {
-        "title": "OpenAI math papers: exotic four-spheres, smooth Poincaré conjecture false",
-        "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+        "title": "Make Me a Million-Bench: a benchmark where AIs build companies in the real world",
+        "url": "https://andonlabs.com/evals/mmm-bench",
         "source": "Hacker News AI",
-        "score": 23
-      },
-      {
-        "title": "Claude still falls for old jailbreak exploits",
-        "url": "https://spectrum.ieee.org/anthropic-ipo-security",
-        "source": "Hacker News AI",
-        "score": 311
+        "score": 147
       },
       {
         "title": "OpenAI's matrix multiplication paper solved a harder problem in computer science",
         "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
         "source": "Hacker News AI",
-        "score": 65
+        "score": 198
+      },
+      {
+        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
+        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+        "source": "Hacker News AI",
+        "score": 205
+      },
+      {
+        "title": "Claude still falls for old jailbreak exploits",
+        "url": "https://spectrum.ieee.org/anthropic-ipo-security",
+        "source": "Hacker News AI",
+        "score": 370
       },
       {
         "title": "Intellectual Debt After Generative AI",
         "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
         "source": "Hacker News AI",
-        "score": 487
+        "score": 595
+      },
+      {
+        "title": "Smoking cannabis probably causes cancer, says World Health Organization",
+        "url": "https://www.theguardian.com/society/2026/dec/04/smoking-cannabis-probably-causes-cancer-says-world-health-organization",
+        "source": "Hacker News AI",
+        "score": 7
       },
       {
         "title": "C64 3D first person game written in assembly by an LLM",
         "url": "https://github.com/needlestack/lest-c64",
         "source": "Hacker News AI",
-        "score": 105
-      },
-      {
-        "title": "Show HN: AI tools that run in browser via WebGPU with no uploads",
-        "url": "https://offlaneai.com/",
-        "source": "Hacker News AI",
-        "score": 26
-      },
-      {
-        "title": "Who is accountable for the acts of AI systems?",
-        "url": "https://www.harvardmagazine.com/ai/ai-legal-responsibility",
-        "source": "Hacker News AI",
-        "score": 44
-      },
-      {
-        "title": "Google sent me to collections: GCP's 20-min AI alert fired 10h late ($76K bill)",
-        "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
-        "source": "Hacker News AI",
-        "score": 570
-      },
-      {
-        "title": "Post-quantum key exchange in Tailscale v1.106",
-        "url": "https://tailscale.com/blog/pqc-key-exchange",
-        "source": "Hacker News AI",
-        "score": 503
-      },
-      {
-        "title": "Fears over OpenAI missing revenue targets prompt tech sell-off",
-        "url": "https://www.theguardian.com/technology/2026/dec/04/openai-missing-revenue-targets-tech-sell-off",
-        "source": "Hacker News AI",
-        "score": 250
-      },
-      {
-        "title": "Plain Text Accounting",
-        "url": "https://plaintextaccounting.org/",
-        "source": "Hacker News AI",
-        "score": 174
-      },
-      {
-        "title": "Show HN: Plastic disk force chain simulator",
-        "url": "https://forcechains.jkool.dev/",
-        "source": "Hacker News AI",
-        "score": 21
+        "score": 121
       }
     ],
     "news": [
       {
-        "title": "Five killed in explosion at Russian nuclear centre, officials say",
-        "url": "https://www.bbc.co.uk/news/articles/c8zx9325q13eo?at_medium=RSS&at_campaign=rss",
+        "title": "Huang said 'I do not recall' and 'I don't know' more than 250 times in closed-door testimony",
+        "url": "https://www.bbc.co.uk/news/articles/c3zxv7r15wpno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-        "url": "https://www.bbc.co.uk/news/articles/cm4gn0k3yl1do?at_medium=RSS&at_campaign=rss",
+        "title": "Five killed and foreign hostages seized in militant attack on Pakistan mine",
+        "url": "https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "US Ambassador to UN Mike Waltz named as new White House press secretary",
+        "url": "https://www.bbc.co.uk/news/articles/c6894k714nelo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Pilot rescued after US fighter jet downed in Strait of Hormuz",
+        "url": "https://www.bbc.co.uk/news/articles/ck868y92xjy6o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -205,27 +185,32 @@
         "source": "BBC World"
       },
       {
-        "title": "She spent millions on her ex-husband and his family - then they brutally killed her",
-        "url": "https://www.bbc.co.uk/news/articles/cw987pe0mj3go?at_medium=RSS&at_campaign=rss",
+        "title": "Highway tunnel fire in China kills 26, state media reports",
+        "url": "https://www.bbc.co.uk/news/articles/cmg46g5657e6o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Russia's claims of Burnham-Macron call 'a new low', say UK and France",
-        "url": "https://www.bbc.co.uk/news/articles/ck987p066nllo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Nvidia shares tumble and US markets slide on ongoing AI concerns",
-        "url": "https://www.bbc.co.uk/news/articles/cqgm340l8x41o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Botswana Star diamond set for world tour before it is cut up and auctioned",
-        "url": "https://www.bbc.co.uk/news/articles/c6j4rlg0ln0jo?at_medium=RSS&at_campaign=rss",
+        "title": "'There's no way to prepare': The Americans who have witnessed firing squad executions",
+        "url": "https://www.bbc.co.uk/news/articles/crp3eze24w1po?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " This brand really takes the cookie with its photorealistic logo design ",
+        "url": "https://www.creativebloq.com/news/this-brand-really-takes-the-cookie-with-its-photorealistic-logo-design",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Taylor Swift is her own creative director, and that’s something we can all learn from ",
+        "url": "https://www.creativebloq.com/news/taylor-swift-is-her-own-creative-director-and-thats-something-we-can-all-learn-from",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Festive Disney World movie faces AI slop accusations ",
+        "url": "https://www.creativebloq.com/news/festive-disney-world-movie-faces-ai-slop-accusations",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Apple's first touchscreen MacBook Pro already has $300 off ",
         "url": "https://www.creativebloq.com/deals/apples-first-touchscreen-macbook-already-has-usd300-off",
@@ -244,21 +229,6 @@
       {
         "title": " Here are 14 creative gifts under $25 that I want (that will ship before Christmas) ",
         "url": "https://www.creativebloq.com/deals/here-are-14-gifts-under-usd25-that-i-want-and-will-ship-before-christmas",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " IShowSpeed’s Balun footwear logo design is raising eyebrows ",
-        "url": "https://www.creativebloq.com/news/ishowspeeds-balun-footwear-logo-design-is-raising-eyebrows",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This beautiful Louvre-inspired game helps you learn to draw ",
-        "url": "https://www.creativebloq.com/news/this-beautiful-louvre-inspired-game-helps-you-learn-to-draw",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " A new way to detect AI bots is freaking people out ",
-        "url": "https://www.creativebloq.com/news/a-new-way-to-detect-ai-bots-is-freaking-people-out",
         "source": "Creative Bloq"
       }
     ],
@@ -301,38 +271,38 @@
     ],
     "gaming": [
       {
-        "title": "51 Years Ago, 'Peanuts' Put Snoopy in Its Weirdest Love Triangle",
-        "url": "https://www.polygon.com/peanuts-linus-snoopy-truffles/",
+        "title": "One of the Best Cartoons Ever Made Is Now Streaming for Free on Pluto TV",
+        "url": "https://www.polygon.com/samurai-jack-where-to-stream-pluto-tv-free/",
         "source": "Polygon"
       },
       {
-        "title": "Two of D&D’s Missing Species Return in a New Forgotten Realms Book",
-        "url": "https://www.polygon.com/dnd-dungeons-dragons-forgotten-realms-guide-to-the-dalelands-half-elf-orc/",
+        "title": "Forget Silksong DLC, 2026's Best Metroidvania Is a Must-Play on Steam",
+        "url": "https://www.polygon.com/monomoon-pc-recommendation/",
         "source": "Polygon"
       },
       {
-        "title": "Spider-Man: Beyond the Spider-Verse Officially Reveals New Teaser and Story Details",
-        "url": "https://www.polygon.com/spider-man-beyond-the-spider-verse-teaser-poster-official-synopsis/",
+        "title": "Forget Blade Runner 2099, Ridley Scott’s Canceled Sci-Fi Series Is Westworld Meets Blade Runner",
+        "url": "https://www.polygon.com/ridley-scott-raised-by-wolves-hbo-peak-scifi/",
         "source": "Polygon"
       },
       {
-        "title": "How to get the resource crusher in Subnautica 2",
-        "url": "https://www.polygon.com/subnautica-2-resource-crusher-blueprint-how-to-get/",
+        "title": "A Definitive List of Every 'Doctor Who' Christmas Episode, Ranked From Worst to Best",
+        "url": "https://www.polygon.com/the-best-doctor-who-christmas-specials-ranked/",
         "source": "Polygon"
       },
       {
-        "title": "The Rise of Cozy Driving",
-        "url": "https://www.polygon.com/cozy-driving-games-over-the-hill/",
+        "title": "26 Years Later, Peppermint Patty's Final 'Peanuts' Strip Is Still Her Most Memorable Quote",
+        "url": "https://www.polygon.com/peanuts-best-peppermint-patty-quote/",
         "source": "Polygon"
       },
       {
-        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 4-6)",
-        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-4-6/",
+        "title": " 33 Years Later, the Best 'Calvin and Hobbes' Quote About Love Is Still an All-Time Classic",
+        "url": "https://www.polygon.com/calvin-hobbes-love/",
         "source": "Polygon"
       },
       {
-        "title": "Fortnite Officially Announces New Boosted Treasure Hours Ahead of Season Finale",
-        "url": "https://www.polygon.com/fortnite-new-treasure-hours-boosted-pirate-shop-token-dec-4/",
+        "title": "8 Fantasy Books With the Most Expansive Worldbuilding",
+        "url": "https://www.polygon.com/fantasy-books-with-the-most-expansive-worldbuilding/",
         "source": "Polygon"
       }
     ],
