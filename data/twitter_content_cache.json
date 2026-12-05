@@ -1,179 +1,191 @@
 {
   "metadata": {
-    "last_updated": "2026-12-04T19:37:40.373925",
-    "total_items": 63
+    "last_updated": "2026-12-05T02:17:49.412927",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
+        "title": "My OpenAI Dot made a discovery without me asking",
+        "url": "https://echo.ls/dots-cwc/",
+        "source": "Hacker News",
+        "score": 150
+      },
+      {
+        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
+        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+        "source": "Hacker News",
+        "score": 13
+      },
+      {
         "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
         "url": "https://an.dywa.ng/ecc.html",
         "source": "Hacker News",
-        "score": 441
+        "score": 776
+      },
+      {
+        "title": "How to find and upgrade SSH and PGP keys using P‑256, ED25519, and Curve25519",
+        "url": "https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys",
+        "source": "Hacker News",
+        "score": 119
+      },
+      {
+        "title": "Tinybrowser: A browser running directly in the browser",
+        "url": "https://tinybrowser.ericc.ch/",
+        "source": "Hacker News",
+        "score": 11
+      },
+      {
+        "title": "OpenAI math papers: exotic four-spheres, smooth Poincaré conjecture false",
+        "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+        "source": "Hacker News",
+        "score": 23
       },
       {
         "title": "Claude still falls for old jailbreak exploits",
         "url": "https://spectrum.ieee.org/anthropic-ipo-security",
         "source": "Hacker News",
-        "score": 112
-      },
-      {
-        "title": "Rare books destroyed in freakish truck crash, upending Oakland man's future",
-        "url": "https://oaklandside.org/2026/11/25/pratum-rare-books-big-rig-crash-wuum/",
-        "source": "Hacker News",
-        "score": 74
-      },
-      {
-        "title": "CleanYourTV: Remove Ads and Bloat from Android TV and Google TV",
-        "url": "https://cleanyour.tv",
-        "source": "Hacker News",
-        "score": 202
-      },
-      {
-        "title": "Icewind Dale",
-        "url": "https://www.filfre.net/2026/12/icewind-dale/",
-        "source": "Hacker News",
-        "score": 94
-      },
-      {
-        "title": "Our next chapter: Thunderbird Technologies Corporation",
-        "url": "https://blog.thunderbird.net/2026/12/our-next-chapter-thunderbird-technologies-corporation/",
-        "source": "Hacker News",
-        "score": 47
+        "score": 311
       },
       {
         "title": "Into which trinitarian heresy hath ye fallen?",
         "url": "https://blesswrong.com",
         "source": "Hacker News",
-        "score": 104
+        "score": 373
       },
       {
-        "title": "Darling: Steam, WebKit and the Road to Mac OS 9",
-        "url": "https://blog.darlinghq.org/2026/12/03/steam-webkit-and-the-road-to-mac-os-9/",
+        "title": "CleanYourTV: Remove Ads and Bloat from Android TV and Google TV",
+        "url": "https://cleanyour.tv",
         "source": "Hacker News",
-        "score": 31
+        "score": 420
       },
       {
-        "title": "Show HN: Weavon, 99.93% Pandoc in 9.3 MB of Rust, 15-50x faster, PDF without TeX",
-        "url": "https://github.com/weavon/weavon",
+        "title": "OpenAI's matrix multiplication paper solved a harder problem in computer science",
+        "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
         "source": "Hacker News",
-        "score": 112
+        "score": 65
       },
       {
-        "title": "Wax: A User-Friendly Syntax for WebAssembly",
-        "url": "https://tarides.com/blog/2026-11-26-wax/",
+        "title": "Millennium Prize Problems Update",
+        "url": "https://www.claymath.org/news/millennium-prize-problems-update/",
         "source": "Hacker News",
-        "score": 120
+        "score": 14
       },
       {
-        "title": "I pen plotted secp256k1 (Bitcoin's elliptic curve)",
-        "url": "https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve",
+        "title": "Rare books destroyed in truck crash, upending Oakland man's future",
+        "url": "https://oaklandside.org/2026/11/25/pratum-rare-books-big-rig-crash-wuum/",
         "source": "Hacker News",
-        "score": 95
+        "score": 210
       },
       {
-        "title": "Got PQC?",
-        "url": "https://www.gotpqc.com",
+        "title": "Our next chapter: Thunderbird Technologies Corporation",
+        "url": "https://blog.thunderbird.net/2026/12/our-next-chapter-thunderbird-technologies-corporation/",
         "source": "Hacker News",
-        "score": 252
+        "score": 180
       },
       {
-        "title": "Open Source Volumetric Capture",
-        "url": "https://ritmps.github.io/chumps/",
+        "title": "Measuring model capabilities for pacing the frontier",
+        "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
         "source": "Hacker News",
-        "score": 21
+        "score": 143
       },
       {
-        "title": "The spectrum between coding and vibe coding",
-        "url": "https://dmitryfrank.com/articles/ai_for_coding_in_2026",
+        "title": "Intellectual Debt After Generative AI",
+        "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
         "source": "Hacker News",
-        "score": 54
-      },
-      {
-        "title": "Acute Effects of Fasting on Cognitive Performance: A Systematic Review",
-        "url": "https://psycnet.apa.org/fulltext/2026-76741-001.html",
-        "source": "Hacker News",
-        "score": 23
+        "score": 487
       }
     ],
     "ai": [
       {
+        "title": "My OpenAI Dot made a discovery without me asking",
+        "url": "https://echo.ls/dots-cwc/",
+        "source": "Hacker News AI",
+        "score": 150
+      },
+      {
+        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
+        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+        "source": "Hacker News AI",
+        "score": 13
+      },
+      {
         "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
         "url": "https://an.dywa.ng/ecc.html",
         "source": "Hacker News AI",
-        "score": 441
+        "score": 776
+      },
+      {
+        "title": "OpenAI math papers: exotic four-spheres, smooth Poincaré conjecture false",
+        "url": "https://github.com/openai/math/tree/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026",
+        "source": "Hacker News AI",
+        "score": 23
       },
       {
         "title": "Claude still falls for old jailbreak exploits",
         "url": "https://spectrum.ieee.org/anthropic-ipo-security",
         "source": "Hacker News AI",
-        "score": 112
+        "score": 311
       },
       {
-        "title": "Google sent me to collections: GCP's 20-min AI alert fired 10h late ($76K bill)",
-        "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
+        "title": "OpenAI's matrix multiplication paper solved a harder problem in computer science",
+        "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
         "source": "Hacker News AI",
-        "score": 465
-      },
-      {
-        "title": "Fears over OpenAI missing revenue targets prompt tech sell-off",
-        "url": "https://www.theguardian.com/technology/2026/dec/04/openai-missing-revenue-targets-tech-sell-off",
-        "source": "Hacker News AI",
-        "score": 203
-      },
-      {
-        "title": "Rex is now available to everyone",
-        "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
-        "source": "Hacker News AI",
-        "score": 1046
-      },
-      {
-        "title": "Plain Text Accounting",
-        "url": "https://plaintextaccounting.org/",
-        "source": "Hacker News AI",
-        "score": 156
+        "score": 65
       },
       {
         "title": "Intellectual Debt After Generative AI",
         "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
         "source": "Hacker News AI",
-        "score": 353
+        "score": 487
+      },
+      {
+        "title": "C64 3D first person game written in assembly by an LLM",
+        "url": "https://github.com/needlestack/lest-c64",
+        "source": "Hacker News AI",
+        "score": 105
+      },
+      {
+        "title": "Show HN: AI tools that run in browser via WebGPU with no uploads",
+        "url": "https://offlaneai.com/",
+        "source": "Hacker News AI",
+        "score": 26
+      },
+      {
+        "title": "Who is accountable for the acts of AI systems?",
+        "url": "https://www.harvardmagazine.com/ai/ai-legal-responsibility",
+        "source": "Hacker News AI",
+        "score": 44
+      },
+      {
+        "title": "Google sent me to collections: GCP's 20-min AI alert fired 10h late ($76K bill)",
+        "url": "https://www.reddit.com/r/googlecloud/comments/1yazk1p/google_sent_me_to_collections_20min_vertex_ai/",
+        "source": "Hacker News AI",
+        "score": 570
       },
       {
         "title": "Post-quantum key exchange in Tailscale v1.106",
         "url": "https://tailscale.com/blog/pqc-key-exchange",
         "source": "Hacker News AI",
-        "score": 497
+        "score": 503
       },
       {
-        "title": "MiniMax-M4, an open-weight, natively multimodal Mixture-of-Experts model",
-        "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+        "title": "Fears over OpenAI missing revenue targets prompt tech sell-off",
+        "url": "https://www.theguardian.com/technology/2026/dec/04/openai-missing-revenue-targets-tech-sell-off",
         "source": "Hacker News AI",
-        "score": 557
+        "score": 250
       },
       {
-        "title": "I quit big tech to build with AI",
-        "url": "https://drawsolve.com/blog/building-with-ai",
+        "title": "Plain Text Accounting",
+        "url": "https://plaintextaccounting.org/",
         "source": "Hacker News AI",
-        "score": 813
+        "score": 174
       },
       {
-        "title": "Bitcoin drops below $50k on fears AI will crack its encryption",
-        "url": "https://www.cnbc.com/2026/12/04/bitcoin-price-today-quantum-fears.html",
+        "title": "Show HN: Plastic disk force chain simulator",
+        "url": "https://forcechains.jkool.dev/",
         "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "Man hooks up his 1994 Jeep Cherokee to ChatGPT",
-        "url": "https://www.thedrive.com/news/man-hooks-up-his-1994-jeep-cherokee-to-chatgpt-and-the-results-are-astounding",
-        "source": "Hacker News AI",
-        "score": 270
-      },
-      {
-        "title": "How to reclaim your attention span",
-        "url": "https://www.theatlantic.com/podcasts/2026/08/an-experiment-in-healing-attention/688319/",
-        "source": "Hacker News AI",
-        "score": 5
+        "score": 21
       }
     ],
     "news": [
@@ -193,8 +205,8 @@
         "source": "BBC World"
       },
       {
-        "title": "Hong Kong influencer Abby Choi's ex-husband and in-laws convicted of her brutal murder",
-        "url": "https://www.bbc.co.uk/news/articles/ckm2my74gn6ro?at_medium=RSS&at_campaign=rss",
+        "title": "She spent millions on her ex-husband and his family - then they brutally killed her",
+        "url": "https://www.bbc.co.uk/news/articles/cw987pe0mj3go?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -252,6 +264,11 @@
     ],
     "science": [
       {
+        "title": "Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261203012316.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Eagles hunting human-sized baboons could rewrite the story of our evolution",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202080908.htm",
         "source": "Science Daily"
@@ -277,50 +294,45 @@
         "source": "Science Daily"
       },
       {
-        "title": "Scientists grow potatoes in simulated Moon soil with remarkable results",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261201005903.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "New drug burns fat even on a diet packed with fat and sugar",
-        "url": "https://www.sciencedaily.com/releases/2026/11/261130230713.htm",
+        "title": "Scientists discover fish from the 1800s still swimming in an American river",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261201200715.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Dailies checklist in Petit Planet",
-        "url": "https://www.polygon.com/petit-planet-dailies-checklist-list-tasks/",
+        "title": "51 Years Ago, 'Peanuts' Put Snoopy in Its Weirdest Love Triangle",
+        "url": "https://www.polygon.com/peanuts-linus-snoopy-truffles/",
         "source": "Polygon"
       },
       {
-        "title": "What time is daily reset in Petit Planet?",
-        "url": "https://www.polygon.com/petit-planet-daily-reset-time-day-change/",
+        "title": "Two of D&D’s Missing Species Return in a New Forgotten Realms Book",
+        "url": "https://www.polygon.com/dnd-dungeons-dragons-forgotten-realms-guide-to-the-dalelands-half-elf-orc/",
         "source": "Polygon"
       },
       {
-        "title": "Forget the Main Missions, These 6 GTA Minigames Are Better",
-        "url": "https://www.polygon.com/best-gta-minigames-ranked/",
+        "title": "Spider-Man: Beyond the Spider-Verse Officially Reveals New Teaser and Story Details",
+        "url": "https://www.polygon.com/spider-man-beyond-the-spider-verse-teaser-poster-official-synopsis/",
         "source": "Polygon"
       },
       {
-        "title": "The Hunger Games Movies Are Officially Being Cut From Streaming on Peacock and Hulu",
-        "url": "https://www.polygon.com/hunger-games-movies-leaving-hulu-peacock-december-2026/",
+        "title": "How to get the resource crusher in Subnautica 2",
+        "url": "https://www.polygon.com/subnautica-2-resource-crusher-blueprint-how-to-get/",
         "source": "Polygon"
       },
       {
-        "title": "Animal Crossing Meets Hades in a Still Underrated Game",
-        "url": "https://www.polygon.com/cult-lamb-cozy-game/",
+        "title": "The Rise of Cozy Driving",
+        "url": "https://www.polygon.com/cozy-driving-games-over-the-hill/",
         "source": "Polygon"
       },
       {
-        "title": "Star Wars Galactic Racer Update Officially Brings Iconic Legends to The Game",
-        "url": "https://www.polygon.com/free-star-wars-galactic-racer-update/",
+        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 4-6)",
+        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-4-6/",
         "source": "Polygon"
       },
       {
-        "title": "Marvel’s Wolverine Officially Gets Huge Update That Overhauls Combat",
-        "url": "https://www.polygon.com/marvels-wolverine-new-update-combat-permadeath/",
+        "title": "Fortnite Officially Announces New Boosted Treasure Hours Ahead of Season Finale",
+        "url": "https://www.polygon.com/fortnite-new-treasure-hours-boosted-pirate-shop-token-dec-4/",
         "source": "Polygon"
       }
     ],
