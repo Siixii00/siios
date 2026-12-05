@@ -1,177 +1,212 @@
 {
   "metadata": {
-    "last_updated": "2026-12-05T11:35:02.407002",
-    "total_items": 60
+    "last_updated": "2026-12-05T19:58:42.451536",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
-        "title": "Attention Costs $100k",
-        "url": "https://tornikeo.com/your-attention-costs-100k/",
+        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
         "source": "Hacker News",
-        "score": 65
+        "score": 425
+      },
+      {
+        "title": "DKIM was introduced at a unlucky time; or, happy 20 years of CVE-2008-0166",
+        "url": "https://dreamstation.systems/personal/dkimdebian.html",
+        "source": "Hacker News",
+        "score": 38
+      },
+      {
+        "title": "OpenSSH: \"switch default key type generated to ECDSA NISTP384\"",
+        "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8",
+        "source": "Hacker News",
+        "score": 429
+      },
+      {
+        "title": "Mistral Vibe: The coding agent for chonky codebases",
+        "url": "https://mistral.ai/products/vibe/",
+        "source": "Hacker News",
+        "score": 180
       },
       {
         "title": "Google Play Integrity locks out alternative operating systems",
         "url": "https://consumerrights.wiki/w/Google_Play_Integrity_locks_out_alternative_operating_systems",
         "source": "Hacker News",
-        "score": 285
+        "score": 680
       },
       {
-        "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
-        "url": "https://blog.euhe.eu/posts/second-hand-router-backdoor/",
+        "title": "Why not rewrite ESLint in Rust?",
+        "url": "https://github.com/eslint/eslint/discussions/21626",
         "source": "Hacker News",
-        "score": 33
+        "score": 167
       },
       {
-        "title": "California to require businesses to provide customers with human support",
-        "url": "https://calmatters.digitaldemocracy.org/bills/b-29278",
+        "title": "Yes, P-256 is probably cooked",
+        "url": "https://www.int08h.com/post/how-cooked-are-your-keys/",
+        "source": "Hacker News",
+        "score": 21
+      },
+      {
+        "title": "Reinforcement Learning from Verifiable Rewards (eBook)",
+        "url": "https://rlvrbook.com/",
+        "source": "Hacker News",
+        "score": 73
+      },
+      {
+        "title": "AI-Driven Scam Economy: Persuasion Knowledge, Consumer Vulnerability Empowerment",
+        "url": "https://journals.sagepub.com/doi/10.1177/10949968261487442",
         "source": "Hacker News",
         "score": 69
       },
       {
-        "title": "My OpenAI Dot made a discovery without me asking",
-        "url": "https://echo.ls/dots-cwc/",
+        "title": "OpenEMR Electronic Health Record Platform Under Siege",
+        "url": "https://www.vulncheck.com/blog/openemr-under-siege",
         "source": "Hacker News",
-        "score": 636
+        "score": 99
       },
       {
-        "title": "BetterSPICE is a free, open-source SPICE circuit simulator",
-        "url": "https://bspicesim.com/",
+        "title": "For random numbers on the GPU, encrypt a counter",
+        "url": "https://klauria.tech/for-random-numbers-on-the-gpu-encrypt-a-counter/",
         "source": "Hacker News",
-        "score": 127
+        "score": 21
       },
       {
-        "title": "What broke when I enabled PQC for Git and SSH",
-        "url": "https://nordlenord.github.io/my-shared-notes/?id=f86ed9e6f4ac17225617717a5a14255f",
+        "title": "Just know stuff, or how to achieve success in a machine learning Ph.D (2023)",
+        "url": "https://kidger.site/thoughts/just-know-stuff/",
         "source": "Hacker News",
-        "score": 131
+        "score": 49
       },
       {
-        "title": "Making cement in seconds just needs a big microwave",
-        "url": "https://arstechnica.com/science/2026/12/making-cement-in-seconds-just-needs-a-really-big-microwave/",
+        "title": "OpenAI mcpfs: MCP Filesystem Tools",
+        "url": "https://github.com/openai/mcpfs",
         "source": "Hacker News",
-        "score": 37
+        "score": 88
       },
       {
-        "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
-        "url": "https://an.dywa.ng/ecc.html",
+        "title": "Congress Could Put Encrypted Messaging at Risk in Next Week's Defense Vote",
+        "url": "https://www.eff.org/deeplinks/2026/12/congress-could-put-encrypted-messaging-risk-next-weeks-defense-vote",
         "source": "Hacker News",
-        "score": 910
+        "score": 98
       },
       {
-        "title": "NSA, NIST, and post-quantum cryptography",
-        "url": "https://blog.cr.yp.to/20220805-nsa.html",
+        "title": "Show HN: Post-quantum secure boot for the ESP32 and Pico 2",
+        "url": "https://github.com/microtun/microtun-boot",
         "source": "Hacker News",
-        "score": 107
-      },
-      {
-        "title": "Make Me a Million-Bench: a benchmark where AIs build companies in the real world",
-        "url": "https://andonlabs.com/evals/mmm-bench",
-        "source": "Hacker News",
-        "score": 147
-      },
-      {
-        "title": "FreeHand",
-        "url": "https://microsoft.github.io/FreeHand/",
-        "source": "Hacker News",
-        "score": 80
-      },
-      {
-        "title": "CleanYourTV: Remove Ads and Bloat from Android TV and Google TV",
-        "url": "https://cleanyour.tv",
-        "source": "Hacker News",
-        "score": 536
-      },
-      {
-        "title": "How to find and upgrade SSH and PGP keys using P‑256, ED25519, and Curve25519",
-        "url": "https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys",
-        "source": "Hacker News",
-        "score": 276
-      },
-      {
-        "title": "Into which trinitarian heresy hath ye fallen?",
-        "url": "https://blesswrong.com",
-        "source": "Hacker News",
-        "score": 503
+        "score": 68
       }
     ],
     "ai": [
       {
-        "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
-        "url": "https://blog.euhe.eu/posts/second-hand-router-backdoor/",
+        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
         "source": "Hacker News AI",
-        "score": 33
+        "score": 425
       },
       {
-        "title": "My OpenAI Dot made a discovery without me asking",
-        "url": "https://echo.ls/dots-cwc/",
+        "title": "Mistral Vibe: The coding agent for chonky codebases",
+        "url": "https://mistral.ai/products/vibe/",
         "source": "Hacker News AI",
-        "score": 636
+        "score": 180
       },
       {
-        "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
-        "url": "https://an.dywa.ng/ecc.html",
+        "title": "Reinforcement Learning from Verifiable Rewards (eBook)",
+        "url": "https://rlvrbook.com/",
         "source": "Hacker News AI",
-        "score": 910
+        "score": 73
       },
       {
-        "title": "Make Me a Million-Bench: a benchmark where AIs build companies in the real world",
-        "url": "https://andonlabs.com/evals/mmm-bench",
+        "title": "AI-Driven Scam Economy: Persuasion Knowledge, Consumer Vulnerability Empowerment",
+        "url": "https://journals.sagepub.com/doi/10.1177/10949968261487442",
         "source": "Hacker News AI",
-        "score": 147
+        "score": 69
       },
       {
-        "title": "OpenAI's matrix multiplication paper solved a harder problem in computer science",
-        "url": "https://www.newscientist.com/article/2602472-openai-solved-a-huge-problem-in-computer-science-and-didnt-even-notice/",
+        "title": "Just know stuff, or how to achieve success in a machine learning Ph.D (2023)",
+        "url": "https://kidger.site/thoughts/just-know-stuff/",
         "source": "Hacker News AI",
-        "score": 198
+        "score": 49
       },
       {
-        "title": "OpenAI: Smooth four-dimensional Poincaré conjecture disproved [pdf]",
-        "url": "https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+        "title": "OpenAI mcpfs: MCP Filesystem Tools",
+        "url": "https://github.com/openai/mcpfs",
         "source": "Hacker News AI",
-        "score": 205
+        "score": 88
       },
       {
-        "title": "Claude still falls for old jailbreak exploits",
-        "url": "https://spectrum.ieee.org/anthropic-ipo-security",
+        "title": "13 Years' Data Fuels NASA's Prithvi AI Model",
+        "url": "https://quantumzeitgeist.com/nasa-prithvi-ai-years-data/",
         "source": "Hacker News AI",
-        "score": 370
+        "score": 4
+      },
+      {
+        "title": "Drop the FFN – A Column Attention Transformer for TinyStories",
+        "url": "https://github.com/jiaminres/drop-the-ffn",
+        "source": "Hacker News AI",
+        "score": 29
+      },
+      {
+        "title": "AI Cyberattack on the Government of Canada has left defence vulnerable",
+        "url": "https://www.ctvnews.ca/sci-tech/article/why-some-defence-companies-feel-exposed-after-the-ai-cyberattack-on-canada/",
+        "source": "Hacker News AI",
+        "score": 67
       },
       {
         "title": "Intellectual Debt After Generative AI",
         "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
         "source": "Hacker News AI",
-        "score": 595
+        "score": 670
       },
       {
-        "title": "Smoking cannabis probably causes cancer, says World Health Organization",
-        "url": "https://www.theguardian.com/society/2026/dec/04/smoking-cannabis-probably-causes-cancer-says-world-health-organization",
+        "title": "My OpenAI Dot made a discovery without me asking",
+        "url": "https://echo.ls/dots-cwc/",
         "source": "Hacker News AI",
-        "score": 7
+        "score": 788
       },
       {
-        "title": "C64 3D first person game written in assembly by an LLM",
-        "url": "https://github.com/needlestack/lest-c64",
+        "title": "Google rushed to swap Chrome P-256 key 11 days before NSA AI crypto warning",
+        "url": "https://www.xda-developers.com/google-rushed-replace-cryptographic-signing-key-chrome-before-nsa/",
         "source": "Hacker News AI",
-        "score": 121
+        "score": 34
+      },
+      {
+        "title": "AI is to academic research what the tractor was to farming",
+        "url": "https://lemire.me/blog/2026/12/05/smaller-teams-will-win/",
+        "source": "Hacker News AI",
+        "score": 4
+      },
+      {
+        "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
+        "url": "https://an.dywa.ng/ecc.html",
+        "source": "Hacker News AI",
+        "score": 972
+      },
+      {
+        "title": "Make Me a Million-Bench: a benchmark where AIs build companies in the real world",
+        "url": "https://andonlabs.com/evals/mmm-bench",
+        "source": "Hacker News AI",
+        "score": 253
       }
     ],
     "news": [
       {
-        "title": "Huang said 'I do not recall' and 'I don't know' more than 250 times in closed-door testimony",
-        "url": "https://www.bbc.co.uk/news/articles/c3zxv7r15wpno?at_medium=RSS&at_campaign=rss",
+        "title": "US military executes Fort Hood attacker by firing squad",
+        "url": "https://www.bbc.co.uk/news/articles/cv8e0507432jo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Five killed and foreign hostages seized in militant attack on Pakistan mine",
+        "title": "'There's no way to prepare': The Americans who have witnessed firing squad executions",
+        "url": "https://www.bbc.co.uk/news/articles/crp3eze24w1po?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
         "url": "https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "US Ambassador to UN Mike Waltz named as new White House press secretary",
-        "url": "https://www.bbc.co.uk/news/articles/c6894k714nelo?at_medium=RSS&at_campaign=rss",
+        "title": "From 'Signalgate' to White House press secretary: Who is Trump's new spokesman Mike Waltz?",
+        "url": "https://www.bbc.co.uk/news/articles/cwvg2vqem094o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -180,22 +215,37 @@
         "source": "BBC World"
       },
       {
-        "title": "Ex-Trump adviser John Bolton jailed for mishandling classified material",
-        "url": "https://www.bbc.co.uk/news/articles/cwvg2ryy4np3o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "Highway tunnel fire in China kills 26, state media reports",
         "url": "https://www.bbc.co.uk/news/articles/cmg46g5657e6o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "'There's no way to prepare': The Americans who have witnessed firing squad executions",
-        "url": "https://www.bbc.co.uk/news/articles/crp3eze24w1po?at_medium=RSS&at_campaign=rss",
+        "title": "Hezbollah says it is launching political movement to defend its existence",
+        "url": "https://www.bbc.co.uk/news/articles/cklyezl0e366o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Bambu Lab’s Christmas bundle deals slash up to $100 off 3D printers for beginners and pros ",
+        "url": "https://www.creativebloq.com/deals/bambu-labs-christmas-bundle-deals-slash-up-to-usd100-off-3d-printers-for-beginners-and-pros",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " GTA 6's most interesting ideas aren't entirely its own, here's why it owes a debt to indie game design ",
+        "url": "https://www.creativebloq.com/news/gta-6s-most-interesting-ideas-arent-entirely-its-own-heres-why-it-owes-a-debt-to-indie-game-design",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " This chemical engineer turned advertising art director found his passion in 3D art ",
+        "url": "https://www.creativebloq.com/features/this-chemical-engineer-turned-advertising-art-director-found-his-passion-in-3d-art",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " How AI sparked an unlikely resurgence of handwriting fonts ",
+        "url": "https://www.creativebloq.com/features/how-ai-sparked-an-unlikely-resurgence-of-handwriting-fonts",
+        "source": "Creative Bloq"
+      },
       {
         "title": " This brand really takes the cookie with its photorealistic logo design ",
         "url": "https://www.creativebloq.com/news/this-brand-really-takes-the-cookie-with-its-photorealistic-logo-design",
@@ -207,28 +257,8 @@
         "source": "Creative Bloq"
       },
       {
-        "title": " Festive Disney World movie faces AI slop accusations ",
+        "title": " Disney World movie Holiday Ever After faces AI slop accusations ",
         "url": "https://www.creativebloq.com/news/festive-disney-world-movie-faces-ai-slop-accusations",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Apple's first touchscreen MacBook Pro already has $300 off ",
-        "url": "https://www.creativebloq.com/deals/apples-first-touchscreen-macbook-already-has-usd300-off",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Guns of Eschaton review: Viktor Antonov's 'high-noon hell' is worth the pain ",
-        "url": "https://www.creativebloq.com/reviews/guns-of-eschaton-review-viktor-antonovs-high-noon-hell-is-worth-the-pain",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This anime survival horror is more than just Fatal Frame with a flip phone ",
-        "url": "https://www.creativebloq.com/features/this-anime-survival-horror-is-more-than-just-fatal-frame-with-a-flip-phone",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Here are 14 creative gifts under $25 that I want (that will ship before Christmas) ",
-        "url": "https://www.creativebloq.com/deals/here-are-14-gifts-under-usd25-that-i-want-and-will-ship-before-christmas",
         "source": "Creative Bloq"
       }
     ],
@@ -254,6 +284,11 @@
         "source": "Science Daily"
       },
       {
+        "title": "Nearly 10,000 patients reveal what really works for knee arthritis pain",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202040559.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Scientists discover a hidden bone-building switch that could fight osteoporosis",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202040430.htm",
         "source": "Science Daily"
@@ -262,47 +297,42 @@
         "title": "Popular artificial sweetener contains a chemical that can break apart human DNA",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202040211.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Scientists discover fish from the 1800s still swimming in an American river",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261201200715.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "One of the Best Cartoons Ever Made Is Now Streaming for Free on Pluto TV",
-        "url": "https://www.polygon.com/samurai-jack-where-to-stream-pluto-tv-free/",
+        "title": "Prime Video's Spider-Noir Replacement Will Officially Adapt a Controversial Spider-Man Saga",
+        "url": "https://www.polygon.com/spider-man-clone-saga-amazon-prime-video-tv-show/",
         "source": "Polygon"
       },
       {
-        "title": "Forget Silksong DLC, 2026's Best Metroidvania Is a Must-Play on Steam",
-        "url": "https://www.polygon.com/monomoon-pc-recommendation/",
+        "title": "Netflix's 5-Part Crime Thriller Series Is So Good, Even Its Weakest Episode Is a Masterpiece",
+        "url": "https://www.polygon.com/even-the-worst-episode-of-breaking-bad-was-still-a-masterpiece/",
         "source": "Polygon"
       },
       {
-        "title": "Forget Blade Runner 2099, Ridley Scott’s Canceled Sci-Fi Series Is Westworld Meets Blade Runner",
-        "url": "https://www.polygon.com/ridley-scott-raised-by-wolves-hbo-peak-scifi/",
+        "title": "7 Sports Video Games With Perfect Chill Vibes",
+        "url": "https://www.polygon.com/best-cozy-sports-games/",
         "source": "Polygon"
       },
       {
-        "title": "A Definitive List of Every 'Doctor Who' Christmas Episode, Ranked From Worst to Best",
-        "url": "https://www.polygon.com/the-best-doctor-who-christmas-specials-ranked/",
+        "title": "15 RPG Masterpieces You Need To Play At Least Once Before You Die",
+        "url": "https://www.polygon.com/best-must-play-rpgs-ever/",
         "source": "Polygon"
       },
       {
-        "title": "26 Years Later, Peppermint Patty's Final 'Peanuts' Strip Is Still Her Most Memorable Quote",
-        "url": "https://www.polygon.com/peanuts-best-peppermint-patty-quote/",
+        "title": "Prime Video's Lord of the Rings Series Just Crossed an Unforgivable Line",
+        "url": "https://www.polygon.com/lotr-lord-of-the-rings-the-rings-of-power-season-3-finale-gandalf-resurrection/",
         "source": "Polygon"
       },
       {
-        "title": " 33 Years Later, the Best 'Calvin and Hobbes' Quote About Love Is Still an All-Time Classic",
-        "url": "https://www.polygon.com/calvin-hobbes-love/",
+        "title": "10 Cozy Indie Gems From Wholesome Snack Showcase 2026 That Deserve Your Wishlist",
+        "url": "https://www.polygon.com/10-best-games-wholesome-snack-showcase-2026/",
         "source": "Polygon"
       },
       {
-        "title": "8 Fantasy Books With the Most Expansive Worldbuilding",
-        "url": "https://www.polygon.com/fantasy-books-with-the-most-expansive-worldbuilding/",
+        "title": "8 Side Activities Better Than the Main Game They Live In",
+        "url": "https://www.polygon.com/best-minigames-ever-retrospective/",
         "source": "Polygon"
       }
     ],
