@@ -1,185 +1,173 @@
 {
   "metadata": {
-    "last_updated": "2026-12-06T09:59:09.679588",
-    "total_items": 64
+    "last_updated": "2026-12-06T18:39:38.220187",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
+        "title": "Tencent solves 65 unsolved math problems with open-weight models and traces",
+        "url": "https://hy.tencent.ai/research/hymath?langVersion=en",
+        "source": "Hacker News",
+        "score": 473
+      },
+      {
+        "title": "Cracking the cryptogram in a Zürich law firm's window",
+        "url": "https://www.dogatekin.com/blog/zurich-cryptogram/",
+        "source": "Hacker News",
+        "score": 163
+      },
+      {
+        "title": "How fast can *you* break an elliptic curve?",
+        "url": "https://ecdlp.live/",
+        "source": "Hacker News",
+        "score": 50
+      },
+      {
+        "title": "Mt. Gox still hasn't finished paying creditors, 12 years on",
+        "url": "https://blog.everstrike.io/mt-gox-repayment-timeline/",
+        "source": "Hacker News",
+        "score": 104
+      },
+      {
+        "title": "I Randomly Started Caring About Coconut Water",
+        "url": "https://natewooding.com/blog/how-i-randomly-started-caring-about-coconut-water.html",
+        "source": "Hacker News",
+        "score": 50
+      },
+      {
+        "title": "LLM UI Smells and How to Avoid Them",
+        "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+        "source": "Hacker News",
+        "score": 360
+      },
+      {
+        "title": "Using Kindle Paperwhite first gen (5th gen) in 2026",
+        "url": "https://issei.space/blog/kindle-paperwhite-5th-gen-2026/",
+        "source": "Hacker News",
+        "score": 27
+      },
+      {
+        "title": "Mid-conversation system instructions in the Gemini API",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+        "source": "Hacker News",
+        "score": 24
+      },
+      {
+        "title": "Artie (YC S23) Is Hiring Senior/Staff Engineers and Enterprise AES",
+        "url": "https://artie.com/careers",
+        "source": "Hacker News",
+        "score": 1
+      },
+      {
+        "title": "How Hot Are Mitochondria?",
+        "url": "https://matthewleighton.substack.com/p/how-hot-are-mitochondria",
+        "source": "Hacker News",
+        "score": 215
+      },
+      {
+        "title": "Mirage: VLM and OCR and Detection and Segment and Decide in 22 MB",
+        "url": "https://cactuscompute.com/blog/mirage",
+        "source": "Hacker News",
+        "score": 20
+      },
+      {
         "title": "OpenSSH adds support for composite ML-DSA 87 / ECDSA p384",
         "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94",
         "source": "Hacker News",
-        "score": 154
+        "score": 355
       },
       {
-        "title": "Intel confirms unfixable Hyper-Threading flaw in several CPUs",
-        "url": "https://tldrdailynews.com/news/technology/technology/intel-confirms-unfixable-hyper-threading-flaw-in-alder-raptor-and-meteor-lake-cpus-blwieqih1m",
+        "title": "Making It Easier to Build and Ship Games on Xbox",
+        "url": "https://news.xbox.com/en-us/2026/12/02/making-easier-build-and-ship-games-xbox/",
         "source": "Hacker News",
-        "score": 56
-      },
-      {
-        "title": "MAI Transcribe 2.5: The new frontier of speech recognition",
-        "url": "https://microsoft.ai/news/mai-transcribe-2-5/",
-        "source": "Hacker News",
-        "score": 217
-      },
-      {
-        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
-        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
-        "source": "Hacker News",
-        "score": 1102
-      },
-      {
-        "title": "Minisign 2 Is Here",
-        "url": "https://00f.net/2026/12/04/minisign2/",
-        "source": "Hacker News",
-        "score": 56
-      },
-      {
-        "title": "The bitter lesson for agent memory",
-        "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
-        "source": "Hacker News",
-        "score": 327
-      },
-      {
-        "title": "Evidence for the Tomb of Alexander the Great at Alexandria's Shallalat Gardens",
-        "url": "https://www.academia.edu/182065274/The_Sema_of_Alexandria_Archaeological_Architectural_and_Topographical_Evidence_for_the_Monumental_Mausoleum_at_the_Shallalat_Gardens",
-        "source": "Hacker News",
-        "score": 10
-      },
-      {
-        "title": "Gaia unveils two-billion-star map of our galaxy and beyond",
-        "url": "https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond",
-        "source": "Hacker News",
-        "score": 165
+        "score": 73
       },
       {
         "title": "Snakes can cartwheel, hilarious new slow-motion footage shows",
         "url": "https://www.sciencefocus.com/news/snakes-cartwheel-footage",
         "source": "Hacker News",
-        "score": 101
+        "score": 389
       },
       {
-        "title": "Open Music Theory",
-        "url": "https://viva.pressbooks.pub/openmusictheory/",
+        "title": "OpenAI's CFO reveals \"$3B ad run rate\" was annualized off ONE DAY",
+        "url": "https://twitter.com/ns123abc/status/2128911006709457268",
         "source": "Hacker News",
-        "score": 161
-      },
-      {
-        "title": "I gave Claude a $100 drone and some instructions",
-        "url": "https://oleksgorpynich.com/blog/claude-drone",
-        "source": "Hacker News",
-        "score": 197
-      },
-      {
-        "title": "OpenBridge, a modern standard for industrial UIs",
-        "url": "https://www.openbridge.no",
-        "source": "Hacker News",
-        "score": 316
-      },
-      {
-        "title": "The need for at least a third mobile OS option",
-        "url": "https://blog.ovalerio.net/archives/3359",
-        "source": "Hacker News",
-        "score": 273
-      },
-      {
-        "title": "Two-Photon Mesoscope",
-        "url": "https://github.com/benkrasnow/Two_photon_mesoscope",
-        "source": "Hacker News",
-        "score": 58
-      },
-      {
-        "title": "Linux 7.3 on a stock 4 MB Macintosh Plus",
-        "url": "https://github.com/ActionRetro/nugget-linux",
-        "source": "Hacker News",
-        "score": 132
+        "score": 212
       }
     ],
     "ai": [
       {
+        "title": "LLM UI Smells and How to Avoid Them",
+        "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+        "source": "Hacker News AI",
+        "score": 360
+      },
+      {
+        "title": "Mid-conversation system instructions in the Gemini API",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+        "source": "Hacker News AI",
+        "score": 24
+      },
+      {
+        "title": "Mirage: VLM and OCR and Detection and Segment and Decide in 22 MB",
+        "url": "https://cactuscompute.com/blog/mirage",
+        "source": "Hacker News AI",
+        "score": 20
+      },
+      {
+        "title": "OpenAI's CFO reveals \"$3B ad run rate\" was annualized off ONE DAY",
+        "url": "https://twitter.com/ns123abc/status/2128911006709457268",
+        "source": "Hacker News AI",
+        "score": 212
+      },
+      {
         "title": "MAI Transcribe 2.5: The new frontier of speech recognition",
         "url": "https://microsoft.ai/news/mai-transcribe-2-5/",
         "source": "Hacker News AI",
-        "score": 217
-      },
-      {
-        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
-        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
-        "source": "Hacker News AI",
-        "score": 1102
+        "score": 367
       },
       {
         "title": "Gaia unveils two-billion-star map of our galaxy and beyond",
         "url": "https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond",
         "source": "Hacker News AI",
-        "score": 165
+        "score": 291
+      },
+      {
+        "title": "Mountain Lion Killsite Forensics: Identify Predation Scavenging Kleptoparasitism",
+        "url": "https://mountainlion.org/2020/11/03/mountain-lion-kill-site-forensics-identifying-predation-scavenging-and-kleptoparasitism/",
+        "source": "Hacker News AI",
+        "score": 21
+      },
+      {
+        "title": "Show HN: Opsh – A terminal AI assistant for Linux servers over SSH",
+        "url": "https://opsh.dev/",
+        "source": "Hacker News AI",
+        "score": 7
       },
       {
         "title": "I gave Claude a $100 drone and some instructions",
         "url": "https://oleksgorpynich.com/blog/claude-drone",
         "source": "Hacker News AI",
-        "score": 197
-      },
-      {
-        "title": "Mistral Vibe: The coding agent for chonky codebases",
-        "url": "https://mistral.ai/products/vibe/",
-        "source": "Hacker News AI",
-        "score": 418
+        "score": 305
       },
       {
         "title": "Stanford Lecture: Dr. Don Knuth – Claude and the Art of Computer Programming",
         "url": "https://www.youtube.com/watch?v=-1AajkwngqM",
         "source": "Hacker News AI",
-        "score": 50
+        "score": 197
+      },
+      {
+        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+        "source": "Hacker News AI",
+        "score": 1206
       },
       {
         "title": "Plato's Key-a rotation and a global scale let an LLM use other's representations",
         "url": "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key",
         "source": "Hacker News AI",
-        "score": 68
-      },
-      {
-        "title": "Claude Coke: Would Al agents buy cocaine from the dark web?",
-        "url": "https://ghollbeck.github.io/claude-coke-blog/",
-        "source": "Hacker News AI",
-        "score": 76
-      },
-      {
-        "title": "AI-Driven Scam Economy: Persuasion Knowledge, Consumer Vulnerability Empowerment",
-        "url": "https://journals.sagepub.com/doi/10.1177/10949968261487442",
-        "source": "Hacker News AI",
-        "score": 141
-      },
-      {
-        "title": "Reinforcement Learning from Verifiable Rewards (eBook)",
-        "url": "https://rlvrbook.com/",
-        "source": "Hacker News AI",
-        "score": 115
-      },
-      {
-        "title": "All-Attention Transformer",
-        "url": "https://arxiv.org/abs/1907.01470",
-        "source": "Hacker News AI",
-        "score": 45
-      },
-      {
-        "title": "Just know stuff, or how to achieve success in a machine learning Ph.D (2023)",
-        "url": "https://kidger.site/thoughts/just-know-stuff/",
-        "source": "Hacker News AI",
-        "score": 102
-      },
-      {
-        "title": "Intellectual Debt After Generative AI",
-        "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai/",
-        "source": "Hacker News AI",
-        "score": 702
-      },
-      {
-        "title": "Google Antigravity hits 5M weekly users and resets Gemini quotas",
-        "url": "https://koody.co.uk/us-markets/google-antigravity-gemini-quota-reset",
-        "source": "Hacker News AI",
-        "score": 22
+        "score": 103
       }
     ],
     "news": [
@@ -189,37 +177,62 @@
         "source": "BBC World"
       },
       {
-        "title": "Hamas military chief killed in overnight Gaza strike, says IDF",
+        "title": "Democratic Senate leader Chuck Schumer will not seek re-election in 2028",
+        "url": "https://www.bbc.co.uk/news/articles/c804w3w6el56o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "New Yorkers march to honour immigrant chef killed in subway attack",
+        "url": "https://www.bbc.co.uk/news/articles/cr782l5pwg94o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Hamas military chief killed in overnight Gaza strike",
         "url": "https://www.bbc.co.uk/news/articles/cmkgk17zkgqeo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "US military executes Fort Hood attacker by firing squad",
-        "url": "https://www.bbc.co.uk/news/articles/cv8e0507432jo?at_medium=RSS&at_campaign=rss",
+        "title": "Iran says women can ride motorcycles - but only if they wear a hijab",
+        "url": "https://www.bbc.co.uk/news/articles/cm9d74128nzpo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Surfer dies in shark attack in eastern Australia",
-        "url": "https://www.bbc.co.uk/news/articles/cqg7le3xp31eo?at_medium=RSS&at_campaign=rss",
+        "title": "French presidential hopeful Le Pen joins Italy's Meloni for right-wing festival",
+        "url": "https://www.bbc.co.uk/news/articles/c83vge4n64qyo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
-        "url": "https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "From 'Signalgate' to White House press secretary: Who is Trump's new spokesman Mike Waltz?",
-        "url": "https://www.bbc.co.uk/news/articles/cwvg2vqem094o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Luigi Mangione's lawyers ask for 25-year maximum prison sentence",
-        "url": "https://www.bbc.co.uk/news/articles/crgj3zn13qy1o?at_medium=RSS&at_campaign=rss",
+        "title": "'Cutting contact with my family was devastating, but I found peace'",
+        "url": "https://www.bbc.co.uk/news/articles/cqkgmknzj3n8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Hear me out: The iPhone Duo is actually the perfect iPhone for writers ",
+        "url": "https://www.creativebloq.com/news/the-iphone-duo-is-the-perfect-iphone-for-writers",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " I've found an iPad drawing app that takes away my Undo button, and I think I'm better for it ",
+        "url": "https://www.creativebloq.com/news/ive-found-an-ipad-drawing-app-that-takes-away-my-undo-button-and-i-think-im-better-for-it",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Tested: The Asus ProArt P16 puts Nvidia’s RTX Spark chips in a top-end 16-incher ",
+        "url": "https://www.creativebloq.com/reviews/tested-the-asus-proart-p16-puts-nvidias-rtx-spark-chips-in-a-top-end-16-incher",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Comic casa: Brazilian artist Caio Cacau shows us his studio ",
+        "url": "https://www.creativebloq.com/features/comic-casa-brazilian-artist-caio-cacau-opens-the-doors-to-his-studio",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " How typography became football's unlikely secret weapon ",
+        "url": "https://www.creativebloq.com/features/how-typography-became-footballs-unlikely-secret-weapon",
+        "source": "Creative Bloq"
+      },
       {
         "title": " This designer’s mind-bending interior decor looks like retro game art ",
         "url": "https://www.creativebloq.com/news/this-designers-mind-bending-interior-decor-looks-like-retro-game-art",
@@ -229,42 +242,32 @@
         "title": " Bambu Lab’s Christmas bundle deals slash up to $100 off 3D printers for beginners and pros ",
         "url": "https://www.creativebloq.com/deals/bambu-labs-christmas-bundle-deals-slash-up-to-usd100-off-3d-printers-for-beginners-and-pros",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " GTA 6's most interesting ideas aren't entirely its own, here's why it owes a debt to indie game design ",
-        "url": "https://www.creativebloq.com/news/gta-6s-most-interesting-ideas-arent-entirely-its-own-heres-why-it-owes-a-debt-to-indie-game-design",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This chemical engineer turned advertising art director found his passion in 3D art ",
-        "url": "https://www.creativebloq.com/features/this-chemical-engineer-turned-advertising-art-director-found-his-passion-in-3d-art",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " How AI sparked an unlikely resurgence of handwriting fonts ",
-        "url": "https://www.creativebloq.com/features/how-ai-sparked-an-unlikely-resurgence-of-handwriting-fonts",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This brand really takes the cookie with its photorealistic logo design ",
-        "url": "https://www.creativebloq.com/news/this-brand-really-takes-the-cookie-with-its-photorealistic-logo-design",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Taylor Swift is her own creative director, and that’s something we can all learn from ",
-        "url": "https://www.creativebloq.com/news/taylor-swift-is-her-own-creative-director-and-thats-something-we-can-all-learn-from",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "A hidden and potentially curable cause of high blood pressure may affect millions",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261203012630.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Popular joint pain supplement glucosamine linked to faster Alzheimer’s progression",
         "url": "https://www.sciencedaily.com/releases/2026/12/261203012316.htm",
         "source": "Science Daily"
       },
       {
+        "title": "Nuclear fusion breakthrough could help unlock the power of the Sun on Earth",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202080914.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Eagles hunting human-sized baboons could rewrite the story of our evolution",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202080908.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "People who live to 100 share a surprising gut bacteria trait",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261202080902.htm",
         "source": "Science Daily"
       },
       {
@@ -276,57 +279,42 @@
         "title": "This popular fermented food could help flush nanoplastics from your body",
         "url": "https://www.sciencedaily.com/releases/2026/12/261202040834.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Nearly 10,000 patients reveal what really works for knee arthritis pain",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261202040559.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Scientists discover a hidden bone-building switch that could fight osteoporosis",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261202040430.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Popular artificial sweetener contains a chemical that can break apart human DNA",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261202040211.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Calvin and Hobbes' Best Babysitter Quote Is Still Among the Funniest in Comic Strip History",
-        "url": "https://www.polygon.com/calvin-and-hobbes-best-rosalyn-quote-babysitter/",
+        "title": "28 Years Later, Paramount's Near-Perfect Sci-Fi Classic is Officially Free on Streaming",
+        "url": "https://www.polygon.com/star-trek-insurrection-underrated-next-generation-movie/",
         "source": "Polygon"
       },
       {
-        "title": "When Will 'Godzilla Minus Zero' Come to Streaming, Blu-ray, and DVD?",
-        "url": "https://www.polygon.com/godzilla-minus-zero-movie-streaming-release-date-vod-netflix/",
+        "title": "Power Rangers' 2019 Fighting Game Is Going Offline This Month",
+        "url": "https://www.polygon.com/power-rangers-battle-for-the-grid-delisted/",
         "source": "Polygon"
       },
       {
-        "title": "Liam Neeson’s Tense Airplane Thriller Is Now Free to Watch on YouTube",
-        "url": "https://www.polygon.com/non-stop-free-youtube/",
+        "title": "GTA 6 Proves More Games Need to Embrace Failure",
+        "url": "https://www.polygon.com/gta-6-mission-failure-shark-breakfast-run/",
         "source": "Polygon"
       },
       {
-        "title": "Overwatch's Daddy Detective Hudson Might Be Its Most Stylish Hero Yet",
-        "url": "https://www.polygon.com/overwatch-hudson-preview/",
+        "title": "Disney's Latest Flop Had A Troubled Final Year Of Production",
+        "url": "https://www.polygon.com/hexed-troubled-production/",
         "source": "Polygon"
       },
       {
-        "title": "All new sprites in Fortnite Infinite Season 1",
-        "url": "https://www.polygon.com/fortnite-infinite-season-1-sprites-list-abilities-variants/",
+        "title": "Crusader Kings 3 Is At The Center Of One Of Gaming's Most Embarrassing AI Controversies Yet",
+        "url": "https://www.polygon.com/crusader-kings-3-ai-controversy/",
         "source": "Polygon"
       },
       {
-        "title": "85 Years Later, Ingrid Bergman’s Gothic Thriller Masterpiece Is Waiting to Be Discovered on Streaming",
-        "url": "https://www.polygon.com/jekyll-and-hyde-gothic-horror-streaming-hbo-max/",
+        "title": "Say Goodbye to the JRPG That Changed Everything Before It Leaves Xbox Game Pass",
+        "url": "https://www.polygon.com/final-fantasy-1-leaving-xbox-game-pass-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "7 Essential Marvel and DC Comics From Rocket Raccoon Co-Creator Bill Mantlo",
-        "url": "https://www.polygon.com/bill-mantlo-marvel-dc-comics-classics/",
+        "title": "Bethesda Gives Terminally Ill Fan A Chance To Play The Elder Scrolls 6 Early",
+        "url": "https://www.polygon.com/elder-scrolls-6-fan-plays-early/",
         "source": "Polygon"
       }
     ],
