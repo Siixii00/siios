@@ -4,6 +4,8 @@ import { askForm } from '../../core/dialogs.js';
 import { SORTS, seriesOf, seriesList, rarityCounts, statsOfMine, statsOfChar, detailRows } from './album-core.js';
 import { seriesFor } from './store.js';
 import { openDraft, renderTo, imageGetter, imagesReady } from './ui-design.js';
+import { isDisc, backAspectOf } from './form3d.js';
+import { drawBack } from './canvas-disc.js';
 import { rarityChip } from './ui-shop.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,6 +74,14 @@ async function editSeries(item, all) {
     return r.ok;
 }
 
+// 音樂周邊的背面（專輯的曲目表）
+const backCanvas = (design, width) => {
+    const c = document.createElement('canvas');
+    c.width = width; c.height = Math.round(width / backAspectOf(design.kind));
+    drawBack(c.getContext('2d'), design, c.width, c.height);
+    return c;
+};
+
 // 詳情頁：大圖（有設計稿的可以切 3D）、稀有度、各種資料（種類、市價、編號、二手行情、系列、來源、買家…）
 export async function openDetail(ctx, item, { all, orders, fans, nameOf }) {
     const content = createElement('div', 'guzi-app gz-detail'); // 加上 guzi-app 才拿得到顏色變數（面板是掛在整個 App 底下，不在圖鑑頁裡面）
@@ -102,8 +112,9 @@ export async function openDetail(ctx, item, { all, orders, fans, nameOf }) {
     const view = createElement('div', 'gz-chips');
     art.before(view);
     let viewer = null, mode = 'flat', busy = false;
+    const showFlat = () => flat.replaceChildren(mode === 'back' ? backCanvas(item.design, 360) : renderTo(item.design, 360, getImage));
     const draw = () => {
-        view.replaceChildren(...[['flat', '平面'], ['3d', '3D']].map(([id, label]) => {
+        view.replaceChildren(...[['flat', '平面'], ...(isDisc(item.design.kind) ? [['back', '背面']] : []), ['3d', '3D']].map(([id, label]) => {
             const b = createElement('button', 'gz-chip' + (id === mode ? ' on' : ''), { textContent: label });
             b.onclick = () => setMode(id);
             return b;
@@ -120,9 +131,9 @@ export async function openDetail(ctx, item, { all, orders, fans, nameOf }) {
                 viewer = await mountProduct(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
                 viewer.show(item.design);
                 mode = '3d';
-            } else { viewer?.dispose(); viewer = null; host3d.hidden = true; flat.hidden = false; mode = 'flat'; }
+            } else { viewer?.dispose(); viewer = null; host3d.hidden = true; flat.hidden = false; mode = m; showFlat(); } // 平面或背面
         } catch (e) {
-            viewer = null; host3d.hidden = true; flat.hidden = false; mode = 'flat';
+            viewer = null; host3d.hidden = true; flat.hidden = false; mode = 'flat'; showFlat();
             createToast(e?.message || '3D 預覽沒有成功', 'error');
         }
         busy = false;

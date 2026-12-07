@@ -42,7 +42,7 @@
 - 注意：「角色陪伴」原本就有的行為不變——選了角色再播歌，會請角色說一句感想（一首歌一次）；這是原本就有的，作曲室的曲子也一樣會觸發。
 
 ## 給谷子的 CD／黑膠／卡帶商品
-`core/music-library.js` 的 `albumTracks(album, songs)`（依序取出曲子）、`albumSeconds`、`coverBackground(cover, key)`（封面的 CSS）都是純函式，可以直接用來在商品背面排曲目表。讀資料用 `SettingsDB.get('music_albums')` 與 `SettingsDB.get('music_songs')`，再經 `normalizeSongs`／`normalizeAlbums` 整理。
+`core/music-library.js` 的 `albumTracks(album, songs)`（依序取出曲子）、`albumSeconds`、`coverBackground(cover, key)`（封面的 CSS）都是純函式，可以直接用來在商品背面排曲目表。讀資料用 `SettingsDB.get('music_albums')` 與 `SettingsDB.get('music_songs')`，再經 `normalizeSongs`／`normalizeAlbums` 整理。（已做：見 `docs/GUZI_RESEARCH.md` 的「音樂周邊」；谷子只讀這兩個鍵，選專輯時把曲目複製一份存進設計稿，不寫回音樂的資料。）
 
 ## 限制與沒驗證
 - **iPhone 沒驗證**：靜音鍵開著時 `<audio>` 是否照常出聲、點擊當下先播靜音再換曲子的解鎖做法是否真的讓連續播放過關、合成一首要多久（桌面 Chrome 渲染一首 70～130 秒的曲子約 0.5～1.4 秒，手機會慢一些）、`<a download>` 下載 WAV 與 zip 的行為，都只在桌面瀏覽器驗證，請在手機上確認。

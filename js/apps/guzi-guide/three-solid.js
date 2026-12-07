@@ -10,7 +10,7 @@ const SIZE = 5; // 整件最長邊的長度，跟 three-product.js 的板狀商�
 const rad = d => (d * Math.PI) / 180;
 
 // 印刷範圍外圍的方框（設計稿畫好的圖，圖層與工藝都在裡面；範圍外是透明的）
-function crop(design, art) {
+export function crop(design, art) {
     const b = boundsOf(outlineOf(design.kind, art.width, art.height, 'art')[0].outline);
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(b.x1 - b.x0)); c.height = Math.max(1, Math.round(b.y1 - b.y0));
@@ -18,7 +18,7 @@ function crop(design, art) {
     return c;
 }
 
-const texture = (THREE, canvas) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+export const texture = (THREE, canvas) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
 // 球面上的一塊貼圖：中心的仰角 el、半個張角 half（度）。球的 UV 在局部範圍上是 0～1，所以整張臉剛好貼滿這一塊
 function faceCap(THREE, r, canvas, { el, half }) {
@@ -28,7 +28,7 @@ function faceCap(THREE, r, canvas, { el, half }) {
 }
 
 // 組模型的小工具：add(幾何, 材質, 位置, { scale, rot }) 放進同一個群組
-function kit(THREE) {
+export function kit(THREE) {
     const g = new THREE.Group();
     return {
         g,
@@ -133,9 +133,11 @@ function cube(THREE, design, art) {
 const BUILD = { figure, plush, capsule, acrylic_cube: cube };
 
 // art：設計稿畫好的印刷範圍（只有底色、圖層、工藝，不含 2D 的外形與光影）。回傳放在原點、最長邊 SIZE 的群組
-export function buildSolid(THREE, design, art) {
-    const model = BUILD[design.kind](THREE, design, art, solidOf(design.kind)), box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3()), root = new THREE.Group();
+export const buildSolid = (THREE, design, art) => fitToSize(THREE, BUILD[design.kind](THREE, design, art, solidOf(design.kind)));
+
+// 放在原點、最長邊縮放到 SIZE（音樂周邊 three-disc.js 也用）
+export function fitToSize(THREE, model) {
+    const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), root = new THREE.Group();
     model.position.sub(box.getCenter(new THREE.Vector3()));
     root.add(model);
     root.scale.setScalar(SIZE / Math.max(size.x, size.y, size.z));

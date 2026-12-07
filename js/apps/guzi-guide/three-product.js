@@ -7,6 +7,7 @@ import { outlineOf } from './canvas-render.js';
 import { boundsOf } from './outline.js';
 import { formOf, MATERIALS } from './form3d.js';
 import { buildSolid } from './three-solid.js';
+import { buildDisc } from './three-disc.js';
 
 const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
 const LIFT = 0.004; // 正面的貼圖板離本體的距離，免得兩個面搶同一個位置
@@ -88,7 +89,7 @@ function cylinder(THREE, design, art, form) {
 // render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
 export function buildProduct(THREE, design, render) {
     const form = formOf(design.kind);
-    if (form.type === 'solid') return buildSolid(THREE, design, render(design, true)); // 立體實物：用基本形狀組起來，臉用印刷範圍的圖
+    if (form.type === 'solid') return (form.disc ? buildDisc : buildSolid)(THREE, design, render(design, true)); // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖
     return form.type === 'cylinder' ? cylinder(THREE, design, render(design, true), form) : plate(THREE, design, render(design, false), form);
 }
 

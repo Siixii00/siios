@@ -78,6 +78,23 @@ const SOLIDS = {
     acrylic_cube: {
         main: { label: '插片底色', def: '#fff8f0' }, face: null,
         parts: [{ key: 'tint', label: '方塊的顏色', def: '#cfe8f7' }, { key: 'base', label: '燈座', def: '#2f2f36' }]
+    },
+    // 音樂周邊（CD、黑膠、卡帶）：disc 為真表示背面印專輯的曲目表（設計稿的 disc，見 disc-core.js），back 是背面那一面的寬高比（寬 ÷ 高）。
+    // 主色 bg 是正面封面（標籤）的底色，背面也用它；圖層印在封面（卡帶是標籤）上，所以沒有 face
+    cd: {
+        main: { label: '封面底色', def: '#fff8f0' }, face: null, disc: true, back: 1.14,
+        parts: [{ key: 'box', label: '盒子', def: '#d9eef7' }, { key: 'spine', label: '書脊', def: '#2f2f36' }, { key: 'disc', label: '光碟', def: '#e3e6ee' }]
+    },
+    vinyl: {
+        main: { label: '封套底色', def: '#fff3e0' }, face: null, disc: true, back: 1,
+        parts: [
+            { key: 'record', label: '唱片顏色', def: '#1d1d22' }, { key: 'label', label: '唱片標籤', def: '#e8b4a0' },
+            { key: 'style', label: '唱片位置', def: 'out', choices: [['out', '抽出一半'], ['in', '收在封套裡']] }
+        ]
+    },
+    cassette: {
+        main: { label: '標籤底色', def: '#fff3d6' }, face: null, disc: true, back: 1.57,
+        parts: [{ key: 'shell', label: '外殼', def: '#f2b5b5' }, { key: 'style', label: '外殼質感', def: 'solid', choices: [['solid', '不透明'], ['clear', '透明']] }]
     }
 };
 
@@ -96,6 +113,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 export const isSolid = kind => FORMS[kind]?.type === 'solid';
 export const solidOf = kind => (isSolid(kind) ? FORMS[kind] : null);
 export const mainOf = kind => solidOf(kind)?.main.def ?? null;
+export const isDisc = kind => !!solidOf(kind)?.disc; // 音樂周邊：背面有曲目表
+export const backAspectOf = kind => solidOf(kind)?.back ?? null;
 
 // 把來路不明的 parts 整理成這一種商品該有的部位：沒有的用預設、顏色要是 #rrggbb、款式要在選項裡；不是立體商品回傳 null
 export function normalizeParts(kind, raw) {

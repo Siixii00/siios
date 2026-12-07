@@ -8,6 +8,7 @@ import { normalizeBoxes, saveBox, removeBox, buyBox, BOX_PREFIX } from './shop-f
 import { setSeries } from './album-core.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 import { normalizeBoard, addComment, togglePin } from './shop-board.js';
+import { SONGS_KEY, ALBUMS_KEY, normalizeSongs, normalizeAlbums } from '../../core/music-library.js';
 
 const ITEMS_KEY = 'guzi_items';
 const CHARS_KEY = 'guzi_chars';
@@ -25,6 +26,13 @@ export async function loadItems() {
     return Array.isArray(list) ? list : [];
 }
 export const saveItems = items => SettingsDB.set(ITEMS_KEY, items);
+
+// 音樂 App 做好的曲子與專輯（只讀；CD、黑膠、卡帶選專輯時用，整理函式是音樂那邊的）
+export async function loadMusic() {
+    const [songList, albumList] = await Promise.all([SettingsDB.get(SONGS_KEY), SettingsDB.get(ALBUMS_KEY)]);
+    const songs = normalizeSongs(songList);
+    return { songs, albums: normalizeAlbums(albumList, songs) };
+}
 
 export async function loadCharMap() {
     const v = await SettingsDB.get(CHARS_KEY);

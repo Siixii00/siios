@@ -9,11 +9,13 @@ import { boundsOf } from '../../js/apps/guzi-guide/outline.js';
 import { buildDesignMessages, parseDesignReply } from '../../js/apps/guzi-guide/char-design.js';
 
 const SOLID_KINDS = ['figure', 'plush', 'capsule', 'acrylic_cube'];
+const DISC_KINDS = ['cd', 'vinyl', 'cassette']; // 音樂周邊也是立體實物的一種，細節在 guzi-disc.test.mjs
 const HEX = /^#[0-9a-f]{6}$/;
 
-test('四種立體實物都登記了：在「立體實物」分組、立體外形、有價格', () => {
-    assert.ok(KIND_GROUPS.includes('立體實物'));
-    assert.deepEqual(formKinds().filter(isSolid).sort(), [...SOLID_KINDS].sort());
+test('立體實物都登記了：四種玩具在「立體實物」分組、三種音樂周邊在「音樂周邊」分組，都是立體外形、有價格', () => {
+    assert.ok(KIND_GROUPS.includes('立體實物') && KIND_GROUPS.includes('音樂周邊'));
+    for (const k of DISC_KINDS) { assert.equal(KINDS[k].group, '音樂周邊', k); assert.ok(priceOf(k) > 0, k); }
+    assert.deepEqual(formKinds().filter(isSolid).sort(), [...SOLID_KINDS, ...DISC_KINDS].sort());
     for (const k of SOLID_KINDS) {
         assert.equal(KINDS[k].group, '立體實物', k);
         assert.ok(priceOf(k) > 0, k);

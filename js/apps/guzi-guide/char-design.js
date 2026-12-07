@@ -5,6 +5,7 @@ import { KINDS, FINISHES } from './data.js';
 import { normalizeDesign, fitToWindows, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
 import { slotsOf } from './canvas-render.js';
 import { formKinds, isSolid, solidOf } from './form3d.js';
+import { MAX_TRACKS } from './disc-core.js';
 
 // 一次設計的版本數
 export const VERSIONS = 3;
@@ -24,10 +25,12 @@ const layoutLines = () => Object.entries(KINDS).flatMap(([id, k]) => {
     return [`  - ${id}（${k.name}）：${where.join('　')}`];
 });
 
-// 立體實物（公仔、玩偶、扭蛋、亞克力立方）多一個 parts：每一種有哪些部位、可以填什麼（顏色或款式），部位表在 form3d.js
+// 立體實物（公仔、玩偶、扭蛋、亞克力立方）與音樂周邊（CD、黑膠、卡帶）多一個 parts：每一種有哪些部位、可以填什麼（顏色或款式），
+// 部位表在 form3d.js；音樂周邊再多一個 disc（專輯名、歌手、曲目，印在背面）
 const solidLines = () => formKinds().filter(isSolid).map(id => {
     const s = solidOf(id), fields = s.parts.map(p => `"${p.key}":"${p.choices ? p.choices.map(([c]) => c).join('｜') : '#rrggbb'}"`).join(',');
-    return `  - ${id}（${KINDS[id].name}）：bg 是${s.main.label}；parts {${fields}}＝${s.parts.map(p => p.label).join('、')}`;
+    const disc = s.disc ? `；disc {"name":"專輯名","artist":"歌手","tracks":["曲名",…]}（最多 ${MAX_TRACKS} 首，曲名與專輯名都是你自己編的，只是名字，不是真的音樂）` : '';
+    return `  - ${id}（${KINDS[id].name}）：bg 是${s.main.label}；parts {${fields}}＝${s.parts.map(p => p.label).join('、')}${disc}`;
 });
 
 // state：{ balance }；hasAvatar：她有沒有設定頭像（沒有的話不能用 avatar 圖層）
@@ -51,7 +54,7 @@ export function buildDesignMessages({ systemPrompt = '', charName = '角色', us
         hasAvatar ? '  - {"type":"avatar","x":0.5,"y":0.45,"scale":2.2}（放上你自己的頭像）' : '  - 你沒有設定頭像，不要用 avatar 圖層。',
         '- 有些種類版面是固定的，只有指定的位置印得到圖（放在別處會被裁掉、看不到，或落在空白處）。選到它們就照下面的位置放，每個位置放一個主圖案或貼圖，不要把一個大圖案放在正中央：',
         ...layoutLines(),
-        '- 立體實物是 3D 的小東西：bg 是它的主色，圖層只印在「臉」上（位置照上面的表）；另外多給 parts 物件決定其他部位的顏色與款式，沒給的用預設值。其他種類不要給 parts：',
+        '- 立體實物與音樂周邊是 3D 的小東西：bg 是它的主色，圖層只印在「臉」或封面上（位置照上面的表）；另外多給 parts 物件決定其他部位的顏色與款式，沒給的用預設值；音樂周邊還要給 disc，背面會自動排成曲目表。其他種類不要給 parts 與 disc：',
         ...solidLines(),
         '- 排版要好看：文字不要蓋住主要圖案、重點在中間、顏色協調；文字與圖案都要在畫布範圍內。',
         '- name：作品名（14 字內）；why：用你的口吻說一句為什麼想做這個（30 字內）。',
@@ -73,7 +76,7 @@ function fromJson(j, { avatarRef = '', hasAvatar = false } = {}) {
     const layers = (Array.isArray(j.layers) ? j.layers : [])
         .filter(l => l && (l.type !== 'avatar' || hasAvatar) && l.type !== 'image') // 圖片圖層只有使用者能上傳
         .map(l => (l.type === 'avatar' ? { ...l, ref: avatarRef } : l));
-    const design = normalizeDesign({ kind: KINDS[j.kind] ? j.kind : 'badge', finish: j.finish, bg: j.bg, parts: j.parts, layers });
+    const design = normalizeDesign({ kind: KINDS[j.kind] ? j.kind : 'badge', finish: j.finish, bg: j.bg, parts: j.parts, disc: j.disc, layers });
     const slots = slotsOf(design.kind);
     design.layers = design.layers.map(l => fitToWindows(slots, l));
     if (!design.layers.length) return null;

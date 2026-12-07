@@ -8,6 +8,7 @@ import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
 import { recordPath, shapesOf } from './outline.js';
 import { solidGeo } from './canvas-solid.js';
+import { discGeo } from './canvas-disc.js';
 
 const TWO_PI = Math.PI * 2;
 const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -1179,6 +1180,7 @@ const GEO = {
     }
 };
 Object.assign(GEO, solidGeo({ roundRect, mix, groundShadow, gloss, boxSlot })); // 立體實物（公仔、玩偶、扭蛋、立體方塊）的 2D 正面圖
+Object.assign(GEO, discGeo({ roundRect, mix, shadowOnly, groundShadow, gloss, boxSlot })); // 音樂周邊（CD、黑膠、卡帶）的正面（封面）
 function paintFinish(ctx, finish, W, H, artPath) {
     if (finish === 'glitter') {
         const rng = seededRng(7);

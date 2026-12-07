@@ -5,6 +5,7 @@ import { isListed } from './shop-core.js';
 import { isPreorder, supplyOf, pendingOrders, serialText, isLucky } from './shop-orders.js';
 import { marketOf } from './shop-fans.js';
 import { partsText } from './form3d.js';
+import { discText } from './disc-core.js';
 
 export const MAX_SERIES = 10; // 系列名稱的字數上限
 export const SORTS = [['new', '最新'], ['old', '最舊'], ['name', '名稱'], ['rarity', '稀有度'], ['price', '價格']];
@@ -98,6 +99,8 @@ export function detailRows(item, { all = [], nameOf = () => '角色', fans = fal
     const mine = !item.owner;
     add('種類', KINDS[item.kind] ? `${FINISHES[item.finish]?.name || ''}${KINDS[item.kind].name}` : item.category);
     if (item.design) add('外觀', partsText(item.design)); // 立體實物才有（主色與各部位的顏色、款式）
+    const disc = item.design?.disc; // 音樂周邊才有：印在背面的專輯
+    if (disc && discText(disc)) add('專輯', `${disc.name || '無題'}${disc.artist ? `（${disc.artist}）` : ''}・${disc.tracks.length ? `共 ${disc.tracks.length} 首：${disc.tracks.map(t => t.name).join('、')}` : '還沒填曲目'}`);
     add('稀有度', RARITIES[rarityOf(item)]?.name || '常見');
     if (!mine && Number.isFinite(item.price)) add('市價', `$${item.price}`);
     if (mine && item.design) add('標價', isListed(item) ? `$${item.listPrice}（上架中）` : '還沒上架');

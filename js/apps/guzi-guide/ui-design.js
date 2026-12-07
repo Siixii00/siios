@@ -7,9 +7,11 @@ import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, needsDescription, setKind, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
 } from './design.js';
-import { solidOf, partsOf } from './form3d.js';
+import { solidOf, partsOf, isDisc, backAspectOf } from './form3d.js';
+import { drawBack } from './canvas-disc.js';
+import { MAX_TRACKS, MAX_NAME, normalizeDisc, albumToDisc, parseTracks, tracksText } from './disc-core.js';
 import { drawDesign, drawArtOnly, slotsOf } from './canvas-render.js';
-import { loadCharMap, charStateOf, addMyDesign } from './store.js';
+import { loadCharMap, charStateOf, addMyDesign, loadMusic } from './store.js';
 import { runDesigns, commission } from './design-run.js';
 import { VERSIONS } from './char-design.js';
 import { chipRow } from './ui-shop.js';
@@ -93,6 +95,7 @@ export async function drawDesignTab(page, ctx) {
     const by = draft.by !== 'me' ? characters.find(c => c.id === draft.by) : null;
     if (draft.by !== 'me' && !by) draft.by = 'me'; // 設計者（角色）已經不在了
     const getImage = imageGetter(characters);
+    const music = await loadMusic().catch(() => ({ songs: [], albums: [] })); // CD、黑膠、卡帶選專輯用
     const vision = await getVisionMode().catch(() => 'none'); // 'aux'／'main' 看得到圖（可以請 AI 寫敘述）；'none' 看不到
 
     // ── 請角色設計 ──
@@ -191,6 +194,7 @@ export async function drawDesignTab(page, ctx) {
       <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
       <div class="gz-label" data-bglabel>底色</div><div class="gz-swatches" data-swatches></div>
       <div data-parts hidden></div>
+      <div data-disc hidden></div>
       <div class="gz-label">加圖層<small data-count></small></div><div class="gz-chips" data-add></div>
       <div class="gz-card gz-panel" data-panel></div>
       <div class="gz-layers" data-layers></div>
@@ -206,7 +210,8 @@ export async function drawDesignTab(page, ctx) {
 
     // 畫布：依商品比例決定大小，並配合螢幕像素密度
     function redraw() {
-        const aspect = aspectOf(draft.design.kind);
+        if (mode === 'back' && !isDisc(draft.design.kind)) { mode = 'flat'; renderView(); } // 換成沒有背面的商品
+        const back = mode === 'back', aspect = back ? backAspectOf(draft.design.kind) : aspectOf(draft.design.kind);
         const stage = $('.gz-stage'), cs = getComputedStyle(stage);
         const avail = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // 扣掉 padding，畫布才不會被容器擠扁
         const w = Math.min(avail > 0 ? avail : 300, 320, 340 * aspect), h = w / aspect, dpr = window.devicePixelRatio || 1;
@@ -214,7 +219,7 @@ export async function drawDesignTab(page, ctx) {
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
         const c = canvas.getContext('2d');
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawDesign(c, draft.design, w, h, { getImage, selectedId: draft.selected });
+        if (back) drawBack(c, draft.design, w, h); else drawDesign(c, draft.design, w, h, { getImage, selectedId: draft.selected });
         viewer?.show(draft.design);
         updateNote();
     }
@@ -241,7 +246,7 @@ export async function drawDesignTab(page, ctx) {
                 viewer.show(draft.design);
                 mode = '3d';
             } else {
-                viewer?.dispose(); viewer = null; host3d.hidden = true; stage2d.hidden = false; mode = 'flat';
+                viewer?.dispose(); viewer = null; host3d.hidden = true; stage2d.hidden = false; mode = m; // 平面或背面（背面只有音樂周邊有）
                 redraw();
             }
         } catch (e) {
@@ -251,7 +256,7 @@ export async function drawDesignTab(page, ctx) {
         switching = false;
         renderView();
     }
-    const renderView = () => { $('[data-view]').replaceChildren(); chips($('[data-view]'), [['flat', '平面'], ['3d', '3D']], mode, setMode); };
+    const renderView = () => { $('[data-view]').replaceChildren(); chips($('[data-view]'), [['flat', '平面'], ...(isDisc(draft.design.kind) ? [['back', '背面']] : []), ['3d', '3D']], mode, setMode); };
 
     const chips = (host, entries, current, onPick) => {
         host.replaceChildren();
@@ -264,10 +269,28 @@ export async function drawDesignTab(page, ctx) {
     const setDesign = patch => { draft.design = { ...draft.design, ...patch }; redraw(); renderStatic(); updateBanner(); };
     // 立體實物的部位：顏色拖動時只重畫（不重建面板，色盤才不會被關掉），款式換了才重建面板
     const setParts = (patch, rebuild) => { draft.design = { ...draft.design, parts: { ...partsOf(draft.design), ...patch } }; redraw(); if (rebuild) renderStatic(); };
+    // 選音樂 App 的專輯：把曲目表複製進設計稿（之後專輯怎麼改，這件商品都不變）；封面還是空的就順便放一張
+    async function pickAlbum(id) {
+        const album = music.albums.find(a => a.id === id);
+        if (!album) return;
+        draft.design = { ...draft.design, disc: albumToDisc(album, music.songs) };
+        if (album.songIds.length > MAX_TRACKS) createToast(`這張專輯有 ${album.songIds.length} 首，背面只放得下前 ${MAX_TRACKS} 首`);
+        if (!draft.design.layers.length) await addCover(album);
+        renderStatic(); redraw(); renderPanel();
+    }
+    // 專輯有封面網址就試著把圖抓下來放成圖片圖層；網址不讓別的網站讀取就退回文字封面（專輯名稱加 🎵）
+    async function addCover(album) {
+        if (album.cover) {
+            try { add({ type: 'image', src: await fileToDataUrl(await (await fetch(album.cover)).blob()), scale: 4 }); return; }
+            catch (_) { createToast('專輯封面的圖抓不下來（那個網址不讓別的網站讀取），先用文字封面；想用原圖請自己上傳圖片'); }
+        }
+        add({ type: 'emoji', text: '🎵', scale: 1.6 });
+        add({ type: 'text', text: album.name.slice(0, 12), y: 0.78 });
+    }
 
     let shownKind = null, kindGroup = null; // 商品按鈕分兩排：先選分組，再選商品；換了商品（含載入別的稿）就跟著換到那一組
     function renderStatic() {
-        if (draft.design.kind !== shownKind) { shownKind = draft.design.kind; kindGroup = KINDS[shownKind].group; }
+        if (draft.design.kind !== shownKind) { shownKind = draft.design.kind; kindGroup = KINDS[shownKind].group; renderView(); }
         chips($('[data-groups]'), KIND_GROUPS.map(g => [g, g]), kindGroup, g => { kindGroup = g; renderStatic(); });
         chips($('[data-kinds]'), Object.entries(KINDS).filter(([, k]) => k.group === kindGroup).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => { draft.design = setKind(draft.design, id); redraw(); renderStatic(); updateBanner(); });
         chips($('[data-finishes]'), Object.entries(FINISHES).map(([id, f]) => [id, f.mult === 1 ? f.name : `${f.name} ×${f.mult}`]), draft.design.finish, id => setDesign({ finish: id }));
@@ -293,7 +316,26 @@ export async function drawDesignTab(page, ctx) {
                 pick.oninput = () => setParts({ [s.key]: pick.value });
                 box.appendChild(createElement('label', 'gz-slider')).append(createElement('span', '', { textContent: s.label }), pick);
             });
-            box.appendChild(createElement('div', 'gz-note', { textContent: '臉（印刷範圍）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。平面是正面的樣子，切到上面的「3D」看整個立體的外形。' }));
+            box.appendChild(createElement('div', 'gz-note', { textContent: isDisc(draft.design.kind)
+                ? '封面（卡帶是標籤）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。背面的曲目表由程式排，不能放圖層。切到上面的「3D」看整個立體的外形。'
+                : '臉（印刷範圍）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。平面是正面的樣子，切到上面的「3D」看整個立體的外形。' }));
+        }
+        const dbox = $('[data-disc]');
+        dbox.hidden = !isDisc(draft.design.kind); dbox.replaceChildren();
+        if (isDisc(draft.design.kind)) { // 音樂周邊：背面的專輯資料（選專輯會自動填，也可以自己填、自己改）
+            const disc = draft.design.disc;
+            dbox.appendChild(createElement('div', 'gz-label', { textContent: '專輯（背面會自動排成曲目表，切到上面的「背面」看）' }));
+            const sel = createElement('select', 'gz-select');
+            sel.innerHTML = `<option value="">${music.albums.length ? '選音樂 App 的專輯…' : '音樂 App 還沒有專輯（可以自己填）'}</option>` + music.albums.map(a => `<option value="${esc(a.id)}">${esc(a.name)}（${a.songIds.length} 首）</option>`).join('');
+            sel.onchange = () => { if (sel.value) pickAlbum(sel.value); };
+            const name = createElement('input', 'gz-name', { type: 'text', maxlength: MAX_NAME, placeholder: '專輯名稱', value: disc.name });
+            const artist = createElement('input', 'gz-name', { type: 'text', maxlength: MAX_NAME, placeholder: '歌手', value: disc.artist });
+            const tracks = createElement('textarea', 'gz-name', { rows: 6, placeholder: `曲目，一行一首（最多 ${MAX_TRACKS} 首）；曲名後面可以接長度，例如：晚安曲 3:25`, value: tracksText(disc.tracks) });
+            const setDisc = patch => { draft.design = { ...draft.design, disc: normalizeDisc({ ...draft.design.disc, ...patch }) }; redraw(); };
+            name.oninput = () => setDisc({ name: name.value });
+            artist.oninput = () => setDisc({ artist: artist.value });
+            tracks.oninput = () => setDisc({ tracks: parseTracks(tracks.value) });
+            dbox.append(sel, name, artist, tracks);
         }
         $('[data-count]').textContent = `（${draft.design.layers.length}/${MAX_LAYERS}）`;
         $('[data-name]').value = draft.name;
@@ -382,6 +424,7 @@ export async function drawDesignTab(page, ctx) {
     let drag = null;
     const norm = e => { const r = canvas.getBoundingClientRect(); return { nx: (e.clientX - r.left) / r.width, ny: (e.clientY - r.top) / r.height }; };
     canvas.addEventListener('pointerdown', e => {
+        if (mode === 'back') return; // 背面是程式排的曲目表，不能放圖層
         const { nx, ny } = norm(e), id = hitLayer(draft.design, nx, ny);
         if (id !== draft.selected) select(id);
         if (id) { const l = sel(); drag = { dx: l.x - nx, dy: l.y - ny }; canvas.setPointerCapture(e.pointerId); }
