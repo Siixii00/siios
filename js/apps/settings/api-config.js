@@ -358,6 +358,24 @@ async function renderApiConfig() {
     main.appendChild(visionSection);
     main.appendChild(visionGroup);
 
+    // 回覆自我檢查：每則聊天回覆多打一次 API，預設關閉
+    const verifySection = createElement('div', 'mb-2 ml-8 mt-6');
+    verifySection.appendChild(createElement('p', 'ios-section-header', { textContent: '回覆檢查' }));
+    const verifyGroup = createElement('div', 'ios-grouped-list mx-4');
+    const verifyCell = createElement('div', 'ios-list-cell ios-list-cell-full');
+    verifyCell.appendChild(createElement('span', 'flex-1', { textContent: '回覆後再讓模型檢查一次' }));
+    const verifyToggle = createElement('input', '', { type: 'checkbox' });
+    verifyToggle.checked = settings.verify_reply_enabled === true;
+    verifyToggle.style.cssText = 'width:48px;height:28px;accent-color:var(--ios-blue);';
+    verifyToggle.oninput = (e) => settings.verify_reply_enabled = e.target.checked;
+    verifyCell.appendChild(verifyToggle);
+    verifyGroup.appendChild(verifyCell);
+    verifyGroup.appendChild(createElement('p', 'text-xs text-ios-muted p-4', {
+        textContent: '開啟後，聊天室的每則回覆都會多打一次 API，請模型檢查句子是否完整、語氣、格式與長度，有問題就修正。花的 token 大約多一倍，回覆也會慢一些。預設關閉。'
+    }));
+    main.appendChild(verifySection);
+    main.appendChild(verifyGroup);
+
     const saveSection = createElement('div', 'mx-4 mt-6 mb-8');
     const saveBtn = createElement('button', 'ios-btn ios-btn-primary w-full py-3', { textContent: '儲存設定' });
     saveBtn.onclick = async () => {
@@ -366,7 +384,7 @@ async function renderApiConfig() {
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',
-            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model'
+            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model', 'verify_reply_enabled'
         ];
         for (const key of keys) {
             await SettingsDB.set(key, settings[key]);

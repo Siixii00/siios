@@ -4,7 +4,7 @@ import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } fr
 import { loadWorldInfoContext } from './core/world-info-loader.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
-import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty } from './core/api-response.js';
+import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
 import { normalizeApiBase } from './core/api-url.js';
 import { buildMemoryFilters } from './core/memory-prefs.js';
 import { loadActivityContext } from './core/activity-context.js';
@@ -528,7 +528,7 @@ const APIClient = {
             const finalContent = stripReasoning(fullContent);
             if (!finalContent) {
                 onError('模型只輸出了思考過程、沒有正式回覆，請重新生成');
-            } else if (options.skipVerify) {
+            } else if (!shouldVerifyReply(settings, options)) {
                 onComplete(finalContent);
             } else {
                 await this.verifyReply(apiMessages, finalContent, settings, characterData, onChunk, onComplete, onError);

@@ -53,3 +53,14 @@ test('parseSseText：把 SSE 文字接成完整內容（服務忽略了「不要
     assert.deepEqual(parseSseText(text), { content: '你好', reasoning: '', finishReason: 'stop' });
     assert.deepEqual(parseSseText('not sse'), { content: '', reasoning: '', finishReason: '' });
 });
+
+test('shouldVerifyReply：回覆自我檢查預設關閉（會多打一次 API），開啟才檢查，檢查本身不再被檢查', async () => {
+    const { shouldVerifyReply } = await import('../../js/core/api-response.js');
+    assert.equal(shouldVerifyReply(undefined, {}), false);      // 沒有任何設定
+    assert.equal(shouldVerifyReply({}, {}), false);              // 沒存過這個設定（舊使用者）
+    assert.equal(shouldVerifyReply({ verify_reply_enabled: false }, {}), false);
+    assert.equal(shouldVerifyReply({ verify_reply_enabled: 'true' }, {}), false); // 只認真正的布林值
+    assert.equal(shouldVerifyReply({ verify_reply_enabled: true }, {}), true);
+    assert.equal(shouldVerifyReply({ verify_reply_enabled: true }), true);        // 沒傳 options
+    assert.equal(shouldVerifyReply({ verify_reply_enabled: true }, { skipVerify: true }), false);
+});

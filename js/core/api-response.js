@@ -65,3 +65,7 @@ export function parseSseText(text) {
     }
     return { content, reasoning, finishReason };
 }
+
+// 回覆自我檢查會讓每則回覆多打一次 API（花一倍 token），所以預設關閉：要在 API 設定打開 verify_reply_enabled 才做。
+// 檢查本身重新串流時帶 skipVerify，不會再被檢查。
+export const shouldVerifyReply = (settings, options) => settings?.verify_reply_enabled === true && !options?.skipVerify;

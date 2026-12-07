@@ -19,7 +19,7 @@
 - `docs/DISCORD_COMPLETION_REPORT.md`、`DISCORD_INTEGRATION.md` 未勾的是「未來想法」（私訊、Dashboard、語音頻道…），不是缺漏；`GITHUB_ACTIONS_GUIDE.md` 未勾的是部署檢查表，實際上 `data/` 每天都有自動更新的 commit，已在運作。
 
 **程式面真的還沒做（已用程式碼核對）**
-- 🔴 回覆「自我檢查」（`js/api.js` 的 `verifyReply`）預設每則回覆多打一次 API，**沒有任何設定可以關**（只有內部的 `skipVerify`）。會花 token 的功能應該預設關閉並有開關。
+- ✅ 回覆「自我檢查」（`js/api.js` 的 `verifyReply`）原本每則回覆都多打一次 API 且關不掉；已加開關（設定 → API 設定 → 回覆檢查，`verify_reply_enabled`，**預設關閉**），判斷在 `core/api-response.js` 的 `shouldVerifyReply`，有單元測試。舊使用者升級後也是關的。
 - 🔴 各 App 經 `saveInteractionMemory` 寫記憶時不看記憶總開關（關掉時照寫、只是不會被讀；聊天室本身有擋）。
 - 🔴 輔助觸控選單的「截圖」在手機瀏覽器多半不能用（點了只會跳錯誤提示），選單卻照常列出。
 - 🟡 谷子（見 `GUZI_RESEARCH.md` 的「還沒做／限制」）：營業時間不跨午夜、系列只能在詳情頁逐件設、圖鑑清單一次畫完、約會立繪與專輯封面還沒接 `vision-describe.js`。
