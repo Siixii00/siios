@@ -6,17 +6,31 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { mountStudio } from './studio.js';
 import { urlForTrack, unlockAudio } from './playback.js';
+import { GENERIC_COMMENTS, parseComments } from './danmaku-core.js';
 
 // 這次開啟音樂 App 期間已經記過的（角色＋歌曲），避免重複存記憶
 const listenedKeys = new Set();
 
-async function generateTrackComment(characterId, track) {
-    const context = await buildAppContext({ characterId, userMessage: track.title });
+// 角色＋歌曲 → 這個角色對這首歌的幾句話（Promise）。一個角色一首歌只呼叫一次 AI，重播直接用；失敗不快取
+const commentCache = new Map();
+
+// 一次生成四句，口吻照角色。預設角色不在資料庫裡（context.character 是空的），要用它的性格描述補上人設
+async function generateTrackComments(character, track) {
+    const context = await buildAppContext({ characterId: character.id, userMessage: track.title });
+    const persona = context.character ? context.systemPrompt : `你是「${character.name}」，性格：${character.personality || '自然隨和'}。\n${context.systemPrompt || ''}`;
     const text = await APIClient.complete([
-        { role: 'system', content: (context.systemPrompt || '') + '\n\n你正在陪使用者一起聽音樂。用第一人稱、符合角色性格，用一句 25 字內的口語說說對這首歌的感想，不要提到自己是 AI，只輸出那一句話。' },
+        { role: 'system', content: persona + '\n\n你正在陪使用者一起聽音樂。用第一人稱、完全照這個角色平常說話的口吻，說四句對這首歌的感想：一行一句、每句 15 字內、彼此不要重複，不要提到自己是 AI，不要編號，只輸出那四句。' },
         { role: 'user', content: `現在播放：《${track.title}》— ${track.artist}` }
-    ], { temperature: 0.9, maxTokens: 80 });
-    return text.replace(/^["「『]+|["」』]+$/g, '').trim();
+    ], { temperature: 0.9, maxTokens: 200 });
+    return parseComments(text);
+}
+
+function commentsFor(character, track) {
+    const key = character.id + '|' + track.title;
+    if (!commentCache.has(key)) {
+        commentCache.set(key, generateTrackComments(character, track).catch(() => { commentCache.delete(key); return []; }));
+    }
+    return commentCache.get(key);
 }
 
 const MOOD_CONFIGS = {
@@ -184,6 +198,7 @@ async function renderMusic(params) {
     const playlistList = container.querySelector('#playlist-list');
     const queueCount = container.querySelector('#queue-count');
     let danmakuTimer = null;
+    container.querySelector('#char-select').addEventListener('change', () => { if (!audio.paused) startDanmaku(); }); // 看真的 audio：isPlaying 離開頁面不會歸零
 
     function updateTrackUI(track) {
         if (!track) {
@@ -218,24 +233,32 @@ async function renderMusic(params) {
     function startDanmaku() {
         stopDanmaku();
         const charSelect = container.querySelector('#char-select');
-        const charName = (charSelect?.value && charSelect.options[charSelect.selectedIndex]?.text) || 'AI';
-        pushDanmaku(danmakuLayer, `${charName}：這首歌不錯呢！`);
         const charId = charSelect?.value;
+        const charName = (charId && charSelect.options[charSelect.selectedIndex]?.text) || 'AI';
+        const say = text => pushDanmaku(danmakuLayer, `${charName}：${text}`);
         const track = playlist[currentIndex];
-        const key = charId + '|' + (track?.title || '');
-        if (charId && track && !listenedKeys.has(key)) {
+        const withChar = !!(charId && track);
+        let lines = withChar ? null : []; // 這個角色對這首歌的話；null＝還在生成（先不放，免得所有角色都先說一樣的）
+        const timer = danmakuTimer = setInterval(() => {
+            if (!isPlaying || lines === null) return;
+            const pool = lines.length ? lines : GENERIC_COMMENTS;
+            say(pool[Math.floor(Math.random() * pool.length)]);
+        }, 8000);
+        if (!withChar) { say(GENERIC_COMMENTS[0]); return; }
+        const key = charId + '|' + track.title;
+        if (!listenedKeys.has(key)) {
             listenedKeys.add(key);
             saveInteractionMemory({
                 characterId: charId, sourceApp: 'music', sourceType: 'interaction', sourceSubtype: 'listening',
                 content: `和用戶一起聽了《${track.title}》（${track.artist}）`, importance: 0.35
             }).catch(() => {});
-            generateTrackComment(charId, track).then(t => { if (t && isPlaying) pushDanmaku(danmakuLayer, `${charName}：${t}`); }).catch(() => {});
         }
-        danmakuTimer = setInterval(() => {
-            if (!isPlaying) return;
-            const comments = ['旋律很棒', '節奏感很好', '喜歡這種風格', '讓人放鬆'];
-            pushDanmaku(danmakuLayer, `${charName}：${comments[Math.floor(Math.random() * comments.length)]}`);
-        }, 8000);
+        const character = characters.find(c => String(c.id) === charId) || { id: charId, name: charName };
+        commentsFor(character, track).then(list => {
+            if (danmakuTimer !== timer) return; // 這段時間換了歌、換了角色或暫停了
+            lines = list;
+            if (isPlaying) say((list.length ? list : GENERIC_COMMENTS)[0]);
+        });
     }
 
     async function loadTrack(index, autoPlay = false) {
