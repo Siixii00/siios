@@ -218,7 +218,7 @@ async function renderMusic(params) {
     function startDanmaku() {
         stopDanmaku();
         const charSelect = container.querySelector('#char-select');
-        const charName = charSelect?.options[charSelect.selectedIndex]?.text || 'AI';
+        const charName = (charSelect?.value && charSelect.options[charSelect.selectedIndex]?.text) || 'AI';
         pushDanmaku(danmakuLayer, `${charName}：這首歌不錯呢！`);
         const charId = charSelect?.value;
         const track = playlist[currentIndex];
