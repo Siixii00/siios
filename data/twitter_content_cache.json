@@ -1,179 +1,201 @@
 {
   "metadata": {
-    "last_updated": "2026-12-06T18:39:38.220187",
-    "total_items": 62
+    "last_updated": "2026-12-07T01:01:21.114322",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
-        "title": "Tencent solves 65 unsolved math problems with open-weight models and traces",
+        "title": "Making open-source models reliable research assistants for mathematicians",
         "url": "https://hy.tencent.ai/research/hymath?langVersion=en",
         "source": "Hacker News",
-        "score": 473
+        "score": 761
+      },
+      {
+        "title": "Open source firmware for MediaTek MT7601U USB WiFi cards",
+        "url": "https://github.com/matu6968/open-mt7601u-fw",
+        "source": "Hacker News",
+        "score": 74
       },
       {
         "title": "Cracking the cryptogram in a Zürich law firm's window",
         "url": "https://www.dogatekin.com/blog/zurich-cryptogram/",
         "source": "Hacker News",
-        "score": 163
+        "score": 409
       },
       {
-        "title": "How fast can *you* break an elliptic curve?",
+        "title": "Show HN: German Enigma Machine Walkthrough",
+        "url": "https://raemond.com/enigma/",
+        "source": "Hacker News",
+        "score": 70
+      },
+      {
+        "title": "I randomly started caring about coconut water",
+        "url": "https://natewooding.com/blog/how-i-randomly-started-caring-about-coconut-water.html",
+        "source": "Hacker News",
+        "score": 301
+      },
+      {
+        "title": "LLM UI smells and how to avoid them",
+        "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+        "source": "Hacker News",
+        "score": 696
+      },
+      {
+        "title": "Style in body is now valid HTML",
+        "url": "https://olliewilliams.xyz/blog/style-in-body-now-valid/",
+        "source": "Hacker News",
+        "score": 12
+      },
+      {
+        "title": "NSA weighing restrictions on AI-powered cryptography work",
+        "url": "https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/",
+        "source": "Hacker News",
+        "score": 71
+      },
+      {
+        "title": "Quantization Everywhere with Rotated Fourier Surrogate",
+        "url": "https://arxiv.org/abs/2612.00568",
+        "source": "Hacker News",
+        "score": 55
+      },
+      {
+        "title": "Lutnick Meddled in Nvidia Probes So Much That His Deputies Went to FBI",
+        "url": "https://newrepublic.com/post/218584/lutnick-intefered-nvidia-probes-deputies-fbi",
+        "source": "Hacker News",
+        "score": 408
+      },
+      {
+        "title": "How fast can you break an elliptic curve?",
         "url": "https://ecdlp.live/",
         "source": "Hacker News",
-        "score": 50
+        "score": 216
       },
       {
         "title": "Mt. Gox still hasn't finished paying creditors, 12 years on",
         "url": "https://blog.everstrike.io/mt-gox-repayment-timeline/",
         "source": "Hacker News",
-        "score": 104
+        "score": 248
       },
       {
-        "title": "I Randomly Started Caring About Coconut Water",
-        "url": "https://natewooding.com/blog/how-i-randomly-started-caring-about-coconut-water.html",
+        "title": "\"ARR\" Stands for \"Fraud\"",
+        "url": "https://maddo.xxx/thoughts/arr-stands-for-fraud.html",
         "source": "Hacker News",
-        "score": 50
+        "score": 32
       },
       {
-        "title": "LLM UI Smells and How to Avoid Them",
-        "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+        "title": "FyshOS v0.1 – The First Fyne Desktop Distribution Makes a Splash",
+        "url": "http://fyne.io/blog/2026/12/06/fyshos-0.1/",
         "source": "Hacker News",
-        "score": 360
+        "score": 6
       },
       {
-        "title": "Using Kindle Paperwhite first gen (5th gen) in 2026",
-        "url": "https://issei.space/blog/kindle-paperwhite-5th-gen-2026/",
+        "title": "Chrome's P-256 CA distrust is about the intermediate's key, not your site key",
+        "url": "https://cybersecuritynewsreport.com/2026-12-04-chrome-p256-ca-key-distrust-march-2027-check-your-chain.html",
         "source": "Hacker News",
-        "score": 27
-      },
-      {
-        "title": "Mid-conversation system instructions in the Gemini API",
-        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
-        "source": "Hacker News",
-        "score": 24
-      },
-      {
-        "title": "Artie (YC S23) Is Hiring Senior/Staff Engineers and Enterprise AES",
-        "url": "https://artie.com/careers",
-        "source": "Hacker News",
-        "score": 1
-      },
-      {
-        "title": "How Hot Are Mitochondria?",
-        "url": "https://matthewleighton.substack.com/p/how-hot-are-mitochondria",
-        "source": "Hacker News",
-        "score": 215
-      },
-      {
-        "title": "Mirage: VLM and OCR and Detection and Segment and Decide in 22 MB",
-        "url": "https://cactuscompute.com/blog/mirage",
-        "source": "Hacker News",
-        "score": 20
-      },
-      {
-        "title": "OpenSSH adds support for composite ML-DSA 87 / ECDSA p384",
-        "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94",
-        "source": "Hacker News",
-        "score": 355
-      },
-      {
-        "title": "Making It Easier to Build and Ship Games on Xbox",
-        "url": "https://news.xbox.com/en-us/2026/12/02/making-easier-build-and-ship-games-xbox/",
-        "source": "Hacker News",
-        "score": 73
-      },
-      {
-        "title": "Snakes can cartwheel, hilarious new slow-motion footage shows",
-        "url": "https://www.sciencefocus.com/news/snakes-cartwheel-footage",
-        "source": "Hacker News",
-        "score": 389
-      },
-      {
-        "title": "OpenAI's CFO reveals \"$3B ad run rate\" was annualized off ONE DAY",
-        "url": "https://twitter.com/ns123abc/status/2128911006709457268",
-        "source": "Hacker News",
-        "score": 212
+        "score": 30
       }
     ],
     "ai": [
       {
-        "title": "LLM UI Smells and How to Avoid Them",
+        "title": "LLM UI smells and how to avoid them",
         "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
         "source": "Hacker News AI",
-        "score": 360
+        "score": 696
       },
       {
-        "title": "Mid-conversation system instructions in the Gemini API",
-        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+        "title": "NSA weighing restrictions on AI-powered cryptography work",
+        "url": "https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/",
         "source": "Hacker News AI",
-        "score": 24
+        "score": 71
+      },
+      {
+        "title": "Learnings from running an LLM honeypot network",
+        "url": "https://vectoral.com/blog/llm-honeypot-network",
+        "source": "Hacker News AI",
+        "score": 64
+      },
+      {
+        "title": "Claude now burns your own tokens preparing bug reports for Anthropic",
+        "url": "https://twitter.com/game00dev/status/2129709935953076495",
+        "source": "Hacker News AI",
+        "score": 92
+      },
+      {
+        "title": "Mainline Linux 7.1 on the $29 Cubie A7Z – Dual 4-Lane ISP and Open NPU",
+        "url": "http://allthingsembedded.blogspot.com/2026/12/cubie-a7z-v2-boot-up-on-mainline-linux.html",
+        "source": "Hacker News AI",
+        "score": 19
+      },
+      {
+        "title": "Show HN: Plastic disk force chain simulator",
+        "url": "https://forcechains.jkool.dev/",
+        "source": "Hacker News AI",
+        "score": 38
       },
       {
         "title": "Mirage: VLM and OCR and Detection and Segment and Decide in 22 MB",
         "url": "https://cactuscompute.com/blog/mirage",
         "source": "Hacker News AI",
-        "score": 20
+        "score": 63
       },
       {
-        "title": "OpenAI's CFO reveals \"$3B ad run rate\" was annualized off ONE DAY",
-        "url": "https://twitter.com/ns123abc/status/2128911006709457268",
+        "title": "Trump Waived the Pollution Rules at a Texas Plant. It's Spewing Carcinogens",
+        "url": "https://www.nytimes.com/2026/12/06/climate/port-neches-chemical-trump-waiver-tests.html",
         "source": "Hacker News AI",
-        "score": 212
+        "score": 190
       },
       {
-        "title": "MAI Transcribe 2.5: The new frontier of speech recognition",
-        "url": "https://microsoft.ai/news/mai-transcribe-2-5/",
+        "title": "Mid-conversation system instructions in the Gemini API",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
         "source": "Hacker News AI",
-        "score": 367
+        "score": 85
       },
       {
-        "title": "Gaia unveils two-billion-star map of our galaxy and beyond",
-        "url": "https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond",
+        "title": "OpenAI trails internal targets in year-end push to increase revenue",
+        "url": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
         "source": "Hacker News AI",
-        "score": 291
-      },
-      {
-        "title": "Mountain Lion Killsite Forensics: Identify Predation Scavenging Kleptoparasitism",
-        "url": "https://mountainlion.org/2020/11/03/mountain-lion-kill-site-forensics-identifying-predation-scavenging-and-kleptoparasitism/",
-        "source": "Hacker News AI",
-        "score": 21
-      },
-      {
-        "title": "Show HN: Opsh – A terminal AI assistant for Linux servers over SSH",
-        "url": "https://opsh.dev/",
-        "source": "Hacker News AI",
-        "score": 7
-      },
-      {
-        "title": "I gave Claude a $100 drone and some instructions",
-        "url": "https://oleksgorpynich.com/blog/claude-drone",
-        "source": "Hacker News AI",
-        "score": 305
-      },
-      {
-        "title": "Stanford Lecture: Dr. Don Knuth – Claude and the Art of Computer Programming",
-        "url": "https://www.youtube.com/watch?v=-1AajkwngqM",
-        "source": "Hacker News AI",
-        "score": 197
+        "score": 53
       },
       {
         "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
         "url": "https://www.anthropic.com/news/joint-statement-cryptography",
         "source": "Hacker News AI",
-        "score": 1206
+        "score": 1219
       },
       {
-        "title": "Plato's Key-a rotation and a global scale let an LLM use other's representations",
-        "url": "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key",
+        "title": "Stanford Lecture: Dr. Don Knuth – Claude and the Art of Computer Programming",
+        "url": "https://www.youtube.com/watch?v=-1AajkwngqM",
         "source": "Hacker News AI",
-        "score": 103
+        "score": 223
+      },
+      {
+        "title": "MAI Transcribe 2.5: The new frontier of speech recognition",
+        "url": "https://microsoft.ai/news/mai-transcribe-2-5/",
+        "source": "Hacker News AI",
+        "score": 407
+      },
+      {
+        "title": "Mountain Lion Killsite Forensics: Identify Predation Scavenging Kleptoparasitism",
+        "url": "https://mountainlion.org/2020/11/03/mountain-lion-kill-site-forensics-identifying-predation-scavenging-and-kleptoparasitism/",
+        "source": "Hacker News AI",
+        "score": 30
       }
     ],
     "news": [
       {
-        "title": "Crowds gather on Bondi Beach to mark anniversary of mass shooting",
-        "url": "https://www.bbc.co.uk/news/articles/cmy0e526n42jo?at_medium=RSS&at_campaign=rss",
+        "title": "Eisenkot says he's ready to form Israeli government",
+        "url": "https://www.bbc.co.uk/news/articles/c6z9d0gqe2pno?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Fighter jet downed near Hormuz was 'friendly fire' incident, US military says",
+        "url": "https://www.bbc.co.uk/news/articles/cje39dnq1lplo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "One year on from Bondi Beach shooting, Australia remembers",
+        "url": "https://www.bbc.co.uk/news/videos/c893rw3wkpwxo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -194,16 +216,6 @@
       {
         "title": "Iran says women can ride motorcycles - but only if they wear a hijab",
         "url": "https://www.bbc.co.uk/news/articles/cm9d74128nzpo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "French presidential hopeful Le Pen joins Italy's Meloni for right-wing festival",
-        "url": "https://www.bbc.co.uk/news/articles/c83vge4n64qyo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "'Cutting contact with my family was devastating, but I found peace'",
-        "url": "https://www.bbc.co.uk/news/articles/cqkgmknzj3n8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -283,6 +295,26 @@
     ],
     "gaming": [
       {
+        "title": "EA's Football Future Looks a Lot like GTA Sports",
+        "url": "https://www.polygon.com/can-fc-27-grounds-be-gta-online-for-football-fans/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Apple TV’s Masterclass Satire Series Is So Good, Even Its Weakest Episode Is a Masterpiece",
+        "url": "https://www.polygon.com/apple-the-studio-missing-reel-worst-episode/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Violent Night 3’s Potential Setting Could Finally Reveal the Franchise’s Biggest Mystery",
+        "url": "https://www.polygon.com/violent-night-3-story-setting-teasers/",
+        "source": "Polygon"
+      },
+      {
+        "title": "New Switch 2 Game Finally Puts the Console’s Most Overlooked Feature to Use",
+        "url": "https://www.polygon.com/mouse-work-impressions-switch-2/",
+        "source": "Polygon"
+      },
+      {
         "title": "28 Years Later, Paramount's Near-Perfect Sci-Fi Classic is Officially Free on Streaming",
         "url": "https://www.polygon.com/star-trek-insurrection-underrated-next-generation-movie/",
         "source": "Polygon"
@@ -295,26 +327,6 @@
       {
         "title": "GTA 6 Proves More Games Need to Embrace Failure",
         "url": "https://www.polygon.com/gta-6-mission-failure-shark-breakfast-run/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Disney's Latest Flop Had A Troubled Final Year Of Production",
-        "url": "https://www.polygon.com/hexed-troubled-production/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Crusader Kings 3 Is At The Center Of One Of Gaming's Most Embarrassing AI Controversies Yet",
-        "url": "https://www.polygon.com/crusader-kings-3-ai-controversy/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Say Goodbye to the JRPG That Changed Everything Before It Leaves Xbox Game Pass",
-        "url": "https://www.polygon.com/final-fantasy-1-leaving-xbox-game-pass-december-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Bethesda Gives Terminally Ill Fan A Chance To Play The Elder Scrolls 6 Early",
-        "url": "https://www.polygon.com/elder-scrolls-6-fan-plays-early/",
         "source": "Polygon"
       }
     ],
