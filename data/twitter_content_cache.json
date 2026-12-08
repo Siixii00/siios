@@ -1,183 +1,209 @@
 {
   "metadata": {
-    "last_updated": "2026-12-08T01:28:26.723639",
-    "total_items": 57
+    "last_updated": "2026-12-08T12:54:02.513546",
+    "total_items": 58
   },
   "content": {
     "tech": [
       {
-        "title": "Unprivileged users can hijack TCP ports on Linux kernels since 4.11",
-        "url": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
+        "title": "Ten years ago I asked HN for help",
+        "url": "https://news.ycombinator.com/item?id=50805617",
         "source": "Hacker News",
-        "score": 364
+        "score": 611
+      },
+      {
+        "title": "'War Thunder' Forum, Famous for Leaking Government Secrets, Is Shutting Down",
+        "url": "https://warthunder.com/en/news/10366-the-war-thunder-forum-closure-en",
+        "source": "Hacker News",
+        "score": 9
+      },
+      {
+        "title": "Local LLM Development is here?",
+        "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
+        "source": "Hacker News",
+        "score": 45
       },
       {
         "title": "Thank You HN: Six Years of Mathematics",
         "url": "https://news.ycombinator.com/item?id=50798828",
         "source": "Hacker News",
-        "score": 641
+        "score": 1115
       },
       {
-        "title": "21-Year-Old Linux Kernel Flaw Enables Firewall Bypass via Crafted IPv6 Packets",
-        "url": "https://orca.security/resources/blog/21-year-old-linux-kernel-flaw-enables-firewall-bypass-via-crafted-ipv6-packets/",
+        "title": "Unprivileged users can hijack TCP ports on Linux kernels since 4.11",
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
         "source": "Hacker News",
-        "score": 144
+        "score": 660
       },
       {
-        "title": "Beyond the Theorem Economy",
-        "url": "https://davidbessis.substack.com/p/beyond-the-theorem-economy",
+        "title": "Jeveration: A frozen vision-language model –> 512 px image as one decision",
+        "url": "https://carol-lyh.github.io/Jeveration/",
         "source": "Hacker News",
-        "score": 36
+        "score": 76
       },
       {
-        "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
-        "url": "https://cohere.com/blog/transcribe-2",
-        "source": "Hacker News",
-        "score": 241
-      },
-      {
-        "title": "They are vibecoding in the field",
-        "url": "https://fig.blue/posts/they-are-vibecoding-in-the-field/",
-        "source": "Hacker News",
-        "score": 438
-      },
-      {
-        "title": "Ask HN: Is Learning a Waste of Time?",
+        "title": "Ask HN: Is learning a waste of time?",
         "url": "https://news.ycombinator.com/item?id=50797973",
         "source": "Hacker News",
-        "score": 310
+        "score": 797
       },
       {
-        "title": "First footage of an anglerfish sucking prey into its toothed maw",
-        "url": "https://www.cbc.ca/lite/story/9.7447059",
+        "title": "QuestDB (YC S20) Is Hiring a Core Database Engineer",
+        "url": "https://questdb.com/careers/core-database-engineer/",
         "source": "Hacker News",
-        "score": 36
+        "score": 1
       },
       {
-        "title": "Building a theorem prover in pure TypeScript Types and proving Riemann with it",
-        "url": "https://github.com/FrickHazard/typescript-riemann-hypothesis",
+        "title": "Nokia Composer in 512 Bytes",
+        "url": "https://zserge.com/posts/nokia/",
         "source": "Hacker News",
-        "score": 15
+        "score": 28
+      },
+      {
+        "title": "Allstate CEO: widespread tech outage was 'necessary' and done 'intentionally'",
+        "url": "https://techcrunch.com/2026/12/07/allstate-ceo-says-widespread-tech-outage-was-necessary-and-done-intentionally/",
+        "source": "Hacker News",
+        "score": 280
+      },
+      {
+        "title": "Finding a zero-day RCE in Zoom's custom video codec",
+        "url": "https://mrbruh.com/zoom/",
+        "source": "Hacker News",
+        "score": 249
+      },
+      {
+        "title": "Alpöge claims proofs for ABC, Vojta, and other major number theory conjectures",
+        "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
+        "source": "Hacker News",
+        "score": 408
       },
       {
         "title": "Ask HN: Is AI \"Skill\" Irrelevant?",
         "url": "https://news.ycombinator.com/item?id=50796504",
         "source": "Hacker News",
-        "score": 159
+        "score": 394
       },
       {
-        "title": "Small acts of kindness matter more than you think (2023)",
-        "url": "https://www.vox.com/even-better/23670005/small-acts-kindness-matter-liking-gap",
+        "title": "21-year-old Linux kernel flaw enables firewall bypass via crafted IPv6 packets",
+        "url": "https://orca.security/resources/blog/21-year-old-linux-kernel-flaw-enables-firewall-bypass-via-crafted-ipv6-packets/",
         "source": "Hacker News",
-        "score": 277
+        "score": 304
       },
       {
-        "title": "Sidewalk Archive: How has ordinary life changed since the earliest films?",
-        "url": "https://www.sidewalkarchive.com",
+        "title": "Clx 0.6.0: Lua native compiler passes Lua 5.5.1 test suite",
+        "url": "https://news.ycombinator.com/item?id=50782864",
         "source": "Hacker News",
-        "score": 8
-      },
-      {
-        "title": "Critical Vulnerability Chain in TeamViewer Clients",
-        "url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/",
-        "source": "Hacker News",
-        "score": 521
-      },
-      {
-        "title": "OpenRouter has GPT-4 and GPT-3.5 endpoints but they go to GPT-4.1 mini/4o",
-        "url": "https://bsky.app/profile/emollick.bsky.social/post/3n3wtotp3ps2d",
-        "source": "Hacker News",
-        "score": 93
-      },
-      {
-        "title": "Dehydrated 'water bears' may be able to survive a millennium on Mars",
-        "url": "https://www.psu.edu/news/research/story/dehydrated-water-bears-may-be-able-survive-millennium-mars",
-        "source": "Hacker News",
-        "score": 51
+        "score": 29
       }
     ],
     "ai": [
       {
-        "title": "Ask HN: Is AI \"Skill\" Irrelevant?",
-        "url": "https://news.ycombinator.com/item?id=50796504",
+        "title": "Local LLM Development is here?",
+        "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
         "source": "Hacker News AI",
-        "score": 159
-      },
-      {
-        "title": "Critical Vulnerability Chain in TeamViewer Clients",
-        "url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/",
-        "source": "Hacker News AI",
-        "score": 521
-      },
-      {
-        "title": "OpenRouter has GPT-4 and GPT-3.5 endpoints but they go to GPT-4.1 mini/4o",
-        "url": "https://bsky.app/profile/emollick.bsky.social/post/3n3wtotp3ps2d",
-        "source": "Hacker News AI",
-        "score": 93
-      },
-      {
-        "title": "Show HN:GVX - Unprivileged Linux Containers via gVisor (macOS, Windows, Android)",
-        "url": "https://github.com/gfire-sigs/gvx",
-        "source": "Hacker News AI",
-        "score": 55
+        "score": 45
       },
       {
         "title": "Alpöge claims proofs for ABC, Vojta, and other major number theory conjectures",
         "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
         "source": "Hacker News AI",
-        "score": 67
+        "score": 408
       },
       {
-        "title": "Little Snitch 7 is available",
-        "url": "https://www.obdev.at/products/littlesnitch/index.html",
+        "title": "Ask HN: Is AI \"Skill\" Irrelevant?",
+        "url": "https://news.ycombinator.com/item?id=50796504",
         "source": "Hacker News AI",
-        "score": 215
+        "score": 394
       },
       {
-        "title": "What AI math is like: a look into the sub-n-log-n multiplication algorithm",
-        "url": "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
+        "title": "Neural Deformable Optimizer: a learned iterative solver for cloth simulation",
+        "url": "https://zhoujingyu.com/nedo/",
         "source": "Hacker News AI",
-        "score": 237
+        "score": 134
+      },
+      {
+        "title": "Critical Vulnerability Chain in TeamViewer Clients",
+        "url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/",
+        "source": "Hacker News AI",
+        "score": 560
+      },
+      {
+        "title": "Cursed circuits #7: incandescent gain control",
+        "url": "https://blog.coredump.cx/p/cursed-circuits-7-incandescent-gain",
+        "source": "Hacker News AI",
+        "score": 4
+      },
+      {
+        "title": "OpenRouter has GPT-4 and GPT-3.5 endpoints but they go to GPT-4.1 mini/4o",
+        "url": "https://bsky.app/profile/emollick.bsky.social/post/3n3wtotp3ps2d",
+        "source": "Hacker News AI",
+        "score": 145
+      },
+      {
+        "title": "Show HN: Frostbyte – A lightweight Linear alternative for you and Claude Code",
+        "url": "https://getfrostbyte.dev/?via=hn",
+        "source": "Hacker News AI",
+        "score": 44
       }
     ],
     "news": [
       {
-        "title": "Eisenkot in talks to broaden coalition ahead of vote that would unseat Netanyahu as Israel PM",
-        "url": "https://www.bbc.co.uk/news/articles/cmp3e89w1k08o?at_medium=RSS&at_campaign=rss",
+        "title": "Far right takes power in German state for first time since World War Two",
+        "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Eisenkot's plan could make him Israel's next PM - but it's a gamble",
-        "url": "https://www.bbc.co.uk/news/articles/c6n839em4570o?at_medium=RSS&at_campaign=rss",
+        "title": "Two years after Assad, optimism gives way to realism in Syria",
+        "url": "https://www.bbc.co.uk/news/articles/c6kgremdd4rdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Nvidia shares fall further as Huang's affair delays financial filing",
-        "url": "https://www.bbc.co.uk/news/articles/cmvg2ljp9lrdo?at_medium=RSS&at_campaign=rss",
+        "title": "Pentagon prepares to pull troops from Europe and halt Ukraine aid if US government shuts down",
+        "url": "https://www.bbc.co.uk/news/articles/cmn503dlkgezo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Belgian murderer swaps clothes with daughter to escape prison",
-        "url": "https://www.bbc.co.uk/news/articles/cw23j99l87y8o?at_medium=RSS&at_campaign=rss",
+        "title": "Nvidia made 'non-public' agreement with China, top lawyer tells Congress",
+        "url": "https://www.bbc.co.uk/news/articles/cqpv9xw7dg8zo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "What we know about New York subway killing of chef Liang Jie Cai",
-        "url": "https://www.bbc.co.uk/news/articles/cj5y175vxe9ko?at_medium=RSS&at_campaign=rss",
+        "title": "North Koreans told to use app to donate for warships",
+        "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "New stained-glass windows unveiled in Notre-Dame Cathedral",
-        "url": "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss",
+        "title": "Ethiopian athlete Frehiwot Gesese found killed at home",
+        "url": "https://www.bbc.co.uk/news/articles/c9ly4rkzg0d8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "White House uses $300m in settlement funds for Trump's DC projects",
-        "url": "https://www.bbc.co.uk/news/articles/cwj05vd72g18o?at_medium=RSS&at_campaign=rss",
+        "title": "Nasa publishes first images of the Universe from new space telescope",
+        "url": "https://www.bbc.co.uk/news/articles/cq782zn2p104o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " This dual-screen e-ink tablet could have been a game-changer ",
+        "url": "https://www.creativebloq.com/reviews/this-dual-screen-e-ink-tablet-could-have-been-a-game-changer",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Hyperkin SupaBoy Prime review: A chunky but playable time capsule that takes me back to 1992 ",
+        "url": "https://www.creativebloq.com/reviews/hyperkin-supaboy-prime-review-a-chunky-but-playable-time-capsule-that-takes-me-back-to-1992",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Lilo & Scratch BTS reveal the workings of Disney's new animation technique ",
+        "url": "https://www.creativebloq.com/news/lilo-and-scratch-bts-show-the-workings-of-disneys-radical-new-animation-technique",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Everyone’s laughing at the new name for AirFrance-KLM ",
+        "url": "https://www.creativebloq.com/news/nobody-noticed-the-new-airfrance-klm-logos-clever-hidden-meaning",
+        "source": "Creative Bloq"
+      },
       {
         "title": " This rare Nintendo Switch 2 $40 discount ends today ",
         "url": "https://www.creativebloq.com/deals/this-rare-nintendo-switch-2-usd40-discount-ends-today",
@@ -191,26 +217,6 @@
       {
         "title": " Designers react to Pantone’s Colour of the Year 2027 ",
         "url": "https://www.creativebloq.com/features/designers-react-to-pantones-colour-of-the-year-2027",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Spider-Man: Beyond the Spider-Verse trailer reveals a groundbreaking first for animation ",
-        "url": "https://www.creativebloq.com/news/spider-man-beyond-the-spider-verse-trailer-reveals-a-groundbreaking-first-for-animation",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " SNL roasts Amazon in hilarious mock Christmas advert ",
-        "url": "https://www.creativebloq.com/news/snl-roasts-amazon-in-hilarious-mock-christmas-advert",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Heinz wants you to shave its logo into your beard ",
-        "url": "https://www.creativebloq.com/news/heinz-wants-you-to-shave-its-logo-into-your-beard",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Looks like Coca-Cola REALLY doesn't want another AI Christmas ad controversy ",
-        "url": "https://www.creativebloq.com/news/looks-like-coca-cola-really-doesnt-want-another-ai-christmas-ad-controversy",
         "source": "Creative Bloq"
       }
     ],
@@ -253,6 +259,26 @@
     ],
     "gaming": [
       {
+        "title": "Epic Games Boss Shuts Down Talk of Halting AI Use After Fortnite Infinite Backlash",
+        "url": "https://www.polygon.com/fortnite-infinite-ai-backlash-epic-games-response/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Marvel Studios Boss Officially Comments on the Use of AI in MCU Films",
+        "url": "https://www.polygon.com/kevin-feige-marvel-films-ai-use/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Magic's Biggest Commander Podcast Just Cut Ties With Jimmy Wong",
+        "url": "https://www.polygon.com/jimmy-wong-magic-command-zone-cut-racist-statements/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The R-Rated Batman Movie That Gets Bane Right Is Now Streaming on HBO Max",
+        "url": "https://www.polygon.com/batman-knightfall-part-1-streaming-hbo-max-bane-dark-knight-rises/",
+        "source": "Polygon"
+      },
+      {
         "title": "GTA 6’s Capri Is a Perfect Parody of Snooty Boomer Enclaves",
         "url": "https://www.polygon.com/gta-6-capri-rich-boomers/",
         "source": "Polygon"
@@ -265,26 +291,6 @@
       {
         "title": "The Simpsons Officially Returns to Movie Theaters in 2027 to Battle The Simpsons",
         "url": "https://www.polygon.com/the-simpsons-movie-2-vs-the-future-2027/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Clothing store locations and options in GTA 6",
-        "url": "https://www.polygon.com/gta-6-clothing-store-locations-stock/",
-        "source": "Polygon"
-      },
-      {
-        "title": "5 Years Later, D&D’s Best Magic: The Gathering Crossover Deserves a Second Look",
-        "url": "https://www.polygon.com/dnd-mtg-secrets-of-strixhaven-a-curriculum-of-chaos-5th-anniversary/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The Best GTA 6 Easter Eggs",
-        "url": "https://www.polygon.com/gta-6-easter-eggs/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Cooking recipes list and ingredients in Petit Planet",
-        "url": "https://www.polygon.com/petit-planet-cooking-recipe-list-ingredients-unlock-how-to/",
         "source": "Polygon"
       }
     ],
