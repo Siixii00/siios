@@ -1,234 +1,216 @@
 {
   "metadata": {
-    "last_updated": "2026-12-07T11:05:26.475548",
-    "total_items": 60
+    "last_updated": "2026-12-08T01:28:26.723639",
+    "total_items": 57
   },
   "content": {
     "tech": [
       {
-        "title": "Hardware design rules you should never break",
-        "url": "https://predictabledesigns.com/hardware-design-rules-never-break/",
+        "title": "Unprivileged users can hijack TCP ports on Linux kernels since 4.11",
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
         "source": "Hacker News",
-        "score": 280
+        "score": 364
       },
       {
-        "title": "Making open-source models reliable research assistants for mathematicians",
-        "url": "https://hy.tencent.ai/research/hymath?langVersion=en",
+        "title": "Thank You HN: Six Years of Mathematics",
+        "url": "https://news.ycombinator.com/item?id=50798828",
         "source": "Hacker News",
-        "score": 921
+        "score": 641
       },
       {
-        "title": "FreeCAD 26.3 released, moving to three releases a year",
-        "url": "https://github.com/FreeCAD/FreeCAD/releases/tag/26.3",
+        "title": "21-Year-Old Linux Kernel Flaw Enables Firewall Bypass via Crafted IPv6 Packets",
+        "url": "https://orca.security/resources/blog/21-year-old-linux-kernel-flaw-enables-firewall-bypass-via-crafted-ipv6-packets/",
         "source": "Hacker News",
-        "score": 161
+        "score": 144
       },
       {
-        "title": "Chess Openings",
-        "url": "https://chess-visualization.joshuadam.com/",
+        "title": "Beyond the Theorem Economy",
+        "url": "https://davidbessis.substack.com/p/beyond-the-theorem-economy",
         "source": "Hacker News",
-        "score": 70
+        "score": 36
       },
       {
-        "title": "I spent $715 trying to claim the Pangram bounty using the LessWrong corpus",
-        "url": "https://www.lesswrong.com/posts/JgPRrqnRHqENDmTCy/i-spent-usd715-trying-to-claim-the-pangram-bounty-using-the",
+        "title": "Cohere Transcribe 2: Open-Weight Speech Recognition",
+        "url": "https://cohere.com/blog/transcribe-2",
         "source": "Hacker News",
-        "score": 164
+        "score": 241
       },
       {
-        "title": "Visited Links Are Purple",
-        "url": "https://dbushell.com/2026/11/16/visited-links/",
+        "title": "They are vibecoding in the field",
+        "url": "https://fig.blue/posts/they-are-vibecoding-in-the-field/",
         "source": "Hacker News",
-        "score": 118
+        "score": 438
       },
       {
-        "title": "NSA weighing restrictions on AI-powered cryptography work",
-        "url": "https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/",
+        "title": "Ask HN: Is Learning a Waste of Time?",
+        "url": "https://news.ycombinator.com/item?id=50797973",
         "source": "Hacker News",
-        "score": 338
+        "score": 310
       },
       {
-        "title": "Pelican Ride – a 3D ASCII pelican on a bicycle, rendered in a single <pre>",
-        "url": "https://chetaslua.github.io/pelican-ride/",
+        "title": "First footage of an anglerfish sucking prey into its toothed maw",
+        "url": "https://www.cbc.ca/lite/story/9.7447059",
         "source": "Hacker News",
-        "score": 511
+        "score": 36
       },
       {
-        "title": "Anonymous Lean proof of resolution of singularities",
-        "url": "https://www.math.ias.edu/~bhatt/resolutions/index.html",
+        "title": "Building a theorem prover in pure TypeScript Types and proving Riemann with it",
+        "url": "https://github.com/FrickHazard/typescript-riemann-hypothesis",
         "source": "Hacker News",
-        "score": 414
+        "score": 15
       },
       {
-        "title": "Cracking the cryptogram in a Zürich law firm's window",
-        "url": "https://www.dogatekin.com/blog/zurich-cryptogram/",
+        "title": "Ask HN: Is AI \"Skill\" Irrelevant?",
+        "url": "https://news.ycombinator.com/item?id=50796504",
         "source": "Hacker News",
-        "score": 549
+        "score": 159
       },
       {
-        "title": "Formally verifying Erlang/Elixir programs with embedded Lean proofs",
-        "url": "https://dashbit.co/blog/formally-verifying-erlang-elixir-programs-with-lean",
+        "title": "Small acts of kindness matter more than you think (2023)",
+        "url": "https://www.vox.com/even-better/23670005/small-acts-kindness-matter-liking-gap",
         "source": "Hacker News",
-        "score": 19
+        "score": 277
       },
       {
-        "title": "I randomly started caring about coconut water",
-        "url": "https://natewooding.com/blog/how-i-randomly-started-caring-about-coconut-water.html",
+        "title": "Sidewalk Archive: How has ordinary life changed since the earliest films?",
+        "url": "https://www.sidewalkarchive.com",
         "source": "Hacker News",
-        "score": 463
+        "score": 8
       },
       {
-        "title": "Open source firmware for MediaTek MT7601U USB WiFi cards",
-        "url": "https://github.com/matu6968/open-mt7601u-fw",
+        "title": "Critical Vulnerability Chain in TeamViewer Clients",
+        "url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/",
         "source": "Hacker News",
-        "score": 194
+        "score": 521
       },
       {
-        "title": "Build a 100% Local Family Medical Companion on Mac with Google MedGemma 2",
-        "url": "https://ashutoshai.com/showcase/guides/local-family-medical-companion",
+        "title": "OpenRouter has GPT-4 and GPT-3.5 endpoints but they go to GPT-4.1 mini/4o",
+        "url": "https://bsky.app/profile/emollick.bsky.social/post/3n3wtotp3ps2d",
         "source": "Hacker News",
-        "score": 168
+        "score": 93
       },
       {
-        "title": "Intel confirms hyper-threading flaw across multiple CPU generations",
-        "url": "https://www.techpowerup.com/355512/intel-confirms-hyper-threading-flaw-across-multiple-cpu-generations-no-fix-planned",
+        "title": "Dehydrated 'water bears' may be able to survive a millennium on Mars",
+        "url": "https://www.psu.edu/news/research/story/dehydrated-water-bears-may-be-able-survive-millennium-mars",
         "source": "Hacker News",
-        "score": 342
+        "score": 51
       }
     ],
     "ai": [
       {
-        "title": "I spent $715 trying to claim the Pangram bounty using the LessWrong corpus",
-        "url": "https://www.lesswrong.com/posts/JgPRrqnRHqENDmTCy/i-spent-usd715-trying-to-claim-the-pangram-bounty-using-the",
+        "title": "Ask HN: Is AI \"Skill\" Irrelevant?",
+        "url": "https://news.ycombinator.com/item?id=50796504",
         "source": "Hacker News AI",
-        "score": 164
+        "score": 159
       },
       {
-        "title": "NSA weighing restrictions on AI-powered cryptography work",
-        "url": "https://www.reuters.com/world/us-nsa-weighing-restrictions-ai-powered-cryptography-work-2026-12-06/",
+        "title": "Critical Vulnerability Chain in TeamViewer Clients",
+        "url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1017/",
         "source": "Hacker News AI",
-        "score": 338
+        "score": 521
+      },
+      {
+        "title": "OpenRouter has GPT-4 and GPT-3.5 endpoints but they go to GPT-4.1 mini/4o",
+        "url": "https://bsky.app/profile/emollick.bsky.social/post/3n3wtotp3ps2d",
+        "source": "Hacker News AI",
+        "score": 93
+      },
+      {
+        "title": "Show HN:GVX - Unprivileged Linux Containers via gVisor (macOS, Windows, Android)",
+        "url": "https://github.com/gfire-sigs/gvx",
+        "source": "Hacker News AI",
+        "score": 55
+      },
+      {
+        "title": "Alpöge claims proofs for ABC, Vojta, and other major number theory conjectures",
+        "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
+        "source": "Hacker News AI",
+        "score": 67
+      },
+      {
+        "title": "Little Snitch 7 is available",
+        "url": "https://www.obdev.at/products/littlesnitch/index.html",
+        "source": "Hacker News AI",
+        "score": 215
       },
       {
         "title": "What AI math is like: a look into the sub-n-log-n multiplication algorithm",
         "url": "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
         "source": "Hacker News AI",
-        "score": 16
-      },
-      {
-        "title": "Claude now burns your own tokens preparing bug reports for Anthropic",
-        "url": "https://twitter.com/game00dev/status/2129709935953076495",
-        "source": "Hacker News AI",
-        "score": 444
-      },
-      {
-        "title": "LLM UI smells and how to avoid them",
-        "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
-        "source": "Hacker News AI",
-        "score": 980
-      },
-      {
-        "title": "Learnings from running an LLM honeypot network",
-        "url": "https://vectoral.com/blog/llm-honeypot-network",
-        "source": "Hacker News AI",
-        "score": 105
-      },
-      {
-        "title": "Mainline Linux 7.1 on the $29 Cubie A7Z – Dual 4-Lane ISP and Open NPU",
-        "url": "http://allthingsembedded.blogspot.com/2026/12/cubie-a7z-v2-boot-up-on-mainline-linux.html",
-        "source": "Hacker News AI",
-        "score": 40
-      },
-      {
-        "title": "Mirage: VLM and OCR and Detection and Segment and Decide in 22 MB",
-        "url": "https://cactuscompute.com/blog/mirage",
-        "source": "Hacker News AI",
-        "score": 75
-      },
-      {
-        "title": "Apple could build an App Store for AI agents",
-        "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
-        "source": "Hacker News AI",
-        "score": 7
-      },
-      {
-        "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
-        "url": "https://www.anthropic.com/news/joint-statement-cryptography",
-        "source": "Hacker News AI",
-        "score": 1233
+        "score": 237
       }
     ],
     "news": [
       {
-        "title": "Eisenkot says he has formed a government to replace Netanyahu as Israeli PM",
-        "url": "https://www.bbc.co.uk/news/articles/c6z9d0gqe2pno?at_medium=RSS&at_campaign=rss",
+        "title": "Eisenkot in talks to broaden coalition ahead of vote that would unseat Netanyahu as Israel PM",
+        "url": "https://www.bbc.co.uk/news/articles/cmp3e89w1k08o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Zelensky warns UK that Russia 'hates you'",
-        "url": "https://www.bbc.co.uk/news/articles/crwy4j7yvw4do?at_medium=RSS&at_campaign=rss",
+        "title": "Eisenkot's plan could make him Israel's next PM - but it's a gamble",
+        "url": "https://www.bbc.co.uk/news/articles/c6n839em4570o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Fighter jet downed near Hormuz was 'friendly fire' incident, US military says",
-        "url": "https://www.bbc.co.uk/news/articles/cje39dnq1lplo?at_medium=RSS&at_campaign=rss",
+        "title": "Nvidia shares fall further as Huang's affair delays financial filing",
+        "url": "https://www.bbc.co.uk/news/articles/cmvg2ljp9lrdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "New 23-hour-a-day Wall Street trading kicks off in Asia",
-        "url": "https://www.bbc.co.uk/news/articles/cm7025epy6n3o?at_medium=RSS&at_campaign=rss",
+        "title": "Belgian murderer swaps clothes with daughter to escape prison",
+        "url": "https://www.bbc.co.uk/news/articles/cw23j99l87y8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "New Yorkers march to honour immigrant chef killed in subway attack",
-        "url": "https://www.bbc.co.uk/news/articles/cr782l5pwg94o?at_medium=RSS&at_campaign=rss",
+        "title": "What we know about New York subway killing of chef Liang Jie Cai",
+        "url": "https://www.bbc.co.uk/news/articles/cj5y175vxe9ko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Iran says women can ride motorcycles - but only if they wear a hijab",
-        "url": "https://www.bbc.co.uk/news/articles/cm9d74128nzpo?at_medium=RSS&at_campaign=rss",
+        "title": "New stained-glass windows unveiled in Notre-Dame Cathedral",
+        "url": "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Search for MH370 plane which vanished 12 years ago resumes as families cling to hope",
-        "url": "https://www.bbc.co.uk/news/articles/cmz9d05ypvzqo?at_medium=RSS&at_campaign=rss",
+        "title": "White House uses $300m in settlement funds for Trump's DC projects",
+        "url": "https://www.bbc.co.uk/news/articles/cwj05vd72g18o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
-        "title": " 2026's best Christmas adverts all have something in common ",
-        "url": "https://www.creativebloq.com/news/2026s-best-christmas-adverts-all-have-something-in-common",
+        "title": " This rare Nintendo Switch 2 $40 discount ends today ",
+        "url": "https://www.creativebloq.com/deals/this-rare-nintendo-switch-2-usd40-discount-ends-today",
         "source": "Creative Bloq"
       },
       {
-        "title": " Hear me out: The iPhone Duo is actually the perfect iPhone for writers ",
-        "url": "https://www.creativebloq.com/news/the-iphone-duo-is-the-perfect-iphone-for-writers",
+        "title": " Yes, Apple is trying to make its next iPhone case out of mushrooms ",
+        "url": "https://www.creativebloq.com/news/yes-apple-is-trying-to-make-its-next-iphone-case-out-of-mushrooms",
         "source": "Creative Bloq"
       },
       {
-        "title": " I've found an iPad drawing app that takes away my Undo button, and I think I'm better for it ",
-        "url": "https://www.creativebloq.com/news/ive-found-an-ipad-drawing-app-that-takes-away-my-undo-button-and-i-think-im-better-for-it",
+        "title": " Designers react to Pantone’s Colour of the Year 2027 ",
+        "url": "https://www.creativebloq.com/features/designers-react-to-pantones-colour-of-the-year-2027",
         "source": "Creative Bloq"
       },
       {
-        "title": " Tested: The Asus ProArt P16 puts Nvidia’s RTX Spark chips in a top-end 16-incher ",
-        "url": "https://www.creativebloq.com/reviews/tested-the-asus-proart-p16-puts-nvidias-rtx-spark-chips-in-a-top-end-16-incher",
+        "title": " Spider-Man: Beyond the Spider-Verse trailer reveals a groundbreaking first for animation ",
+        "url": "https://www.creativebloq.com/news/spider-man-beyond-the-spider-verse-trailer-reveals-a-groundbreaking-first-for-animation",
         "source": "Creative Bloq"
       },
       {
-        "title": " Comic casa: Brazilian artist Caio Cacau shows us his studio ",
-        "url": "https://www.creativebloq.com/features/comic-casa-brazilian-artist-caio-cacau-opens-the-doors-to-his-studio",
+        "title": " SNL roasts Amazon in hilarious mock Christmas advert ",
+        "url": "https://www.creativebloq.com/news/snl-roasts-amazon-in-hilarious-mock-christmas-advert",
         "source": "Creative Bloq"
       },
       {
-        "title": " How typography became football's unlikely secret weapon ",
-        "url": "https://www.creativebloq.com/features/how-typography-became-footballs-unlikely-secret-weapon",
+        "title": " Heinz wants you to shave its logo into your beard ",
+        "url": "https://www.creativebloq.com/news/heinz-wants-you-to-shave-its-logo-into-your-beard",
         "source": "Creative Bloq"
       },
       {
-        "title": " This designer’s mind-bending interior decor looks like retro game art ",
-        "url": "https://www.creativebloq.com/news/this-designers-mind-bending-interior-decor-looks-like-retro-game-art",
+        "title": " Looks like Coca-Cola REALLY doesn't want another AI Christmas ad controversy ",
+        "url": "https://www.creativebloq.com/news/looks-like-coca-cola-really-doesnt-want-another-ai-christmas-ad-controversy",
         "source": "Creative Bloq"
       }
     ],
@@ -271,43 +253,48 @@
     ],
     "gaming": [
       {
-        "title": "Jason Statham’s New Action Thriller Brings John Wick Mayhem to Prime Video",
-        "url": "https://www.polygon.com/jason-statham-shelter-on-prime-video/",
+        "title": "GTA 6’s Capri Is a Perfect Parody of Snooty Boomer Enclaves",
+        "url": "https://www.polygon.com/gta-6-capri-rich-boomers/",
         "source": "Polygon"
       },
       {
-        "title": "Spider-Man Faces His Evil Twin in Beyond the Spider-Verse’s Official Trailer",
-        "url": "https://www.polygon.com/spider-man-beyond-the-spider-verse-trailer-release-date/",
+        "title": "Ubisoft Gets Called Out Inside New Rayman Game With Hidden Anti-AI Screed",
+        "url": "https://www.polygon.com/rayman-legends-retold-easter-egg-anti-ai-ubisoft/",
         "source": "Polygon"
       },
       {
-        "title": "The Further Mis-Adventures of Cliff Booth's Director Admits Rush to Hit Cinema Release",
-        "url": "https://www.polygon.com/the-further-mis-adventures-of-cliff-booth-director-scramble-imax-release/",
+        "title": "The Simpsons Officially Returns to Movie Theaters in 2027 to Battle The Simpsons",
+        "url": "https://www.polygon.com/the-simpsons-movie-2-vs-the-future-2027/",
         "source": "Polygon"
       },
       {
-        "title": "3 Elite Series to Binge Watch on Netflix This Week (December 7 - 11)",
-        "url": "https://www.polygon.com/tv-shows-binge-watch-netflix-december-7-11/",
+        "title": "Clothing store locations and options in GTA 6",
+        "url": "https://www.polygon.com/gta-6-clothing-store-locations-stock/",
         "source": "Polygon"
       },
       {
-        "title": "Final Fantasy Officially Returns to Midgar in New 2027 Release",
-        "url": "https://www.polygon.com/final-fantasy-7-revelation-midgar-2027/",
+        "title": "5 Years Later, D&D’s Best Magic: The Gathering Crossover Deserves a Second Look",
+        "url": "https://www.polygon.com/dnd-mtg-secrets-of-strixhaven-a-curriculum-of-chaos-5th-anniversary/",
         "source": "Polygon"
       },
       {
-        "title": "5 Platformers with Virtually Perfect Movement Systems",
-        "url": "https://www.polygon.com/5-platformers-perfect-movement-systems/",
+        "title": "The Best GTA 6 Easter Eggs",
+        "url": "https://www.polygon.com/gta-6-easter-eggs/",
         "source": "Polygon"
       },
       {
-        "title": "The GI Joe Movie Reboot Officially Casts Its Duke",
-        "url": "https://www.polygon.com/gi-joe-movie-casting-danny-mcbride/",
+        "title": "Cooking recipes list and ingredients in Petit Planet",
+        "url": "https://www.polygon.com/petit-planet-cooking-recipe-list-ingredients-unlock-how-to/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "Copilot Fusion: #1 among coding agents, at one-third the cost",
+        "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "How do you build securely when AI is writing more of the code?",
         "url": "https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/",
@@ -336,11 +323,6 @@
       {
         "title": "These are the gifts developers will actually want",
         "url": "https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "The best things in open source are built together",
-        "url": "https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/",
         "source": "GitHub Blog"
       }
     ]
