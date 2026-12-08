@@ -259,6 +259,9 @@ async function renderApiConfig() {
     memToggle.oninput = (e) => settings.memory_enabled = e.target.checked;
     memToggleCell.appendChild(memToggle);
     memoryGroup.appendChild(memToggleCell);
+    memoryGroup.appendChild(createElement('p', 'text-xs text-ios-muted p-4', {
+        textContent: '預設關閉。關著的時候：聊天室不會整理記憶；約會、購物、送禮等其他 App 仍會在這支手機上留下記錄，只是角色讀不到，也不會做遺忘整理與記憶消化。之後打開，這些記錄就會被角色讀到。'
+    }));
 
     const memDecayCell = createElement('div', 'p-4 mt-2');
     memDecayCell.appendChild(createElement('label', 'text-sm text-ios-muted mb-2 block', { textContent: '衰變率' }));
