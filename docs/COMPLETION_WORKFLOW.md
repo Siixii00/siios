@@ -15,7 +15,7 @@
 - 階段 1（截圖、mcp-market 模板、聊天主題）、階段 2–4、階段 6 刷新保護：都做完了。
 - 「沒有任何自動測試」：`npm test` 現在涵蓋全 App 的核心邏輯（c7aff154 時 978 項、976 通過、0 失敗、2 略過）。
 - `js/activity-router.js`（死碼）已刪、`syncBilibiliCookieToGitHub` 已不存在、`mcp-worker/package.json` 有 `"type":"module"` 與 test 腳本。
-- `.kilo/plans/` 剩的兩份（Bilibili 播放、紫微 MCP）勾選框已過時：Bilibili 改成只嵌入播放器，紫微已改自建並可自訂網址；可以歸檔。
+- ✅ `.kilo/plans/` 剩的兩份（Bilibili 播放、紫微 MCP）勾選框已過時：Bilibili 改成只嵌入播放器，紫微已改自建並可自訂網址；2026-12-08 已搬到 `.kilo/plans/archive/`，`plans/` 現在只剩 `archive/`。`bilibili-worker/src/` 那 8 個非正式版檔案也早就不在了（只剩 `index.js`）。
 - `docs/DISCORD_COMPLETION_REPORT.md`、`DISCORD_INTEGRATION.md` 未勾的是「未來想法」（私訊、Dashboard、語音頻道…），不是缺漏；`GITHUB_ACTIONS_GUIDE.md` 未勾的是部署檢查表，實際上 `data/` 每天都有自動更新的 commit，已在運作。
 
 **程式面真的還沒做（已用程式碼核對）**
