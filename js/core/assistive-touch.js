@@ -52,8 +52,11 @@ export async function cycleVolume() {
     return next;
 }
 
+// 螢幕擷取（getDisplayMedia）手機瀏覽器多半不支援；不支援就不列出「截圖」，免得點了只會報錯
+const canScreenshot = () => !!navigator.mediaDevices?.getDisplayMedia;
+
 export async function takeScreenshot() {
-    if (!navigator.mediaDevices?.getDisplayMedia) {
+    if (!canScreenshot()) {
         createToast('這個瀏覽器不支援螢幕擷取（手機瀏覽器多半不支援），請改用系統截圖', 'error');
         return false;
     }
@@ -94,7 +97,7 @@ export const ACTIONS = [
     { id: 'lock', label: '鎖定', icon: 'lock', run: () => window.App?.lock?.() },
     { id: 'volume', label: '音量', icon: 'volume_up', run: () => cycleVolume() },
     { id: 'screenshot', label: '截圖', icon: 'screenshot', run: () => takeScreenshot() }
-];
+].filter(a => a.id !== 'screenshot' || canScreenshot());
 
 // ---- 浮動按鈕 ----
 function closeMenu() {
