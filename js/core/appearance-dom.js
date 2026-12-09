@@ -1,6 +1,6 @@
 // 外觀的瀏覽器部分：讀寫設定、把 CSS 放進頁面、偵測 App 本來是不是深色底。純函式在 appearance.js。
 import { SettingsDB } from '../db.js';
-import { normalize, migrateLegacy, buildCss, themeColorMeta, effectiveDark, isDarkBackground, colorTarget } from './appearance.js';
+import { normalize, migrateLegacy, buildCss, themeColorMeta, effectiveDark, isDarkBackground, parseRgb, colorTarget } from './appearance.js';
 import { replaceInValue } from './appearance-colors.js';
 import { buildCustomCss } from './appearance-css.js';
 import { compileRules, keysFor, reorderKeys } from './appearance-rules.js';
@@ -94,6 +94,7 @@ export function applyOrders() {
 }
 
 // ───── 本來就是深色底的 App：不要再反相 ─────
+const MIN_BG_AREA = 0.35; // 取樣時只看佔 App 面積 35% 以上的元素
 function sampleBackgrounds(app) {
     const r = app.getBoundingClientRect();
     if (!r.width || !r.height) return [];
@@ -102,9 +103,13 @@ function sampleBackgrounds(app) {
         const stack = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy);
         for (const el of stack) {
             if (!app.contains(el) && el !== app) continue;
+            // 只看夠大的元素：按鈕、卡片、小色塊不能代表整頁的底色（空狀態頁只有一顆深色按鈕會被誤判成深色頁面；深色頁面上的白色 QR 框、彩色卡片又會讓它被判成淺色）
+            const box = el.getBoundingClientRect();
+            if (box.width * box.height < r.width * r.height * MIN_BG_AREA) continue;
             const cs = getComputedStyle(el);
             const bg = cs.backgroundColor;
-            if (/rgba?\(/.test(bg) && !/rgba?\(\s*0,\s*0,\s*0,\s*0\)|transparent/.test(bg)) { out.push(bg); break; }
+            const c = parseRgb(bg);
+            if (c && c.a >= 0.5) { out.push(bg); break; } // 半透明的底色（例如 8% 白）不算，繼續往下一層找
             // 漸層底色（例如 radial-gradient）：取裡面的顏色
             const grad = /gradient/.test(cs.backgroundImage) ? cs.backgroundImage.match(/rgba?\([^)]*\)/g) : null;
             if (grad?.length) { out.push(...grad); break; }

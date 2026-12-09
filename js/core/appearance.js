@@ -110,7 +110,8 @@ export function buildCss(settings, systemDark = false) {
     if (dark) {
         const full = filterChain(s, { dark: true }), fullInv = inverseChain(s, { dark: true });
         const on = `#app:not([data-sx-native-dark]):not([data-sx-wallpaper]):not(:has(.lock-screen))`;
-        rules.push(`${on} { filter: ${full.join(' ')}; }`);
+        // #app 自己要有底色：濾鏡只反相「畫出來的東西」，沒有底色的地方會透出沒被反相的淺色 body（聊天列表的內容區就是這樣一半深一半淺）。淺色底會跟著被反相成深色
+        rules.push(`${on} { filter: ${full.join(' ')}; background-color: #FAF9F6; }`);
         rules.push(`${on} :is(${MEDIA.join(', ')}) { filter: ${fullInv.join(' ')}; }`);
         // 掛在 body 底下的彈窗、面板（不在 #app 裡）也要一起變深色
         rules.push(`body > :is(${OVERLAYS.join(', ')}) { filter: ${full.join(' ')}; }`);

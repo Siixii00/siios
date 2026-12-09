@@ -87,3 +87,9 @@ test('桌面風格：只有 ios / android，壞值回到 ios', () => {
     assert.equal(normalize({ ui: 'android' }).ui, 'android');
     assert.equal(normalize({ ui: 'windows' }).ui, 'ios');
 });
+
+test('buildCss：深色時 #app 自己有淺色底，會被一起反相（沒有底色的地方不會透出沒反相的淺色 body）', () => {
+    const dark = buildCss({ mode: 'dark' }, false);
+    assert.match(dark, /#app:not\(\[data-sx-native-dark\]\)[^{]*\{ filter: invert\(1\)[^}]*background-color: #FAF9F6/);
+    assert.doesNotMatch(buildCss({ mode: 'light' }, false), /background-color/);
+});
