@@ -4,9 +4,10 @@ import { createElement, createToast } from '../../components.js';
 import { mountProduct } from './three-product.js';
 import { VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from './look3d.js';
 import { MATERIALS, isSolid } from './form3d.js';
-import { readSurfaceMap } from './studio-files.js';
+import { readSurfaceMap, readPanorama } from './studio-files.js';
 
-const look = { ...DEFAULT_LOOK, tex: null }; // tex：上傳的材質貼圖 { canvas, name }，沒有就是 null
+// tex：上傳的材質貼圖 { canvas, name }；pano：上傳的環境全景圖 { tex, name }；沒有就是 null
+const look = { ...DEFAULT_LOOK, tex: null, pano: null };
 
 // 一排按鈕（items 是 [id, 名稱]…，目前選的 id 亮著）；一列滑桿（out 是右邊顯示數字的地方）
 const chips = (items, cur, pick) => items.map(([id, name]) => {
@@ -46,13 +47,28 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     // 燈光與背景：收在一個可以展開的區塊
     const lighting = more('燈光與背景');
     const lights = createElement('div', 'gz-chips'), sliders = createElement('div'), swatches = createElement('div', 'gz-swatches');
-    lighting.append(lights, sliders, createElement('div', 'gz-label', { textContent: '背景' }), swatches);
+    const envBox = createElement('div'), panoFile = createElement('input', '', { type: 'file', accept: '.hdr,image/*', hidden: true });
+    lighting.append(lights, sliders, envBox, createElement('div', 'gz-label', { textContent: '背景' }), swatches);
 
+    const lookOf = () => ({ ...lightingOf(look), pano: look.pano?.tex ?? null });
     let queued = false;
     const applyLook = () => { // 滑桿拖動時一個畫面只套用一次（換環境要重做環境貼圖，不要每個 input 事件都做）
         if (queued) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; stage.setLook(lightingOf(look)); });
+        requestAnimationFrame(() => { queued = false; stage.setLook(lookOf()); });
+    };
+    // 自訂環境光：上傳 .hdr 或一般的全景照片（2:1），亮面與金屬反射的就是它；環境強度滑桿照樣管亮度，燈光預設只剩主光與輪廓光的顏色
+    panoFile.onchange = async () => {
+        const f = panoFile.files[0]; panoFile.value = '';
+        if (!f) return;
+        try { const tex = await readPanorama(stage.THREE, f); look.pano?.tex.dispose(); look.pano = { tex, name: f.name }; paintEnv(); applyLook(); } catch (e) { createToast(e.message, 'error'); }
+    };
+    const paintEnv = () => {
+        const up = createElement('button', 'gz-btn gz-ghost', { textContent: look.pano ? '換一張：' + look.pano.name : '上傳 HDR 或全景照片' }), acts = createElement('div', 'gz-actions');
+        up.onclick = () => panoFile.click();
+        acts.append(up);
+        if (look.pano) { const rm = createElement('button', 'gz-btn gz-ghost', { textContent: '移除環境' }); rm.onclick = () => { look.pano.tex.dispose(); look.pano = null; paintEnv(); applyLook(); }; acts.append(rm); }
+        envBox.replaceChildren(createElement('div', 'gz-label', { textContent: '自訂環境光（.hdr 或 2:1 的全景照片）' }), acts, panoFile);
     };
     const paintLights = () => lights.replaceChildren(...chips(Object.entries(LIGHTS).map(([id, l]) => [id, l.name]), look.light, id => { look.light = id; paintLights(); applyLook(); }));
     for (const [label, k, fmt] of [['環境強度', 'env', v => v.toFixed(2) + '×'], ['主光強度', 'key', v => v.toFixed(2) + '×'], ['光源方位', 'azimuth', v => v + '°']]) {
@@ -68,8 +84,8 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
             return b;
         }));
     };
-    paintLights(); paintBg();
-    stage.setLook(lightingOf(look));
+    paintLights(); paintBg(); paintEnv();
+    stage.setLook(lookOf());
 
     // 設定同步給模型：底材、貼圖、粗糙度與金屬度。換底材與貼圖要重做模型；滑桿只改材質的數值
     let kind = null;

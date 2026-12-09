@@ -17,18 +17,24 @@ export function disposeTree(obj) {
 }
 
 // 程式產生的環境光（一個漸層天空加三塊柔光板）：金屬需要有東西可以反射才會有金屬的樣子。
-// sky 是 [下, 上] 兩個顏色，power 是整個環境的亮度倍率（setLook 用；不給就是原本的樣子）
+// sky 是 [下, 上] 兩個顏色，power 是整個環境的亮度倍率（setLook 用；不給就是原本的樣子）。
+// pano 是使用者上傳的全景圖（貼圖，等距長方投影、寬高比 2:1）：有的話換成它，不用天空與柔光板
 const SKY = ['#7d726b', '#fff7ee'];
-function makeEnv(THREE, renderer, [skyLo, skyHi] = SKY, power = 1) {
+function makeEnv(THREE, renderer, [skyLo, skyHi] = SKY, power = 1, pano = null) {
     const envScene = new THREE.Scene();
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
-    const pos = sky.geometry.attributes.position, colors = [], lo = new THREE.Color(skyLo).multiplyScalar(power), hi = new THREE.Color(skyHi).multiplyScalar(power), c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { c.lerpColors(lo, hi, (pos.getY(i) / 10 + 1) / 2); colors.push(c.r, c.g, c.b); }
-    sky.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    envScene.add(sky);
-    for (const [x, y, z, size] of [[5, 6, 4, 4], [-6, 3, 2, 3], [0, 8, -5, 5]]) {
-        const box = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(power), side: THREE.DoubleSide }));
-        box.position.set(x, y, z); box.lookAt(0, 0, 0); envScene.add(box);
+    if (pano) { // 貼在大球的內側；從裡面看貼圖是鏡像，scale.x = -1 翻回來
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), new THREE.MeshBasicMaterial({ map: pano, side: THREE.BackSide, color: new THREE.Color(power, power, power), toneMapped: false }));
+        ball.scale.x = -1; envScene.add(ball);
+    } else {
+        const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
+        const pos = sky.geometry.attributes.position, colors = [], lo = new THREE.Color(skyLo).multiplyScalar(power), hi = new THREE.Color(skyHi).multiplyScalar(power), c = new THREE.Color();
+        for (let i = 0; i < pos.count; i++) { c.lerpColors(lo, hi, (pos.getY(i) / 10 + 1) / 2); colors.push(c.r, c.g, c.b); }
+        sky.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        envScene.add(sky);
+        for (const [x, y, z, size] of [[5, 6, 4, 4], [-6, 3, 2, 3], [0, 8, -5, 5]]) {
+            const box = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(power), side: THREE.DoubleSide }));
+            box.position.set(x, y, z); box.lookAt(0, 0, 0); envScene.add(box);
+        }
     }
     const pm = new THREE.PMREMGenerator(renderer);
     const tex = pm.fromScene(envScene, 0.03).texture;
@@ -109,10 +115,10 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
             renderer.setPixelRatio(pr); renderer.setSize(w0, h0, false);
             return c;
         },
-        // 燈光：sky／envPower 換環境（有變才重做），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
-        setLook({ sky = SKY, envPower = 1, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
-            const k = sky.join() + envPower;
-            if (k !== envKey) { envKey = k; scene.environment?.dispose?.(); scene.environment = makeEnv(THREE, renderer, sky, envPower); }
+        // 燈光：sky／envPower 換環境（有變才重做；pano 是使用者上傳的全景圖，有的話環境就是它），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
+        setLook({ sky = SKY, envPower = 1, pano = null, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
+            const k = sky.join() + envPower + (pano?.uuid || '');
+            if (k !== envKey) { envKey = k; scene.environment?.dispose?.(); scene.environment = makeEnv(THREE, renderer, sky, envPower, pano); }
             ambient.intensity = amb;
             key.color.set(keyColor); key.intensity = 1.7 * keyPower;
             const a = (azimuth * Math.PI) / 180; key.position.set(Math.sin(a) * 6.7, 5, Math.cos(a) * 6.7);
