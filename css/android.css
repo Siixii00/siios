@@ -94,6 +94,8 @@ html[data-sx-ui="android"] .phone-home-indicator {
 
 /* App 裡面的標題列：Material 風格（標題靠左、只留返回箭頭） */
 html[data-sx-ui="android"] .ios-header { justify-content: flex-start; gap: 6px; border-bottom: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+/* 狀態列浮在最上面：有些頁面用 JS 把 .ios-header 的上方留白設成 env(safe-area-inset-top)（Android 模式是 0），標題與返回鈕會被壓在狀態列底下點不到 */
+html[data-sx-ui="android"] .ios-header { padding-top: max(46px, env(safe-area-inset-top, 0px)) !important; }
 html[data-sx-ui="android"] .ios-header .menu-title { position: static; transform: none; order: 1; margin-right: auto; font-size: 20px; font-weight: 500; }
 html[data-sx-ui="android"] .ios-header .ios-back-btn { order: 0; font-size: 0 !important; padding: 8px 6px; }
 html[data-sx-ui="android"] .ios-header .ios-back-btn i,
