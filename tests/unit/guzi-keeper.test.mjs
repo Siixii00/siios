@@ -27,9 +27,9 @@ test('normalizeShop：什麼都沒有時是全天營業、NPC「店員」溫柔�
     assert.deepEqual(s.keeper, { mode: 'npc', name: '店員', persona: 'gentle', lines: null, cursor: 0 }, 'constructor 這種名字不能當個性');
 });
 
-test('normalizeShop：開店要比關店早，不然兩個都回預設；名字與台詞夾在上限內', () => {
-    const bad = normalizeShop({ hours: { on: true, open: '22:00', close: '10:00' } });
-    assert.deepEqual([bad.hours.open, bad.hours.close], ['10:00', '22:00']);
+test('normalizeShop：開店與關店不能是同一時間，不然兩個都回預設（開店比關店晚＝跨午夜，可以）；名字與台詞夾在上限內', () => {
+    const night = normalizeShop({ hours: { on: true, open: '20:00', close: '02:00' } });
+    assert.deepEqual([night.hours.open, night.hours.close], ['20:00', '02:00'], '跨午夜');
     assert.deepEqual([normalizeShop({ hours: { open: '12:30', close: '12:30' } }).hours.open], ['10:00']);
     const ok = normalizeShop({ hours: { on: true, open: '09:30', close: '18:45' } });
     assert.deepEqual([ok.hours.open, ok.hours.close], ['09:30', '18:45']);
@@ -51,8 +51,8 @@ test('setHours：改營業時間；填錯回傳原因而且不動設定', () => 
     assert.deepEqual(r.shop.hours, { on: true, open: '09:00', close: '20:00', off: [0] });
     assert.deepEqual(base.hours.off, [], '不改傳入的設定');
     assert.match(setHours(base, { open: '' }).reason, /開店與關店/);
-    assert.match(setHours(base, { open: '22:00', close: '10:00' }).reason, /關店時間要比開店時間晚/);
-    assert.match(setHours(base, { open: '10:00', close: '10:00' }).reason, /關店時間要比開店時間晚/);
+    assert.ok(setHours(base, { on: true, open: '20:00', close: '02:00' }).ok, '跨午夜');
+    assert.match(setHours(base, { open: '10:00', close: '10:00' }).reason, /不能是同一個時間/);
     assert.match(setHours(base, { off: [0, 1, 2, 3, 4, 5, 6] }).reason, /至少要有一天營業/);
     assert.ok(setHours(base, { off: [0, 1, 2, 3, 4, 5] }).ok);
 });
@@ -94,6 +94,30 @@ test('nextOpen：今天還沒開就是今天；關店後是明天；明天休息
     assert.equal(nextOpen(timed({ off: [5] }), at(4, 8, 0)), at(5, 10, 0), '今天（週五）休息，就算還沒到開店時間也要等明天');
     assert.equal(nextOpen(timed({ off: [0, 1, 2, 3, 4, 5, 6] }), at(4, 8, 0)), null);
     assert.equal(nextOpen(timed({ off: [5, 6, 0, 1, 2, 3] }), at(4, 8, 0)), at(10, 10, 0), '一週只剩週四營業（12/4 是週五，下個週四是 12/10）');
+});
+
+test('跨午夜（20:00–02:00）：凌晨還是前一晚那一班；休息日指開店那一天', () => {
+    const s = timed({ open: '20:00', close: '02:00' });
+    assert.ok(!isOpen(s, at(4, 19, 59)));
+    assert.ok(isOpen(s, at(4, 20, 0)), '開店那一分鐘');
+    assert.ok(isOpen(s, at(4, 23, 59)));
+    assert.ok(isOpen(s, at(5, 0, 0)), '過了午夜還在營業');
+    assert.ok(isOpen(s, at(5, 1, 59)));
+    assert.ok(!isOpen(s, at(5, 2, 0)), '關店那一分鐘就不算');
+    assert.ok(!isOpen(s, at(5, 12, 0)));
+    // 週五休息：週五晚上到週六凌晨不開；週四晚上那一班照常開到週五凌晨
+    const rest = timed({ open: '20:00', close: '02:00', off: [5] });
+    assert.ok(isOpen(rest, at(4, 1, 0)), '週五凌晨是週四那一班');
+    assert.ok(!isOpen(rest, at(4, 21, 0)), '週五晚上休息');
+    assert.ok(!isOpen(rest, at(5, 1, 0)), '週六凌晨是週五那一班，也休息');
+    assert.ok(isOpen(rest, at(5, 21, 0)), '週六晚上照常');
+    assert.ok(!isOpen(timed(), at(5, 1, 0)), '一般時段不受影響：凌晨不會因為前一天有開就算營業');
+
+    assert.equal(nextOpen(s, at(4, 12, 0)), at(4, 20, 0));
+    assert.equal(nextOpen(s, at(5, 1, 0)), at(5, 20, 0), '營業中（還在前一晚那一班）：下一次是今晚');
+    assert.equal(nextOpen(rest, at(4, 12, 0)), at(5, 20, 0), '週五休息：下一次是週六晚上');
+    assert.equal(statusText(s, at(5, 1, 0)), '營業中・20:00–02:00');
+    assert.equal(statusText(s, at(5, 12, 0)), '店休中・下次營業 今天 20:00');
 });
 
 test('statusText：全天營業／營業中／店休中與下次營業的日子', () => {

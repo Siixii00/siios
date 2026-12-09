@@ -188,7 +188,7 @@ function shopCard(ctx, shop, now) {
         };
         const times = createElement('div', 'gz-times');
         times.append(time('open'), createElement('span', '', { textContent: '～' }), time('close'));
-        card.append(times, label('休息日（亮起來的那幾天不營業）'),
+        card.append(times, label(h.open > h.close ? '休息日（亮起來的那幾天不營業；跨午夜時指開店那天）' : '休息日（亮起來的那幾天不營業）'),
             chips(WEEKDAYS.map((d, i) => [i, '週' + d]), i => h.off.includes(i),
                 i => change(s => setHours(s, { off: s.hours.off.includes(i) ? s.hours.off.filter(x => x !== i) : [...s.hours.off, i] }))));
     }

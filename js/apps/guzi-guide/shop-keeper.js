@@ -27,7 +27,7 @@ const same = (a, b) => String(a) === String(b);
 export function normalizeShop(raw) {
     const h = raw?.hours || {}, k = raw?.keeper || {};
     const open = TIME.test(h.open) ? h.open : DEFAULT_HOURS.open, close = TIME.test(h.close) ? h.close : DEFAULT_HOURS.close;
-    const fine = mins(open) < mins(close);
+    const fine = mins(open) !== mins(close); // 開店比關店晚＝跨午夜（例如 20:00–02:00）
     const lines = (Array.isArray(k.lines) ? k.lines : []).map(l => clip(l, MAX_LINE)).filter(Boolean).slice(0, MAX_LINES);
     return {
         hours: {
@@ -48,7 +48,7 @@ export function normalizeShop(raw) {
 export function setHours(shop, patch) {
     const h = { ...shop.hours, ...patch };
     if (!TIME.test(h.open) || !TIME.test(h.close)) return { ok: false, reason: '請填寫開店與關店的時間' };
-    if (mins(h.open) >= mins(h.close)) return { ok: false, reason: '關店時間要比開店時間晚' };
+    if (mins(h.open) === mins(h.close)) return { ok: false, reason: '開店與關店不能是同一個時間' };
     if (new Set(h.off).size >= 7) return { ok: false, reason: '一週至少要有一天營業' };
     return { ok: true, shop: normalizeShop({ ...shop, hours: h }) };
 }
@@ -60,10 +60,12 @@ export const setKeeper = (shop, patch) => ({ ok: true, shop: normalizeShop({ ...
 export const setFans = (shop, on) => ({ ok: true, shop: normalizeShop({ ...shop, fans: { on } }) });
 
 // 現在有沒有營業。沒開「限定時段」就是全天營業
+// 跨午夜（開店比關店晚）時，休息日指「開店那一天」：凌晨看的是前一天那一班有沒有開
 export function isOpen({ hours: h }, now) {
     if (!h.on) return true;
-    const d = new Date(now), t = d.getHours() * 60 + d.getMinutes();
-    return !h.off.includes(d.getDay()) && t >= mins(h.open) && t < mins(h.close);
+    const d = new Date(now), t = d.getHours() * 60 + d.getMinutes(), o = mins(h.open), c = mins(h.close);
+    if (o < c) return !h.off.includes(d.getDay()) && t >= o && t < c;
+    return (!h.off.includes(d.getDay()) && t >= o) || (!h.off.includes((d.getDay() + 6) % 7) && t < c);
 }
 
 // 下一次開店的時間（毫秒）；一週都休息時回傳 null
