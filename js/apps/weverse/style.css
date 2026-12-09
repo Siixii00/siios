@@ -21,7 +21,7 @@
 
 :where(body[data-app="weverse"]) .wv-header {
     display: grid;
-    grid-template-columns: 40px 1fr auto;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 10px;
     padding: 48px 14px 12px;

@@ -350,8 +350,9 @@ async function renderWeverse(params) {
     const container = createElement('div', 'weverse-app');
     if (isArtistMode) container.classList.add('artist-mode');
     const header = createElement('header', 'wv-header');
-    header.innerHTML = '<div class="brand"><span class="brand-dot"></span></div><h1>Weverse</h1><div class="header-actions"><button class="icon-btn" id="user-settings-btn" data-soon="粉絲設定" title="粉絲設定"><i class="fas fa-user-cog"></i></button><button class="icon-btn hidden" id="artist-settings-btn" data-soon="藝人設定" title="藝人設定"><i class="fas fa-cog"></i></button><button class="icon-btn" id="role-toggle" title="切換角色"><i class="fas fa-exchange-alt"></i></button></div>';
+    header.innerHTML = '<div class="brand"><button class="icon-btn" id="wv-back-btn" title="返回" aria-label="返回"><i class="fas fa-chevron-left"></i></button><span class="brand-dot"></span></div><h1>Weverse</h1><div class="header-actions"><button class="icon-btn" id="user-settings-btn" data-soon="粉絲設定" title="粉絲設定"><i class="fas fa-user-cog"></i></button><button class="icon-btn hidden" id="artist-settings-btn" data-soon="藝人設定" title="藝人設定"><i class="fas fa-cog"></i></button><button class="icon-btn" id="role-toggle" title="切換角色"><i class="fas fa-exchange-alt"></i></button></div>';
     if (isArtistMode) { header.querySelector('#user-settings-btn').classList.add('hidden'); header.querySelector('#artist-settings-btn').classList.remove('hidden'); }
+    header.querySelector('#wv-back-btn').onclick = () => Router.back(); // 主畫面 App 模式沒有瀏覽器返回鍵，頁首要有回主畫面的方法
     container.appendChild(header);
     const main = createElement('main', 'wv-main');
     let currentGroup = getActiveGroup();

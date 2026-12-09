@@ -1126,6 +1126,9 @@ async function renderYouTube(params) {
     container.innerHTML = `
         <header class="yt-topbar">
             <div class="yt-logo">
+                <button class="yt-icon" id="yt-back-btn" title="返回" aria-label="返回">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
                 <div class="yt-play">
                     <span class="material-symbols-outlined" style="font-size:12px;color:#fff;">play_arrow</span>
                 </div>
@@ -1452,7 +1455,8 @@ async function renderYouTube(params) {
     
     renderFeed(container);
     renderCollections(container);
-    
+    container.querySelector('#yt-back-btn').onclick = () => Router.back(); // 主畫面 App 模式沒有瀏覽器返回鍵，頁首要有回主畫面的方法
+
     const filterSelect = container.querySelector('#yt-filter-select');
     filterSelect?.addEventListener('change', () => {
         currentChip = filterSelect.value;
