@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    MAX_SERIES, SORTS, seriesOf, filterItems, sortItems, seriesList, rarityCounts, seriesProgress, statsOfChar, statsOfMine, setSeries, detailRows
+    MAX_SERIES, SORTS, PAGE_SIZE, seriesOf, filterItems, sortItems, pageOf, seriesList, rarityCounts, seriesProgress, statsOfChar, statsOfMine, setSeries, detailRows
 } from '../../js/apps/guzi-guide/album-core.js';
 
 const NOW = new Date(2026, 11, 4, 12).getTime();
@@ -28,6 +28,20 @@ test('seriesOf：自己的看自己設的；角色的看她買的那件原設計
     assert.equal(seriesOf(null, all), '');
     const renamed = all.map(i => (i.id === 1 ? { ...i, series: '夏日' } : i));
     assert.equal(seriesOf(all.find(i => i.id === 'g1'), renamed), '夏日', '你改了系列，她的收藏也跟著變');
+});
+
+test('pageOf：清單一次畫 PAGE_SIZE 件，rest 是後面還沒畫的；不改傳入的陣列', () => {
+    const list = Array.from({ length: 120 }, (_, i) => i);
+    assert.equal(PAGE_SIZE, 50);
+    const first = pageOf(list);
+    assert.deepEqual([first.items.length, first.items[0], first.items[49], first.rest], [50, 0, 49, 70]);
+    const second = pageOf(list, 50);
+    assert.deepEqual([second.items.length, second.items[0], second.rest], [50, 50, 20]);
+    assert.deepEqual([pageOf(list, 100).items.length, pageOf(list, 100).rest], [20, 0], '最後一批比較少，沒有剩下');
+    assert.deepEqual(pageOf(list, 120), { items: [], rest: 0 });
+    assert.deepEqual(pageOf([], 0), { items: [], rest: 0 });
+    assert.deepEqual(pageOf([1, 2, 3], 0, 3), { items: [1, 2, 3], rest: 0 }, '剛好一整批：不需要「再顯示」');
+    assert.equal(list.length, 120);
 });
 
 test('filterItems：名稱、系列、敘述都能搜（不分大小寫）；分類、稀有度、系列可以篩；「all」或沒給就不篩', () => {

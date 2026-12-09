@@ -4,7 +4,7 @@ import { CharactersDB } from '../../db.js';
 import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
 import { loadItems, addItem, removeItem, loadCharMap, charStateOf, loadShop, loadOrders } from './store.js';
-import { filterItems, sortItems, seriesList, rarityCounts, seriesOf } from './album-core.js';
+import { filterItems, sortItems, pageOf, PAGE_SIZE, seriesList, rarityCounts, seriesOf } from './album-core.js';
 import { drawControls, drawStats, openDetail } from './ui-album.js';
 import { serialText, isLucky } from './shop-orders.js';
 import { marketOf } from './shop-fans.js';
@@ -55,13 +55,11 @@ async function drawAlbum(page, ctx) {
   const tools = body.querySelector('.gz-tools');
   const list = body.querySelector('.item-list');
   const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
-  const renderList = () => {
-    list.replaceChildren();
-    const shown = sortItems(filterItems(items, { category: filter, rarity: view.rarity, series: view.series, query: view.query }, all), view.sort);
-    if (shown.length === 0) {
-      list.appendChild(createElement('div', 'empty-items', { textContent: !items.length ? (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') : '沒有符合的收藏' }));
-    }
-    shown.forEach(item => {
+  let shown = []; // 目前篩選、排序後的清單；一次只畫 PAGE_SIZE 件，其餘按「再顯示」才畫
+  const drawRows = from => {
+    list.querySelector('.gz-more')?.remove();
+    const { items: part, rest } = pageOf(shown, from);
+    part.forEach(item => {
       const row = createElement('div', 'item-row gz-clickable');
       row.onclick = () => openDetail(ctx, item, { all, orders, fans, nameOf });
       const isFav = !mine && item.id === state.favoriteId;
@@ -91,6 +89,19 @@ async function drawAlbum(page, ctx) {
       }
       list.appendChild(row);
     });
+    if (rest) {
+      const more = createElement('button', 'gz-btn gz-ghost gz-more', { textContent: `再顯示 ${Math.min(rest, PAGE_SIZE)} 件（還有 ${rest} 件）` });
+      more.onclick = () => drawRows(from + PAGE_SIZE);
+      list.appendChild(more);
+    }
+  };
+  const renderList = () => {
+    list.replaceChildren();
+    shown = sortItems(filterItems(items, { category: filter, rarity: view.rarity, series: view.series, query: view.query }, all), view.sort);
+    if (shown.length === 0) {
+      list.appendChild(createElement('div', 'empty-items', { textContent: !items.length ? (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') : '沒有符合的收藏' }));
+    }
+    drawRows(0);
   };
   drawStats(tools, { mine, items, all });
   if (items.length) drawControls(tools, view, { items, all, onList: renderList, onRefresh: () => Router.handleRoute() });

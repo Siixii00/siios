@@ -44,6 +44,10 @@ export function sortItems(items, sort = 'new') {
     return list;
 }
 
+// 清單一次只畫一批（收藏很多時才不會卡）：從第 from 件開始畫 size 件，rest 是後面還沒畫的件數。不改傳入的陣列
+export const PAGE_SIZE = 50;
+export const pageOf = (list, from = 0, size = PAGE_SIZE) => ({ items: list.slice(from, from + size), rest: Math.max(0, list.length - from - size) });
+
 // 這批收藏裡有哪些系列、各幾件（照名稱排）
 export function seriesList(items, all = items) {
     const count = new Map();

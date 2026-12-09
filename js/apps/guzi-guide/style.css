@@ -108,6 +108,7 @@
 .gz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .gz-actions .gz-btn { flex: 1; min-width: 0; padding: 10px 6px; white-space: nowrap; }
 .gz-ghost { background: var(--guzi-card); color: var(--gz-ink); border: 1px solid var(--gz-line); }
+.gz-more { width: 100%; margin-top: 12px; }
 .gz-layers { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
 .gz-layer { text-align: left; padding: 9px 12px; border: 1px solid var(--gz-line); border-radius: 10px; background: var(--guzi-card); color: var(--gz-ink); font-size: 13px; cursor: pointer; }
 .gz-layer.on { border-color: var(--guzi-accent); background: #fff6ee; }
