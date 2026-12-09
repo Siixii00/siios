@@ -1,8 +1,9 @@
-const CACHE_NAME = 'sxios-v288';
+const CACHE_NAME = 'sxios-v289';
 
-// 外部資源（資料庫函式庫、圖示與字型）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字。
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// 外部資源（資料庫函式庫、圖示與字型、Tailwind）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字，版面也會亂掉（index.html 用 Tailwind CDN）。
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com'];
 const CDN_PRECACHE = [
+  'https://cdn.tailwindcss.com/?plugins=forms,container-queries',
   'https://cdn.jsdelivr.net/npm/idb@8/+esm',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block',
@@ -537,10 +538,14 @@ self.addEventListener('fetch', (event) => {
           })
           .catch((error) => {
             console.error('[SW] Fetch failed:', error);
-            if (request.destination === 'document') {
-              return caches.match('/siios/index.html');
-            }
-            return new Response('Offline', { status: 503 });
+            // 離線：index.html 載入的是帶版本參數的網址（css/shared.css?v=…、js/app.js?v=…），預先快取的是不帶參數的，所以忽略查詢字串再找一次
+            return caches.match(request, { ignoreSearch: true }).then((fallback) => {
+              if (fallback) return fallback;
+              if (request.destination === 'document') {
+                return caches.match('/siios/index.html');
+              }
+              return new Response('Offline', { status: 503 });
+            });
           });
       })
   );
