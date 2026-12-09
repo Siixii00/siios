@@ -6,6 +6,7 @@ import { createStage } from '../dating/three-stage.js';
 import { outlineOf } from './canvas-render.js';
 import { boundsOf } from './outline.js';
 import { formOf, MATERIALS } from './form3d.js';
+import { finishLook, bakedFinish } from './look3d.js';
 import { buildSolid } from './three-solid.js';
 import { buildDisc } from './three-disc.js';
 
@@ -86,11 +87,58 @@ function cylinder(THREE, design, art, form) {
     return g;
 }
 
+// 閃粉的亮點：一張隨機的法線貼圖（每個像素的朝向都亂一點，轉動時各自反光）。整個程式只做一張，物件收掉時不跟著丟（disposeTree 只丟 map）
+let glitterTex = null;
+function glitterMap(THREE) {
+    if (glitterTex) return glitterTex;
+    const N = 256, c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = N;
+    const img = x.createImageData(N, N);
+    for (let i = 0; i < N * N; i++) {
+        const t = Math.random() ** 2 * 0.8, a = Math.random() * Math.PI * 2; // 大部分只歪一點點，少數歪很多才是亮點
+        img.data.set([(Math.cos(a) * t * 0.5 + 0.5) * 255, (Math.sin(a) * t * 0.5 + 0.5) * 255, (Math.sqrt(1 - t * t) * 0.5 + 0.5) * 255, 255], i * 4);
+    }
+    x.putImageData(img, 0, 0);
+    glitterTex = new THREE.CanvasTexture(c);
+    glitterTex.wrapS = glitterTex.wrapT = THREE.RepeatWrapping; glitterTex.repeat.set(6, 6); glitterTex.magFilter = THREE.NearestFilter;
+    return glitterTex;
+}
+
+// 彩虹箔：材質算完顏色之後，依「視線與表面的夾角」和圖上的位置換成彩虹色，混進去一些。轉動時色帶會跟著移
+function foilShader(THREE, m, [strength, density]) {
+    m.onBeforeCompile = sh => {
+        sh.uniforms.foil = { value: new THREE.Vector2(strength, density) };
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec2 foil;\nvoid main() {').replace('#include <opaque_fragment>', `#include <opaque_fragment>
+        float foilAngle = dot(normalize(normal), normalize(vViewPosition));
+        vec3 foilColor = 0.5 + 0.5 * cos(6.2832 * (foilAngle * foil.y + vMapUv.x * 0.9 + vMapUv.y * 0.6 + vec3(0.0, 0.33, 0.67)));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, foilColor, foil.x);`);
+    };
+}
+
+// 工藝的材質（look3d.js）：只套在貼了設計稿圖的材質上（有 map 的）；側面、底座、盒子維持原本的材質
+function tuneFinish(THREE, root, finish) {
+    const { glitter, foil, ...look } = finishLook(finish);
+    if (!glitter && !foil && !Object.keys(look).length) return;
+    root.traverse(o => {
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+            if (!m.map || !m.isMeshPhysicalMaterial) continue;
+            for (const [k, v] of Object.entries(look)) { if (m[k]?.isColor) m[k].set(v); else m[k] = v; }
+            if ('emissive' in look) m.emissiveMap = m.map; // 夜光：圖本身發光，不是整片發亮
+            if (glitter) { m.normalMap = glitterMap(THREE); m.normalScale.set(0.9, 0.9); }
+            if (foil) foilShader(THREE, m, foil);
+            m.needsUpdate = true;
+        }
+    });
+}
+
 // render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
 export function buildProduct(THREE, design, render) {
     const form = formOf(design.kind);
-    if (form.type === 'solid') return (form.disc ? buildDisc : buildSolid)(THREE, design, render(design, true)); // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖
-    return form.type === 'cylinder' ? cylinder(THREE, design, render(design, true), form) : plate(THREE, design, render(design, false), form);
+    const flat = { ...design, finish: bakedFinish(design.finish) }, draw = artOnly => render(flat, artOnly); // 貼圖用的 2D 畫面：幻彩交給 3D 材質，不重複畫
+    const g = form.type === 'solid' ? (form.disc ? buildDisc : buildSolid)(THREE, design, draw(true)) // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖
+        : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form) : plate(THREE, design, draw(false), form);
+    tuneFinish(THREE, g, design.finish);
+    return g;
 }
 
 // 在 host 裡開一個 3D 舞台。render 由呼叫端提供（它決定解析度與怎麼載入圖片）

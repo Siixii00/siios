@@ -8,7 +8,7 @@ import { kit, crop, texture, fitToSize } from './three-solid.js';
 
 // 貼了圖的平面：寬度固定，高度照圖的比例；back 為真朝向背面。回傳放好位置（x、y、z）的 mesh
 function printed(THREE, canvas, width, [x, y, z], back = false) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(width, (width * canvas.height) / canvas.width), new THREE.MeshStandardMaterial({ map: texture(THREE, canvas), roughness: 0.5, transparent: true }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(width, (width * canvas.height) / canvas.width), new THREE.MeshPhysicalMaterial({ map: texture(THREE, canvas), roughness: 0.5, transparent: true })); // Physical：工藝（鐳射、雙閃）要用到它的幻彩
     m.position.set(x, y, z);
     if (back) m.rotation.y = Math.PI;
     return m;
