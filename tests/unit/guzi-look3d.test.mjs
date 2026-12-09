@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { FINISH_LOOK, finishLook, bakedFinish } from '../../js/apps/guzi-guide/look3d.js';
+import { FINISH_LOOK, finishLook, bakedFinish, VIEWS, LIGHTS, LOOK_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from '../../js/apps/guzi-guide/look3d.js';
+const HEX = /^#[0-9a-f]{6}$/i;
 
 // MeshPhysicalMaterial 認得的屬性（打錯字不會報錯，只是沒效果，所以用測試擋）。
 // 純數字 0～1；emissiveIntensity 與 envMapIntensity 可以大於 1；glitter 與 foil 是自訂的（three-product.js 處理）
@@ -50,4 +51,53 @@ test('bakedFinish：3D 自己做彩虹箔的工藝，貼圖用「一般」（不
     assert.equal(bakedFinish('holo'), 'plain');
     for (const f of ['plain', 'glitter', 'emboss', 'glow']) assert.equal(bakedFinish(f), f);
     assert.equal(bakedFinish('不存在'), '不存在', '不認得的不報錯，也不改它（2D 畫法本來就會略過）');
+});
+
+// ───── 展示台：視角、燈光、背景 ─────
+
+test('視角：正面是 0、背面是半圈，俯仰不會翻過頭', () => {
+    assert.deepEqual(Object.keys(VIEWS), ['front', 'angle', 'back']);
+    assert.equal(VIEWS.front.yaw, 0);
+    assert.equal(VIEWS.back.yaw, Math.PI);
+    for (const [id, v] of Object.entries(VIEWS)) {
+        assert.ok(v.name && Number.isFinite(v.yaw) && Math.abs(v.pitch) <= 0.9, id); // 0.9 是舞台拖曳的上限
+    }
+});
+
+test('燈光預設：顏色合法、環境光不為負；柔光棚是原本舞台的設定（舞台預設值是 1.7／0.55，改了這裡就等於改了舞台）', () => {
+    for (const [id, l] of Object.entries(LIGHTS)) {
+        assert.ok(l.name, id);
+        assert.equal(l.sky.length, 2, `${id}.sky 是 [下, 上]`);
+        for (const c of [...l.sky, l.key, l.rim]) assert.match(c, HEX, `${id} 的顏色 ${c}`);
+        assert.ok(l.ambient >= 0 && l.ambient <= 1.5, `${id}.ambient`);
+    }
+    assert.deepEqual(LIGHTS.studio, { name: '柔光棚', sky: ['#7d726b', '#fff7ee'], key: '#ffffff', rim: '#ffe6d0', ambient: 0.55 });
+    assert.ok(LIGHTS.night.ambient < LIGHTS.studio.ambient, '夜景比較暗');
+});
+
+test('預設值在滑桿範圍內、背景第一個是格紋（空字串）、其餘是合法顏色', () => {
+    assert.ok(LIGHTS[DEFAULT_LOOK.light]);
+    for (const k of Object.keys(LOOK_RANGE)) {
+        const [lo, hi, step] = LOOK_RANGE[k];
+        assert.ok(lo < hi && step > 0 && DEFAULT_LOOK[k] >= lo && DEFAULT_LOOK[k] <= hi, k);
+    }
+    assert.equal(BACKGROUNDS[0][0], '');
+    assert.equal(DEFAULT_LOOK.bg, '');
+    for (const [c, name] of BACKGROUNDS.slice(1)) assert.ok(HEX.test(c) && name, c);
+    assert.equal(new Set(BACKGROUNDS.map(([c]) => c)).size, BACKGROUNDS.length, '背景不重複');
+});
+
+test('lightingOf：預設值照舊；不認得的燈光退回柔光棚；不是數字退回預設；超出範圍夾回去', () => {
+    const d = lightingOf(DEFAULT_LOOK);
+    assert.deepEqual([d.envPower, d.keyPower, d.azimuth], [1, 1, 27]);
+    assert.deepEqual(d.sky, LIGHTS.studio.sky);
+    assert.equal(lightingOf({ light: 'night' }).rim, LIGHTS.night.rim);
+    assert.deepEqual(lightingOf({ light: '不存在' }), lightingOf({ light: 'studio' }));
+    assert.deepEqual(lightingOf(), lightingOf({}));
+    const bad = lightingOf({ env: 'x', key: NaN, azimuth: null });
+    assert.deepEqual([bad.envPower, bad.keyPower, bad.azimuth], [1, 1, 27]);
+    const hi = lightingOf({ env: 99, key: 99, azimuth: 999 }), lo = lightingOf({ env: -5, key: -5, azimuth: -999 });
+    assert.deepEqual([hi.envPower, hi.keyPower, hi.azimuth], [LOOK_RANGE.env[1], LOOK_RANGE.key[1], LOOK_RANGE.azimuth[1]]);
+    assert.deepEqual([lo.envPower, lo.keyPower, lo.azimuth], [LOOK_RANGE.env[0], LOOK_RANGE.key[0], LOOK_RANGE.azimuth[0]]);
+    assert.equal(lightingOf({ key: 0 }).keyPower, 0, '主光可以關掉（0 不是「沒填」）');
 });

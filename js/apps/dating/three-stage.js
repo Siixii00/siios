@@ -16,16 +16,18 @@ export function disposeTree(obj) {
     });
 }
 
-// 程式產生的環境光（一個漸層天空加三塊柔光板）：金屬需要有東西可以反射才會有金屬的樣子
-function makeEnv(THREE, renderer) {
+// 程式產生的環境光（一個漸層天空加三塊柔光板）：金屬需要有東西可以反射才會有金屬的樣子。
+// sky 是 [下, 上] 兩個顏色，power 是整個環境的亮度倍率（setLook 用；不給就是原本的樣子）
+const SKY = ['#7d726b', '#fff7ee'];
+function makeEnv(THREE, renderer, [skyLo, skyHi] = SKY, power = 1) {
     const envScene = new THREE.Scene();
     const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true }));
-    const pos = sky.geometry.attributes.position, colors = [], lo = new THREE.Color('#7d726b'), hi = new THREE.Color('#fff7ee'), c = new THREE.Color();
+    const pos = sky.geometry.attributes.position, colors = [], lo = new THREE.Color(skyLo).multiplyScalar(power), hi = new THREE.Color(skyHi).multiplyScalar(power), c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) { c.lerpColors(lo, hi, (pos.getY(i) / 10 + 1) / 2); colors.push(c.r, c.g, c.b); }
     sky.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     envScene.add(sky);
     for (const [x, y, z, size] of [[5, 6, 4, 4], [-6, 3, 2, 3], [0, 8, -5, 5]]) {
-        const box = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+        const box = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(power), side: THREE.DoubleSide }));
         box.position.set(x, y, z); box.lookAt(0, 0, 0); envScene.add(box);
     }
     const pm = new THREE.PMREMGenerator(renderer);
@@ -51,13 +53,14 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
     scene.environment = makeEnv(THREE, renderer);
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(...cam); camera.lookAt(...look);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55); scene.add(ambient);
     const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(3, 5, 6); scene.add(key);
     const rim = new THREE.DirectionalLight(0xffe6d0, 0.8); rim.position.set(-4, 2, -3); scene.add(rim);
     const root = new THREE.Group(); scene.add(root);
 
-    let drag = null, sway = true, userY = 0, t0 = performance.now(), raf = 0, dead = false;
-    el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; sway = false; el.style.cursor = 'grabbing'; el.setPointerCapture(e.pointerId); });
+    let drag = null, sway = true, turning = false, userY = 0, t0 = performance.now(), last = t0, raf = 0, dead = false, envKey = SKY.join() + 1;
+    const freeze = () => { if (sway) { userY = root.rotation.y; sway = false; } }; // 離開自動擺動時停在目前的角度，不要跳到別的角度
+    el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; freeze(); turning = false; stage.onGrab?.(); el.style.cursor = 'grabbing'; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => {
         if (!drag) return;
         userY += (e.clientX - drag.x) * 0.01;
@@ -71,15 +74,32 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
     const loop = () => {
         if (dead) return;
         if (!host.isConnected) return dispose();
-        root.rotation.y = sway ? Math.sin((performance.now() - t0) / 1100) * 0.5 : userY;
+        const now = performance.now();
+        if (turning) userY += (now - last) * 0.0007; // 自動旋轉：約 9 秒轉一圈
+        last = now;
+        root.rotation.y = sway ? Math.sin((now - t0) / 1100) * 0.5 : userY;
         renderer.render(scene, camera);
         raf = requestAnimationFrame(loop);
     };
     loop();
-    return {
+    const stage = {
         THREE, root, scene, camera, renderer, dispose,
+        onGrab: null, // 使用者伸手拖曳時呼叫（展示台用它把「自動旋轉」的按鈕放開）
         // 換新的模型：舊的收乾淨
         show(obj) { for (const c of [...root.children]) { root.remove(c); disposeTree(c); } root.add(obj); },
-        resetView() { sway = true; userY = 0; root.rotation.x = 0; }
+        resetView() { sway = true; turning = false; userY = 0; root.rotation.x = 0; },
+        // 轉到指定角度（弧度）並停住，不再自動擺動
+        setPose({ yaw = 0, pitch = 0 } = {}) { sway = false; turning = false; userY = yaw; root.rotation.x = pitch; },
+        spin(on) { if (on) freeze(); turning = !!on; },
+        // 燈光：sky／envPower 換環境（有變才重做），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
+        setLook({ sky = SKY, envPower = 1, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
+            const k = sky.join() + envPower;
+            if (k !== envKey) { envKey = k; scene.environment?.dispose?.(); scene.environment = makeEnv(THREE, renderer, sky, envPower); }
+            ambient.intensity = amb;
+            key.color.set(keyColor); key.intensity = 1.7 * keyPower;
+            const a = (azimuth * Math.PI) / 180; key.position.set(Math.sin(a) * 6.7, 5, Math.cos(a) * 6.7);
+            rim.color.set(rimColor);
+        }
     };
+    return stage;
 }

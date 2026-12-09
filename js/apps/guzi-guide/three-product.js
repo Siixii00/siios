@@ -109,7 +109,7 @@ function foilShader(THREE, m, [strength, density]) {
     m.onBeforeCompile = sh => {
         sh.uniforms.foil = { value: new THREE.Vector2(strength, density) };
         sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec2 foil;\nvoid main() {').replace('#include <opaque_fragment>', `#include <opaque_fragment>
-        float foilAngle = dot(normalize(normal), normalize(vViewPosition));
+        float foilAngle = dot(normalize(nonPerturbedNormal), normalize(vViewPosition)); // 用沒被閃粉凹凸擾動的法線，色帶才不會長出雜訊
         vec3 foilColor = 0.5 + 0.5 * cos(6.2832 * (foilAngle * foil.y + vMapUv.x * 0.9 + vMapUv.y * 0.6 + vec3(0.0, 0.33, 0.67)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, foilColor, foil.x);`);
     };
@@ -145,6 +145,7 @@ export function buildProduct(THREE, design, render) {
 export async function mountProduct(host, render) {
     const stage = await createStage(host, { height: 300, cam: [0, 0.4, 11], look: [0, 0, 0] });
     return {
+        stage, // 展示台（ui-studio.js）要用舞台的視角與燈光
         show(design) { stage.show(buildProduct(stage.THREE, design, render)); },
         dispose() { stage.dispose(); host.replaceChildren(); }
     };

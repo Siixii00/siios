@@ -241,8 +241,8 @@ export async function drawDesignTab(page, ctx) {
         try {
             if (m === '3d') {
                 stage2d.hidden = true; host3d.hidden = false; // 先顯示出來，舞台才量得到寬度
-                const { mountProduct } = await import('./three-product.js');
-                viewer = await mountProduct(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
+                const { mountStudio } = await import('./ui-studio.js');
+                viewer = await mountStudio(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
                 viewer.show(draft.design);
                 mode = '3d';
             } else {

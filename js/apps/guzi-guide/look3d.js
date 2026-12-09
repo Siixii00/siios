@@ -18,3 +18,37 @@ export const FINISH_LOOK = {
 export const finishLook = finish => FINISH_LOOK[finish] || FINISH_LOOK.plain;
 // 3D 已經用材質做出彩虹箔的工藝（鐳射、雙閃），貼圖就不要再用 2D 畫好的那層靜態漸層：兩層疊起來會把圖洗白。其他工藝兩層並用（閃粉的星點、燙色的金邊、夜光的外暈）
 export const bakedFinish = finish => (finishLook(finish).foil ? 'plain' : finish);
+
+// ───── 展示台：視角、燈光、背景 ─────
+// 視角：yaw 是左右轉的角度（弧度，0 是正面、π 是背面），pitch 是上下俯仰
+export const VIEWS = {
+    front: { name: '正面', yaw: 0, pitch: 0 },
+    angle: { name: '透視', yaw: 0.7, pitch: 0.3 },
+    back: { name: '背面', yaw: Math.PI, pitch: 0 }
+};
+
+// 燈光預設：sky 是環境（上下兩色的漸層，亮面與金屬反射的就是它）、key／rim 是主光與輪廓光的顏色、ambient 是環境光的強度。
+// 柔光棚就是原本舞台的設定（three-stage.js），不選別的預設就跟以前一樣
+export const LIGHTS = {
+    studio: { name: '柔光棚', sky: ['#7d726b', '#fff7ee'], key: '#ffffff', rim: '#ffe6d0', ambient: 0.55 },
+    warm: { name: '暖日光', sky: ['#8c6a4a', '#fff0d0'], key: '#ffdcae', rim: '#ffb98a', ambient: 0.5 },
+    night: { name: '冷調夜景', sky: ['#171c2e', '#7f95c9'], key: '#cfe0ff', rim: '#7fa6ff', ambient: 0.3 }
+};
+// 滑桿：[最小, 最大, 步進]。env 是環境光的倍率，key 是主光的倍率，azimuth 是主光的方位（度，0 在正前方，負的在左）
+export const LOOK_RANGE = { env: [0.2, 2, 0.05], key: [0, 2.5, 0.05], azimuth: [-90, 90, 1] };
+export const DEFAULT_LOOK = { light: 'studio', env: 1, key: 1, azimuth: 27, bg: '' };
+// 預覽背景：第一個（空字串）是原本的格紋，看得出透明的地方
+export const BACKGROUNDS = [['', '格紋'], ['#f6efe6', '米白'], ['#ffd9e2', '粉'], ['#d8ecff', '淡藍'], ['#2b2b33', '深灰']];
+
+const clamp = (v, [lo, hi], dflt) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt);
+
+// 把使用者調的（預設燈光加三個滑桿）整理成舞台要的設定：不認得的預設退回柔光棚，不是數字的退回預設值，超出範圍的夾回範圍內
+export function lightingOf(look = {}) {
+    const p = LIGHTS[look.light] || LIGHTS.studio;
+    return {
+        sky: p.sky, key: p.key, rim: p.rim, ambient: p.ambient,
+        envPower: clamp(look.env, LOOK_RANGE.env, DEFAULT_LOOK.env),
+        keyPower: clamp(look.key, LOOK_RANGE.key, DEFAULT_LOOK.key),
+        azimuth: clamp(look.azimuth, LOOK_RANGE.azimuth, DEFAULT_LOOK.azimuth)
+    };
+}

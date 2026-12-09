@@ -152,8 +152,8 @@ export async function openDetail(ctx, item, { all, orders, fans, nameOf }) {
             if (m === '3d') {
                 flat.hidden = true; host3d.hidden = false; // 先顯示出來，舞台才量得到寬度
                 await imagesReady(item.design, getImage);
-                const { mountProduct } = await import('./three-product.js');
-                viewer = await mountProduct(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
+                const { mountStudio } = await import('./ui-studio.js');
+                viewer = await mountStudio(host3d, (design, artOnly) => renderTo(design, 512, getImage, artOnly));
                 viewer.show(item.design);
                 mode = '3d';
             } else { viewer?.dispose(); viewer = null; host3d.hidden = true; flat.hidden = false; mode = m; showFlat(); } // 平面或背面
