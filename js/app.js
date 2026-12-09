@@ -27,6 +27,8 @@ window.showError = function(errorInfo) {
 
 // 全局錯誤處理
 window.addEventListener('error', (event) => {
+    // 版面連鎖變動時瀏覽器會丟出這個無害的通知（沒有 error 物件，Safari 也會）：不是程式錯誤，不跳錯誤視窗
+    if (/^ResizeObserver loop/.test(event.message || '')) return;
     console.error('[全局錯誤]', event.error);
     window.showError({
         message: event.error?.message || '未知錯誤',

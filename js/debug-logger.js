@@ -150,6 +150,7 @@ class DebugLogger {
         });
         
         window.addEventListener('error', (event) => {
+            if (/^ResizeObserver loop/.test(event.message || '')) return; // 無害的版面通知，不算錯誤（見 app.js）
             this.showError(`全局錯誤: ${event.message}`);
         });
         
