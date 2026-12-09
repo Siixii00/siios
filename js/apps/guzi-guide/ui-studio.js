@@ -1,13 +1,13 @@
 // 3D 展示台：3D 預覽（three-product.js）加上視角、燈光與背景的控制列。設計分頁與圖鑑詳情共用。
 // 燈光與背景記在這次開 App 的期間（模組變數）：切回平面再切到 3D、開另一件收藏，都不用重調。
-import { createElement } from '../../components.js';
+import { createElement, createToast } from '../../components.js';
 import { mountProduct } from './three-product.js';
 import { VIEWS, LIGHTS, LOOK_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from './look3d.js';
 
 const look = { ...DEFAULT_LOOK };
 
-// host 是放 3D 舞台的容器；render 同 mountProduct。控制列接在 host 後面。回傳 { show, dispose }，用法跟 mountProduct 一樣
-export async function mountStudio(host, render) {
+// host 是放 3D 舞台的容器；render 同 mountProduct；nameOf() 回傳匯出的檔名（不含副檔名）。控制列接在 host 後面。回傳 { show, dispose }，用法跟 mountProduct 一樣
+export async function mountStudio(host, render, nameOf = () => 'guzi') {
     const viewer = await mountProduct(host, render), { stage } = viewer;
     const bar = createElement('div', 'gz-studio');
     host.after(bar);
@@ -64,10 +64,27 @@ export async function mountStudio(host, render) {
     };
     paintLights(); paintBg();
     stage.setLook(lightingOf(look));
-    bar.append(views, more);
+
+    // 匯出效果圖（目前的角度、燈光與背景，最長邊 1600 像素；背景選格紋就是透明底）、放大預覽
+    const acts = createElement('div', 'gz-actions');
+    const exp = createElement('button', 'gz-btn gz-ghost', { textContent: '匯出效果圖' }), big = createElement('button', 'gz-btn gz-ghost', { textContent: '放大預覽' });
+    exp.onclick = () => stage.snapshot(look.bg || null).toBlob(blob => {
+        if (!blob) { createToast('匯出失敗', 'error'); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = nameOf() + '-3D.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+    big.onclick = () => {
+        const on = host.classList.toggle('gz-big');
+        big.textContent = on ? '縮小預覽' : '放大預覽';
+        stage.resize();
+    };
+    acts.append(exp, big);
+    bar.append(views, more, acts);
 
     return {
         show: design => viewer.show(design),
-        dispose() { bar.remove(); host.style.background = ''; host.classList.remove('sx-keep'); viewer.dispose(); }
+        dispose() { bar.remove(); host.style.background = ''; host.classList.remove('sx-keep', 'gz-big'); viewer.dispose(); }
     };
 }

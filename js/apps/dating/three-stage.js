@@ -91,6 +91,24 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
         // 轉到指定角度（弧度）並停住，不再自動擺動
         setPose({ yaw = 0, pitch = 0 } = {}) { sway = false; turning = false; userY = yaw; root.rotation.x = pitch; },
         spin(on) { if (on) freeze(); turning = !!on; },
+        // host 的大小變了（放大預覽）：依新的大小重設畫面；太窄時把相機拉遠到剛好放得下寬度（最長邊約 5.6 單位，含邊緣），免得寬的東西被切掉
+        resize() {
+            const w = host.clientWidth || width, h = host.clientHeight || height, aspect = w / h;
+            renderer.setSize(w, h, false); // false：不動畫布的 CSS 大小（它跟著 host）
+            camera.aspect = aspect; camera.position.z = Math.max(cam[2], 8.9 / aspect); camera.updateProjectionMatrix();
+        },
+        // 目前的畫面存成一張畫布（最長邊 long 像素，比螢幕上的清楚）；bg 是底色，不給就保留透明
+        snapshot(bg = null, long = 1600) {
+            const w0 = host.clientWidth || width, h0 = host.clientHeight || height, k = long / Math.max(w0, h0), pr = renderer.getPixelRatio();
+            renderer.setPixelRatio(1); renderer.setSize(Math.round(w0 * k), Math.round(h0 * k), false);
+            renderer.render(scene, camera); // 畫完馬上複製：沒有 preserveDrawingBuffer，等到下一個畫面就會是空的
+            const c = document.createElement('canvas'), x = c.getContext('2d');
+            c.width = el.width; c.height = el.height;
+            if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
+            x.drawImage(el, 0, 0);
+            renderer.setPixelRatio(pr); renderer.setSize(w0, h0, false);
+            return c;
+        },
         // 燈光：sky／envPower 換環境（有變才重做），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
         setLook({ sky = SKY, envPower = 1, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
             const k = sky.join() + envPower;

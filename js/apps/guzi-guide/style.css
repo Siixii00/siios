@@ -89,6 +89,7 @@
 .gz-tile-foot .gz-warn { color: #b5532f; }
 .gz-stage3d { height: 300px; margin-bottom: 8px; border-radius: 12px; overflow: hidden; background: repeating-conic-gradient(#f3ece4 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
 .gz-stage[hidden], .gz-stage3d[hidden] { display: none; }
+.gz-stage3d.gz-big { height: min(72vh, 560px); }
 .gz-studio .gz-chips { flex-wrap: wrap; overflow: visible; padding-bottom: 6px; }
 .gz-studio-more { margin-bottom: 8px; }
 .gz-studio-more summary { cursor: pointer; font-size: 13px; color: var(--gz-muted); padding: 2px 2px 6px; }
