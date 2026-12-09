@@ -8,7 +8,7 @@ import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, u
 import { MAX_BOX_ITEMS, marketOf } from './shop-fans.js';
 import { isPreorder, supplyOf, pendingOrders, PREORDER_DAYS, MAX_PREORDER_DAYS, DAY } from './shop-orders.js';
 import { starsText, ratingOf, orderBoard } from './shop-board.js';
-import { isOpen, statusText, setHours, setKeeper, setFans, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
+import { isOpen, nextOpen, statusText, setHours, setKeeper, setFans, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
 import { needsDescription } from './design.js';
 import { getVisionMode, describeImage } from '../../core/vision-describe.js';
 import { runVisit } from './visit.js';
@@ -73,7 +73,7 @@ export function visitCard(v, name) {
 
 function visitButton(ctx, char, label, closed = '') {
     const b = createElement('button', 'gz-btn gz-big', { textContent: closed || label });
-    if (closed) { b.disabled = true; return b; } // 店休中：按不了（營業時間到了、重新進來才會變）
+    if (closed) { b.disabled = true; return b; } // 店休中：按不了（到了開店時間，drawShop 的計時會換成能按的按鈕）
     b.onclick = async () => {
         if (visiting) return;
         visiting = true; b.disabled = true; b.textContent = `${char.name} 正在逛…`;
@@ -165,7 +165,7 @@ function shopCard(ctx, shop, now) {
     const card = createElement('details', 'gz-card gz-shopcfg');
     card.open = cfgOpen;
     card.ontoggle = () => { cfgOpen = card.open; };
-    card.insertAdjacentHTML('afterbegin', `<summary><strong>🏪 店面</strong><small>${esc(statusText(shop, now))}・看店：${k.mode === 'self' ? '你自己' : `${esc(k.name)}（${esc(PERSONAS[k.persona].name)}）`}${shop.fans.on ? '・同擔：有' : ''}</small></summary>`);
+    card.insertAdjacentHTML('afterbegin', `<summary><strong>🏪 店面</strong><small><span class="gz-status">${esc(statusText(shop, now))}</span>・看店：${k.mode === 'self' ? '你自己' : `${esc(k.name)}（${esc(PERSONAS[k.persona].name)}）`}${shop.fans.on ? '・同擔：有' : ''}</small></summary>`);
     const change = async fn => { const r = await updateShop(fn); if (!r.ok) createToast(r.reason, 'error'); ctx.refresh(); };
     const label = text => createElement('div', 'gz-label', { textContent: text });
     const chips = (options, isOn, pick) => {
@@ -376,7 +376,11 @@ export async function drawShop(page, ctx) {
     const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
 
     const now = Date.now(), closed = isOpen(shop, now) ? '' : statusText(shop, now);
-    page.append(chipRow(ctx), charCard(char, state, items), shopCard(ctx, shop, now), visitButton(ctx, char, `讓 ${char.name} 來逛逛我的店`, closed));
+    const card = shopCard(ctx, shop, now), visitLabel = `讓 ${char.name} 來逛逛我的店`, visit = visitButton(ctx, char, visitLabel, closed);
+    page.append(chipRow(ctx), charCard(char, state, items), card, visit);
+    // 店休中，頁面開著等到開店：只換按鈕與狀態文字，不重畫整頁（重畫會關掉正開著的視窗）。多等 1 秒，確保已經過了開店的那一分鐘
+    const reopenAt = closed ? nextOpen(shop, now) : null;
+    if (reopenAt) ctx.later(() => { visit.replaceWith(visitButton(ctx, char, visitLabel)); card.querySelector('.gz-status').textContent = statusText(shop, Date.now()); }, reopenAt - now + 1000);
     const last = (state.visits || []).slice(-1)[0];
     if (last) page.appendChild(visitCard(last, char.name));
     if (shop.keeper.mode === 'self' || notes.length) notesSection(page, ctx, notes, nameOf);

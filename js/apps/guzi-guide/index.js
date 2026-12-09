@@ -141,17 +141,19 @@ async function renderGuziGuide() {
   container.querySelector('.ios-back-btn').onclick = () => Router.back();
   container.querySelectorAll('.gz-tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.tab; Router.handleRoute(); }; });
 
+  const timers = []; // 頁面開著時的計時（離開頁面或重畫時由 cleanup 全部取消）
   const ctx = {
     characters,
     get who() { return who; },
     setWho: id => { who = id; },
     refresh: () => Router.handleRoute(),
+    later: (fn, ms) => { timers.push(setTimeout(fn, ms)); },
     go: (t, id) => { tab = t; if (id) who = id; Router.handleRoute(); },
     char: () => characters.find(c => c.id === who) || characters[0] || null
   };
   const page = container.querySelector('.page');
   await ({ album: drawAlbum, shop: drawShop, design: drawDesignTab }[tab] || drawAlbum)(page, ctx);
-  return { element: container, cleanup: null };
+  return { element: container, cleanup: () => timers.forEach(clearTimeout) };
 }
 
 export default {
