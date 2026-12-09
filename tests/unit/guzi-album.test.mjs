@@ -154,6 +154,25 @@ test('setSeries：只能改自己的收藏；整理空白、夾在上限內；�
     assert.equal(setSeries(all, 1, '夏日').items.find(i => i.id === 'g1').series, undefined, '角色那份不存系列');
 });
 
+test('setSeries：一次改好幾件（給一串 id）——只改自己的收藏，找不到的與角色的略過，count 是實際改到幾件', () => {
+    const r = setSeries(all, [3, 4, 'g1', 999], '夏日');
+    assert.ok(r.ok);
+    assert.deepEqual([r.count, r.series], [2, '夏日']);
+    assert.deepEqual(r.items.filter(i => i.series === '夏日').map(i => i.id), [3, 4]);
+    assert.equal(r.items.find(i => i.id === 'g1').series, undefined, '角色那份不存系列');
+    assert.equal(r.items.find(i => i.id === 1).series, '春日', '沒選到的不動');
+    assert.equal(all.find(i => i.id === 3).series, '夜晚', '不改傳入的陣列');
+    const cleared = setSeries(all, [1, 2], '');
+    assert.equal(cleared.count, 2);
+    assert.ok(!('series' in cleared.items.find(i => i.id === 1)) && !('series' in cleared.items.find(i => i.id === 2)));
+    assert.equal(cleared.items.find(i => i.id === 3).series, '夜晚');
+    assert.equal(setSeries(all, ['4', 'm1'], '字串 id').count, 2, '字串的 id 也認得');
+    assert.match(setSeries(all, ['g1', 999], 'x').reason, /找不到/, '一件都沒選到');
+    assert.match(setSeries(all, [], 'x').reason, /找不到/, '沒選任何一件');
+    assert.equal(setSeries(all, 4, '單一 id').count, 1, '單一 id 還是可以');
+    assert.equal(setSeries(all, [1, 1, 2], 'x').count, 2, '同一個 id 寫兩次只算一件');
+});
+
 const nameOf = id => ({ c1: '小晴', c2: '阿理' }[id] || '角色');
 const rows = (item, opts = {}) => Object.fromEntries(detailRows(item, { all, nameOf, now: NOW, ...opts }));
 

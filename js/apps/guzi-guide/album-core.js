@@ -97,13 +97,18 @@ export function statsOfMine(items, all) {
     };
 }
 
-// 改系列（只有你自己的收藏；空字串是清掉）。成功回傳 { ok, items, series }；失敗回傳 { ok: false, reason }。不改傳入的陣列
-export function setSeries(items, itemId, name) {
-    const item = items.find(i => same(i.id, itemId) && !i.owner);
-    if (!item) return { ok: false, reason: '找不到這件收藏' };
+// 改系列（只有你自己的收藏；itemIds 是一個 id 或一串 id，一次全改；空字串是清掉）。
+// 成功回傳 { ok, items, series, count }（count 是實際改到幾件，角色的與找不到的略過）；一件都沒改到回傳 { ok: false, reason }。不改傳入的陣列
+export function setSeries(items, itemIds, name) {
+    const ids = new Set([].concat(itemIds).map(String));
+    const hit = i => !i.owner && ids.has(String(i.id));
+    const count = items.filter(hit).length;
+    if (!count) return { ok: false, reason: '找不到這件收藏' };
     const series = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_SERIES);
-    const { series: _old, ...rest } = item;
-    return { ok: true, series, items: items.map(i => (i === item ? (series ? { ...rest, series } : rest) : i)) };
+    return {
+        ok: true, series, count,
+        items: items.map(i => { if (!hit(i)) return i; const { series: _old, ...rest } = i; return series ? { ...rest, series } : rest; })
+    };
 }
 
 const dateText = at => { const d = new Date(at); return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };

@@ -60,18 +60,43 @@ export function drawStats(host, { mine, items, all }) {
     host.appendChild(card);
 }
 
-// 替你自己的收藏設定系列（同樣的名稱歸在一起；角色買了你的設計，她的收藏也跟著這個系列）。回傳有沒有改成功
-async function editSeries(item, all) {
+// 替你自己的收藏設定系列（一件或選好的好幾件；同樣的名稱歸在一起；角色買了你的設計，她的收藏也跟著這個系列）。回傳有沒有改成功
+async function editSeries(picked, all) {
     const names = seriesList(all.filter(i => !i.owner), all).map(s => s.name);
+    const label = picked.length === 1 ? `「${picked[0].name}」` : `${picked.length} 件收藏`;
+    const current = seriesOf(picked[0], all); // 幾件現在的系列都一樣，就帶入那個名稱（改整個系列的名稱時省得重打）
     const form = await askForm({
-        title: `「${item.name}」的系列`, submitLabel: '儲存',
+        title: `${label}的系列`, submitLabel: '儲存',
         hint: `${names.length ? `現有的系列：${names.join('、')}。` : ''}同一個系列的設計寫同樣的名稱就會歸在一起；空白就是不屬於任何系列。角色買了你的設計，她的收藏也跟著這個系列。`,
-        fields: [{ key: 'series', label: '系列名稱', value: seriesOf(item, all), placeholder: '例如：春日茶會' }]
+        fields: [{ key: 'series', label: '系列名稱', value: picked.every(i => seriesOf(i, all) === current) ? current : '', placeholder: '例如：春日茶會' }]
     });
     if (!form) return false;
-    const r = await seriesFor(item.id, form.series);
-    if (r.ok) createToast(r.series ? `「${item.name}」歸在「${r.series}」` : `「${item.name}」不屬於任何系列`); else createToast(r.reason, 'error');
+    const r = await seriesFor(picked.map(i => i.id), form.series);
+    if (r.ok) createToast(r.series ? `${label}歸在「${r.series}」` : `${label}不屬於任何系列`); else createToast(r.reason, 'error');
     return r.ok;
+}
+
+// 批次設系列的選取列（只有自己的圖鑑）：按「選取多件」進入選取模式，點一列就是選或不選；「全選」選的是目前搜尋、篩選出來的全部，
+// 所以要改整個系列的名稱：篩出那個系列 → 全選 → 設新名稱。只算、只改目前看得到的已選項目。pick：{ on, ids }，換篩選、重畫都還在
+export function drawPickBar(pick, { all, getShown, onList, onDone }) {
+    const el = createElement('div', 'gz-card gz-pickbar');
+    const chosen = () => getShown().filter(i => pick.ids.has(i.id));
+    const btn = (text, fn, cls = 'gz-btn gz-ghost') => { const b = createElement('button', cls, { textContent: text }); b.onclick = fn; el.appendChild(b); return b; };
+    const leave = () => { pick.on = false; pick.ids.clear(); };
+    const redraw = () => {
+        el.replaceChildren();
+        if (!pick.on) { btn('選取多件，一起設系列', () => { pick.on = true; onList(); }); return; }
+        const n = chosen().length;
+        const info = createElement('div', 'gz-pickcount');
+        info.append(createElement('strong', '', { textContent: `已選 ${n} 件` }), createElement('small', '', { textContent: `點收藏來選・「全選」＝目前列出的 ${getShown().length} 件` }));
+        el.appendChild(info);
+        btn('全選', () => { getShown().forEach(i => pick.ids.add(i.id)); onList(); });
+        btn('清除', () => { pick.ids.clear(); onList(); });
+        btn('設定系列', async () => { if (await editSeries(chosen(), all)) { leave(); onDone(); } }, 'gz-btn').disabled = !n;
+        btn('完成', () => { leave(); onList(); });
+    };
+    redraw();
+    return { el, redraw };
 }
 
 // 音樂周邊的背面（專輯的曲目表）
@@ -102,7 +127,7 @@ export async function openDetail(ctx, item, { all, orders, fans, nameOf }) {
 
     const sheet = createKakaoBottomSheet([], { title: '收藏詳情', customContent: content });
     const act = (text, fn, cls = 'gz-btn gz-ghost') => { const b = createElement('button', cls, { textContent: text }); b.onclick = fn; actions.appendChild(b); };
-    if (!item.owner) act('設定系列', async () => { if (await editSeries(item, all)) { sheet.close(); ctx.refresh(); } });
+    if (!item.owner) act('設定系列', async () => { if (await editSeries([item], all)) { sheet.close(); ctx.refresh(); } });
     if (item.design) act('再編輯', () => { openDraft(item); sheet.close(); ctx.go('design'); });
     sheet.open();
     if (!item.design) return;

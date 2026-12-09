@@ -65,9 +65,9 @@ export const listFor = (itemId, price) => serial(async () => {
     return r;
 });
 
-// 改系列（你自己的收藏）。成功回傳 { ok, series }，失敗回傳 { ok: false, reason }
-export const seriesFor = (itemId, name) => serial(async () => {
-    const r = setSeries(await loadItems(), itemId, name);
+// 改系列（你自己的收藏；itemIds 是一個 id 或一串 id，一次存好）。成功回傳 { ok, series, count }，失敗回傳 { ok: false, reason }
+export const seriesFor = (itemIds, name) => serial(async () => {
+    const r = setSeries(await loadItems(), itemIds, name);
     if (r.ok) await saveItems(r.items);
     return r;
 });

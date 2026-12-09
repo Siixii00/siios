@@ -5,7 +5,7 @@ import {askForm, askConfirm } from '../../core/dialogs.js';
 import { CATEGORIES } from './data.js';
 import { loadItems, addItem, removeItem, loadCharMap, charStateOf, loadShop, loadOrders } from './store.js';
 import { filterItems, sortItems, pageOf, PAGE_SIZE, seriesList, rarityCounts, seriesOf } from './album-core.js';
-import { drawControls, drawStats, openDetail } from './ui-album.js';
+import { drawControls, drawStats, drawPickBar, openDetail } from './ui-album.js';
 import { serialText, isLucky } from './shop-orders.js';
 import { marketOf } from './shop-fans.js';
 import { chipRow, charCard, drawShop, rarityChip } from './ui-shop.js';
@@ -18,6 +18,7 @@ let tab = 'album';
 let filter = 'all';
 let who = 'me'; // 圖鑑看誰的收藏（'me' 是自己，其他是角色 id）；我的店分頁也用它選角色
 const view = { query: '', sort: 'new', rarity: 'all', series: 'all' }; // 圖鑑的搜尋、排序、稀有度與系列篩選（換頁回來還在）
+const pick = { on: false, ids: new Set() }; // 自己的圖鑑批次設系列：on 是選取模式，ids 是選到的收藏（換篩選、重畫都還在）
 
 // 圖鑑：自己或某個角色的收藏
 async function drawAlbum(page, ctx) {
@@ -56,12 +57,20 @@ async function drawAlbum(page, ctx) {
   const list = body.querySelector('.item-list');
   const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
   let shown = []; // 目前篩選、排序後的清單；一次只畫 PAGE_SIZE 件，其餘按「再顯示」才畫
+  let redrawBar = () => {}; // 選取列（自己的圖鑑才有）：已選幾件要跟著更新
   const drawRows = from => {
     list.querySelector('.gz-more')?.remove();
     const { items: part, rest } = pageOf(shown, from);
     part.forEach(item => {
+      const picking = mine && pick.on; // 選取模式：點一列是選或不選（不開詳情），也不顯示再編輯、刪除
       const row = createElement('div', 'item-row gz-clickable');
-      row.onclick = () => openDetail(ctx, item, { all, orders, fans, nameOf });
+      if (picking) {
+        const box = createElement('input', 'gz-check', { type: 'checkbox', tabIndex: -1, 'aria-label': '選取：' + item.name });
+        const sync = () => { box.checked = pick.ids.has(item.id); row.classList.toggle('gz-picked', box.checked); };
+        sync();
+        row.append(box);
+        row.onclick = () => { if (pick.ids.has(item.id)) pick.ids.delete(item.id); else pick.ids.add(item.id); sync(); redrawBar(); };
+      } else row.onclick = () => openDetail(ctx, item, { all, orders, fans, nameOf });
       const isFav = !mine && item.id === state.favoriteId;
       if (item.thumb) row.append(Object.assign(document.createElement('img'), { className: 'gz-thumb', alt: '', src: item.thumb }));
       const nameEl = createElement('span', 'item-name', { textContent: (isFav ? '★ ' : '') + item.name });
@@ -70,13 +79,13 @@ async function drawAlbum(page, ctx) {
       if (extra.length) nameEl.appendChild(createElement('small', 'gz-serial', { textContent: extra.join('・') }));
       row.append(nameEl, createElement('span', 'item-cat', { textContent: item.category }));
       if (item.rarity) row.insertAdjacentHTML('beforeend', rarityChip(item.rarity));
-      if (item.design) {
+      if (item.design && !picking) {
         const edit = createElement('button', 'item-del', { textContent: '再編輯', 'aria-label': '再編輯：' + item.name });
         edit.style.color = 'var(--guzi-accent)';
         edit.onclick = e => { e.stopPropagation(); openDraft(item); ctx.go('design'); };
         row.appendChild(edit);
       }
-      if (mine) {
+      if (mine && !picking) {
         const del = createElement('button', 'item-del', { textContent: '刪除', 'aria-label': '刪除：' + item.name });
         del.onclick = async e => {
           e.stopPropagation();
@@ -102,9 +111,15 @@ async function drawAlbum(page, ctx) {
       list.appendChild(createElement('div', 'empty-items', { textContent: !items.length ? (mine ? '尚無收藏' : '還沒有收藏，讓她去谷子店逛逛吧') : '沒有符合的收藏' }));
     }
     drawRows(0);
+    redrawBar();
   };
   drawStats(tools, { mine, items, all });
   if (items.length) drawControls(tools, view, { items, all, onList: renderList, onRefresh: () => Router.handleRoute() });
+  if (mine && items.length) { // 選取列放在清單上面（跟清單同一層，捲動時才黏得住）
+    const bar = drawPickBar(pick, { all, getShown: () => shown, onList: renderList, onDone: () => Router.handleRoute() });
+    list.before(bar.el);
+    redrawBar = bar.redraw;
+  }
   renderList();
 
   if (!mine) return;
