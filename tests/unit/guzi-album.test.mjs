@@ -94,6 +94,34 @@ test('seriesProgress：你的每個系列她收集了幾件（同一件買兩次
     assert.deepEqual(order.map(s => s.name), ['夜晚', '春日'], '夜晚 1/1 完成度比春日 1/2 高');
 });
 
+test('收藏很多時：篩選、系列清單、系列進度的結果，跟逐件用 seriesOf 算的一模一樣（含找不到原設計、沒有 fromId、重複 id）', () => {
+    let seed = 7;
+    const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+    const designs = Array.from({ length: 60 }, (_, i) => mine(i + 1, `設計${i}`, rnd(3) ? { series: `系列${rnd(9)}` } : {}));
+    designs.push(mine(7, '同 id 的後一件', { series: '後來的' })); // 重複 id：seriesOf 取第一件
+    const big = [...designs];
+    ['c1', 'c2'].forEach(c => { for (let i = 0; i < 80; i++) big.push(copy(`${c}-${i}`, `設計${i}`, rnd(12) === 0 ? 999 : rnd(12) === 0 ? undefined : rnd(61) + 1, c, { rarity: ['rare', 'limited'][rnd(2)] })); });
+    const items = big.filter(i => i.owner === 'c1');
+
+    const expectFilter = f => items.filter(i => (f.series === undefined || seriesOf(i, big) === f.series) && (!f.query || [i.name, seriesOf(i, big)].some(t => t.toLowerCase().includes(f.query)))).map(i => i.id);
+    for (const f of [{ series: '系列3' }, { series: '後來的' }, { query: '系列1' }, { query: '設計1' }, { series: '系列0', query: '設計' }]) {
+        assert.deepEqual(filterItems(items, f, big).map(i => i.id), expectFilter(f), JSON.stringify(f));
+    }
+    assert.ok(expectFilter({ series: '系列3' }).length > 0, '測資本身要有東西可比');
+
+    const count = new Map();
+    for (const i of items) { const s = seriesOf(i, big); if (s) count.set(s, (count.get(s) || 0) + 1); }
+    assert.deepEqual(seriesList(items, big).map(s => [s.name, s.count]), [...count].sort((a, b) => a[0].localeCompare(b[0], 'zh-Hant')));
+
+    const total = new Map();
+    for (const i of big) if (!i.owner && i.series) total.set(i.series, (total.get(i.series) || 0) + 1);
+    const expectProgress = [...total].map(([name, n]) => ({ name, have: new Set(items.filter(i => seriesOf(i, big) === name && i.fromId != null).map(i => String(i.fromId))).size, total: n }))
+        .filter(s => s.have > 0).sort((a, b) => b.have / b.total - a.have / a.total || a.name.localeCompare(b.name, 'zh-Hant'));
+    assert.ok(expectProgress.length > 3);
+    assert.deepEqual(seriesProgress(items, big), expectProgress);
+    assert.deepEqual(statsOfChar(items, big).series, expectProgress);
+});
+
 test('statsOfChar／statsOfMine：件數、稀有度、總市價、編號與幸運號、系列；你的：自己設計、上架、被收藏', () => {
     const s = statsOfChar(c1, all);
     assert.equal(s.count, 4);

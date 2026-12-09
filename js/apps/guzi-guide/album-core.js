@@ -15,22 +15,31 @@ const priceOf = i => i.price ?? i.listPrice ?? 0;
 const rarityOf = i => i.rarity || 'common';
 const md = at => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()}`; };
 
-// 一件收藏的系列。自己的看自己設的；角色的看她買的那件原設計（fromId）；找不到就是沒有
-export function seriesOf(item, all) {
+// 一件收藏的系列。自己的看自己設的；角色的看她買的那件原設計（fromId，用 findDesign 找）；找不到就是沒有
+const seriesBy = (item, findDesign) => {
     if (!item) return '';
     if (!item.owner) return item.series || '';
     if (item.fromId == null) return '';
-    return all.find(i => !i.owner && same(i.id, item.fromId))?.series || '';
-}
+    return findDesign(item.fromId)?.series || '';
+};
+export const seriesOf = (item, all) => seriesBy(item, id => all.find(i => !i.owner && same(i.id, id)));
+
+// 一口氣查很多件的系列時用：先把「原設計 id → 設計」建成對照表（重複 id 取第一件，跟 seriesOf 一樣），之後每件都是直接查。每次呼叫重建，不跨呼叫存著
+const seriesLookup = all => {
+    const byId = new Map();
+    for (const i of all) if (!i.owner && !byId.has(String(i.id))) byId.set(String(i.id), i);
+    return item => seriesBy(item, id => byId.get(String(id)));
+};
 
 // 搜尋（名稱、系列、敘述，不分大小寫）與篩選（分類、稀有度、系列；'all' 或沒給就是不篩）。all 是整本圖鑑（查角色那份的系列用）
 export function filterItems(items, f = {}, all = items) {
     const q = String(f.query || '').trim().toLowerCase();
     const on = v => v && v !== 'all';
+    const seriesAt = seriesLookup(all);
     return items.filter(i => (!on(f.category) || i.category === f.category)
         && (!on(f.rarity) || rarityOf(i) === f.rarity)
-        && (!on(f.series) || seriesOf(i, all) === f.series)
-        && (!q || [i.name, seriesOf(i, all), i.design?.desc].some(t => String(t || '').toLowerCase().includes(q))));
+        && (!on(f.series) || seriesAt(i) === f.series)
+        && (!q || [i.name, seriesAt(i), i.design?.desc].some(t => String(t || '').toLowerCase().includes(q))));
 }
 
 // 排序：最新（後加的在前）、最舊、名稱、稀有度（再比價格）、價格；一樣的就新的在前。不改傳入的陣列
@@ -50,8 +59,8 @@ export const pageOf = (list, from = 0, size = PAGE_SIZE) => ({ items: list.slice
 
 // 這批收藏裡有哪些系列、各幾件（照名稱排）
 export function seriesList(items, all = items) {
-    const count = new Map();
-    for (const i of items) { const s = seriesOf(i, all); if (s) count.set(s, (count.get(s) || 0) + 1); }
+    const count = new Map(), seriesAt = seriesLookup(all);
+    for (const i of items) { const s = seriesAt(i); if (s) count.set(s, (count.get(s) || 0) + 1); }
     return [...count].map(([name, n]) => ({ name, count: n })).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
 }
 
@@ -60,12 +69,14 @@ export const rarityCounts = items => RARITY_ORDER.map(id => ({ id, name: RARITIE
 
 // 角色收集系列的進度：你的每個系列有幾件設計，她有幾件（同一件設計買兩次只算一件）；她一件都沒有的系列不列。完成度高的在前
 export function seriesProgress(items, all) {
-    const total = new Map();
+    const total = new Map(), owned = new Map(), seriesAt = seriesLookup(all); // owned：系列 → 她有的設計 id（不重複）
     for (const i of all) if (!i.owner && i.series) total.set(i.series, (total.get(i.series) || 0) + 1);
-    return [...total].map(([name, n]) => {
-        const have = new Set(items.filter(i => seriesOf(i, all) === name && i.fromId != null).map(i => String(i.fromId))).size;
-        return { name, have, total: n };
-    }).filter(s => s.have > 0).sort((a, b) => b.have / b.total - a.have / a.total || a.name.localeCompare(b.name, 'zh-Hant'));
+    for (const i of items) {
+        const s = i.fromId != null && seriesAt(i);
+        if (s) owned.set(s, (owned.get(s) || new Set()).add(String(i.fromId)));
+    }
+    return [...total].map(([name, n]) => ({ name, have: owned.get(name)?.size || 0, total: n }))
+        .filter(s => s.have > 0).sort((a, b) => b.have / b.total - a.have / a.total || a.name.localeCompare(b.name, 'zh-Hant'));
 }
 
 // 角色收藏的統計：件數、稀有度、總市價、有編號幾件（幸運號幾件）、系列進度
