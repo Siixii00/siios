@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { FINISH_LOOK, finishLook, bakedFinish, VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from '../../js/apps/guzi-guide/look3d.js';
-import { MATERIALS, formKinds, formOf } from '../../js/apps/guzi-guide/form3d.js';
+import { FINISH_LOOK, finishLook, bakedFinish, VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf, MOUNTS, isHang, isScene, CHARM_COLORS, SIZE_RATIO, ratioOf } from '../../js/apps/guzi-guide/look3d.js';
+import { MATERIALS, formKinds, formOf, sizeMm, hangable } from '../../js/apps/guzi-guide/form3d.js';
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // MeshPhysicalMaterial 認得的屬性（打錯字不會報錯，只是沒效果，所以用測試擋）。
@@ -132,4 +132,48 @@ test('細調滑桿：預設是 null（不動）；粗糙度最小不是 0（全�
     assert.equal(MATERIALS[DEFAULT_LOOK.material], undefined);
     for (const [k, [lo, hi, step]] of Object.entries(SURFACE_RANGE)) assert.ok(lo < hi && step > 0 && hi <= 1 && lo >= 0, k);
     assert.ok(SURFACE_RANGE.rough[0] > 0);
+});
+
+// ───── 擺放與尺寸 ─────
+
+test('每一種商品都登記了真實尺寸：板狀有厚度、圓柱與立體實物沒有（厚度從 3D 量）', () => {
+    for (const k of formKinds()) {
+        const s = sizeMm(k), f = formOf(k);
+        assert.notDeepEqual(s, sizeMm('不存在'), `${k} 沒有登記尺寸`);
+        assert.ok(s.long >= 15 && s.long <= 2000, `${k}.long = ${s.long}（毫米）`);
+        if (f.type === 'plate') assert.ok(s.thick > 0 && s.thick <= s.long, `${k}.thick = ${s.thick}`);
+        else assert.equal(s.thick, null, `${k} 不是板狀，厚度要從模型量`);
+    }
+    assert.deepEqual(sizeMm('不存在'), { long: 100, thick: null });
+    assert.equal(sizeMm('badge').long, 58, '最常見的 58 公釐吧唧');
+});
+
+test('hangable：小、薄、沒有底座的板狀商品，加扭蛋與絨毛玩偶才掛得起來', () => {
+    for (const k of ['badge', 'keychain', 'charm_heart', 'acrylic_card', 'omamori', 'photocard', 'capsule', 'plush']) assert.equal(hangable(k), true, k);
+    for (const k of ['standee', 'lightstand', 'poster', 'mug', 'tumbler', 'cushion', 'tin', 'keycap', 'figure', 'cd', 'vinyl', 'umbrella', '不存在']) assert.equal(hangable(k), false, k);
+    for (const k of formKinds()) if (hangable(k) && formOf(k).type === 'plate') assert.ok(sizeMm(k).long <= 200 && !formOf(k).base, k);
+});
+
+test('擺放：第一個是單件；掛件與場景互不重疊、都在清單裡；掛件顏色合法', () => {
+    assert.equal(MOUNTS[0][0], '');
+    const ids = MOUNTS.map(([id]) => id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(new Set(MOUNTS.map(([, n]) => n)).size, MOUNTS.length, '按鈕名稱不重複');
+    for (const id of ids.slice(1)) assert.equal(isHang(id) !== isScene(id), true, `${id} 不是掛件就是場景，不能兩者都是或都不是`);
+    assert.ok(!isHang('') && !isScene(''));
+    assert.deepEqual(ids.filter(isHang), ['ring', 'chain', 'beads', 'cord']);
+    assert.deepEqual(ids.filter(isScene), ['desk', 'dish']);
+    for (const [c, name] of CHARM_COLORS) assert.ok(HEX.test(c) && name, c);
+    assert.equal(DEFAULT_LOOK.mount, '');
+    assert.ok(CHARM_COLORS.some(([c]) => c === DEFAULT_LOOK.charm));
+});
+
+test('ratioOf：毫米數換成倍率，夾在 1/4～4；空白、0、負數、不是數字都當沒改', () => {
+    assert.equal(ratioOf(58, 58), 1);
+    assert.equal(ratioOf(50, 100), 2);
+    assert.equal(ratioOf(50, 25), 0.5);
+    assert.equal(ratioOf(50, 1), SIZE_RATIO[0], '太小夾回 1/4');
+    assert.equal(ratioOf(50, 5000), SIZE_RATIO[1], '太大夾回 4 倍');
+    for (const bad of [NaN, 0, -3, Infinity, undefined, null, '58']) assert.equal(ratioOf(50, bad), 1, String(bad));
+    assert.equal(ratioOf(0, 10), 1, '原本是 0 就不除');
 });

@@ -9,6 +9,7 @@ import { formOf, MATERIALS } from './form3d.js';
 import { finishLook, bakedFinish } from './look3d.js';
 import { buildSolid } from './three-solid.js';
 import { buildDisc } from './three-disc.js';
+import { arrange } from './three-mount.js';
 
 const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
 const LIFT = 0.004; // 正面的貼圖板離本體的距離，免得兩個面搶同一個位置
@@ -136,8 +137,9 @@ function tuneFinish(THREE, root, finish) {
     });
 }
 
-// 粗糙度／金屬度細調（展示台的滑桿）：蓋在整件商品的材質上，null 是不動。第一次呼叫時記下材質原本的值，所以調回 null 就還原
+// 粗糙度／金屬度細調（展示台的滑桿）：蓋在整件商品的材質上，null 是不動；掛件與桌面場景（userData.prop）不算。第一次呼叫時記下材質原本的值，所以調回 null 就還原
 export function tuneSurface(obj, { rough = null, metal = null } = {}) {
+    if (obj.userData.prop) return;
     for (const m of Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []) {
         if (!m.isMeshStandardMaterial) continue;
         const b = (m.userData.base ||= { roughness: m.roughness, metalness: m.metalness });
@@ -148,7 +150,8 @@ export function tuneSurface(obj, { rough = null, metal = null } = {}) {
 
 // render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
 // opts 是展示台的設定（都可以不給）：material 換底材（form3d.js 的 MATERIALS；立體實物沒有底材，不受影響）、map 是上傳的材質貼圖（畫布，貼在底材上）、
-// rough／metal 是粗糙度與金屬度
+// rough／metal 是粗糙度與金屬度、size 是寬高厚相對原本的倍率、mount／charm 是擺放（掛件或桌面場景）與掛件的顏色（three-mount.js）。
+// 回傳的物件 userData.dims 是商品的尺寸（毫米）
 export function buildProduct(THREE, design, render, opts = {}) {
     const form = { ...formOf(design.kind) };
     if (MATERIALS[opts.material]) form.material = opts.material;
@@ -157,18 +160,22 @@ export function buildProduct(THREE, design, render, opts = {}) {
         : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form, opts.map) : plate(THREE, design, draw(false), form, opts.map);
     tuneFinish(THREE, g, design.finish);
     tuneSurface(g, opts);
-    return g;
+    return arrange(THREE, g, design.kind, opts);
 }
 
 // 在 host 裡開一個 3D 舞台。render 由呼叫端提供（它決定解析度與怎麼載入圖片）。
-// 回傳的 opts 是展示台的設定（見 buildProduct），改完呼叫 redraw() 重做模型；只改粗糙度／金屬度呼叫 tune() 就好，不用重做
+// 回傳的 opts 是展示台的設定（見 buildProduct），改完呼叫 redraw() 重做模型；只改粗糙度／金屬度呼叫 tune() 就好，不用重做。dims 是目前模型的尺寸（毫米，見 three-mount.js）
 export async function mountProduct(host, render) {
     const stage = await createStage(host, { height: 300, cam: [0, 0.4, 11], look: [0, 0, 0] });
     const viewer = {
         stage, // 展示台（ui-studio.js）要用舞台的視角與燈光
-        opts: {}, design: null,
+        opts: {}, design: null, dims: null,
         show(design) { viewer.design = design; viewer.redraw(); },
-        redraw() { if (viewer.design) stage.show(buildProduct(stage.THREE, viewer.design, render, viewer.opts)); },
+        redraw() {
+            if (!viewer.design) return;
+            const g = buildProduct(stage.THREE, viewer.design, render, viewer.opts);
+            viewer.dims = g.userData.dims; stage.show(g);
+        },
         tune() { tuneSurface(stage.root, viewer.opts); },
         dispose() { stage.dispose(); host.replaceChildren(); }
     };

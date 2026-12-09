@@ -159,3 +159,6 @@
 .gz-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--gz-line); font-size: 13px; }
 .gz-rows span { color: var(--gz-muted); flex: none; }
 .gz-rows b { font-weight: 500; text-align: right; word-break: break-all; }
+.gz-size { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-size: 13px; }
+.gz-size label { display: flex; align-items: center; gap: 6px; color: var(--gz-muted); }
+.gz-size input { width: 72px; padding: 6px 8px; border: 1px solid var(--gz-line); border-radius: 8px; background: var(--guzi-card); color: var(--gz-ink); font-size: 14px; }

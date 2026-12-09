@@ -38,8 +38,17 @@ export const LIGHTS = {
 export const LOOK_RANGE = { env: [0.2, 2, 0.05], key: [0, 2.5, 0.05], azimuth: [-90, 90, 1] };
 // 滑桿：粗糙度與金屬度（0～1），預設是 null＝不動，用商品原本的材質
 export const SURFACE_RANGE = { rough: [0.05, 1, 0.01], metal: [0, 1, 0.01] };
-// 展示台記下的設定：燈光與背景（上面）加底材（material，form3d.js 的 MATERIALS 的鍵，空字串是商品原本的）、粗糙度與金屬度
-export const DEFAULT_LOOK = { light: 'studio', env: 1, key: 1, azimuth: 27, bg: '', material: '', rough: null, metal: null };
+// 擺放：單件、掛起來（掛件）、放在桌上（場景），三選一。掛件只有小東西掛得起來（form3d.js 的 hangable），其他商品選了掛件就當單件
+export const MOUNTS = [['', '單件'], ['ring', '鑰匙圈'], ['chain', '鏈條'], ['beads', '球鏈'], ['cord', '吊繩'], ['desk', '書桌'], ['dish', '餐盤']];
+export const isHang = id => ['ring', 'chain', 'beads', 'cord'].includes(id);
+export const isScene = id => id === 'desk' || id === 'dish';
+export const CHARM_COLORS = [['#cfd4da', '銀'], ['#d9b04a', '金'], ['#2f3238', '黑'], ['#f2a6b8', '粉']];
+// 尺寸：使用者填的毫米數換成相對於原本的倍率，夾在 1/4～4 倍之間；不是正數就當沒改（倍率 1）
+export const SIZE_RATIO = [0.25, 4];
+export const ratioOf = (nominal, wanted) => (Number.isFinite(wanted) && wanted > 0 && nominal > 0 ? Math.min(SIZE_RATIO[1], Math.max(SIZE_RATIO[0], wanted / nominal)) : 1);
+
+// 展示台記下的設定：燈光與背景（上面）、底材（material，form3d.js 的 MATERIALS 的鍵，空字串是商品原本的）、粗糙度與金屬度、擺放（mount，MOUNTS 的 id）與掛件的顏色（charm）
+export const DEFAULT_LOOK = { light: 'studio', env: 1, key: 1, azimuth: 27, bg: '', material: '', rough: null, metal: null, mount: '', charm: CHARM_COLORS[0][0] };
 // 預覽背景：第一個（空字串）是原本的格紋，看得出透明的地方
 export const BACKGROUNDS = [['', '格紋'], ['#f6efe6', '米白'], ['#ffd9e2', '粉'], ['#d8ecff', '淡藍'], ['#2b2b33', '深灰']];
 

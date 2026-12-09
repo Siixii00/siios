@@ -115,6 +115,38 @@ export const hasForm = kind => kind in FORMS;
 export const formOf = kind => FORMS[kind] || { type: 'plate', material: 'paper', depth: 0.012 };
 export const formKinds = () => Object.keys(FORMS);
 
+// ───── 真實尺寸與掛件（展示台的「擺放與尺寸」）─────
+// [最長邊（毫米，量商品整體，含底座與把手）, 厚度（毫米，只有板狀商品；圓柱與立體實物的厚度直接從 3D 模型量）, 商品…]。
+// 常見規格的估計，不是哪一家廠商的規格。新增商品時，測試會要求在這裡也加上
+const SIZE_ROWS = [
+    [58, 5, ['badge', 'badge_square', 'badge_heart', 'badge_star', 'badge_flower', 'badge_hex', 'badge_cat', 'badge_bear', 'badge_bunny']],
+    [30, 2, ['pin']], [150, 3, ['standee']], [180, 5, ['lightstand']], [70, 25, ['block']],
+    [86, 2, ['acrylic_card']], [100, 2, ['luggagetag']], [60, 3, ['keychain']], [50, 3, ['charm_heart', 'charm_star', 'charm_round']],
+    [90, 10, ['omamori']], [130, 5, ['ema']], [50, 1.5, ['dogtag']],
+    [273, 2, ['shikishi']], [594, 0.2, ['poster']], [148, 0.3, ['postcard']], [162, 1, ['envelope']], [180, 0.3, ['ticket']], [150, 0.5, ['bookmark']],
+    [86, 0.3, ['card']], [89, 0.3, ['photocard']], [80, 0.2, ['sticker']], [76, 5, ['sticky']], [297, 6, ['calendar']],
+    [320, 80, ['paperbag']], [210, 12, ['notebook']], [310, 2, ['clearfile']],
+    [108, 0.6, ['polaroid', 'polaroid_free', 'polaroid_collage', 'polaroid_4']], [150, 0.3, ['photostrip', 'photostrip_2', 'photostrip_3']],
+    [240, 1, ['fan']], [300, 3, ['puzzle']],
+    [100, 4, ['coaster']], [200, 20, ['plate']], [60, 5, ['magnet']], [70, 8, ['mirror']], [20, 12, ['keycap']], [600, 5, ['umbrella']],
+    [240, 3, ['mousepad']], [800, 3, ['deskmat']], [100, 25, ['tin']], [210, 20, ['frame']], [160, 8, ['phonecase']],
+    [400, 3, ['tote']], [300, 90, ['bag']], [120, 20, ['pouch']], [280, 30, ['drawstring']], [200, 40, ['pencilcase']],
+    [1500, 5, ['blanket']], [700, 4, ['tshirt']], [750, 3, ['towel']], [550, 1, ['bandana']], [450, 120, ['cushion']],
+    [110, null, ['mug']], [250, null, ['tumbler']], [90, null, ['candle']],
+    [150, null, ['figure']], [200, null, ['plush']], [65, null, ['capsule']], [60, null, ['acrylic_cube']], [142, null, ['cd']], [315, null, ['vinyl']], [108, null, ['cassette']]
+];
+const SIZES = {};
+for (const [long, thick, kinds] of SIZE_ROWS) for (const k of kinds) SIZES[k] = { long, thick };
+// 沒登記的種類（測試會擋）當 10 公分、不知道厚度
+export const sizeMm = kind => SIZES[kind] || { long: 100, thick: null };
+
+// 能不能掛起來（鑰匙圈、鏈條…）：小的（最長邊 20 公分內）、薄的、沒有底座的板狀商品，加上扭蛋與絨毛玩偶（本來就常做成吊飾）
+export function hangable(kind) {
+    const f = FORMS[kind];
+    if (f?.type === 'plate') return !f.base && f.depth <= 0.1 && sizeMm(kind).long <= 200;
+    return kind === 'capsule' || kind === 'plush';
+}
+
 // ───── 立體實物的部位 ─────
 const HEX = /^#[0-9a-f]{6}$/i;
 export const isSolid = kind => FORMS[kind]?.type === 'solid';
