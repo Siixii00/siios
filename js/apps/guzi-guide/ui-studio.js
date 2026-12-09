@@ -1,10 +1,26 @@
-// 3D 展示台：3D 預覽（three-product.js）加上視角、燈光與背景的控制列。設計分頁與圖鑑詳情共用。
-// 燈光與背景記在這次開 App 的期間（模組變數）：切回平面再切到 3D、開另一件收藏，都不用重調。
+// 3D 展示台：3D 預覽（three-product.js）加上視角、燈光、背景、材質的控制列。設計分頁與圖鑑詳情共用。
+// 燈光、背景與材質記在這次開 App 的期間（模組變數）：切回平面再切到 3D、開另一件收藏，都不用重調。
 import { createElement, createToast } from '../../components.js';
 import { mountProduct } from './three-product.js';
-import { VIEWS, LIGHTS, LOOK_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from './look3d.js';
+import { VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from './look3d.js';
+import { MATERIALS, isSolid } from './form3d.js';
+import { readSurfaceMap } from './studio-files.js';
 
-const look = { ...DEFAULT_LOOK };
+const look = { ...DEFAULT_LOOK, tex: null }; // tex：上傳的材質貼圖 { canvas, name }，沒有就是 null
+
+// 一排按鈕（items 是 [id, 名稱]…，目前選的 id 亮著）；一列滑桿（out 是右邊顯示數字的地方）
+const chips = (items, cur, pick) => items.map(([id, name]) => {
+    const b = createElement('button', 'gz-chip' + (id === cur ? ' on' : ''), { textContent: name });
+    b.onclick = () => pick(id);
+    return b;
+});
+function slider(label, [min, max, step], value, fmt, set) {
+    const row = createElement('label', 'gz-slider'), input = createElement('input', '', { type: 'range', min, max, step, value }), out = createElement('output', '', { textContent: fmt(value) });
+    input.oninput = () => { out.textContent = fmt(+input.value); set(+input.value); };
+    row.append(createElement('span', '', { textContent: label }), input, out);
+    return row;
+}
+const more = title => { const d = createElement('details', 'gz-studio-more'); d.innerHTML = `<summary>${title}</summary>`; return d; };
 
 // host 是放 3D 舞台的容器；render 同 mountProduct；nameOf() 回傳匯出的檔名（不含副檔名）。控制列接在 host 後面。回傳 { show, dispose }，用法跟 mountProduct 一樣
 export async function mountStudio(host, render, nameOf = () => 'guzi') {
@@ -28,10 +44,9 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     paintViews();
 
     // 燈光與背景：收在一個可以展開的區塊
-    const more = createElement('details', 'gz-studio-more');
-    more.innerHTML = '<summary>燈光與背景</summary>';
+    const lighting = more('燈光與背景');
     const lights = createElement('div', 'gz-chips'), sliders = createElement('div'), swatches = createElement('div', 'gz-swatches');
-    more.append(lights, sliders, createElement('div', 'gz-label', { textContent: '背景' }), swatches);
+    lighting.append(lights, sliders, createElement('div', 'gz-label', { textContent: '背景' }), swatches);
 
     let queued = false;
     const applyLook = () => { // 滑桿拖動時一個畫面只套用一次（換環境要重做環境貼圖，不要每個 input 事件都做）
@@ -39,18 +54,9 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
         queued = true;
         requestAnimationFrame(() => { queued = false; stage.setLook(lightingOf(look)); });
     };
-    const paintLights = () => lights.replaceChildren(...Object.entries(LIGHTS).map(([id, l]) => {
-        const b = createElement('button', 'gz-chip' + (id === look.light ? ' on' : ''), { textContent: l.name });
-        b.onclick = () => { look.light = id; paintLights(); applyLook(); };
-        return b;
-    }));
-    const SLIDERS = [['環境強度', 'env', v => v.toFixed(2) + '×'], ['主光強度', 'key', v => v.toFixed(2) + '×'], ['光源方位', 'azimuth', v => v + '°']];
-    for (const [label, k, fmt] of SLIDERS) {
-        const [min, max, step] = LOOK_RANGE[k], row = createElement('label', 'gz-slider');
-        const input = createElement('input', '', { type: 'range', min, max, step, value: look[k] }), out = createElement('output', '', { textContent: fmt(look[k]) });
-        input.oninput = () => { look[k] = +input.value; out.textContent = fmt(look[k]); applyLook(); };
-        row.append(createElement('span', '', { textContent: label }), input, out);
-        sliders.appendChild(row);
+    const paintLights = () => lights.replaceChildren(...chips(Object.entries(LIGHTS).map(([id, l]) => [id, l.name]), look.light, id => { look.light = id; paintLights(); applyLook(); }));
+    for (const [label, k, fmt] of [['環境強度', 'env', v => v.toFixed(2) + '×'], ['主光強度', 'key', v => v.toFixed(2) + '×'], ['光源方位', 'azimuth', v => v + '°']]) {
+        sliders.appendChild(slider(label, LOOK_RANGE[k], look[k], fmt, v => { look[k] = v; applyLook(); }));
     }
     const paintBg = () => {
         host.style.background = look.bg; // 空字串＝回到原本的格紋
@@ -64,6 +70,47 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     };
     paintLights(); paintBg();
     stage.setLook(lightingOf(look));
+
+    // 設定同步給模型：底材、貼圖、粗糙度與金屬度。換底材與貼圖要重做模型；滑桿只改材質的數值
+    let kind = null;
+    const sync = () => Object.assign(viewer.opts, { material: look.material, map: look.tex?.canvas ?? null, rough: look.rough, metal: look.metal });
+    const redraw = () => { sync(); viewer.redraw(); paintSurface(); };
+
+    // 材質：底材庫、上傳貼圖、粗糙度與金屬度。立體實物（公仔、玩偶…）沒有底材與貼圖，顏色在「部位」調，只有滑桿能用
+    const surface = more('材質'), surfaceBody = createElement('div');
+    surface.append(surfaceBody);
+    const file = createElement('input', '', { type: 'file', accept: 'image/*', hidden: true });
+    file.onchange = async () => {
+        const f = file.files[0]; file.value = '';
+        if (!f) return;
+        try { look.tex = { canvas: await readSurfaceMap(f), name: f.name }; redraw(); } catch (e) { createToast(e.message, 'error'); }
+    };
+    const paintSurface = () => {
+        const solid = isSolid(kind), parts = [];
+        if (solid) parts.push(createElement('div', 'gz-label', { textContent: '立體實物沒有底材可以換（顏色在「部位」調），底下的粗糙度與金屬度可以用。' }));
+        else {
+            const grid = createElement('div', 'gz-chips');
+            grid.append(...chips([['', '原本'], ...Object.entries(MATERIALS).map(([id, m]) => [id, m.name])], look.material, id => { look.material = id; redraw(); }));
+            parts.push(createElement('div', 'gz-label', { textContent: '底材' }), grid, createElement('div', 'gz-label', { textContent: '材質貼圖（貼在背面與側面，不會改到正面的圖）' }));
+            const up = createElement('button', 'gz-btn gz-ghost', { textContent: look.tex ? '換一張：' + look.tex.name : '上傳貼圖' }), acts = createElement('div', 'gz-actions');
+            up.onclick = () => file.click();
+            acts.append(up);
+            if (look.tex) { const rm = createElement('button', 'gz-btn gz-ghost', { textContent: '移除貼圖' }); rm.onclick = () => { look.tex = null; redraw(); }; acts.append(rm); }
+            parts.push(acts);
+        }
+        const tuned = (label, k) => {
+            const row = slider(label, SURFACE_RANGE[k], look[k] ?? 0.5, v => v.toFixed(2), v => { look[k] = v; sync(); viewer.tune(); });
+            if (look[k] === null) row.querySelector('output').textContent = '原本';
+            return row;
+        };
+        parts.push(createElement('div', 'gz-label', { textContent: '細調（整件商品）' }), tuned('粗糙度', 'rough'), tuned('金屬度', 'metal'));
+        if (look.rough !== null || look.metal !== null || look.material || look.tex) {
+            const reset = createElement('button', 'gz-btn gz-ghost', { textContent: '還原材質' });
+            reset.onclick = () => { look.material = ''; look.tex = null; look.rough = look.metal = null; redraw(); };
+            parts.push(reset);
+        }
+        surfaceBody.replaceChildren(...parts, file);
+    };
 
     // 匯出效果圖（目前的角度、燈光與背景，最長邊 1600 像素；背景選格紋就是透明底）、放大預覽
     const acts = createElement('div', 'gz-actions');
@@ -81,10 +128,11 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
         stage.resize();
     };
     acts.append(exp, big);
-    bar.append(views, more, acts);
+    bar.append(views, lighting, surface, acts);
+    sync(); paintSurface();
 
     return {
-        show: design => viewer.show(design),
+        show(design) { kind = design.kind; paintSurface(); viewer.show(design); },
         dispose() { bar.remove(); host.style.background = ''; host.classList.remove('sx-keep', 'gz-big'); viewer.dispose(); }
     };
 }

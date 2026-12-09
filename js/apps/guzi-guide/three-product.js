@@ -13,22 +13,27 @@ import { buildDisc } from './three-disc.js';
 const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
 const LIFT = 0.004; // 正面的貼圖板離本體的距離，免得兩個面搶同一個位置
 
-function sideMaterial(THREE, key, bg) {
-    const m = MATERIALS[key];
-    const color = m.color ? new THREE.Color(m.color) : new THREE.Color(bg).offsetHSL(0, 0, -0.06); // 布品：側面與背面用底色再深一點
-    return new THREE.MeshPhysicalMaterial({ color, roughness: m.rough, metalness: m.metal, envMapIntensity: 1, ...(m.opacity ? { transparent: true, opacity: m.opacity } : {}) });
-}
-
 const texture = (THREE, canvas) => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
+// 側面與背面的材質（底材）。map 是使用者上傳的材質貼圖（展示台），有的話換成貼圖、底色用白色才不會染色；rep 是貼圖每單位長度重複幾次
+// （板狀的背面用世界座標當 UV，圓柱的蓋子是 0～1，所以兩邊給不同的值）
+function sideMaterial(THREE, key, bg, map = null, rep = 0.25) {
+    const m = MATERIALS[key];
+    const color = map ? new THREE.Color('#ffffff') : m.color ? new THREE.Color(m.color) : new THREE.Color(bg).offsetHSL(0, 0, -0.06); // 布品：側面與背面用底色再深一點
+    const mat = new THREE.MeshPhysicalMaterial({ color, roughness: m.rough, metalness: m.metal, envMapIntensity: 1, ...(m.opacity ? { transparent: true, opacity: m.opacity } : {}) });
+    if (map) { const t = texture(THREE, map); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); mat.map = t; }
+    mat.userData.side = true; // 底材：工藝（tuneFinish）只套在貼了設計稿圖的材質上，不要誤套在它身上
+    return mat;
+}
+
 // 板狀：本體是輪廓擠出的厚度，正面另外貼一片同樣輪廓的貼圖板（座標對回畫布，貼圖就剛好對上）
-function plate(THREE, design, canvas, form) {
+function plate(THREE, design, canvas, form, map) {
     const W = canvas.width, H = canvas.height, s = SIZE / Math.max(W, H), depth = form.depth * SIZE, g = new THREE.Group();
     const mapPt = ([x, y]) => new THREE.Vector2((x - W / 2) * s, (H / 2 - y) * s);
     const found = outlineOf(design.kind, W, H);
     const shapes = found.map(({ outline, holes }) => { const sh = new THREE.Shape(outline.map(mapPt)); sh.holes = holes.map(h => new THREE.Path(h.map(mapPt))); return sh; });
 
-    const side = sideMaterial(THREE, form.material, design.bg);
+    const side = sideMaterial(THREE, form.material, design.bg, map);
     const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: false }), side);
     body.geometry.translate(0, 0, -depth / 2);
     g.add(body);
@@ -56,7 +61,7 @@ function plate(THREE, design, canvas, form) {
 }
 
 // 圓柱：商品的印刷範圍（art）捲在正面。貼圖的寬度就是圓周，印刷範圍照原本的大小放在正中間，所以不會被拉伸
-function cylinder(THREE, design, art, form) {
+function cylinder(THREE, design, art, form, map) {
     const W = art.width, H = art.height, s = SIZE / Math.max(W, H), g = new THREE.Group();
     const o = boundsOf(outlineOf(design.kind, W, H)[0].outline), a = boundsOf(outlineOf(design.kind, W, H, 'art')[0].outline);
     const ow = o.x1 - o.x0, oh = o.y1 - o.y0, r = (ow / 2) * s, h = oh * s;
@@ -69,7 +74,7 @@ function cylinder(THREE, design, art, form) {
     const tex = texture(THREE, wrap);
     tex.wrapS = THREE.RepeatWrapping; tex.offset.x = 0.5; // 圓柱的接縫在正面：把貼圖的正中間轉到正面來
 
-    const cap = sideMaterial(THREE, form.material, design.bg), clear = MATERIALS[form.material].clear;
+    const cap = sideMaterial(THREE, form.material, design.bg, map, 1), clear = MATERIALS[form.material].clear;
     const bodyMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: clear ? 0.28 : 0.85, metalness: MATERIALS[form.material].metal * 0.4, clearcoat: clear ? 1 : 0, clearcoatRoughness: 0.1, envMapIntensity: 0.8 });
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64), [bodyMat, cap, cap]));
 
@@ -121,7 +126,7 @@ function tuneFinish(THREE, root, finish) {
     if (!glitter && !foil && !Object.keys(look).length) return;
     root.traverse(o => {
         for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
-            if (!m.map || !m.isMeshPhysicalMaterial) continue;
+            if (!m.map || !m.isMeshPhysicalMaterial || m.userData.side) continue;
             for (const [k, v] of Object.entries(look)) { if (m[k]?.isColor) m[k].set(v); else m[k] = v; }
             if ('emissive' in look) m.emissiveMap = m.map; // 夜光：圖本身發光，不是整片發亮
             if (glitter) { m.normalMap = glitterMap(THREE); m.normalScale.set(0.9, 0.9); }
@@ -131,22 +136,41 @@ function tuneFinish(THREE, root, finish) {
     });
 }
 
+// 粗糙度／金屬度細調（展示台的滑桿）：蓋在整件商品的材質上，null 是不動。第一次呼叫時記下材質原本的值，所以調回 null 就還原
+export function tuneSurface(obj, { rough = null, metal = null } = {}) {
+    for (const m of Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []) {
+        if (!m.isMeshStandardMaterial) continue;
+        const b = (m.userData.base ||= { roughness: m.roughness, metalness: m.metalness });
+        m.roughness = rough ?? b.roughness; m.metalness = metal ?? b.metalness;
+    }
+    for (const c of obj.children) tuneSurface(c, { rough, metal });
+}
+
 // render(design, artOnly)：回傳設計稿畫好的畫布；artOnly 為真時只要印刷範圍裡的內容（圓柱用），不含商品本身的光影
-export function buildProduct(THREE, design, render) {
-    const form = formOf(design.kind);
+// opts 是展示台的設定（都可以不給）：material 換底材（form3d.js 的 MATERIALS；立體實物沒有底材，不受影響）、map 是上傳的材質貼圖（畫布，貼在底材上）、
+// rough／metal 是粗糙度與金屬度
+export function buildProduct(THREE, design, render, opts = {}) {
+    const form = { ...formOf(design.kind) };
+    if (MATERIALS[opts.material]) form.material = opts.material;
     const flat = { ...design, finish: bakedFinish(design.finish) }, draw = artOnly => render(flat, artOnly); // 貼圖用的 2D 畫面：幻彩交給 3D 材質，不重複畫
     const g = form.type === 'solid' ? (form.disc ? buildDisc : buildSolid)(THREE, design, draw(true)) // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖
-        : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form) : plate(THREE, design, draw(false), form);
+        : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form, opts.map) : plate(THREE, design, draw(false), form, opts.map);
     tuneFinish(THREE, g, design.finish);
+    tuneSurface(g, opts);
     return g;
 }
 
-// 在 host 裡開一個 3D 舞台。render 由呼叫端提供（它決定解析度與怎麼載入圖片）
+// 在 host 裡開一個 3D 舞台。render 由呼叫端提供（它決定解析度與怎麼載入圖片）。
+// 回傳的 opts 是展示台的設定（見 buildProduct），改完呼叫 redraw() 重做模型；只改粗糙度／金屬度呼叫 tune() 就好，不用重做
 export async function mountProduct(host, render) {
     const stage = await createStage(host, { height: 300, cam: [0, 0.4, 11], look: [0, 0, 0] });
-    return {
+    const viewer = {
         stage, // 展示台（ui-studio.js）要用舞台的視角與燈光
-        show(design) { stage.show(buildProduct(stage.THREE, design, render)); },
+        opts: {}, design: null,
+        show(design) { viewer.design = design; viewer.redraw(); },
+        redraw() { if (viewer.design) stage.show(buildProduct(stage.THREE, viewer.design, render, viewer.opts)); },
+        tune() { tuneSurface(stage.root, viewer.opts); },
         dispose() { stage.dispose(); host.replaceChildren(); }
     };
+    return viewer;
 }

@@ -1,16 +1,23 @@
 // 3D 預覽：每一種商品用哪一種外形與材質。外形取自 2D 的輪廓（canvas-render 的 outlineOf），再擠出厚度。
 // 純資料，不碰瀏覽器，方便測試；新增商品種類時，測試會要求在這裡也加上。
 
-// 側面與背面的材質。color 為 null 表示用設計稿的底色（布品）；clear 表示正面再上一層亮膜
+// 側面與背面的材質（也是展示台「材質」的底材庫，name 是按鈕上的名稱）。color 為 null 表示用設計稿的底色（布品）；clear 表示正面再上一層亮膜。
+// 前八種是商品登記用的；後六種（皮革、橡膠、玻璃、玫瑰金、銀、珍珠）只給展示台換著看，沒有商品登記它們
 export const MATERIALS = {
-    paper: { color: '#f4efe4', rough: 0.9, metal: 0 },
-    plastic: { color: '#f3f1ec', rough: 0.4, metal: 0, clear: true },
-    acrylic: { color: '#d4e8f3', rough: 0.1, metal: 0, clear: true, opacity: 0.82 },
-    metal: { color: '#c6ccd4', rough: 0.28, metal: 1, clear: true },
-    gold: { color: '#d9b04a', rough: 0.3, metal: 1, clear: true },
-    ceramic: { color: '#f1ede4', rough: 0.3, metal: 0, clear: true },
-    wood: { color: '#d9b98a', rough: 0.8, metal: 0 },
-    cloth: { color: null, rough: 1, metal: 0 }
+    paper: { name: '紙', color: '#f4efe4', rough: 0.9, metal: 0 },
+    plastic: { name: '塑膠', color: '#f3f1ec', rough: 0.4, metal: 0, clear: true },
+    acrylic: { name: '亞克力', color: '#d4e8f3', rough: 0.1, metal: 0, clear: true, opacity: 0.82 },
+    metal: { name: '不鏽鋼', color: '#c6ccd4', rough: 0.28, metal: 1, clear: true },
+    gold: { name: '金', color: '#d9b04a', rough: 0.3, metal: 1, clear: true },
+    ceramic: { name: '陶瓷', color: '#f1ede4', rough: 0.3, metal: 0, clear: true },
+    wood: { name: '木', color: '#d9b98a', rough: 0.8, metal: 0 },
+    cloth: { name: '布', color: null, rough: 1, metal: 0 },
+    leather: { name: '皮革', color: '#8a5a3c', rough: 0.55, metal: 0 },
+    rubber: { name: '橡膠', color: '#2f3135', rough: 0.95, metal: 0 },
+    glass: { name: '玻璃', color: '#dff1f5', rough: 0.03, metal: 0, clear: true, opacity: 0.55 },
+    copper: { name: '玫瑰金', color: '#d99a85', rough: 0.3, metal: 1, clear: true },
+    silver: { name: '銀', color: '#e6e8ec', rough: 0.18, metal: 1, clear: true },
+    pearl: { name: '珍珠', color: '#f6efe8', rough: 0.22, metal: 0.35, clear: true }
 };
 
 // 板狀：輪廓擠出 depth 的厚度（單位是最長邊的比例）。base 是立牌的底座

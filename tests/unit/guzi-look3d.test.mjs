@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FINISHES } from '../../js/apps/guzi-guide/data.js';
-import { FINISH_LOOK, finishLook, bakedFinish, VIEWS, LIGHTS, LOOK_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from '../../js/apps/guzi-guide/look3d.js';
+import { FINISH_LOOK, finishLook, bakedFinish, VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, DEFAULT_LOOK, BACKGROUNDS, lightingOf } from '../../js/apps/guzi-guide/look3d.js';
+import { MATERIALS, formKinds, formOf } from '../../js/apps/guzi-guide/form3d.js';
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // MeshPhysicalMaterial 認得的屬性（打錯字不會報錯，只是沒效果，所以用測試擋）。
@@ -100,4 +101,35 @@ test('lightingOf：預設值照舊；不認得的燈光退回柔光棚；不是�
     assert.deepEqual([hi.envPower, hi.keyPower, hi.azimuth], [LOOK_RANGE.env[1], LOOK_RANGE.key[1], LOOK_RANGE.azimuth[1]]);
     assert.deepEqual([lo.envPower, lo.keyPower, lo.azimuth], [LOOK_RANGE.env[0], LOOK_RANGE.key[0], LOOK_RANGE.azimuth[0]]);
     assert.equal(lightingOf({ key: 0 }).keyPower, 0, '主光可以關掉（0 不是「沒填」）');
+});
+
+// ───── 材質：底材庫、粗糙度與金屬度 ─────
+
+test('底材庫：14 種、名稱不重複、數值在範圍內；只有布用設計稿的底色，其他都有自己的顏色', () => {
+    const ids = Object.keys(MATERIALS);
+    assert.equal(ids.length, 14);
+    assert.equal(new Set(ids.map(i => MATERIALS[i].name)).size, 14, '按鈕上的名稱不重複');
+    for (const [id, m] of Object.entries(MATERIALS)) {
+        assert.ok(m.name, `${id} 要有名稱`);
+        assert.ok(m.color === null || HEX.test(m.color), `${id}.color`);
+        assert.ok(m.rough >= 0 && m.rough <= 1 && m.metal >= 0 && m.metal <= 1, `${id} 粗糙度與金屬度`);
+        if ('opacity' in m) assert.ok(m.opacity > 0 && m.opacity < 1, `${id}.opacity`);
+    }
+    assert.deepEqual(ids.filter(i => MATERIALS[i].color === null), ['cloth'], '換成別的底材才看得出顏色變了');
+});
+
+test('商品登記用的材質都在底材庫裡（展示台換回「原本」才有東西可以回）', () => {
+    for (const k of formKinds()) {
+        const f = formOf(k);
+        if (f.type !== 'solid') assert.ok(MATERIALS[f.material], `${k} 的材質 ${f.material}`);
+    }
+});
+
+test('細調滑桿：預設是 null（不動）；粗糙度最小不是 0（全光滑的面反射不到環境、會黑一片）；「原本」不是底材庫的一種', () => {
+    assert.equal(DEFAULT_LOOK.rough, null);
+    assert.equal(DEFAULT_LOOK.metal, null);
+    assert.equal(DEFAULT_LOOK.material, '');
+    assert.equal(MATERIALS[DEFAULT_LOOK.material], undefined);
+    for (const [k, [lo, hi, step]] of Object.entries(SURFACE_RANGE)) assert.ok(lo < hi && step > 0 && hi <= 1 && lo >= 0, k);
+    assert.ok(SURFACE_RANGE.rough[0] > 0);
 });

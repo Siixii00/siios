@@ -36,7 +36,10 @@ export const LIGHTS = {
 };
 // 滑桿：[最小, 最大, 步進]。env 是環境光的倍率，key 是主光的倍率，azimuth 是主光的方位（度，0 在正前方，負的在左）
 export const LOOK_RANGE = { env: [0.2, 2, 0.05], key: [0, 2.5, 0.05], azimuth: [-90, 90, 1] };
-export const DEFAULT_LOOK = { light: 'studio', env: 1, key: 1, azimuth: 27, bg: '' };
+// 滑桿：粗糙度與金屬度（0～1），預設是 null＝不動，用商品原本的材質
+export const SURFACE_RANGE = { rough: [0.05, 1, 0.01], metal: [0, 1, 0.01] };
+// 展示台記下的設定：燈光與背景（上面）加底材（material，form3d.js 的 MATERIALS 的鍵，空字串是商品原本的）、粗糙度與金屬度
+export const DEFAULT_LOOK = { light: 'studio', env: 1, key: 1, azimuth: 27, bg: '', material: '', rough: null, metal: null };
 // 預覽背景：第一個（空字串）是原本的格紋，看得出透明的地方
 export const BACKGROUNDS = [['', '格紋'], ['#f6efe6', '米白'], ['#ffd9e2', '粉'], ['#d8ecff', '淡藍'], ['#2b2b33', '深灰']];
 
