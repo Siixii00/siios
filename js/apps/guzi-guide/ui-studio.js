@@ -172,7 +172,29 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
         big.textContent = on ? '縮小預覽' : '放大預覽';
         stage.resize();
     };
-    acts.append(exp, big);
+    // 專注預覽：舞台與控制列搬到整個 App 底下、鋪滿畫面（只留視角與匯出，燈光、材質這些面板藏起來）。
+    // 不能在原地用 position: fixed：圖鑑詳情的面板有 transform，會把 fixed 框在面板裡面還裁掉；搬走時各留一個註解節點當記號，離開再放回原位
+    const focusBtn = createElement('button', 'gz-btn gz-ghost', { textContent: '專注預覽' });
+    let layer = null, hostMark = null, barMark = null;
+    const leave = () => focus(false), onKey = e => { if (e.key === 'Escape') focus(false); };
+    const focus = on => {
+        if (on === !!layer) return;
+        if (on) {
+            layer = createElement('div', 'gz-focus-layer'); // 顏色變數也掛在它身上（style.css 開頭）；不能用 guzi-app 這個 class：桌面模式有條規則會把名稱含「-app」的元素都改成 position: relative
+            hostMark = document.createComment('gz-host'); barMark = document.createComment('gz-bar');
+            host.replaceWith(hostMark); bar.replaceWith(barMark);
+            layer.append(host, bar);
+            (document.getElementById('app') || document.body).appendChild(layer);
+            document.addEventListener('keydown', onKey); window.addEventListener('hashchange', leave); // 按 Esc 或換頁就離開，不然舞台留在別的畫面上
+        } else {
+            hostMark.replaceWith(host); barMark.replaceWith(bar); layer.remove(); layer = hostMark = barMark = null;
+            document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', leave);
+        }
+        focusBtn.textContent = on ? '離開專注' : '專注預覽'; big.hidden = on;
+        stage.resize();
+    };
+    focusBtn.onclick = () => focus(!layer);
+    acts.append(exp, big, focusBtn);
     bar.append(views, lighting, surface, layout, acts);
     sync(); paintSurface(); paintLayout();
 
@@ -181,6 +203,6 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
             if (design.kind !== kind) ratio = [1, 1, 1]; // 尺寸是這一件商品的，換了種類就歸零
             kind = design.kind; sync(); viewer.show(design); paintSurface(); paintLayout();
         },
-        dispose() { bar.remove(); host.style.background = ''; host.classList.remove('sx-keep', 'gz-big'); viewer.dispose(); }
+        dispose() { focus(false); bar.remove(); host.style.background = ''; host.classList.remove('sx-keep', 'gz-big'); viewer.dispose(); }
     };
 }

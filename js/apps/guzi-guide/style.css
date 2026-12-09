@@ -1,4 +1,4 @@
-.guzi-app { --guzi-bg: #fff3e0; --guzi-card: #fff; --guzi-text: #e65100; --guzi-muted: #bf360c; --guzi-accent: #ff6d00; }
+.guzi-app, .gz-focus-layer { --guzi-bg: #fff3e0; --guzi-card: #fff; --guzi-text: #e65100; --guzi-muted: #bf360c; --guzi-accent: #ff6d00; }
 :where(body[data-app="guzi-guide"]) .guzi-app .page { background: var(--guzi-bg); min-height: calc(var(--app-h, 100vh) - 96px); padding: 16px; }
 .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
 .stat-card { background: var(--guzi-card); padding: 12px 8px; border-radius: 8px; text-align: center; }
@@ -20,7 +20,7 @@
 .empty-items { text-align: center; color: var(--guzi-muted); padding: 16px; }
 
 /* ───── 谷子店與抽賞（gz- 開頭）───── */
-.guzi-app { --gz-ink: #3a2f28; --gz-muted: #8a7a6e; --gz-line: rgba(0, 0, 0, 0.08); }
+.guzi-app, .gz-focus-layer { --gz-ink: #3a2f28; --gz-muted: #8a7a6e; --gz-line: rgba(0, 0, 0, 0.08); }
 .gz-tabs { display: flex; background: var(--guzi-card); border-bottom: 1px solid var(--gz-line); }
 .gz-tabs button { flex: 1; padding: 12px 0; background: none; border: none; border-bottom: 2px solid transparent; font-size: 14px; color: var(--gz-muted); cursor: pointer; }
 .gz-tabs button.active { color: var(--guzi-accent); border-bottom-color: var(--guzi-accent); font-weight: 600; }
@@ -162,3 +162,7 @@
 .gz-size { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-size: 13px; }
 .gz-size label { display: flex; align-items: center; gap: 6px; color: var(--gz-muted); }
 .gz-size input { width: 72px; padding: 6px 8px; border: 1px solid var(--gz-line); border-radius: 8px; background: var(--guzi-card); color: var(--gz-ink); font-size: 14px; }
+.gz-focus-layer { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); background: var(--guzi-bg); }
+.gz-focus-layer .gz-stage3d { flex: 1; min-height: 0; height: auto; margin: 0; border-radius: 0; }
+.gz-focus-layer .gz-studio { flex: none; padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--guzi-bg); }
+.gz-focus-layer .gz-studio-more { display: none; }
