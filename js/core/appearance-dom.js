@@ -1,6 +1,6 @@
 // 外觀的瀏覽器部分：讀寫設定、把 CSS 放進頁面、偵測 App 本來是不是深色底。純函式在 appearance.js。
 import { SettingsDB } from '../db.js';
-import { normalize, migrateLegacy, buildCss, themeColorMeta, effectiveDark, isDarkBackground, parseRgb, colorTarget } from './appearance.js';
+import { normalize, migrateLegacy, buildCss, themeColorMeta, effectiveDark, isDarkBackground, parseRgb, luminance, colorTarget } from './appearance.js';
 import { replaceInValue } from './appearance-colors.js';
 import { buildCustomCss } from './appearance-css.js';
 import { compileRules, keysFor, reorderKeys } from './appearance-rules.js';
@@ -110,9 +110,9 @@ function sampleBackgrounds(app) {
             const bg = cs.backgroundColor;
             const c = parseRgb(bg);
             if (c && c.a >= 0.5) { out.push(bg); break; } // 半透明的底色（例如 8% 白）不算，繼續往下一層找
-            // 漸層底色（例如 radial-gradient）：取裡面的顏色
-            const grad = /gradient/.test(cs.backgroundImage) ? cs.backgroundImage.match(/rgba?\([^)]*\)/g) : null;
-            if (grad?.length) { out.push(...grad); break; }
+            // 漸層底色（例如 radial-gradient）：只取最深的那個色標。深色主題的漸層常有幾個比較亮的色標（例如深藍到天藍的海洋），每個色標算一票會被判成淺色頁面，反相後反而變亮
+            const stops = /gradient/.test(cs.backgroundImage) ? (cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(parseRgb).filter(s => s && s.a > 0.5) : [];
+            if (stops.length) { const d = stops.sort((a, b) => luminance(a.r, a.g, a.b) - luminance(b.r, b.g, b.b))[0]; out.push(`rgb(${d.r}, ${d.g}, ${d.b})`); break; }
         }
     }
     return out;
