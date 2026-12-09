@@ -101,3 +101,10 @@ test('離線：帶版本參數的子資源（js/app.js?v=…）用不帶參數�
     store.set('/siios/index.html', { status: 200, body: 'shell' });
     assert.equal((await run('/siios/some/page', 'document')).body, 'shell', '文件類型找不到時回 index.html');
 });
+
+test('index.html 的 Google 字型 CSS 都在預先快取清單裡（離線第一次載入才不會缺字型 CSS）', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    const urls = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/g)].map(m => m[1]);
+    assert.ok(urls.length >= 6, '應該讀得到 index.html 裡的字型連結');
+    assert.deepEqual(urls.filter(u => !sw.includes(`'${u}'`)), []);
+});
