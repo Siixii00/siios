@@ -64,7 +64,9 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
     const rim = new THREE.DirectionalLight(0xffe6d0, 0.8); rim.position.set(-4, 2, -3); scene.add(rim);
     const root = new THREE.Group(); scene.add(root);
 
-    let drag = null, sway = true, turning = false, userY = 0, t0 = performance.now(), last = t0, raf = 0, dead = false, envKey = SKY.join() + 1;
+    let drag = null, sway = true, turning = false, userY = 0, t0 = performance.now(), last = t0, raf = 0, dead = false, envKey = SKY.join() + 1, envArgs = [SKY, 1, null];
+    // iOS 切到背景或記憶體吃緊會遺失 WebGL context：three 會自己重新上傳貼圖與模型，但環境光是「畫」出來的（PMREM），內容沒了，要用目前的參數重畫，不然亮面與金屬的反射會變暗
+    el.addEventListener('webglcontextrestored', () => { if (!dead) scene.environment = makeEnv(THREE, renderer, ...envArgs); });
     const freeze = () => { if (sway) { userY = root.rotation.y; sway = false; } }; // 離開自動擺動時停在目前的角度，不要跳到別的角度
     el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; freeze(); turning = false; stage.onGrab?.(); el.style.cursor = 'grabbing'; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', e => {
@@ -118,7 +120,7 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
         // 燈光：sky／envPower 換環境（有變才重做；pano 是使用者上傳的全景圖，有的話環境就是它），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
         setLook({ sky = SKY, envPower = 1, pano = null, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
             const k = sky.join() + envPower + (pano?.uuid || '');
-            if (k !== envKey) { envKey = k; scene.environment?.dispose?.(); scene.environment = makeEnv(THREE, renderer, sky, envPower, pano); }
+            if (k !== envKey) { envKey = k; envArgs = [sky, envPower, pano]; scene.environment?.dispose?.(); scene.environment = makeEnv(THREE, renderer, ...envArgs); }
             ambient.intensity = amb;
             key.color.set(keyColor); key.intensity = 1.7 * keyPower;
             const a = (azimuth * Math.PI) / 180; key.position.set(Math.sin(a) * 6.7, 5, Math.cos(a) * 6.7);
