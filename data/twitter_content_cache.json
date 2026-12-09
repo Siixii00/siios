@@ -1,191 +1,176 @@
 {
   "metadata": {
-    "last_updated": "2026-12-08T23:56:38.054975",
-    "total_items": 64
+    "last_updated": "2026-12-09T10:37:25.301490",
+    "total_items": 59
   },
   "content": {
     "tech": [
       {
-        "title": "After the Lead Detonation in Iowa",
-        "url": "https://www.science.org/content/blog-post/after-lead-detonation-iowa",
+        "title": "Anneal – Formal verification for Rust programs in Lean 4",
+        "url": "https://github.com/google/anneal",
         "source": "Hacker News",
-        "score": 230
+        "score": 344
+      },
+      {
+        "title": "Kodak Revives Microfilm for Long-Term Records Preservation",
+        "url": "https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/",
+        "source": "Hacker News",
+        "score": 134
       },
       {
         "title": "Nano Banana 3",
         "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
         "source": "Hacker News",
-        "score": 772
+        "score": 1080
+      },
+      {
+        "title": "The 10 Levels of Shader Math",
+        "url": "https://fragcoord.xyz/t/tf1bv2g5",
+        "source": "Hacker News",
+        "score": 69
+      },
+      {
+        "title": "The Intel 8087 chip: logarithm algorithms",
+        "url": "http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html",
+        "source": "Hacker News",
+        "score": 63
+      },
+      {
+        "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
+        "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
+        "source": "Hacker News",
+        "score": 889
       },
       {
         "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
         "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
         "source": "Hacker News",
-        "score": 136
+        "score": 356
+      },
+      {
+        "title": "Chrome switched config signing from P-256 to hybrid post-quantum MLDSA and P-256",
+        "url": "https://twitter.com/paulmillr/status/2129049156719427881",
+        "source": "Hacker News",
+        "score": 145
       },
       {
         "title": "Vega",
         "url": "https://www.nianticspatial.com/blog/vega",
         "source": "Hacker News",
-        "score": 244
-      },
-      {
-        "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
-        "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
-        "source": "Hacker News",
-        "score": 600
+        "score": 419
       },
       {
         "title": "State of AI, 2026",
         "url": "https://openrouter.ai/state-of-ai/2026",
         "source": "Hacker News",
-        "score": 269
+        "score": 475
       },
       {
-        "title": "The New Autodidacts",
-        "url": "https://yalereview.org/article/charlie-tyson-new-autodidacts",
+        "title": "Building a networking switch ASIC chip",
+        "url": "https://essenceia.github.io/projects/expresso/",
         "source": "Hacker News",
-        "score": 88
+        "score": 66
       },
       {
         "title": "Why did big pharmaceutical companies abandon antibiotics?",
         "url": "https://www.construction-physics.com/p/why-did-big-pharmaceutical-companies",
         "source": "Hacker News",
-        "score": 64
+        "score": 180
       },
       {
-        "title": "Life has seven secrets but I can only remember one at a time",
-        "url": "https://www.experimental-history.com/p/life-has-seven-secrets-but-i-can",
+        "title": "Daemonless.io: Over 160 native FreeBSD OCI containers",
+        "url": "https://daemonless.io/",
         "source": "Hacker News",
-        "score": 173
-      },
-      {
-        "title": "What are OnlyFans creators really selling?",
-        "url": "https://www.theguardian.com/news/2026/dec/08/what-are-onlyfans-creators-really-selling",
-        "source": "Hacker News",
-        "score": 44
+        "score": 59
       },
       {
         "title": "Local LLM development is here?",
         "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
         "source": "Hacker News",
-        "score": 216
+        "score": 376
       },
       {
-        "title": "Ask HN: I'm burned out",
-        "url": "https://news.ycombinator.com/item?id=50808749",
+        "title": "Cloudflare CLI (cf) 1.0 is now generally available",
+        "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
         "source": "Hacker News",
-        "score": 578
-      },
-      {
-        "title": "Tell HN: Ten years ago I asked HN for help",
-        "url": "https://news.ycombinator.com/item?id=50805617",
-        "source": "Hacker News",
-        "score": 1399
-      },
-      {
-        "title": "Updates to our Usage Policy and cyber safeguards for cryptanalysis",
-        "url": "https://claude.com/changelog/cyber-safeguards-cryptanalysis",
-        "source": "Hacker News",
-        "score": 99
-      },
-      {
-        "title": "The EU is sneaking Chat Control through the backdoor",
-        "url": "https://www.thomasfazi.com/p/the-eu-is-sneaking-mass-surveillance",
-        "source": "Hacker News",
-        "score": 597
+        "score": 192
       }
     ],
     "ai": [
       {
-        "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
-        "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
-        "source": "Hacker News AI",
-        "score": 136
-      },
-      {
         "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
         "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
         "source": "Hacker News AI",
-        "score": 600
+        "score": 889
+      },
+      {
+        "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
+        "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+        "source": "Hacker News AI",
+        "score": 356
       },
       {
         "title": "State of AI, 2026",
         "url": "https://openrouter.ai/state-of-ai/2026",
         "source": "Hacker News AI",
-        "score": 269
+        "score": 475
+      },
+      {
+        "title": "Daemonless.io: Over 160 native FreeBSD OCI containers",
+        "url": "https://daemonless.io/",
+        "source": "Hacker News AI",
+        "score": 59
       },
       {
         "title": "Local LLM development is here?",
         "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
         "source": "Hacker News AI",
-        "score": 216
-      },
-      {
-        "title": "Copilot Fusion",
-        "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
-        "source": "Hacker News AI",
-        "score": 141
-      },
-      {
-        "title": "Repair vs. Replace",
-        "url": "https://kaverennedy.substack.com/p/repair-vs-replace",
-        "source": "Hacker News AI",
-        "score": 13
-      },
-      {
-        "title": "Why I worry about superhuman AI persuasion",
-        "url": "https://newsletter.forethought.org/p/why-i-worry-about-superhuman-ai-persuasion",
-        "source": "Hacker News AI",
-        "score": 43
+        "score": 376
       },
       {
         "title": "Cloudflare CLI (cf) 1.0 is now generally available",
         "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
         "source": "Hacker News AI",
-        "score": 19
+        "score": 192
       },
       {
-        "title": "Show HN: Minimail – A Gmail client for multiple accounts and AI agents",
-        "url": "https://github.com/riseandignite/minimail",
+        "title": "I am curious about the anti-AI motivations",
+        "url": "https://twitter.com/ID_AA_Carmack/status/2130364067005251907",
         "source": "Hacker News AI",
-        "score": 28
+        "score": 164
+      },
+      {
+        "title": "Copilot Fusion",
+        "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+        "source": "Hacker News AI",
+        "score": 202
       },
       {
         "title": "Alpöge claims proofs for ABC, Vojta, and other major number theory conjectures",
         "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
         "source": "Hacker News AI",
-        "score": 735
-      },
-      {
-        "title": "Trust no single read: repairing 40-year-old Apple II floppies by majority vote",
-        "url": "https://norsewanderer.com/blog/BlogDSK7.html",
-        "source": "Hacker News AI",
-        "score": 69
-      },
-      {
-        "title": "AI labs doing basically the cybersecurity equivalent of calling in bomb threats",
-        "url": "https://twitter.com/MalwareTechBlog/status/2127499221330960818",
-        "source": "Hacker News AI",
-        "score": 8
-      },
-      {
-        "title": "People threatened Anthropic in Claude, Anthropic gave their information to SFPD",
-        "url": "https://sfstandard.com/2026/12/08/anthropic-claude-threats-police-records/",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "John Carmack: I am genuinely curious about anti-AI motivations",
-        "url": "https://twitter.com/ID_AA_Carmack/status/2130364067005251907",
-        "source": "Hacker News AI",
-        "score": 12
+        "score": 760
       }
     ],
     "news": [
       {
+        "title": "Iran in public shutdown over flu outbreak and gas shortages",
+        "url": "https://www.bbc.co.uk/news/articles/cm04w2vdw7d0o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+        "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "World on borrowed time with AI safety, Microsoft warns",
         "url": "https://www.bbc.co.uk/news/articles/c5vg2zxnz743o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
+        "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -202,24 +187,24 @@
         "title": "Batman and Daredevil comic book author Frank Miller dies at 69",
         "url": "https://www.bbc.co.uk/news/articles/crgj3p5z121eo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
-      },
-      {
-        "title": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
-        "url": "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "French right-winger Lisnard shakes up presidential race and challenges front-runners",
-        "url": "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
-        "url": "https://www.bbc.co.uk/news/articles/c6rmgpnrznwmo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Our 10 best games of 2026: There's an art to making games this good ",
+        "url": "https://www.creativebloq.com/features/our-10-best-games-of-2026-theres-an-art-to-making-games-this-good",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " From a cuddly Pikachu tree to soft winter blankets, the Pokémon Center holiday collection is too cute ",
+        "url": "https://www.creativebloq.com/deals/from-a-cuddly-pikachu-tree-to-soft-winter-blankets-the-pokemon-center-holiday-collection-is-too-cute",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Quote of the Day by Frank Miller: \"The creator in charge of his creation...\" ",
+        "url": "https://www.creativebloq.com/news/quote-of-the-day-by-frank-miller-the-creator-in-charge-of-his-creation-its-better-for-me-and-its-better-for-you",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Pixar's RenderMan 28 brings Toy Story 5 rendering to VFX pipelines ",
         "url": "https://www.creativebloq.com/news/pixars-renderman-28-brings-toy-story-5-rendering-to-vfx-pipelines",
@@ -239,27 +224,27 @@
         "title": " Canva unveils 'breakthrough' new AI assistant – but can it turn the company around after a 'profoundly difficult' year? ",
         "url": "https://www.creativebloq.com/news/canva-unveils-breakthrough-new-ai-assistant-but-can-it-turn-the-company-around-after-a-profoundly-difficult-year",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " Last year's most viral Christmas advert is back with a heartwarming sequel ",
-        "url": "https://www.creativebloq.com/news/last-years-most-viral-christmas-advert-is-back-with-a-heart-warming-sequel",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 5 ways Steven Spielberg and Digital Domain made aliens feel real in Disclosure Day ",
-        "url": "https://www.creativebloq.com/features/5-ways-steven-spielberg-and-digital-domain-made-aliens-feel-real-in-disclosure-day",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This dual-screen e-ink tablet could have been a game-changer ",
-        "url": "https://www.creativebloq.com/reviews/this-dual-screen-e-ink-tablet-could-have-been-a-game-changer",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
       {
+        "title": "Taking fish oil? A simple switch could help you absorb 25% more omega-3s",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005149.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Man starts seeing his cat’s eyes on human faces after brain surgery",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005142.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "“Zombie cells” reveal a hidden weakness that could help fight aging",
         "url": "https://www.sciencedaily.com/releases/2026/12/261207182508.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "The universe’s ghostliest particles expose a hidden limit of quantum physics",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261207182505.htm",
         "source": "Science Daily"
       },
       {
@@ -276,24 +261,29 @@
         "title": "MIT physicists push a surprisingly large object to the brink of the quantum world",
         "url": "https://www.sciencedaily.com/releases/2026/12/261207182454.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Four tiny molecular changes reveal a new way to rewire living cells",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182451.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Popular sweeteners may have hidden effects that last for generations",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261203013104.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Diabetes study reveals the hidden cost of keeping blood sugar too steady",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261203012936.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
+      {
+        "title": "The Witcher 4 Appears on Storefronts, Teasing a Big The Game Awards Announcement",
+        "url": "https://www.polygon.com/the-witcher-4-xbox-store-listing/",
+        "source": "Polygon"
+      },
+      {
+        "title": "A Best-Selling Fantasy Novel Almost Got a Chris Hemsworth Movie Adaptation",
+        "url": "https://www.polygon.com/empire-of-the-vampire-chris-hemsworth-movie/",
+        "source": "Polygon"
+      },
+      {
+        "title": "40 Years Ago, Frank Miller Wrote the Comic That Inspired Batman’s Most Brutal Movi",
+        "url": "https://www.polygon.com/frank-miller-batman-the-dark-knight-returns-animated-movie-streaming/",
+        "source": "Polygon"
+      },
+      {
+        "title": "5 Best Forgotten 'Peanuts' Characters Who Deserved Better",
+        "url": "https://www.polygon.com/peanuts-best-forgotten-characters/",
+        "source": "Polygon"
+      },
       {
         "title": "All active Petit Planet codes list",
         "url": "https://www.polygon.com/petit-planet-codes-list-redeem-how-to/",
@@ -307,26 +297,6 @@
       {
         "title": "PlayStation Officially Sets Final Deadline for Physical Game Discs",
         "url": "https://www.polygon.com/sony-ps5-physical-discs-ending-deadline/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Netflix's New Military Thriller Officially Becomes Massive Streaming Hit Against All Odds",
-        "url": "https://www.polygon.com/trinity-netflix-streaming-success-december-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "All facial hair magazine locations for Jason in GTA 6",
-        "url": "https://www.polygon.com/gta-6-jason-facial-hair-magazine-locations-all/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Star Trek vs. Star Wars Is About To Become a Reality in Magic: The Gathering",
-        "url": "https://www.polygon.com/magic-the-gathering-star-trek-vs-star-wars/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Ridley Scott’s Sci-Fi Flop Is Suddenly a Certified Streaming Hit on Disney Plus",
-        "url": "https://www.polygon.com/ridley-scott-the-dog-stars-streaming-success-disney-plus-december-2026/",
         "source": "Polygon"
       }
     ],
