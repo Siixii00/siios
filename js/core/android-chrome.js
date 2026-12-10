@@ -4,9 +4,8 @@ import Router from '../router.js';
 import { createElement } from '../components.js';
 import { getAllApps } from '../apps/registry.js';
 import { currentAppearance, saveAppearance } from './appearance-dom.js';
+import { loadRecents, saveRecents, recordVisit } from './recents.js';
 
-const RECENTS_KEY = 'sx_recents';
-const MAX_RECENTS = 8;
 let active = false;
 let statusBar = null, navBar = null, shade = null, recentsEl = null, clockTimer = null, toneTimer = null, dotTimer = null, rippleHandler = null, hashHandler = null;
 
@@ -14,25 +13,8 @@ const frame = () => document.querySelector('.phone-frame');
 const screen = () => document.querySelector('.phone-screen');
 const host = () => screen() || document.body; // 狀態列、通知面板都放在手機螢幕裡（沒有外框時放 body）
 
-// ───── 最近使用 ─────
-const loadRecents = () => { try { return JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]').filter(r => r && r.path); } catch (_) { return []; } };
-const saveRecents = list => { try { localStorage.setItem(RECENTS_KEY, JSON.stringify(list.slice(0, MAX_RECENTS))); } catch (_) { /* 沒有 localStorage 也沒關係 */ } };
-
-function appForPath(path) {
-    const seg = '/' + String(path).replace(/^#?\/?/, '').split('/')[0];
-    return getAllApps().find(a => a.navItem?.path === seg || a.routes?.some(r => r.path === seg));
-}
-
-function trackRecents() {
-    const path = location.hash.replace(/^#/, '') || '/home';
-    if (path === '/home' || path === '/') return;
-    const app = appForPath(path);
-    if (!app?.navItem) return;
-    const base = app.navItem.path;
-    const list = loadRecents().filter(r => r.path !== base);
-    list.unshift({ path: base, label: app.navItem.label || app.name, icon: app.navItem.icon || 'apps', at: Date.now() });
-    saveRecents(list);
-}
+// ───── 最近使用（清單的讀寫和記錄在 recents.js，iOS 外觀的 App 切換器共用）─────
+const trackRecents = () => recordVisit(location.hash, getAllApps());
 
 // ───── 真實的通知：購物 App 的送禮提議、今天的行事曆行程 ─────
 async function gatherNotes() {

@@ -405,3 +405,28 @@ body.desktop-mode .ios-bottom-nav {
     font-size: 12px;
     cursor: pointer;
 }
+/* ───── App 切換器（js/core/app-switcher.js）：底部橫條＋橫向卡片輪播 ───── */
+.sx-switch-handle { position: fixed; left: 50%; bottom: 0; z-index: 90; width: 180px; height: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.sx-switch-handle::after { content: ''; position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) * 0.4 + 6px); width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(60, 60, 67, 0.38); }
+html[data-sx-dark="1"] .sx-switch-handle::after { background: rgba(255, 255, 255, 0.5); }
+body:has(.lock-screen) .sx-switch-handle { display: none; }
+@media (min-width: 421px) { .sx-switch-handle::after { display: none; } } /* 桌面有手機外框時，用外框自己的橫條 */
+html[data-sx-ui="ios"] .phone-home-indicator { cursor: pointer; touch-action: none; }
+html[data-sx-ui="ios"] .phone-home-indicator::before { content: ''; position: absolute; inset: -14px -28px; }
+
+.sx-switcher { position: fixed; inset: 0; z-index: 115; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 54px 0 34px; background: rgba(28, 28, 32, 0.92); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); color: #fff; opacity: 0; transition: opacity 0.2s ease; }
+.sx-switcher.on { opacity: 1; }
+.sx-sw-row { display: flex; gap: 22px; height: min(70%, 580px); overflow-x: auto; padding: 0 19%; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sx-sw-row::-webkit-scrollbar { display: none; }
+.sx-sw-card { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: center; touch-action: pan-x; transition: transform 0.2s ease, opacity 0.2s ease; }
+.sx-sw-head { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 15px; font-weight: 600; }
+.sx-sw-ico { font-size: 22px; padding: 4px; border-radius: 9px; background: hsl(var(--sw-h) 70% 90%); color: hsl(var(--sw-h) 60% 30%); }
+.sx-sw-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-sw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 28px; background: hsl(var(--sw-h) 70% 92%); color: hsl(var(--sw-h) 55% 28%); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.sx-sw-big { font-size: 64px; }
+.sx-sw-when { font-size: 13px; opacity: 0.75; }
+.sx-sw-dots { display: flex; justify-content: center; gap: 7px; min-height: 7px; }
+.sx-sw-dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+.sx-sw-dots span.on { background: #fff; }
+.sx-sw-empty { margin: auto; font-size: 16px; color: rgba(255, 255, 255, 0.8); }
+.sx-switch-handle, .sx-switcher, html[data-sx-ui="ios"] .phone-home-indicator { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
