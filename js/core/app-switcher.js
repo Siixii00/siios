@@ -38,12 +38,20 @@ function unshrink(animate) {
 }
 
 // 橫條蓋在螢幕最底部中間，底下可能剛好有按鈕（例如分頁列）：輕點（沒拖、沒長按）就把點擊交給底下的元素
+// 但 iOS 會自己把原生的點擊校正給附近可點的元素（也就是那顆按鈕），所以補送之後緊接著的那一下原生點擊要擋掉，不然會點兩次
+let forwarded = null;
+const swallowNativeClick = e => {
+    if (!forwarded || !e.isTrusted || performance.now() - forwarded.t > 600) return;
+    if (e.target === forwarded.el || forwarded.el.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); forwarded = null; }
+};
+
 function forwardTap(el, x, y) {
     if (el !== handle) return;
     el.style.pointerEvents = 'none';
     const t = document.elementFromPoint(x, y);
     el.style.pointerEvents = '';
     if (!t || t === document.body || t === document.documentElement) return;
+    forwarded = { el: t, t: performance.now() };
     t.focus?.();
     t.click?.();
 }
@@ -189,11 +197,13 @@ export function setAppSwitcher(on) {
         unbinds = [handle, document.querySelector('.phone-home-indicator')].filter(Boolean).map(bindGesture);
         hashHandler = () => { recordVisit(location.hash, getAllApps()); closeNow(); };
         window.addEventListener('hashchange', hashHandler);
+        document.addEventListener('click', swallowNativeClick, true);
         recordVisit(location.hash, getAllApps());
     } else {
         closeNow();
         unbinds.forEach(f => f()); unbinds = [];
         handle?.remove(); handle = null;
         window.removeEventListener('hashchange', hashHandler);
+        document.removeEventListener('click', swallowNativeClick, true); forwarded = null;
     }
 }
