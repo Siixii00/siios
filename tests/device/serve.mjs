@@ -8,6 +8,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (!p.startsWith('/siios/')) { res.writeHead(404); return res.end('not found'); }
+    if (p === '/siios/__calibrate__') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>calibrate</title><body style="margin:0;height:100vh">calibrate'); } // 觸控座標校準用的空白頁
     p = p.slice('/siios/'.length) || 'index.html';
     if (p.endsWith('/')) p += 'index.html';
     const f = path.join(ROOT, p);

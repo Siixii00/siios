@@ -20,22 +20,25 @@ const vp = await ev(`({ w: innerWidth, h: innerHeight })`);
 console.log('INFO 橫條', JSON.stringify(H), '視窗', JSON.stringify(vp));
 check('iOS 外觀有底部橫條，而且在視窗裡面', !!H && H.b <= vp.h + 1 && H.r <= vp.w + 1 && H.l >= -1, JSON.stringify(H));
 await shot('00-before');
+// 把網頁收到的指標／觸控事件都記下來（真機上手勢沒反應時，才看得出是事件沒送到，還是 App 沒處理）
+await ev('window.__ev = []; window.__mv = 0; const t0 = performance.now(); for (const n of ["pointerdown", "pointerup", "pointercancel", "touchstart", "touchend", "touchcancel", "click", "contextmenu"]) document.addEventListener(n, e => window.__ev.push(n + "@" + Math.round(performance.now() - t0) + ":" + Math.round(e.clientY ?? (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : 0)) + ":" + String(e.target.className || e.target.tagName).slice(0, 20)), true); document.addEventListener("pointermove", () => { window.__mv++; }, true);');
+const dump = async l => console.log('INFO 網頁收到的事件', l, JSON.stringify(await ev('({ ev: window.__ev.splice(0), pointermove: window.__mv })').catch(e => e.message)));
 
 await step('輕點穿透', async () => {
     await ev(`(() => { const p = document.createElement('button'); p.id = 'sw-probe'; p.style.cssText = 'position:fixed;left:50%;bottom:0;width:80px;height:36px;transform:translateX(-50%);z-index:50;'; p.onclick = () => { window.__probe = (window.__probe || 0) + 1; }; document.body.appendChild(p); })()`);
-    await b.tap(H.x, H.y); await b.sleep(600);
+    await b.tap(H.x, H.y); await b.sleep(600); await dump('輕點橫條');
     check('真的手指輕點橫條：點擊穿透到底下的按鈕', (await ev('window.__probe')) === 1, String(await ev('window.__probe')));
     await ev(`document.getElementById('sw-probe').remove()`);
 });
 
 await step('短滑', async () => {
-    await b.swipe(H.x, H.y, H.x, H.y - 40, 400); await b.sleep(900);
+    await b.swipe(H.x, H.y, H.x, H.y - 40, 400); await b.sleep(900); await dump('往上滑 40px');
     check('真的手指往上滑 40px：沒有打開、畫面彈回原樣', !(await open()) && (await ev(`document.getElementById('app').style.transform`)) === '', await ev(`document.getElementById('app').style.transform`));
 });
 
 let n = 0;
 await step('長滑', async () => {
-    await b.swipe(H.x, H.y, H.x, H.y - 240, 500); await b.sleep(1200);
+    await b.swipe(H.x, H.y, H.x, H.y - 240, 500); await b.sleep(1200); await dump('往上滑 240px');
     check('真的手指往上滑 240px：切換器打開（手勢沒有被瀏覽器的捲動／邊緣手勢搶走）', await open());
     n = await ev(`document.querySelectorAll('.sx-sw-card').length`);
     check('卡片有 4 張以上（番茄鐘、天氣、設定、聊天）', n >= 4, String(n));

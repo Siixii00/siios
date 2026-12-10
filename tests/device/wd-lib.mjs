@@ -76,7 +76,7 @@ export async function launchSim() {
     const gesture = (how, what, x0, y0, x1, y1, ms) => {
         const run = () => what === 'hold'
             ? (how.kind === 'drag' ? exec('mobile: touchAndHold', [{ x: x0, y: y0, duration: ms / 1000 }]) : w3c(x0, y0, x0, y0, ms))
-            : (how.kind === 'drag' ? exec('mobile: dragFromToForDuration', [{ duration: ms / 1000, fromX: x0, fromY: y0, toX: x1, toY: y1 }]) : w3c(x0, y0, x1, y1, ms));
+            : (how.kind === 'drag' ? exec('mobile: dragFromToForDuration', [{ duration: 0.1, fromX: x0, fromY: y0, toX: x1, toY: y1 }]) : w3c(x0, y0, x1, y1, ms));
         return how.ctx === 'native' ? inNative(run) : run();
     };
     const b = {
@@ -118,6 +118,7 @@ export async function launchSim() {
                 console.log(`INFO 校準方式 ${name}：網頁收到 ${JSON.stringify(t.slice(0, 4))}`);
                 if (t.length) { off = { dx: 150 - t[0][1], dy: 500 - t[0][2], how }; console.log(`INFO 校準完成（${name}）：網頁座標 + (${Math.round(off.dx)}, ${Math.round(off.dy)}) = 螢幕座標`); return; }
             }
+            await b.shot(process.env.SP_OUT + '/shots/calibrate-fail.jpg').catch(() => {});
             throw new Error('校準失敗：四種手勢做法都沒有讓網頁收到觸控');
         },
         swipe: async (x0, y0, x1, y1, ms = 500) => { if (!off) throw new Error('沒有校準成功，不能滑動'); return gesture(off.how, 'swipe', x0 + off.dx, y0 + off.dy, x1 + off.dx, y1 + off.dy, ms); },
