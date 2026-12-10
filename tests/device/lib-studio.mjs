@@ -55,4 +55,4 @@ export function checker() {
     const check = (label, ok, extra = '') => { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', label, extra); };
     return { check, summary: () => { console.log(bad ? `有 ${bad} 項失敗` : '全部通過'); return bad; } };
 }
-export const realErrors = b => b.logs.filter(l => (l.type === 'error' || /Shader|THREE\./.test(l.text)) && !/ERR_|Failed to load resource|tailwind|SW\]|favicon/.test(l.text));
+export const realErrors = b => b.logs.filter(l => (l.type === 'error' || /Shader|THREE\./.test(l.text)) && !/ERR_|Failed to load resource|tailwind|SW\]|favicon|Button failed to load/.test(l.text)); // 「Button failed to load」是 macOS 版 WebKit 內建影片控制鈕的雜訊

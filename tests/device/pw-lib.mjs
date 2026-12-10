@@ -9,15 +9,18 @@ const ENGINES = { webkit, chromium, firefox };
 export async function launchPw({ engine = process.env.ENGINE || 'webkit', device = process.env.DEVICE || 'iPhone 15 Pro', headless = process.env.HEADED ? false : true, extra = {}, launchArgs = [] } = {}) {
     mkdirSync(`${SP}/shots`, { recursive: true });
     if (engine === 'ios-sim') return (await import('./wd-lib.mjs')).launchSim();
-    let browser, context, page, dev = {};
+    let browser, context, page, dev = {}, phone = null, tap = null;
     if (engine === 'android') {
-        const [phone] = await _android.devices();
+        [phone] = await _android.devices();
         if (!phone) throw new Error('adb 找不到裝置（模擬器沒開起來？）');
         await phone.shell('am force-stop com.android.chrome');
         context = await phone.launchBrowser();
         page = context.pages()[0] || await context.newPage();
         browser = { close: async () => { await context.close().catch(() => {}); await phone.close().catch(() => {}); } };
         dev = { model: phone.model(), serial: phone.serial() };
+        // 這個 context 沒有開 hasTouch，page.touchscreen 不能用：改直接送 CDP 觸控事件（和 touchscreen.tap 一樣是 touchStart＋touchEnd）
+        const cdp = await context.newCDPSession(page);
+        tap = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
     } else {
         dev = devices[device];
         if (!dev) throw new Error('沒有這個裝置：' + device);
@@ -31,13 +34,13 @@ export async function launchPw({ engine = process.env.ENGINE || 'webkit', device
     page.on('console', m => logs.push({ type: m.type(), text: m.text() }));
     page.on('pageerror', e => logs.push({ type: 'error', text: 'PAGEERROR ' + (e.message || e) }));
     const b = {
-        page, context, browser, logs, engine, device: dev,
+        page, context, browser, logs, engine, device: dev, phone,
         sleep: ms => new Promise(r => setTimeout(r, ms)),
         goto: async (url, wait = 0) => { await page.goto(url, { waitUntil: 'domcontentloaded' }); if (wait) await b.sleep(wait); },
         // 用間接 eval 讓「多行陳述式」也能回傳最後一個值；回傳 Promise 會被等待
         eval: js => page.evaluate(`(0, eval)(${JSON.stringify(js)})`),
         shot: (path, o = {}) => page.screenshot({ path, type: o.format === 'jpeg' ? 'jpeg' : 'png', ...(o.format === 'jpeg' ? { quality: o.quality || 70 } : {}) }),
-        tap: (x, y) => page.touchscreen.tap(x, y),
+        tap: tap || ((x, y) => page.touchscreen.tap(x, y)),
         close: async () => { await browser.close(); },
     };
     return b;

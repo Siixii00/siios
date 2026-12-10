@@ -104,6 +104,7 @@ await section('A4 自訂 CSS、視覺編輯、圖片庫、恢復預設', async (
     check('範圍選「天氣」後出現「前往這個 App」', await ev(`getComputedStyle(document.querySelector('.ap-go')).display !== 'none'`));
     check('點「前往這個 App」：進入天氣', (await tapEl(sel('.ap-go'), '前往')) === 'ok' && (await ev(`location.hash`)) === '#/weather');
     await go('/appearance');
+    for (let i = 0; i < 40 && !(await ev(`!!document.querySelector('.ap-vscope')`)); i++) await b.sleep(250); // 雲端機器慢，頁面要等一下才畫好
     // 視覺編輯
     await ev(`(() => { const s = document.querySelector('.ap-vscope'); s.value = 'pomodoro'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     check('點「開始編輯這個 App」：進入該 App 並出現編輯器', (await tapEl(sel('.ap-vstart'), '開始編輯')) === 'ok' && (await b.sleep(1500), true) && (await ev(`location.hash`)) === '#/pomodoro' && await ev(`!!document.querySelector('#sx-editor, .sxe-bar, .sxe-done')`));

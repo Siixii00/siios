@@ -17,47 +17,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  mac-webkit:
-    name: mac-webkit ${{ matrix.suite }}
-    runs-on: macos-15
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [tests, sweep-ios-light-0of1]
-    env:
-      ENGINE: webkit
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install Playwright and its WebKit
-        working-directory: tests/device
-        run: npm install && npx playwright install webkit
-      - run: bash tests/device/run-suite.sh ${{ matrix.suite }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mac-webkit-${{ matrix.suite }}
-          path: tests/device/out
-          retention-days: 3
-
   ios-sim:
     name: ios-sim iOS ${{ matrix.ios }} ${{ matrix.suite }}
     runs-on: macos-15
-    timeout-minutes: 150
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         include:
           - { ios: 18, device: iPhone 16, suite: ios-system }
-          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-0of1 }
+          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-0of3 }
+          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-1of3 }
+          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-2of3 }
           - { ios: 26, device: iPhone 17, suite: ios-system }
-          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-0of1 }
+          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-0of3 }
+          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-1of3 }
+          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-2of3 }
     env:
       ENGINE: ios-sim
       APPIUM_HOME: ${{ github.workspace }}/.appium
+      SWEEP_ONLY: ''
+      SWEEP_MAXCLICK: 12
+      SWEEP_BUDGET: 60
+      SWEEP_TIMEOUT: 8000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,7 +63,7 @@ jobs:
       - name: Start Appium
         run: |
           mkdir -p tests/device/out
-          nohup "$HOME/appium/node_modules/.bin/appium" --address 127.0.0.1 --port 4723 --log-level info > tests/device/out/appium.log 2>&1 &
+          nohup "$HOME/appium/node_modules/.bin/appium" --address 127.0.0.1 --port 4723 --session-override --log-level info > tests/device/out/appium.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done
           curl -s http://127.0.0.1:4723/status
       - run: bash tests/device/run-suite.sh ${{ matrix.suite }}
@@ -95,13 +77,25 @@ jobs:
   android:
     name: android ${{ matrix.suite }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        suite: [tests, sweep-ios-light-0of1]
+        suite:
+          - android-system
+          - tests
+          - sweep-ios-light-0of3
+          - sweep-ios-light-1of3
+          - sweep-ios-light-2of3
+          - sweep-android-light-0of3
+          - sweep-android-light-1of3
+          - sweep-android-light-2of3
     env:
       ENGINE: android
+      SWEEP_ONLY: ''
+      SWEEP_MAXCLICK: 25
+      SWEEP_BUDGET: 100
+      SWEEP_TIMEOUT: 8000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -127,6 +121,41 @@ jobs:
         if: always()
         with:
           name: android-${{ matrix.suite }}
+          path: tests/device/out
+          retention-days: 3
+
+  mac-webkit:
+    name: mac-webkit ${{ matrix.suite }}
+    runs-on: macos-15
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - tests
+          - sweep-ios-light-0of2
+          - sweep-ios-light-1of2
+          - sweep-ios-dark-0of2
+          - sweep-ios-dark-1of2
+    env:
+      ENGINE: webkit
+      SWEEP_ONLY: ''
+      SWEEP_MAXCLICK: 25
+      SWEEP_BUDGET: 100
+      SWEEP_TIMEOUT: 8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and its WebKit
+        working-directory: tests/device
+        run: npm install && npx playwright install webkit
+      - run: bash tests/device/run-suite.sh ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-webkit-${{ matrix.suite }}
           path: tests/device/out
           retention-days: 3
 

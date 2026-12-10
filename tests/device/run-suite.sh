@@ -7,8 +7,9 @@ suite=${1:?要給 suite}; ENGINE=${ENGINE:-webkit}; export ENGINE
 out="$PWD/out/$ENGINE-$suite"; rm -rf "$out"; mkdir -p "$out"; export SP_OUT="$out"
 . ./profile.env
 
-node serve.mjs > "$out/serve.log" 2>&1 & P1=$!
-node mock-ai.mjs 8093 > "$out/mock-ai.log" 2>&1 & P2=$!
+P1=; P2=   # 已經有人開著伺服器（例如同時跑好幾份掃描）就直接用
+curl -sf http://localhost:8091/siios/index.html > /dev/null || { node serve.mjs > "$out/serve.log" 2>&1 & P1=$!; }
+curl -sf http://localhost:8093/v1/models > /dev/null || { node mock-ai.mjs 8093 > "$out/mock-ai.log" 2>&1 & P2=$!; }
 trap 'kill $P1 $P2 2>/dev/null' EXIT
 for _ in $(seq 1 30); do curl -sf http://localhost:8091/siios/index.html > /dev/null && break; sleep 1; done
 if [ "$ENGINE" = android ]; then adb reverse tcp:8091 tcp:8091; adb reverse tcp:8093 tcp:8093; fi
@@ -27,6 +28,9 @@ case "$suite" in
     ;;
   ios-system)
     run 900 ios-system node --no-warnings ios-system.mjs
+    ;;
+  android-system)
+    run 900 android-system node --no-warnings android-system.mjs
     ;;
   sweep-*)
     IFS=- read -r _ ui mode part <<EOF

@@ -2,6 +2,7 @@
 // 提供和 pw-lib.mjs 一樣的 b.goto／eval／tap／shot／logs／close，讓 sweep.mjs 不用改。
 // 點擊是 Appium 的 nativeWebTap（模擬器上真正的觸控），不是 JavaScript 的 click()。
 // 環境變數：SIM_UDID、SIM_NAME、SIM_VERSION（見 pick-sim.mjs）、APPIUM_URL
+import http from 'node:http';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdirSync } from 'node:fs';
@@ -10,12 +11,19 @@ const run = promisify(execFile);
 const APPIUM = process.env.APPIUM_URL || 'http://127.0.0.1:4723';
 const ELEM = 'element-6066-11e4-a52e-4f735466cecf';
 
-const call = async (method, path, body) => {
-    const r = await fetch(APPIUM + path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.value?.error) throw new Error(`${method} ${path.replace(/\/session\/[^/]+/, '')} → ${j.value?.error || r.status}: ${String(j.value?.message || '').split('\n')[0].slice(0, 220)}`);
-    return j.value;
-};
+// 不用內建 fetch：它等不到回應標頭超過 5 分鐘就放棄，而第一次建立工作階段要先建置 WebDriverAgent，可能更久
+const call = (method, path, body) => new Promise((resolve, reject) => {
+    const u = new URL(APPIUM + path), data = body === undefined ? null : JSON.stringify(body);
+    const req = http.request({ method, hostname: u.hostname, port: u.port, path: u.pathname + u.search, headers: { 'content-type': 'application/json', ...(data ? { 'content-length': Buffer.byteLength(data) } : {}) } }, res => {
+        const chunks = []; res.on('data', c => chunks.push(c));
+        res.on('end', () => {
+            let j = {}; try { j = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { /* 沒有 JSON 內容 */ }
+            if (res.statusCode >= 400 || j.value?.error) return reject(new Error(`${method} ${path.replace(/\/session\/[^/]+/, '')} → ${j.value?.error || res.statusCode}: ${String(j.value?.message || '').split('\n')[0].slice(0, 220)}`));
+            resolve(j.value);
+        });
+    });
+    req.on('error', reject); if (data) req.write(data); req.end();
+});
 
 // 每個新頁面第一次 eval 時安裝：收集 console.error／未處理的錯誤，並記錄最後一次 click 的目標（用來檢查點擊有沒有點到想點的元素）
 const HOOK = `(() => {
@@ -32,10 +40,15 @@ export async function launchSim() {
         platformName: 'iOS', 'appium:automationName': 'XCUITest', browserName: 'Safari',
         'appium:udid': process.env.SIM_UDID, 'appium:deviceName': process.env.SIM_NAME, 'appium:platformVersion': process.env.SIM_VERSION,
         'appium:nativeWebTap': true, 'appium:safariAllowPopups': true, 'appium:autoAcceptAlerts': true, 'appium:noReset': true,
-        'appium:newCommandTimeout': 7200, 'appium:wdaLaunchTimeout': 420000, 'appium:wdaConnectionTimeout': 420000,
-        'appium:webviewConnectTimeout': 120000, 'appium:simulatorStartupTimeout': 420000, 'appium:showXcodeLog': false,
+        'appium:newCommandTimeout': 7200, 'appium:wdaLaunchTimeout': 900000, 'appium:wdaConnectionTimeout': 900000,
+        'appium:webviewConnectTimeout': 180000, 'appium:simulatorStartupTimeout': 900000, 'appium:showXcodeLog': false,
     };
-    const s = await call('POST', '/session', { capabilities: { alwaysMatch: caps } });
+    // WebDriverAgent 在雲端機器上偶爾起不來：失敗就再試一次
+    let s;
+    for (let attempt = 1; ; attempt++) {
+        try { s = await call('POST', '/session', { capabilities: { alwaysMatch: caps } }); break; }
+        catch (e) { console.log(`INFO 建立 Safari 工作階段失敗（第 ${attempt} 次）：${e.message}`); if (attempt >= 2) throw e; }
+    }
     const sid = s.sessionId;
     const S = p => `/session/${sid}${p}`;
     const inits = [];
