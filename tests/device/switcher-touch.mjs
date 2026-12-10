@@ -7,7 +7,7 @@ import { checker, realErrors } from './lib-studio.mjs';
 const b = await launchPw(); const { check, summary } = checker(); const ev = js => b.eval(js);
 const shot = n => b.shot(`${process.env.SP_OUT}/shots/${n}.jpg`, { format: 'jpeg', quality: 55 }).catch(() => {});
 const step = async (name, fn) => { try { await fn(); } catch (e) { check(`${name}：沒有中途出錯`, false, String(e.message).split('\n')[0]); } };
-await b.calibrate?.(); // iOS：先校準螢幕座標（會換頁，所以要在載入 App 之前）
+try { await b.calibrate?.(); } catch (e) { console.log('INFO ' + e.message + '（滑動和長按的項目會失敗，輕點的項目照常測）'); } // iOS：先校準螢幕座標（會換頁，所以要在載入 App 之前）
 await boot2(b, { url: 'http://localhost:8091/siios/' });
 await ev(`(async () => { const { SettingsDB: S } = await import('/siios/js/db.js'); await S.set('onboarding_state', { done: true, how: 'existing', at: Date.now() }); localStorage.removeItem('sx_recents'); })()`);
 console.log('INFO 裝置', JSON.stringify(b.device), 'UA', await ev('navigator.userAgent'));

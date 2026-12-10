@@ -57,8 +57,15 @@
         // 頁面可橫向捲動時，列出「沒被祖先裁掉、右邊界超出螢幕寬度」的元素（手機 Chrome 會因此多出可橫向捲動的範圍）
         if (out.overflow) {
             const clipped = e => { for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) if (p !== document.body && /(hidden|auto|scroll|clip)/.test(getComputedStyle(p).overflowX)) return true; return false; };
-            out.offenders = [];
-            for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 1 || r.right <= innerWidth + 1) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || clipped(e)) continue; out.offenders.push(desc(e) + ' right=' + Math.round(r.right) + ' w=' + Math.round(r.width) + ' pos=' + cs.position); if (out.offenders.length >= 6) break; }
+            out.offenders = []; let first = null;
+            for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 1 || r.right <= innerWidth + 1) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || clipped(e)) continue; first = first || e; out.offenders.push(desc(e) + ' right=' + Math.round(r.right) + ' w=' + Math.round(r.width) + ' pos=' + cs.position); if (out.offenders.length >= 6) break; }
+            // 第一個超出去的元素，從它往上每一層的位置、左邊距、內距、transform，加上視窗資訊：用來找出「整塊內容往右偏 22px」是誰造成的
+            if (first) {
+                const chain = [];
+                for (let e = first; e && e !== document.documentElement; e = e.parentElement) { const cs = getComputedStyle(e); chain.push(desc(e) + ' left=' + Math.round(e.getBoundingClientRect().left) + ' ml=' + cs.marginLeft + ' pl=' + cs.paddingLeft + (cs.transform !== 'none' ? ' transform=' + cs.transform : '') + (cs.zoom && cs.zoom !== '1' ? ' zoom=' + cs.zoom : '') + ' pos=' + cs.position); }
+                const vv = window.visualViewport;
+                out.geo = { chain, sx: scrollX, clientW: document.documentElement.clientWidth, htmlLeft: Math.round(document.documentElement.getBoundingClientRect().left), vv: vv ? { w: Math.round(vv.width), offsetLeft: Math.round(vv.offsetLeft), pageLeft: Math.round(vv.pageLeft), scale: vv.scale } : null, anims: document.getAnimations().length, hidden: document.hidden };
+            }
         }
         return out;
     };

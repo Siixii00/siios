@@ -85,8 +85,8 @@ jobs:
       ENGINE: android
       # 掃描只看前一輪發現「可橫向捲動」的頁面，並列出是哪些元素超出螢幕
       SWEEP_ONLY: '^/(twitter|settings/import|settings/github|settings/discord/guide|settings/backup|pub|music|invest|instagram|import-worldbook|chrome|bilibili|api-config)$'
-      SWEEP_MAXCLICK: 3
-      SWEEP_BUDGET: 30
+      SWEEP_MAXCLICK: 1
+      SWEEP_BUDGET: 150
       SWEEP_TIMEOUT: 3000
     steps:
       - uses: actions/checkout@v4

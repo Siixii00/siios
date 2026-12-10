@@ -99,7 +99,20 @@ async function sweepRoute(route, depth) {
     const st = { dirty: false };
     let pc; try { pc = await b.eval('window.__sweep.pageCheck()'); } catch (e) { issue(route, 'no-page', '', e.message); return; }
     if (pc.failed) issue(route, 'render-fail', '', pc.failed);
-    if (pc.overflow) issue(route, 'h-scroll', '', `頁面可橫向捲動 scrollWidth=${pc.sw} > ${pc.vw}；超出的元素：${(pc.offenders || []).join(' ; ') || '（找不到，可能是被裁掉但仍撐開的元素）'}`);
+    if (pc.overflow) {
+        // 真安卓：用手指橫向滑動，看頁面是不是真的被拖動（body 有 overflow-x: hidden，scrollWidth 大不代表使用者拖得動）
+        let pan = '';
+        if (b.engine === 'android') {
+            try {
+                await b.swipe(300, 300, 100, 300, 300); await b.sleep(500);
+                const x1 = await b.eval('({ sx: scrollX, vx: visualViewport.pageLeft })');
+                pan = `；手指橫向滑動後 scrollX=${x1.sx}、pageLeft=${Math.round(x1.vx)}（大於 0 代表使用者真的能把頁面往旁邊拖）`;
+                await b.eval('scrollTo(0, scrollY)');
+            } catch (e) { pan = '；橫滑測試失敗：' + String(e.message).split('\n')[0]; }
+        }
+        issue(route, 'h-scroll', '', `頁面可橫向捲動 scrollWidth=${pc.sw} > ${pc.vw}；超出的元素：${(pc.offenders || []).join(' ; ') || '（找不到，可能是被裁掉但仍撐開的元素）'}` + pan);
+        if (pc.geo) console.log('  幾何', route, JSON.stringify(pc.geo));
+    }
     if (pc.wide.length) issue(route, 'wide', '', pc.wide.join(' ; '));
     if (pc.brokenImgs.length) issue(route, 'broken-img', '', pc.brokenImgs.join(' ; '));
     if (pc.textLen < 5) issue(route, 'blank', '', '頁面幾乎沒有文字');

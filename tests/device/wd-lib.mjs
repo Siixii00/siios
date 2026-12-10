@@ -94,20 +94,42 @@ export async function launchSim() {
             if (!landed) mistaps++;
         },
         tapStats: () => ({ taps, mistaps }),
-        // 校準「螢幕座標 ↔ 網頁座標」：在空白頁用 mobile: tap 點一下，看網頁收到的觸控座標（要在載入 App 之前呼叫，因為會換頁）
+        // 校準「螢幕座標 ↔ 網頁座標」：在空白頁用原生手勢做一次，看網頁收到的觸控座標（要在載入 App 之前呼叫，因為會換頁）。
+        // 手勢有好幾種做法，哪種在 Safari 的網頁內容裡有效要實測：依序試，每種的結果都印出來，第一個讓網頁收到事件的就用它
         calibrate: async () => {
             await b.goto('http://localhost:8091/siios/__calibrate__', 500);
-            await evalJs(`window.__t = []; addEventListener('touchstart', e => window.__t.push([e.touches[0].clientX, e.touches[0].clientY]), true);`);
-            await call('POST', S('/execute/sync'), { script: 'mobile: tap', args: [{ x: 120, y: 420 }] });
-            await b.sleep(600);
-            const t = await evalJs('window.__t');
-            if (!t.length) throw new Error('校準失敗：網頁沒收到觸控');
-            off = { dx: 120 - t[0][0], dy: 420 - t[0][1] };
-            console.log('INFO 校準：網頁座標 + (' + Math.round(off.dx) + ', ' + Math.round(off.dy) + ') = 螢幕座標');
+            await evalJs(`window.__t = []; for (const n of ['touchstart', 'pointerdown', 'mousedown']) addEventListener(n, e => { const p = (e.touches && e.touches[0]) || e; window.__t.push([n, p.clientX, p.clientY]); }, true);`);
+            const exec = (script, args) => call('POST', S('/execute/sync'), { script, args });
+            const attempts = [
+                ['dragFromToForDuration', () => exec('mobile: dragFromToForDuration', [{ duration: 0.5, fromX: 150, fromY: 500, toX: 150, toY: 440 }])],
+                ['W3C actions', () => call('POST', S('/actions'), { actions: [{ type: 'pointer', id: 'f1', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x: 150, y: 500 }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] })],
+                ['mobile: tap', () => exec('mobile: tap', [{ x: 150, y: 500 }])],
+                ['touchAndHold', () => exec('mobile: touchAndHold', [{ x: 150, y: 500, duration: 0.3 }])],
+            ];
+            for (const [name, run] of attempts) {
+                await evalJs('window.__t = []');
+                try { await run(); } catch (e) { console.log(`INFO 校準方式 ${name} 失敗：${e.message}`); continue; }
+                await b.sleep(800);
+                const t = await evalJs('window.__t');
+                console.log(`INFO 校準方式 ${name}：網頁收到 ${JSON.stringify(t)}`);
+                if (t.length) { off = { dx: 150 - t[0][1], dy: 500 - t[0][2], how: name }; console.log(`INFO 校準完成（${name}）：網頁座標 + (${Math.round(off.dx)}, ${Math.round(off.dy)}) = 螢幕座標`); return; }
+            }
+            // 最後手段：從 XCUITest 的原生元素樹取 WebView 的位置
+            try {
+                const cur = await call('GET', S('/context'));
+                await call('POST', S('/context'), { name: 'NATIVE_APP' });
+                const el = await call('POST', S('/element'), { using: 'class name', value: 'XCUIElementTypeWebView' });
+                const r = await call('GET', S(`/element/${el[ELEM] || Object.values(el)[0]}/rect`));
+                await call('POST', S('/context'), { name: cur });
+                off = { dx: r.x, dy: r.y, how: 'webview-rect' };
+                console.log(`INFO 校準（只用 WebView 位置，沒有實測）：${JSON.stringify(r)}`);
+                return;
+            } catch (e) { console.log('INFO 校準方式 WebView 位置 失敗：' + e.message); }
+            throw new Error('校準失敗：四種手勢都沒有讓網頁收到觸控');
         },
         // 真的手指滑動／長按（XCUITest 的原生手勢；座標用網頁座標）
-        swipe: async (x0, y0, x1, y1, ms = 500) => call('POST', S('/execute/sync'), { script: 'mobile: dragFromToForDuration', args: [{ duration: ms / 1000, fromX: x0 + off.dx, fromY: y0 + off.dy, toX: x1 + off.dx, toY: y1 + off.dy }] }),
-        hold: async (x, y, ms) => call('POST', S('/execute/sync'), { script: 'mobile: touchAndHold', args: [{ x: x + off.dx, y: y + off.dy, duration: ms / 1000 }] }),
+        swipe: async (x0, y0, x1, y1, ms = 500) => !off ? Promise.reject(new Error('沒有校準成功，不能滑動')) : call('POST', S('/execute/sync'), { script: 'mobile: dragFromToForDuration', args: [{ duration: ms / 1000, fromX: x0 + off.dx, fromY: y0 + off.dy, toX: x1 + off.dx, toY: y1 + off.dy }] }),
+        hold: async (x, y, ms) => !off ? Promise.reject(new Error('沒有校準成功，不能長按')) : call('POST', S('/execute/sync'), { script: 'mobile: touchAndHold', args: [{ x: x + off.dx, y: y + off.dy, duration: ms / 1000 }] }),
         // 旋轉模擬器（'PORTRAIT' | 'LANDSCAPE'）
         orientation: o => call('POST', S('/orientation'), { orientation: o }),
         close: async () => { console.log(`INFO 觸控點擊 ${taps} 次，其中 ${mistaps} 次落點和目標元素對不上`); await call('DELETE', S('')).catch(() => {}); },

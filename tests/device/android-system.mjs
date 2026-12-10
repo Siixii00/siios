@@ -28,11 +28,15 @@ await shotDev('01-home-device');
 const setMode = m => ev(`(async () => { const d = await import('/siios/js/core/appearance-dom.js'), a = await import('/siios/js/core/appearance.js'); await d.saveAppearance(a.normalize({ ...(await d.loadAppearance()), ui: 'ios', mode: '${m}' })); })()`);
 const state = () => ev(`({ dark: document.documentElement.dataset.sxDark, mq: matchMedia('(prefers-color-scheme: dark)').matches })`);
 await b.page.emulateMedia({ colorScheme: null }); // Playwright 預設會把 prefers-color-scheme 固定成 light，蓋掉系統的設定：先解除
+// 模擬器沒有真的視窗：量一下 Chrome 會不會自己產生畫面（requestAnimationFrame 要多久才跑 10 次）。主題改變的通知和 CSS 動畫都靠畫面更新
+console.log('INFO 畫面更新（10 個 requestAnimationFrame）', JSON.stringify(await ev(`new Promise(r => { const t0 = performance.now(); let n = 0; const tick = () => { if (++n >= 10) r({ ms: Math.round(performance.now() - t0), vis: document.visibilityState }); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); setTimeout(() => r({ ms: -1, n, vis: document.visibilityState }), 6000); })`)));
 await setMode('auto'); await sh('cmd uimode night no'); await b.sleep(1800);
 let s = await state(); check('系統淺色＋App 跟隨系統 → 淺色', s.mq === false && s.dark !== '1', JSON.stringify(s));
-await sh('cmd uimode night yes'); await b.sleep(2500);
-s = await state(); check('把 Android 系統切成深色 → matchMedia 變深色（Chrome 有收到）', s.mq === true, JSON.stringify(s));
-check('App 跟著變深色（不用重新整理）', s.dark === '1', JSON.stringify(s)); await shotDev('02-system-dark');
+await sh('cmd uimode night yes');
+const t0 = Date.now(); for (let i = 0; i < 20; i++) { await b.sleep(500); s = await state(); if (s.mq && s.dark === '1') break; }
+console.log('INFO 系統切深色後，過了', Date.now() - t0, '毫秒 App 才跟上（-> ' + JSON.stringify(s) + '）');
+check('把 Android 系統切成深色 → matchMedia 變深色（Chrome 有收到）', s.mq === true, JSON.stringify(s));
+check('App 跟著變深色（不用重新整理，10 秒內）', s.dark === '1', JSON.stringify(s)); await shotDev('02-system-dark');
 await sh('cmd uimode night no'); await b.sleep(2500);
 s = await state(); check('系統切回淺色 → App 回到淺色', s.mq === false && s.dark !== '1', JSON.stringify(s));
 await setMode('light'); await b.sleep(600);
@@ -59,10 +63,15 @@ await ev(`window.__t = []; addEventListener('touchstart', e => window.__t.push([
 const P = [[240, 700], [760, 1500]];
 for (const [x, y] of P) { await phone.input.tap({ x, y }); await b.sleep(500); }
 const T = await ev('window.__t');
-let ox = 0, oy = 0, ok2 = false;
-if (T.length >= 2) { ox = P[0][0] - T[0][0] * dpr; oy = P[0][1] - T[0][1] * dpr; ok2 = Math.abs(P[1][0] - (T[1][0] * dpr + ox)) < 3 && Math.abs(P[1][1] - (T[1][1] * dpr + oy)) < 3; }
-console.log('INFO 校準', JSON.stringify({ dpr, T, ox, oy }));
-check('校準：兩個點的對應一致（單純平移＋縮放 dpr）', T.length >= 2 && ok2, JSON.stringify(T));
+// 兩個點的線性擬合：螢幕像素 = 縮放 × 網頁座標 + 位移（縮放不一定等於 devicePixelRatio，adb 的座標系要實測）
+let ax = 1, bx = 0, ay = 1, by = 0, okCal = false;
+if (T.length >= 2 && T[1][0] !== T[0][0] && T[1][1] !== T[0][1]) {
+    ax = (P[1][0] - P[0][0]) / (T[1][0] - T[0][0]); bx = P[0][0] - ax * T[0][0];
+    ay = (P[1][1] - P[0][1]) / (T[1][1] - T[0][1]); by = P[0][1] - ay * T[0][1];
+    okCal = ax > 0 && ay > 0 && Math.abs(ax - ay) / ax < 0.05;
+}
+console.log('INFO 校準', JSON.stringify({ dpr, T, ax, bx, ay, by }));
+check('校準：兩個點算得出一致的縮放（x、y 的縮放相同）', okCal, JSON.stringify(T));
 
 // ── 用真觸控點「設定」頁的可點元素 ──
 await boot2(b, { url: 'http://localhost:8091/siios/' });
@@ -75,7 +84,7 @@ for (const c of list) {
     const p = await ev(`window.__sweep.prep(${JSON.stringify(c.key)}, null)`);
     if (!p.found || p.off || !p.hit) continue;
     await ev(`window.__t = []; if (!window.__tl) { window.__tl = 1; addEventListener('touchstart', e => window.__t.push([e.touches[0].clientX, e.touches[0].clientY]), true); }`);
-    await phone.input.tap({ x: Math.round(p.cx * dpr + ox), y: Math.round(p.cy * dpr + oy) }); await b.sleep(700); tried++;
+    await phone.input.tap({ x: Math.round(p.cx * ax + bx), y: Math.round(p.cy * ay + by) }); await b.sleep(700); tried++;
     const [a, t] = [await ev('window.__sweep.after()').catch(() => null), await ev('window.__t').catch(() => [])];
     const near = t.length && Math.hypot(t[0][0] - p.cx, t[0][1] - p.cy) <= 4;
     if (near) landed++; else bad.push(`${c.key}（想點 ${Math.round(p.cx)},${Math.round(p.cy)}，實際 ${t[0] ? Math.round(t[0][0]) + ',' + Math.round(t[0][1]) : '沒收到'}）`);
