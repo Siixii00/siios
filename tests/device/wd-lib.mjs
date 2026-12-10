@@ -76,7 +76,7 @@ export async function launchSim() {
     const gesture = (how, what, x0, y0, x1, y1, ms) => {
         const run = () => what === 'hold'
             ? (how.kind === 'drag' ? exec('mobile: touchAndHold', [{ x: x0, y: y0, duration: ms / 1000 }]) : w3c(x0, y0, x0, y0, ms))
-            : (how.kind === 'drag' ? exec('mobile: dragFromToForDuration', [{ duration: 0.1, fromX: x0, fromY: y0, toX: x1, toY: y1 }]) : w3c(x0, y0, x1, y1, ms));
+            : (how.kind === 'drag' ? exec('mobile: dragFromToForDuration', [{ duration: ms / 1000, fromX: x0, fromY: y0, toX: x1, toY: y1 }]) : w3c(x0, y0, x1, y1, ms));
         return how.ctx === 'native' ? inNative(run) : run();
     };
     const b = {
@@ -109,6 +109,7 @@ export async function launchSim() {
         calibrate: async () => {
             await b.goto('http://localhost:8091/siios/__calibrate__', 500);
             await evalJs(`window.__t = []; for (const n of ['touchstart', 'pointerdown', 'mousedown']) addEventListener(n, e => { const p = (e.touches && e.touches[0]) || e; window.__t.push([n, p.clientX, p.clientY]); }, true);`);
+            await b.sleep(2500); // 剛換頁，Safari 的工具列還在動畫，這時送的手勢可能被吃掉
             for (const how of [{ ctx: 'native', kind: 'drag' }, { ctx: 'native', kind: 'w3c' }, { ctx: 'web', kind: 'drag' }, { ctx: 'web', kind: 'w3c' }]) {
                 const name = `${how.ctx === 'native' ? '原生模式' : '網頁模式'}＋${how.kind === 'drag' ? 'dragFromToForDuration' : 'W3C actions'}`;
                 await evalJs('window.__t = []');

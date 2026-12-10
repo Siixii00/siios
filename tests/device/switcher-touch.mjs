@@ -11,7 +11,7 @@ try { await b.calibrate?.(); } catch (e) { console.log('INFO ' + e.message + '�
 await boot2(b, { url: 'http://localhost:8091/siios/' });
 await ev(`(async () => { const { SettingsDB: S } = await import('/siios/js/db.js'); await S.set('onboarding_state', { done: true, how: 'existing', at: Date.now() }); localStorage.removeItem('sx_recents'); })()`);
 console.log('INFO 裝置', JSON.stringify(b.device), 'UA', await ev('navigator.userAgent'));
-const go = async h => { await ev(`location.hash = '#${h}'`); await b.sleep(1800); };
+const go = async h => { await ev(`document.getElementById('ob')?.remove(); location.hash = '#${h}'`); await b.sleep(1800); }; // 新手引導視窗偶爾會晚一點才跳出來蓋住橫條：先清掉
 const open = () => ev(`!!document.querySelector('.sx-switcher.on')`);
 const rect = sel => ev(`(() => { const e = document.querySelector('${sel}'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, l: r.left, r: r.right, t: r.top, b: r.bottom }; })()`);
 await go('/chats'); await go('/settings'); await go('/weather'); await go('/pomodoro');
@@ -32,13 +32,13 @@ await step('輕點穿透', async () => {
 });
 
 await step('短滑', async () => {
-    await b.swipe(H.x, H.y, H.x, H.y - 40, 400); await b.sleep(900); await dump('往上滑 40px');
+    await b.swipe(H.x, H.y, H.x, H.y - 40, 300); await b.sleep(900); await dump('往上滑 40px');
     check('真的手指往上滑 40px：沒有打開、畫面彈回原樣', !(await open()) && (await ev(`document.getElementById('app').style.transform`)) === '', await ev(`document.getElementById('app').style.transform`));
 });
 
 let n = 0;
 await step('長滑', async () => {
-    await b.swipe(H.x, H.y, H.x, H.y - 240, 500); await b.sleep(1200); await dump('往上滑 240px');
+    await b.swipe(H.x, H.y, H.x, H.y - 240, 300); await b.sleep(1200); await dump('往上滑 240px');
     check('真的手指往上滑 240px：切換器打開（手勢沒有被瀏覽器的捲動／邊緣手勢搶走）', await open());
     n = await ev(`document.querySelectorAll('.sx-sw-card').length`);
     check('卡片有 4 張以上（番茄鐘、天氣、設定、聊天）', n >= 4, String(n));
