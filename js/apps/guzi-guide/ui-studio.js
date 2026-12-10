@@ -25,6 +25,13 @@ const chipRow = (items, cur, pick) => { const d = createElement('div', 'gz-chips
 const label = text => createElement('div', 'gz-label', { textContent: text });
 const fmtMm = v => String(v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
 const more = title => { const d = createElement('details', 'gz-studio-more'); d.innerHTML = `<summary>${title}</summary>`; return d; };
+// 解碼大檔案（4K .hdr、大張全景照片）時畫面會凍結一下：先把上傳按鈕改成「讀取中…」並等瀏覽器畫出來，再開始解碼；做完或失敗，按鈕都恢復原樣（成功時呼叫端會接著重畫）
+const loading = async (btn, run) => {
+    const text = btn?.textContent;
+    if (btn) { btn.textContent = '讀取中…'; btn.disabled = true; }
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    try { return await run(); } finally { if (btn) { btn.textContent = text; btn.disabled = false; } }
+};
 
 // host 是放 3D 舞台的容器；render 同 mountProduct；nameOf() 回傳匯出的檔名（不含副檔名）。控制列接在 host 後面。回傳 { show, dispose }，用法跟 mountProduct 一樣
 export async function mountStudio(host, render, nameOf = () => 'guzi') {
@@ -64,7 +71,7 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     panoFile.onchange = async () => {
         const f = panoFile.files[0]; panoFile.value = '';
         if (!f) return;
-        try { const tex = await readPanorama(stage.THREE, f); look.pano?.tex.dispose(); look.pano = { tex, name: f.name }; paintEnv(); applyLook(); } catch (e) { createToast(e.message, 'error'); }
+        try { const tex = await loading(envBox.querySelector('.gz-btn'), () => readPanorama(stage.THREE, f)); look.pano?.tex.dispose(); look.pano = { tex, name: f.name }; paintEnv(); applyLook(); } catch (e) { createToast(e.message, 'error'); }
     };
     const paintEnv = () => {
         const up = createElement('button', 'gz-btn gz-ghost', { textContent: look.pano ? '換一張：' + look.pano.name : '上傳 HDR 或全景照片' }), acts = createElement('div', 'gz-actions');
@@ -103,7 +110,7 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     file.onchange = async () => {
         const f = file.files[0]; file.value = '';
         if (!f) return;
-        try { look.tex = { canvas: await readSurfaceMap(f), name: f.name }; redraw(); } catch (e) { createToast(e.message, 'error'); }
+        try { look.tex = { canvas: await loading(surfaceBody.querySelector('.gz-btn'), () => readSurfaceMap(f)), name: f.name }; redraw(); } catch (e) { createToast(e.message, 'error'); }
     };
     const paintSurface = () => {
         const solid = isSolid(kind), parts = [];
