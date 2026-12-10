@@ -1,235 +1,279 @@
 {
   "metadata": {
-    "last_updated": "2026-12-09T10:37:25.301490",
-    "total_items": 59
+    "last_updated": "2026-12-10T01:19:07.723405",
+    "total_items": 63
   },
   "content": {
     "tech": [
       {
-        "title": "Anneal – Formal verification for Rust programs in Lean 4",
-        "url": "https://github.com/google/anneal",
+        "title": "The internet needs new locks. Don't let NSA pick them",
+        "url": "https://soghoian.net/blog/internet-needs-new-locks/",
         "source": "Hacker News",
-        "score": 344
+        "score": 708
       },
       {
-        "title": "Kodak Revives Microfilm for Long-Term Records Preservation",
-        "url": "https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/",
+        "title": "Olo – A whole desktop for Linux, in the spirit of BeOS",
+        "url": "https://olo-desktop.com/",
         "source": "Hacker News",
-        "score": 134
+        "score": 195
       },
       {
-        "title": "Nano Banana 3",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+        "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
         "source": "Hacker News",
-        "score": 1080
+        "score": 38
       },
       {
-        "title": "The 10 Levels of Shader Math",
-        "url": "https://fragcoord.xyz/t/tf1bv2g5",
+        "title": "After Oakland installed classroom air purifiers, kids missed less school",
+        "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
         "source": "Hacker News",
-        "score": 69
+        "score": 323
       },
       {
-        "title": "The Intel 8087 chip: logarithm algorithms",
-        "url": "http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html",
+        "title": "Theta – A foundation model trained on neural network weights directly",
+        "url": "https://weightspacelabs.ai/theta/",
         "source": "Hacker News",
-        "score": 63
+        "score": 478
       },
       {
-        "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
-        "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
+        "title": ".NET Framework flaw lets unauthenticated attackers run code",
+        "url": "https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce",
         "source": "Hacker News",
-        "score": 889
+        "score": 78
       },
       {
-        "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
-        "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+        "title": "GPUI Has Its Own Repository",
+        "url": "https://zed.dev/blog/gpui-own-repository",
         "source": "Hacker News",
-        "score": 356
+        "score": 139
       },
       {
-        "title": "Chrome switched config signing from P-256 to hybrid post-quantum MLDSA and P-256",
-        "url": "https://twitter.com/paulmillr/status/2129049156719427881",
+        "title": "Dario Amodei approved torrenting 5M books from LibGen, lawsuit filings say",
+        "url": "https://twitter.com/i/trending/2130681329087906197",
         "source": "Hacker News",
-        "score": 145
+        "score": 605
       },
       {
-        "title": "Vega",
-        "url": "https://www.nianticspatial.com/blog/vega",
+        "title": "LibreOffice downloads and donations surge as Europe grows wary of US tech",
+        "url": "https://www.theregister.com/software/2026/12/08/libreoffice-downloads-and-donations-surge-as-europe-grows-wary-of-us-tech/5315394",
         "source": "Hacker News",
-        "score": 419
+        "score": 384
       },
       {
-        "title": "State of AI, 2026",
-        "url": "https://openrouter.ai/state-of-ai/2026",
+        "title": "Plants That Live Off Fungi",
+        "url": "https://www.mushroom-appreciation.com/mycoheterotrophic-plants.html",
         "source": "Hacker News",
-        "score": 475
+        "score": 57
       },
       {
-        "title": "Building a networking switch ASIC chip",
-        "url": "https://essenceia.github.io/projects/expresso/",
+        "title": "Proofs for Free",
+        "url": "https://elm-lang.org/news/proofs-for-free",
         "source": "Hacker News",
-        "score": 66
+        "score": 165
       },
       {
-        "title": "Why did big pharmaceutical companies abandon antibiotics?",
-        "url": "https://www.construction-physics.com/p/why-did-big-pharmaceutical-companies",
+        "title": "Anthropic announces Explore, a Claude artifacts app store",
+        "url": "https://claude.com/resources/articles/explore-artifacts",
         "source": "Hacker News",
-        "score": 180
+        "score": 24
       },
       {
-        "title": "Daemonless.io: Over 160 native FreeBSD OCI containers",
-        "url": "https://daemonless.io/",
+        "title": "Show HN: NearAuth – Your phone being next to your laptop is the second factor",
+        "url": "https://nearauth.ai/continuous-authentication",
         "source": "Hacker News",
-        "score": 59
+        "score": 31
       },
       {
-        "title": "Local LLM development is here?",
-        "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
+        "title": "HashiCorp has identified unauthorized access to HCP Terraform",
+        "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
         "source": "Hacker News",
-        "score": 376
+        "score": 394
       },
       {
-        "title": "Cloudflare CLI (cf) 1.0 is now generally available",
-        "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
+        "title": "Backblaze customer found a tracking pixel that sent user file names to LinkedIn",
+        "url": "https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/",
         "source": "Hacker News",
-        "score": 192
+        "score": 149
       }
     ],
     "ai": [
       {
-        "title": "On Donald Knuth’s lecture “Claude and The Art of Computer Programming”",
-        "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
+        "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
         "source": "Hacker News AI",
-        "score": 889
+        "score": 38
       },
       {
-        "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
-        "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+        "title": "After Oakland installed classroom air purifiers, kids missed less school",
+        "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
         "source": "Hacker News AI",
-        "score": 356
+        "score": 323
       },
       {
-        "title": "State of AI, 2026",
-        "url": "https://openrouter.ai/state-of-ai/2026",
+        "title": "Theta – A foundation model trained on neural network weights directly",
+        "url": "https://weightspacelabs.ai/theta/",
         "source": "Hacker News AI",
-        "score": 475
+        "score": 478
       },
       {
-        "title": "Daemonless.io: Over 160 native FreeBSD OCI containers",
-        "url": "https://daemonless.io/",
+        "title": "Anthropic announces Explore, a Claude artifacts app store",
+        "url": "https://claude.com/resources/articles/explore-artifacts",
         "source": "Hacker News AI",
-        "score": 59
+        "score": 24
       },
       {
-        "title": "Local LLM development is here?",
-        "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
+        "title": "Kimi K3.1 Pro performs comparably to Claude Mythos 5 on our new cyber ranges",
+        "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
         "source": "Hacker News AI",
-        "score": 376
+        "score": 304
+      },
+      {
+        "title": "How much water and electricity does AI use?",
+        "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+        "source": "Hacker News AI",
+        "score": 160
+      },
+      {
+        "title": "Google AI Ultra plan in eligible coding agents",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+        "source": "Hacker News AI",
+        "score": 64
+      },
+      {
+        "title": "Why are we taking AI executives seriously?",
+        "url": "https://news.ycombinator.com/item?id=50822944",
+        "source": "Hacker News AI",
+        "score": 727
+      },
+      {
+        "title": "Anthropic tries to block Claude from being used to crack security systems",
+        "url": "https://www.bbc.com/news/articles/cmg46px4gee7o",
+        "source": "Hacker News AI",
+        "score": 212
+      },
+      {
+        "title": "Spaceballs: The New One – Teaser Trailer [video]",
+        "url": "https://www.youtube.com/watch?v=ykEF7XkoZUY",
+        "source": "Hacker News AI",
+        "score": 44
+      },
+      {
+        "title": "Airband: Keep AirPods in 48 kHz Stereo HFP while the microphone is active",
+        "url": "https://tangled.org/kaeden.codes/airband",
+        "source": "Hacker News AI",
+        "score": 22
+      },
+      {
+        "title": "Ono-Sendai Cyberspace 7",
+        "url": "https://runbeyondreality.com/",
+        "source": "Hacker News AI",
+        "score": 7
       },
       {
         "title": "Cloudflare CLI (cf) 1.0 is now generally available",
         "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
         "source": "Hacker News AI",
-        "score": 192
-      },
-      {
-        "title": "I am curious about the anti-AI motivations",
-        "url": "https://twitter.com/ID_AA_Carmack/status/2130364067005251907",
-        "source": "Hacker News AI",
-        "score": 164
-      },
-      {
-        "title": "Copilot Fusion",
-        "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
-        "source": "Hacker News AI",
-        "score": 202
-      },
-      {
-        "title": "Alpöge claims proofs for ABC, Vojta, and other major number theory conjectures",
-        "url": "https://twitter.com/__alpoge__/status/2130080183470411888",
-        "source": "Hacker News AI",
-        "score": 760
+        "score": 265
       }
     ],
     "news": [
+      {
+        "title": "Israel's Eisenkot expands coalition ahead of vote as deal agreed with ultra-Orthodox party",
+        "url": "https://www.bbc.co.uk/news/articles/c54gn4yvp32jo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Rubio calls Ukraine's Zelensky 'ungrateful' for questioning Trump's support",
+        "url": "https://www.bbc.co.uk/news/articles/c68943jnvq82o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Federal Reserve hikes US interest rate and signals further rises likely in 2027",
+        "url": "https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
       {
         "title": "Iran in public shutdown over flu outbreak and gas shortages",
         "url": "https://www.bbc.co.uk/news/articles/cm04w2vdw7d0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-        "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss",
+        "title": "Diana's iconic 'revenge dress' sells for $5.8m at New York auction",
+        "url": "https://www.bbc.co.uk/news/articles/cq8e083wdly0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "World on borrowed time with AI safety, Microsoft warns",
-        "url": "https://www.bbc.co.uk/news/articles/c5vg2zxnz743o?at_medium=RSS&at_campaign=rss",
+        "title": "Germany's Merz heavily criticised as far-right AfD takes charge in eastern state",
+        "url": "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Nurses, rescuers and a librarian: Tracing the dozens killed in a Russian attack in Ukraine",
-        "url": "https://www.bbc.co.uk/news/articles/cqj9mrgmmyw8o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Far right takes power in German state for first time since World War Two",
-        "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China",
-        "url": "https://www.bbc.co.uk/news/articles/cm3wg2131z7yo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Batman and Daredevil comic book author Frank Miller dies at 69",
-        "url": "https://www.bbc.co.uk/news/articles/crgj3p5z121eo?at_medium=RSS&at_campaign=rss",
+        "title": "Elephant grave offers rare glimpse into life of early humans",
+        "url": "https://www.bbc.co.uk/news/articles/cr8943k4890lo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
+        "title": " 5 stocking fillers under $30 that creatives will appreciate ",
+        "url": "https://www.creativebloq.com/deals/5-stocking-fillers-under-usd30-that-creatives-will-actually-appreciate",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The Trump and Epstein snow globe is a “visual metaphor for unreachable transparency” ",
+        "url": "https://www.creativebloq.com/news/the-trump-and-epstein-snow-globe-is-a-visual-metaphor-for-unreachable-transparency",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " “People need people more than ever”: how Reddit’s enduring brand is shaped by community ",
+        "url": "https://www.creativebloq.com/features/people-need-people-more-than-ever-how-reddits-enduring-brand-is-shaped-by-community",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " From lasers to threads – xTool enters the full-colour embroidery game with StitchPrint ",
+        "url": "https://www.creativebloq.com/news/from-lasers-to-threads-xtool-enters-the-full-colour-embroidery-game-with-stitchprint",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The New York Philharmonic identity ain’t no stuffy orchestra rebrand ",
+        "url": "https://www.creativebloq.com/news/the-new-york-philharmonic-identity-aint-no-stuffy-orchestra-rebrand",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " When brands catfish consumers, everyone loses ",
+        "url": "https://www.creativebloq.com/advice/when-brands-catfish-consumers-everyone-loses",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " Our 10 best games of 2026: There's an art to making games this good ",
         "url": "https://www.creativebloq.com/features/our-10-best-games-of-2026-theres-an-art-to-making-games-this-good",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " From a cuddly Pikachu tree to soft winter blankets, the Pokémon Center holiday collection is too cute ",
-        "url": "https://www.creativebloq.com/deals/from-a-cuddly-pikachu-tree-to-soft-winter-blankets-the-pokemon-center-holiday-collection-is-too-cute",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Quote of the Day by Frank Miller: \"The creator in charge of his creation...\" ",
-        "url": "https://www.creativebloq.com/news/quote-of-the-day-by-frank-miller-the-creator-in-charge-of-his-creation-its-better-for-me-and-its-better-for-you",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Pixar's RenderMan 28 brings Toy Story 5 rendering to VFX pipelines ",
-        "url": "https://www.creativebloq.com/news/pixars-renderman-28-brings-toy-story-5-rendering-to-vfx-pipelines",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " You can still save $400 on a 4K Smart TV in time for Christmas ",
-        "url": "https://www.creativebloq.com/deals/you-can-still-save-usd400-on-a-4k-smart-tv-in-time-for-christmas",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The New York Times is suing Elon Musk's SpaceXSI ",
-        "url": "https://www.creativebloq.com/news/the-new-york-times-is-suing-elon-musks-spacexsi",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Canva unveils 'breakthrough' new AI assistant – but can it turn the company around after a 'profoundly difficult' year? ",
-        "url": "https://www.creativebloq.com/news/canva-unveils-breakthrough-new-ai-assistant-but-can-it-turn-the-company-around-after-a-profoundly-difficult-year",
         "source": "Creative Bloq"
       }
     ],
     "science": [
       {
+        "title": "Breakthrough drug reverses signs of skin aging and dramatically speeds healing",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209014531.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A tiny chip creates new colors of light and cracks a longstanding physics problem",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005203.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Taking fish oil? A simple switch could help you absorb 25% more omega-3s",
         "url": "https://www.sciencedaily.com/releases/2026/12/261208005149.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "One earthquake can trigger another thousands of miles away. Now we may know why",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005146.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Popular salty snacks linked to 32% higher risk of chronic bowel disease",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261208005144.htm",
         "source": "Science Daily"
       },
       {
@@ -241,67 +285,57 @@
         "title": "“Zombie cells” reveal a hidden weakness that could help fight aging",
         "url": "https://www.sciencedaily.com/releases/2026/12/261207182508.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "The universe’s ghostliest particles expose a hidden limit of quantum physics",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182505.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Scientists discover how to destroy nearly indestructible “forever chemicals”",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182504.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Saturn’s icy moon may be making alien life easier to find",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182459.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "MIT physicists push a surprisingly large object to the brink of the quantum world",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182454.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "The Witcher 4 Appears on Storefronts, Teasing a Big The Game Awards Announcement",
-        "url": "https://www.polygon.com/the-witcher-4-xbox-store-listing/",
+        "title": "10 Most Iconic Green Cards in Magic: The Gathering History",
+        "url": "https://www.polygon.com/mtg-best-green-cards-magic-the-gathering/",
         "source": "Polygon"
       },
       {
-        "title": "A Best-Selling Fantasy Novel Almost Got a Chris Hemsworth Movie Adaptation",
-        "url": "https://www.polygon.com/empire-of-the-vampire-chris-hemsworth-movie/",
+        "title": "The moment Mandy went viral... - GTA 6",
+        "url": "https://www.polygon.com/video/the-moment-mandy-went-viral-gta-6/",
         "source": "Polygon"
       },
       {
-        "title": "40 Years Ago, Frank Miller Wrote the Comic That Inspired Batman’s Most Brutal Movi",
-        "url": "https://www.polygon.com/frank-miller-batman-the-dark-knight-returns-animated-movie-streaming/",
+        "title": "Inscryption Creator Reveals Spiritual Sequel Steam Release in April 2027",
+        "url": "https://www.polygon.com/inscryption-sequel-pony-island-2-release-date-2027/",
         "source": "Polygon"
       },
       {
-        "title": "5 Best Forgotten 'Peanuts' Characters Who Deserved Better",
-        "url": "https://www.polygon.com/peanuts-best-forgotten-characters/",
+        "title": "All outfits and how to unlock them in Pokémon Pokopia",
+        "url": "https://www.polygon.com/pokemon-pokopia-outfits-cosmetics-hair-unlock-locations/",
         "source": "Polygon"
       },
       {
-        "title": "All active Petit Planet codes list",
-        "url": "https://www.polygon.com/petit-planet-codes-list-redeem-how-to/",
+        "title": "Goodbye Star Wars, the Greatest Sci-Fi Trilogy of All Time Has Officially Arrived",
+        "url": "https://www.polygon.com/dune-part-3-review/",
         "source": "Polygon"
       },
       {
-        "title": "Where to find bulletproof cars in GTA 6",
-        "url": "https://www.polygon.com/gta-6-bulletproof-cars-how-to-get/",
+        "title": "Avengers: Doomsday Directors Make Official Spoiler Plea to Fans Ahead of Release",
+        "url": "https://www.polygon.com/avengers-doomsday-spoilers-russo-brothers-marvel/",
         "source": "Polygon"
       },
       {
-        "title": "PlayStation Officially Sets Final Deadline for Physical Game Discs",
-        "url": "https://www.polygon.com/sony-ps5-physical-discs-ending-deadline/",
+        "title": "Steam Officially Makes 9/10 Wild West Shooter Free to Keep Forever",
+        "url": "https://www.polygon.com/call-of-juarez-gunslinger-free-steam-december-2026/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "Creative coding from algoraves to quantum computing",
+        "url": "https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/",
+        "source": "GitHub Blog"
+      },
+      {
+        "title": "12 years of the GitHub Security Bug Bounty program",
+        "url": "https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "Secure your repository in two minutes with gh secure",
         "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/",
@@ -325,16 +359,6 @@
       {
         "title": "Private vulnerability reporting is reshaping open source security on GitHub",
         "url": "https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "Art of play in the age of AI",
-        "url": "https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "How to choose the next safe step in application modernization",
-        "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/",
         "source": "GitHub Blog"
       }
     ]
