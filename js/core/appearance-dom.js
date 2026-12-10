@@ -46,6 +46,7 @@ export function applyAppearance(settings) {
     document.documentElement.dataset.sxDark = effectiveDark(current, systemDark()) ? '1' : '0';
     document.documentElement.dataset.sxUi = current.ui;
     import('./android-chrome.js').then(m => m.setAndroidChrome(current.ui === 'android')).catch(e => console.warn('[Appearance] Android 介面失敗：', e));
+    import('./app-switcher.js').then(m => m.setAppSwitcher(current.ui === 'ios')).catch(e => console.warn('[Appearance] App 切換器失敗：', e));
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
     meta.content = themeColorMeta(current, systemDark());
