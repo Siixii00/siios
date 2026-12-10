@@ -28,7 +28,8 @@ const call = (method, path, body) => new Promise((resolve, reject) => {
 // 每個新頁面第一次 eval 時安裝：收集 console.error／未處理的錯誤，並記錄最後一次 click 的目標（用來檢查點擊有沒有點到想點的元素）
 const HOOK = `(() => {
   if (window.__shimInit) return; window.__shimInit = true; window.__logs = [];
-  const push = (type, text) => window.__logs.push({ type, text: String(text).slice(0, 300) });
+  const push = (type, text) => { if (/appiumAsyncExecutePromise/.test(String(text))) return; window.__logs.push({ type, text: String(text).slice(0, 300) }); }; // appium 自己的非同步包裝在換頁時會噴這個，不是 App 的錯
+  window.alert = m => push('info', 'alert: ' + m); window.confirm = () => true; window.prompt = () => '測試'; // 原生對話框會讓 Safari 的 JavaScript 呼叫卡住 156 秒：和 Playwright 的做法一樣自動接受
   const oe = console.error; console.error = function (...a) { push('error', a.map(x => (x && x.message) || String(x)).join(' ')); return oe.apply(this, a); };
   addEventListener('error', e => push('error', 'PAGEERROR ' + (e.message || e.error)));
   addEventListener('unhandledrejection', e => push('error', 'PAGEERROR ' + ((e.reason && e.reason.message) || e.reason)));
@@ -53,7 +54,7 @@ export async function launchSim() {
     const S = p => `/session/${sid}${p}`;
     const inits = [];
     const logs = [];
-    let taps = 0, mistaps = 0;
+    let taps = 0, mistaps = 0, off = null;
 
     // 在頁面裡執行一段 JS（可回傳 Promise），並順便把頁面累積的錯誤紀錄收回 logs
     const evalJs = async js => {
@@ -93,6 +94,20 @@ export async function launchSim() {
             if (!landed) mistaps++;
         },
         tapStats: () => ({ taps, mistaps }),
+        // 校準「螢幕座標 ↔ 網頁座標」：在空白頁用 mobile: tap 點一下，看網頁收到的觸控座標（要在載入 App 之前呼叫，因為會換頁）
+        calibrate: async () => {
+            await b.goto('http://localhost:8091/siios/__calibrate__', 500);
+            await evalJs(`window.__t = []; addEventListener('touchstart', e => window.__t.push([e.touches[0].clientX, e.touches[0].clientY]), true);`);
+            await call('POST', S('/execute/sync'), { script: 'mobile: tap', args: [{ x: 120, y: 420 }] });
+            await b.sleep(600);
+            const t = await evalJs('window.__t');
+            if (!t.length) throw new Error('校準失敗：網頁沒收到觸控');
+            off = { dx: 120 - t[0][0], dy: 420 - t[0][1] };
+            console.log('INFO 校準：網頁座標 + (' + Math.round(off.dx) + ', ' + Math.round(off.dy) + ') = 螢幕座標');
+        },
+        // 真的手指滑動／長按（XCUITest 的原生手勢；座標用網頁座標）
+        swipe: async (x0, y0, x1, y1, ms = 500) => call('POST', S('/execute/sync'), { script: 'mobile: dragFromToForDuration', args: [{ duration: ms / 1000, fromX: x0 + off.dx, fromY: y0 + off.dy, toX: x1 + off.dx, toY: y1 + off.dy }] }),
+        hold: async (x, y, ms) => call('POST', S('/execute/sync'), { script: 'mobile: touchAndHold', args: [{ x: x + off.dx, y: y + off.dy, duration: ms / 1000 }] }),
         // 旋轉模擬器（'PORTRAIT' | 'LANDSCAPE'）
         orientation: o => call('POST', S('/orientation'), { orientation: o }),
         close: async () => { console.log(`INFO 觸控點擊 ${taps} 次，其中 ${mistaps} 次落點和目標元素對不上`); await call('DELETE', S('')).catch(() => {}); },

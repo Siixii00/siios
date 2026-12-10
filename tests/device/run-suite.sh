@@ -32,6 +32,9 @@ case "$suite" in
   android-system)
     run 900 android-system node --no-warnings android-system.mjs
     ;;
+  switcher)
+    run 900 switcher-touch node --no-warnings switcher-touch.mjs
+    ;;
   sweep-*)
     IFS=- read -r _ ui mode part <<EOF
 $suite

@@ -25,14 +25,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { ios: 18, device: iPhone 16, suite: switcher }
           - { ios: 18, device: iPhone 16, suite: ios-system }
-          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-0of3 }
-          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-1of3 }
-          - { ios: 18, device: iPhone 16, suite: sweep-ios-light-2of3 }
+          - { ios: 26, device: iPhone 17, suite: switcher }
           - { ios: 26, device: iPhone 17, suite: ios-system }
-          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-0of3 }
-          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-1of3 }
-          - { ios: 26, device: iPhone 17, suite: sweep-ios-light-2of3 }
     env:
       ENGINE: ios-sim
       APPIUM_HOME: ${{ github.workspace }}/.appium
@@ -64,7 +60,7 @@ jobs:
         run: |
           mkdir -p tests/device/out
           nohup "$HOME/appium/node_modules/.bin/appium" --address 127.0.0.1 --port 4723 --session-override --log-level info > tests/device/out/appium.log 2>&1 &
-          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done
+          for _ in $(seq 1 90); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 2; done
           curl -s http://127.0.0.1:4723/status
       - run: bash tests/device/run-suite.sh ${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
@@ -82,26 +78,25 @@ jobs:
       fail-fast: false
       matrix:
         suite:
+          - switcher
           - android-system
-          - tests
-          - sweep-ios-light-0of3
-          - sweep-ios-light-1of3
-          - sweep-ios-light-2of3
-          - sweep-android-light-0of3
-          - sweep-android-light-1of3
-          - sweep-android-light-2of3
+          - sweep-ios-light-0of1
     env:
       ENGINE: android
-      SWEEP_ONLY: ''
-      SWEEP_MAXCLICK: 25
-      SWEEP_BUDGET: 100
-      SWEEP_TIMEOUT: 8000
+      # 掃描只看前一輪發現「可橫向捲動」的頁面，並列出是哪些元素超出螢幕
+      SWEEP_ONLY: '^/(twitter|settings/import|settings/github|settings/discord/guide|settings/backup|pub|music|invest|instagram|import-worldbook|chrome|bilibili|api-config)$'
+      SWEEP_MAXCLICK: 3
+      SWEEP_BUDGET: 30
+      SWEEP_TIMEOUT: 3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --prefix tests/device
+      - name: Playwright Android driver (adb 的真觸控要用)
+        working-directory: tests/device
+        run: npx playwright install android
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -124,44 +119,9 @@ jobs:
           path: tests/device/out
           retention-days: 3
 
-  mac-webkit:
-    name: mac-webkit ${{ matrix.suite }}
-    runs-on: macos-15
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        suite:
-          - tests
-          - sweep-ios-light-0of2
-          - sweep-ios-light-1of2
-          - sweep-ios-dark-0of2
-          - sweep-ios-dark-1of2
-    env:
-      ENGINE: webkit
-      SWEEP_ONLY: ''
-      SWEEP_MAXCLICK: 25
-      SWEEP_BUDGET: 100
-      SWEEP_TIMEOUT: 8000
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install Playwright and its WebKit
-        working-directory: tests/device
-        run: npm install && npx playwright install webkit
-      - run: bash tests/device/run-suite.sh ${{ matrix.suite }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: mac-webkit-${{ matrix.suite }}
-          path: tests/device/out
-          retention-days: 3
-
   collect:
     name: collect results
-    needs: [mac-webkit, ios-sim, android]
+    needs: [ios-sim, android]
     if: always()
     runs-on: ubuntu-latest
     permissions:

@@ -27,6 +27,7 @@ await shotDev('01-home-device');
 // ── 系統深色模式：App 設「跟隨系統」──
 const setMode = m => ev(`(async () => { const d = await import('/siios/js/core/appearance-dom.js'), a = await import('/siios/js/core/appearance.js'); await d.saveAppearance(a.normalize({ ...(await d.loadAppearance()), ui: 'ios', mode: '${m}' })); })()`);
 const state = () => ev(`({ dark: document.documentElement.dataset.sxDark, mq: matchMedia('(prefers-color-scheme: dark)').matches })`);
+await b.page.emulateMedia({ colorScheme: null }); // Playwright 預設會把 prefers-color-scheme 固定成 light，蓋掉系統的設定：先解除
 await setMode('auto'); await sh('cmd uimode night no'); await b.sleep(1800);
 let s = await state(); check('系統淺色＋App 跟隨系統 → 淺色', s.mq === false && s.dark !== '1', JSON.stringify(s));
 await sh('cmd uimode night yes'); await b.sleep(2500);

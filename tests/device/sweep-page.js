@@ -54,6 +54,12 @@
         // 比視窗寬的可見元素（排除可橫向捲動容器內的內容）
         const wide = []; for (const e of document.querySelectorAll('#app *')) { if (!vis(e)) continue; const r = e.getBoundingClientRect(); if (r.right > innerWidth + 2 && r.left < innerWidth - 4 && r.width < innerWidth * 3) { let p = e.parentElement, scroll = false; while (p && p.id !== 'app') { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll' || o === 'hidden') && p.getBoundingClientRect().right <= innerWidth + 2) { scroll = true; break; } p = p.parentElement; } if (!scroll) wide.push(desc(e) + '→' + Math.round(r.right)); } if (wide.length >= 4) break; }
         out.wide = wide;
+        // 頁面可橫向捲動時，列出「沒被祖先裁掉、右邊界超出螢幕寬度」的元素（手機 Chrome 會因此多出可橫向捲動的範圍）
+        if (out.overflow) {
+            const clipped = e => { for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) if (p !== document.body && /(hidden|auto|scroll|clip)/.test(getComputedStyle(p).overflowX)) return true; return false; };
+            out.offenders = [];
+            for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 1 || r.right <= innerWidth + 1) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || clipped(e)) continue; out.offenders.push(desc(e) + ' right=' + Math.round(r.right) + ' w=' + Math.round(r.width) + ' pos=' + cs.position); if (out.offenders.length >= 6) break; }
+        }
         return out;
     };
     // 把目前最上層的彈窗標起來（data-sw-top），之後只在它裡面找可點元素

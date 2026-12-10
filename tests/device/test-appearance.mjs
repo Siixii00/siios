@@ -3,7 +3,8 @@
 // B) 桌面風格改成 Android：狀態列、下拉通知（6 個快速設定）、導覽列（返回／主畫面／最近使用）、App 抽屜與搜尋、水波紋、各 App 有沒有被狀態列／導覽列蓋住
 import { launchPw, SP } from './pw-lib.mjs';
 import { prepare, checker, realErrors } from './lib-studio.mjs';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+mkdirSync(`${process.env.SP_OUT || process.cwd()}/files`, { recursive: true });
 const b = await launchPw();
 const { check, summary } = checker();
 const J = JSON.stringify;

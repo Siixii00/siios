@@ -99,7 +99,7 @@ async function sweepRoute(route, depth) {
     const st = { dirty: false };
     let pc; try { pc = await b.eval('window.__sweep.pageCheck()'); } catch (e) { issue(route, 'no-page', '', e.message); return; }
     if (pc.failed) issue(route, 'render-fail', '', pc.failed);
-    if (pc.overflow) issue(route, 'h-scroll', '', `頁面可橫向捲動 scrollWidth=${pc.sw} > ${pc.vw}`);
+    if (pc.overflow) issue(route, 'h-scroll', '', `頁面可橫向捲動 scrollWidth=${pc.sw} > ${pc.vw}；超出的元素：${(pc.offenders || []).join(' ; ') || '（找不到，可能是被裁掉但仍撐開的元素）'}`);
     if (pc.wide.length) issue(route, 'wide', '', pc.wide.join(' ; '));
     if (pc.brokenImgs.length) issue(route, 'broken-img', '', pc.brokenImgs.join(' ; '));
     if (pc.textLen < 5) issue(route, 'blank', '', '頁面幾乎沒有文字');
