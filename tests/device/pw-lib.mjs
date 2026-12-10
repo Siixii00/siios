@@ -1,0 +1,45 @@
+// 啟動測試用瀏覽器，並提供 b.goto／eval／sleep／shot／logs／close／tap 讓各腳本共用。
+// ENGINE=webkit|chromium|firefox（桌面瀏覽器＋手機規格模擬，DEVICE=裝置名稱，預設 iPhone 15 Pro）
+//        android  （真的 Android 裝置或模擬器上的 Chrome，用 adb 連線，Playwright 的 _android）
+//        ios-sim  （iOS 模擬器上的 Mobile Safari，用 Appium／WebDriver，見 wd-lib.mjs）
+import { webkit, chromium, firefox, devices, _android } from 'playwright';
+import { mkdirSync } from 'node:fs';
+export const SP = process.env.SP_OUT || process.cwd();
+const ENGINES = { webkit, chromium, firefox };
+export async function launchPw({ engine = process.env.ENGINE || 'webkit', device = process.env.DEVICE || 'iPhone 15 Pro', headless = process.env.HEADED ? false : true, extra = {}, launchArgs = [] } = {}) {
+    mkdirSync(`${SP}/shots`, { recursive: true });
+    if (engine === 'ios-sim') return (await import('./wd-lib.mjs')).launchSim();
+    let browser, context, page, dev = {};
+    if (engine === 'android') {
+        const [phone] = await _android.devices();
+        if (!phone) throw new Error('adb 找不到裝置（模擬器沒開起來？）');
+        await phone.shell('am force-stop com.android.chrome');
+        context = await phone.launchBrowser();
+        page = context.pages()[0] || await context.newPage();
+        browser = { close: async () => { await context.close().catch(() => {}); await phone.close().catch(() => {}); } };
+        dev = { model: phone.model(), serial: phone.serial() };
+    } else {
+        dev = devices[device];
+        if (!dev) throw new Error('沒有這個裝置：' + device);
+        browser = await ENGINES[engine].launch({ headless, args: launchArgs, ...(engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+        const ctxOpts = { ...dev, ...extra };
+        if (engine === 'firefox') delete ctxOpts.isMobile; // Firefox 不支援 isMobile
+        context = await browser.newContext(ctxOpts);
+        page = await context.newPage();
+    }
+    const logs = [];
+    page.on('console', m => logs.push({ type: m.type(), text: m.text() }));
+    page.on('pageerror', e => logs.push({ type: 'error', text: 'PAGEERROR ' + (e.message || e) }));
+    const b = {
+        page, context, browser, logs, engine, device: dev,
+        sleep: ms => new Promise(r => setTimeout(r, ms)),
+        goto: async (url, wait = 0) => { await page.goto(url, { waitUntil: 'domcontentloaded' }); if (wait) await b.sleep(wait); },
+        // 用間接 eval 讓「多行陳述式」也能回傳最後一個值；回傳 Promise 會被等待
+        eval: js => page.evaluate(`(0, eval)(${JSON.stringify(js)})`),
+        shot: (path, o = {}) => page.screenshot({ path, type: o.format === 'jpeg' ? 'jpeg' : 'png', ...(o.format === 'jpeg' ? { quality: o.quality || 70 } : {}) }),
+        tap: (x, y) => page.touchscreen.tap(x, y),
+        close: async () => { await browser.close(); },
+    };
+    return b;
+}
+export async function session(name) { return { b: await launchPw() }; }

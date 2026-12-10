@@ -1,0 +1,9 @@
+{
+  "name": "siios-device-tests",
+  "private": true,
+  "type": "module",
+  "description": "真機等級的手機測試（macOS WebKit／iOS 模擬器 Mobile Safari／Android 模擬器 Chrome），由 .github/workflows/device-test.yml 在 GitHub 雲端執行",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
