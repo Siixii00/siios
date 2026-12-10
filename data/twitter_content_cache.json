@@ -1,331 +1,330 @@
 {
   "metadata": {
-    "last_updated": "2026-12-10T01:19:07.723405",
-    "total_items": 63
+    "last_updated": "2026-12-10T16:28:53.512019",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
-        "title": "The internet needs new locks. Don't let NSA pick them",
-        "url": "https://soghoian.net/blog/internet-needs-new-locks/",
+        "title": "GitHub Sponsors took a $1k fee on a $1k donation",
+        "url": "https://hyperknot.com/blog/github-sponsors-fee-bug/",
+        "source": "Hacker News",
+        "score": 1841
+      },
+      {
+        "title": "Danish nonprofit Facebook alternative passed its two-year user goal in two days",
+        "url": "https://maccus.fr/en/theta-danish-social-network/",
+        "source": "Hacker News",
+        "score": 538
+      },
+      {
+        "title": "Qwen-SVG",
+        "url": "https://github.com/QwenLM/Qwen-SVG",
+        "source": "Hacker News",
+        "score": 310
+      },
+      {
+        "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+        "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+        "source": "Hacker News",
+        "score": 112
+      },
+      {
+        "title": "Cloudflare's forced withdrawal of 1.1.1.1 from Belgium",
+        "url": "https://blog.cloudflare.com/1111-withdrawal-from-belgium/",
         "source": "Hacker News",
         "score": 708
       },
       {
-        "title": "Olo – A whole desktop for Linux, in the spirit of BeOS",
-        "url": "https://olo-desktop.com/",
+        "title": "Raspberry Pi 5 sees suspend to RAM support",
+        "url": "https://blog.adafruit.com/2026/12/07/raspberry-pi-5-finally-sees-suspend-to-ram-support/",
         "source": "Hacker News",
-        "score": 195
+        "score": 127
       },
       {
-        "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
-        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
+        "title": "Wonder where generic drug names come from? Two women in Chicago, that's where",
+        "url": "https://www.latimes.com/business/lazarus/la-fi-lazarus-drug-names-20190719-story.html",
         "source": "Hacker News",
-        "score": 38
+        "score": 93
       },
       {
-        "title": "After Oakland installed classroom air purifiers, kids missed less school",
-        "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
+        "title": "Programming Vehicles in Games",
+        "url": "https://wassimulator.com/blog/programming-vehicles-in-games",
         "source": "Hacker News",
-        "score": 323
+        "score": 100
       },
       {
-        "title": "Theta – A foundation model trained on neural network weights directly",
-        "url": "https://weightspacelabs.ai/theta/",
+        "title": "C# NATS: C# AI and distributed computing",
+        "url": "https://github.com/nats-io/nats.net",
         "source": "Hacker News",
-        "score": 478
+        "score": 27
       },
       {
-        "title": ".NET Framework flaw lets unauthenticated attackers run code",
-        "url": "https://radar.cloudflare.com/zero-wire/dotnet-framework-aspnet-iis-rce",
+        "title": "Run iOS 27 as an App on Android",
+        "url": "https://github.com/tiann/iDroid",
         "source": "Hacker News",
-        "score": 78
+        "score": 423
       },
       {
-        "title": "GPUI Has Its Own Repository",
-        "url": "https://zed.dev/blog/gpui-own-repository",
+        "title": "Apple tests locking iPhone apps over missed device payments",
+        "url": "https://geekspin.co/apple-tests-locking-iphone-apps-over-missed-device-payments/",
         "source": "Hacker News",
-        "score": 139
+        "score": 183
       },
       {
-        "title": "Dario Amodei approved torrenting 5M books from LibGen, lawsuit filings say",
-        "url": "https://twitter.com/i/trending/2130681329087906197",
+        "title": "The internet needs new locks. Don't let NSA pick them",
+        "url": "https://soghoian.net/blog/internet-needs-new-locks/",
         "source": "Hacker News",
-        "score": 605
+        "score": 1240
       },
       {
-        "title": "LibreOffice downloads and donations surge as Europe grows wary of US tech",
-        "url": "https://www.theregister.com/software/2026/12/08/libreoffice-downloads-and-donations-surge-as-europe-grows-wary-of-us-tech/5315394",
+        "title": "The x86-64 levels do not match the hardware",
+        "url": "https://lemire.me/blog/2026/12/09/the-x86-64-levels-do-not-match-the-hardware/",
         "source": "Hacker News",
-        "score": 384
+        "score": 20
       },
       {
-        "title": "Plants That Live Off Fungi",
-        "url": "https://www.mushroom-appreciation.com/mycoheterotrophic-plants.html",
+        "title": "Vevo Is Ending Operations, but the Music Videos Will Remain",
+        "url": "https://www.rollingstone.com/music/music-news/vevo-ending-operations-music-videos-1235672327/",
         "source": "Hacker News",
-        "score": 57
+        "score": 190
       },
       {
-        "title": "Proofs for Free",
-        "url": "https://elm-lang.org/news/proofs-for-free",
+        "title": "Unpatched Critical Vulnerabilities in Orjson",
+        "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
         "source": "Hacker News",
-        "score": 165
-      },
-      {
-        "title": "Anthropic announces Explore, a Claude artifacts app store",
-        "url": "https://claude.com/resources/articles/explore-artifacts",
-        "source": "Hacker News",
-        "score": 24
-      },
-      {
-        "title": "Show HN: NearAuth – Your phone being next to your laptop is the second factor",
-        "url": "https://nearauth.ai/continuous-authentication",
-        "source": "Hacker News",
-        "score": 31
-      },
-      {
-        "title": "HashiCorp has identified unauthorized access to HCP Terraform",
-        "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
-        "source": "Hacker News",
-        "score": 394
-      },
-      {
-        "title": "Backblaze customer found a tracking pixel that sent user file names to LinkedIn",
-        "url": "https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/",
-        "source": "Hacker News",
-        "score": 149
+        "score": 98
       }
     ],
     "ai": [
       {
-        "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
-        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
+        "title": "C# NATS: C# AI and distributed computing",
+        "url": "https://github.com/nats-io/nats.net",
         "source": "Hacker News AI",
-        "score": 38
+        "score": 27
       },
       {
-        "title": "After Oakland installed classroom air purifiers, kids missed less school",
-        "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
+        "title": "Vevo Is Ending Operations, but the Music Videos Will Remain",
+        "url": "https://www.rollingstone.com/music/music-news/vevo-ending-operations-music-videos-1235672327/",
         "source": "Hacker News AI",
-        "score": 323
+        "score": 190
+      },
+      {
+        "title": "Unbricking six Google WiFi pucks for $7, by rubberducking Claude past every wall",
+        "url": "https://ollyconn.com/2026/05/27/unbricking-six-google-wifi-pucks/",
+        "source": "Hacker News AI",
+        "score": 136
+      },
+      {
+        "title": "Meta's Universal Brain Model: one encoder for five brain devices, 113k hours",
+        "url": "https://github.com/facebookresearch/universal-brain",
+        "source": "Hacker News AI",
+        "score": 301
+      },
+      {
+        "title": "Simplefold2: Efficient Biomolecular Co-Folding with Transformers",
+        "url": "https://github.com/apple-aiml-research/ml-simplefold",
+        "source": "Hacker News AI",
+        "score": 63
       },
       {
         "title": "Theta – A foundation model trained on neural network weights directly",
         "url": "https://weightspacelabs.ai/theta/",
         "source": "Hacker News AI",
-        "score": 478
+        "score": 586
       },
       {
-        "title": "Anthropic announces Explore, a Claude artifacts app store",
-        "url": "https://claude.com/resources/articles/explore-artifacts",
+        "title": "Cisco Secure Email Gateway: unauthenticated root RCE under active exploitation",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
         "source": "Hacker News AI",
-        "score": 24
+        "score": 208
       },
       {
-        "title": "Kimi K3.1 Pro performs comparably to Claude Mythos 5 on our new cyber ranges",
-        "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+        "title": "Does YC still accepts NON AI startups since most of the hype is all about AI?",
+        "url": "https://news.ycombinator.com/item?id=50840177",
         "source": "Hacker News AI",
-        "score": 304
+        "score": 3
       },
       {
-        "title": "How much water and electricity does AI use?",
-        "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+        "title": "After Oakland installed classroom air purifiers, kids missed less school",
+        "url": "https://oaklandside.org/2026/12/04/after-oakland-installed-classroom-air-purifiers-kids-missed-less-school/",
         "source": "Hacker News AI",
-        "score": 160
+        "score": 697
       },
       {
-        "title": "Google AI Ultra plan in eligible coding agents",
-        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+        "title": "Ask HN: Is \"automating science via AI\" just code for curing aging?",
+        "url": "https://news.ycombinator.com/item?id=50839323",
         "source": "Hacker News AI",
-        "score": 64
+        "score": 4
       },
       {
-        "title": "Why are we taking AI executives seriously?",
-        "url": "https://news.ycombinator.com/item?id=50822944",
+        "title": "Oil Wells Hidden in Plain Sight in L.A",
+        "url": "https://lamag.com/technology/hidden-oil-wells/",
         "source": "Hacker News AI",
-        "score": 727
+        "score": 108
       },
       {
-        "title": "Anthropic tries to block Claude from being used to crack security systems",
-        "url": "https://www.bbc.com/news/articles/cmg46px4gee7o",
+        "title": "A bill to provide for federal oversight of frontier AI [pdf]",
+        "url": "https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf",
         "source": "Hacker News AI",
-        "score": 212
-      },
-      {
-        "title": "Spaceballs: The New One – Teaser Trailer [video]",
-        "url": "https://www.youtube.com/watch?v=ykEF7XkoZUY",
-        "source": "Hacker News AI",
-        "score": 44
-      },
-      {
-        "title": "Airband: Keep AirPods in 48 kHz Stereo HFP while the microphone is active",
-        "url": "https://tangled.org/kaeden.codes/airband",
-        "source": "Hacker News AI",
-        "score": 22
-      },
-      {
-        "title": "Ono-Sendai Cyberspace 7",
-        "url": "https://runbeyondreality.com/",
-        "source": "Hacker News AI",
-        "score": 7
-      },
-      {
-        "title": "Cloudflare CLI (cf) 1.0 is now generally available",
-        "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/",
-        "source": "Hacker News AI",
-        "score": 265
+        "score": 396
       }
     ],
     "news": [
       {
-        "title": "Israel's Eisenkot expands coalition ahead of vote as deal agreed with ultra-Orthodox party",
-        "url": "https://www.bbc.co.uk/news/articles/c54gn4yvp32jo?at_medium=RSS&at_campaign=rss",
+        "title": "Putin says conquest of east Ukraine 'inevitable' as Russians ask when war will end",
+        "url": "https://www.bbc.co.uk/news/articles/cxvg2mq375leo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Rubio calls Ukraine's Zelensky 'ungrateful' for questioning Trump's support",
-        "url": "https://www.bbc.co.uk/news/articles/c68943jnvq82o?at_medium=RSS&at_campaign=rss",
+        "title": "Subject of 'real-life Truman Show' says TV hoax left him angry and embarrassed",
+        "url": "https://www.bbc.co.uk/news/articles/c59vw2yyp737o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Federal Reserve hikes US interest rate and signals further rises likely in 2027",
-        "url": "https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss",
+        "title": "FBI Director Kash Patel made unannounced Russia visit, US confirms",
+        "url": "https://www.bbc.co.uk/news/articles/c9m2jrd2re1lo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Iran in public shutdown over flu outbreak and gas shortages",
-        "url": "https://www.bbc.co.uk/news/articles/cm04w2vdw7d0o?at_medium=RSS&at_campaign=rss",
+        "title": "New York City Mayor Mamdani apologised for response to subway attack, community leaders say",
+        "url": "https://www.bbc.co.uk/news/articles/c3y0x45nk08ro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Diana's iconic 'revenge dress' sells for $5.8m at New York auction",
-        "url": "https://www.bbc.co.uk/news/articles/cq8e083wdly0o?at_medium=RSS&at_campaign=rss",
+        "title": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+        "url": "https://www.bbc.co.uk/news/articles/cmde1j27l2r8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Germany's Merz heavily criticised as far-right AfD takes charge in eastern state",
-        "url": "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss",
+        "title": "Chinese graduates are paying to secure office jobs - only to find they are being scammed",
+        "url": "https://www.bbc.co.uk/news/articles/cwx2e13md5k8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Elephant grave offers rare glimpse into life of early humans",
-        "url": "https://www.bbc.co.uk/news/articles/cr8943k4890lo?at_medium=RSS&at_campaign=rss",
+        "title": "Kenya's capital risks running out of water by April 2027 if rains fail",
+        "url": "https://www.bbc.co.uk/news/articles/cvn0d7yn1n02o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
-        "title": " 5 stocking fillers under $30 that creatives will appreciate ",
-        "url": "https://www.creativebloq.com/deals/5-stocking-fillers-under-usd30-that-creatives-will-actually-appreciate",
+        "title": " The SnowPod metal 3D printer just passed $8.5 million on Kickstarter ",
+        "url": "https://www.creativebloq.com/news/the-snowpod-metal-3d-printer-just-passed-usd8-5-million-on-kickstarter",
         "source": "Creative Bloq"
       },
       {
-        "title": " The Trump and Epstein snow globe is a “visual metaphor for unreachable transparency” ",
-        "url": "https://www.creativebloq.com/news/the-trump-and-epstein-snow-globe-is-a-visual-metaphor-for-unreachable-transparency",
+        "title": " Hilarious Spaceballs 2 trailer reveals the one nostalgic legacy sequel we actually needed ",
+        "url": "https://www.creativebloq.com/news/hilarious-spaceballs-2-trailer-reveals-the-one-nostalgic-legacy-sequel-we-actually-needed",
         "source": "Creative Bloq"
       },
       {
-        "title": " “People need people more than ever”: how Reddit’s enduring brand is shaped by community ",
-        "url": "https://www.creativebloq.com/features/people-need-people-more-than-ever-how-reddits-enduring-brand-is-shaped-by-community",
+        "title": " Apple Mac Mini M6 review: another speed bump for the littlest member of the family ",
+        "url": "https://www.creativebloq.com/reviews/apple-mac-mini-m6-review-another-speed-bump-for-the-littlest-member-of-the-family",
         "source": "Creative Bloq"
       },
       {
-        "title": " From lasers to threads – xTool enters the full-colour embroidery game with StitchPrint ",
-        "url": "https://www.creativebloq.com/news/from-lasers-to-threads-xtool-enters-the-full-colour-embroidery-game-with-stitchprint",
+        "title": " Yes, YouTube has a new font. No, you're not the only one who hates it ",
+        "url": "https://www.creativebloq.com/news/yes-youtube-has-a-new-font-no-youre-not-the-only-one-who-hates-it",
         "source": "Creative Bloq"
       },
       {
-        "title": " The New York Philharmonic identity ain’t no stuffy orchestra rebrand ",
-        "url": "https://www.creativebloq.com/news/the-new-york-philharmonic-identity-aint-no-stuffy-orchestra-rebrand",
+        "title": " This Unreal Engine 5 indie snowboarding game ditches realism for cel-shading and Y2K design ",
+        "url": "https://www.creativebloq.com/features/this-unreal-engine-5-indie-snowboarding-game-ditches-realism-for-cel-shading-and-y2k-design",
         "source": "Creative Bloq"
       },
       {
-        "title": " When brands catfish consumers, everyone loses ",
-        "url": "https://www.creativebloq.com/advice/when-brands-catfish-consumers-everyone-loses",
+        "title": " Commodore Callback 8020 review: a fun, nostalgic idea in search of a good phone ",
+        "url": "https://www.creativebloq.com/reviews/commodore-callback-8020-review-a-good-nostalgic-idea-in-search-of-a-good-phone",
         "source": "Creative Bloq"
       },
       {
-        "title": " Our 10 best games of 2026: There's an art to making games this good ",
-        "url": "https://www.creativebloq.com/features/our-10-best-games-of-2026-theres-an-art-to-making-games-this-good",
+        "title": " How adult animation got so good ",
+        "url": "https://www.creativebloq.com/features/how-adult-animation-got-so-good",
         "source": "Creative Bloq"
       }
     ],
     "science": [
       {
-        "title": "Breakthrough drug reverses signs of skin aging and dramatically speeds healing",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261209014531.htm",
+        "title": "Modern cars emit less pollution, but their exhaust holds a toxic surprise",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209235651.htm",
         "source": "Science Daily"
       },
       {
-        "title": "A tiny chip creates new colors of light and cracks a longstanding physics problem",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261208005203.htm",
+        "title": "NASA’s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209235641.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Taking fish oil? A simple switch could help you absorb 25% more omega-3s",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261208005149.htm",
+        "title": "Our obsession with perfect sleep may be what’s keeping us awake",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209235634.htm",
         "source": "Science Daily"
       },
       {
-        "title": "One earthquake can trigger another thousands of miles away. Now we may know why",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261208005146.htm",
+        "title": "Scientists discover a way to kill cancer cells by making them consume more sugar",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209060300.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Popular salty snacks linked to 32% higher risk of chronic bowel disease",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261208005144.htm",
+        "title": "Scientists discover a hidden switch that could shut down arthritis pain",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209060255.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Man starts seeing his cat’s eyes on human faces after brain surgery",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261208005142.htm",
+        "title": "The next big weight-loss drug is already raising unexpected safety questions",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209060250.htm",
         "source": "Science Daily"
       },
       {
-        "title": "“Zombie cells” reveal a hidden weakness that could help fight aging",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261207182508.htm",
+        "title": "Astronomers discover the first known “disappearing planet”",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261209060225.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "10 Most Iconic Green Cards in Magic: The Gathering History",
-        "url": "https://www.polygon.com/mtg-best-green-cards-magic-the-gathering/",
+        "title": "Ubisoft Officially Makes ‘AAAA’ Pirate Game Free at Epic for a Limited Time",
+        "url": "https://www.polygon.com/ubisoft-skull-and-bones-epic-games-store-giveaway/",
         "source": "Polygon"
       },
       {
-        "title": "The moment Mandy went viral... - GTA 6",
-        "url": "https://www.polygon.com/video/the-moment-mandy-went-viral-gta-6/",
+        "title": "Nova Auto Junkyard safe code in GTA 6",
+        "url": "https://www.polygon.com/gta-6-nova-auto-junkyard-safe-code-location-grand-theft-auto/",
         "source": "Polygon"
       },
       {
-        "title": "Inscryption Creator Reveals Spiritual Sequel Steam Release in April 2027",
-        "url": "https://www.polygon.com/inscryption-sequel-pony-island-2-release-date-2027/",
+        "title": "Arkheron Devs Reveal Last-Ditch Effort to Save the Game From Shutdown",
+        "url": "https://www.polygon.com/arkheron-shutdown-final-push-bonfire-studios-blizzard/",
         "source": "Polygon"
       },
       {
-        "title": "All outfits and how to unlock them in Pokémon Pokopia",
-        "url": "https://www.polygon.com/pokemon-pokopia-outfits-cosmetics-hair-unlock-locations/",
+        "title": "All large lost stylish relics list in Pokémon Pokopia",
+        "url": "https://www.polygon.com/pokemon-pokopia-large-lost-stylish-relics-list/",
         "source": "Polygon"
       },
       {
-        "title": "Goodbye Star Wars, the Greatest Sci-Fi Trilogy of All Time Has Officially Arrived",
-        "url": "https://www.polygon.com/dune-part-3-review/",
+        "title": "EC Comics announces massive 2027 comeback with new series and a 70-year-old mystery",
+        "url": "https://www.polygon.com/ec-comics-bandit-riders-spire-of-havoc/",
         "source": "Polygon"
       },
       {
-        "title": "Avengers: Doomsday Directors Make Official Spoiler Plea to Fans Ahead of Release",
-        "url": "https://www.polygon.com/avengers-doomsday-spoilers-russo-brothers-marvel/",
+        "title": "All Hamlet and Pelican Valley standout vehicles in GTA 6",
+        "url": "https://www.polygon.com/gta-6-standout-vehicles-hamlet-pelican-valley-locations-list-grand-theft-auto/",
         "source": "Polygon"
       },
       {
-        "title": "Steam Officially Makes 9/10 Wild West Shooter Free to Keep Forever",
-        "url": "https://www.polygon.com/call-of-juarez-gunslinger-free-steam-december-2026/",
+        "title": "A Knight of the Seven Kingdoms Season 2 Trailer Leaks and Confirms Official Release Date",
+        "url": "https://www.polygon.com/knight-of-the-seven-kingdoms-season-2-teaser/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "GitHub availability report: November 2026",
+        "url": "https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "Creative coding from algoraves to quantum computing",
         "url": "https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/",
@@ -354,11 +353,6 @@
       {
         "title": "More agents, fewer blind spots: Inside GitHub Copilot code review",
         "url": "https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "Private vulnerability reporting is reshaping open source security on GitHub",
-        "url": "https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/",
         "source": "GitHub Blog"
       }
     ]
