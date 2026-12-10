@@ -24,9 +24,16 @@ export async function launchPw({ engine = process.env.ENGINE || 'webkit', device
     if (engine === 'android') {
         [phone] = await _android.devices();
         if (!phone) throw new Error('adb 找不到裝置（模擬器沒開起來？）');
-        await phone.shell('am force-stop com.android.chrome');
-        context = await phone.launchBrowser();
-        page = context.pages()[0] || await context.newPage();
+        // Chrome 剛啟動時偶爾頁面會被關掉（「Target page, context or browser has been closed」）：確認頁面活著，不行就重開，最多 3 次
+        for (let attempt = 1; ; attempt++) {
+            await phone.shell('am force-stop com.android.chrome');
+            try {
+                context = await phone.launchBrowser();
+                page = context.pages()[0] || await context.newPage();
+                await page.evaluate('1');
+                break;
+            } catch (e) { console.log(`INFO Chrome 啟動不穩（第 ${attempt} 次）：${String(e.message).split('\n')[0]}`); await context?.close().catch(() => {}); if (attempt >= 3) throw e; await new Promise(r => setTimeout(r, 3000)); }
+        }
         browser = { close: async () => { await context.close().catch(() => {}); await phone.close().catch(() => {}); } };
         dev = { model: phone.model(), serial: phone.serial() };
         // 這個 context 沒有開 hasTouch，page.touchscreen 不能用：改直接送 CDP 觸控事件（和 touchscreen.tap 一樣是 touchStart＋touchEnd）

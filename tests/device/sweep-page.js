@@ -64,7 +64,10 @@
                 const chain = [];
                 for (let e = first; e && e !== document.documentElement; e = e.parentElement) { const cs = getComputedStyle(e); chain.push(desc(e) + ' left=' + Math.round(e.getBoundingClientRect().left) + ' ml=' + cs.marginLeft + ' pl=' + cs.paddingLeft + (cs.transform !== 'none' ? ' transform=' + cs.transform : '') + (cs.zoom && cs.zoom !== '1' ? ' zoom=' + cs.zoom : '') + ' pos=' + cs.position); }
                 const vv = window.visualViewport;
-                out.geo = { chain, sx: scrollX, clientW: document.documentElement.clientWidth, htmlLeft: Math.round(document.documentElement.getBoundingClientRect().left), vv: vv ? { w: Math.round(vv.width), offsetLeft: Math.round(vv.offsetLeft), pageLeft: Math.round(vv.pageLeft), scale: vv.scale } : null, anims: document.getAnimations().length, hidden: document.hidden };
+                // 第一個超出去的元素的父層與它的所有兄弟（誰在它前面佔了 22px？）、正在跑的動畫
+                const par = first.parentElement;
+                const kids = par ? [...par.children].slice(0, 10).map(k => { const cs = getComputedStyle(k), r = k.getBoundingClientRect(); return desc(k) + ' x=' + Math.round(r.left) + ' w=' + Math.round(r.width) + ' disp=' + cs.display + ' pos=' + cs.position; }) : [];
+                out.geo = { parentDisplay: par ? getComputedStyle(par).display + '/' + getComputedStyle(par).flexDirection : '', kids, animTargets: document.getAnimations().slice(0, 4).map(a => (a.effect && a.effect.target ? desc(a.effect.target) : '?') + ' ' + (a.animationName || a.transitionProperty || a.constructor.name) + ' ' + a.playState), chain, sx: scrollX, clientW: document.documentElement.clientWidth, htmlLeft: Math.round(document.documentElement.getBoundingClientRect().left), vv: vv ? { w: Math.round(vv.width), offsetLeft: Math.round(vv.offsetLeft), pageLeft: Math.round(vv.pageLeft), scale: vv.scale } : null, anims: document.getAnimations().length, hidden: document.hidden };
             }
         }
         return out;
