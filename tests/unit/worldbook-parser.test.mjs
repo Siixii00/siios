@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { parseWorldbookText } from '../../js/core/worldbook-parser.js';
+import { parseWorldbookText, decodeText, EXAMPLE_TEXT } from '../../js/core/worldbook-parser.js';
 
 test('SIIOS 內建世界書：每一本都能解析，且條目數與檔案一致', () => {
     const dir = new URL('../../worldbook/', import.meta.url);
@@ -94,4 +94,38 @@ test('壞掉的 JSON 退回純文字並給警告；空白內容回報空', () =>
     assert.equal(parseWorldbookText('  \n ').entries.length, 0);
     assert.equal(parseWorldbookText('﻿[{"content":"x"}]').entries.length, 1); // BOM
     assert.equal(parseWorldbookText('# 甲\r\n內容\r\n').entries[0].content, '內容'); // CRLF
+});
+
+// ───── 讀檔案的文字編碼：手機與電腦傳來的 txt 不一定是 UTF-8 ─────
+// Node 沒有 Big5／GBK 的編碼器，用解碼表反推一個
+function encoder(label) {
+    const dec = new TextDecoder(label), map = new Map();
+    for (let a = 0x81; a <= 0xfe; a++) for (let c = 0x40; c <= 0xfe; c++) { const s = dec.decode(Uint8Array.from([a, c])); if (s.length === 1 && s !== '�' && !map.has(s)) map.set(s, [a, c]); }
+    return str => Uint8Array.from([...str].flatMap(ch => (ch.charCodeAt(0) < 0x80 ? [ch.charCodeAt(0)] : map.get(ch))));
+}
+const TRAD = '星辰學院建在浮空島上，只收十六歲以上的見習法師。院長講話很慢。\n# 院長\n關鍵字：院長\n他從不離開塔頂。';
+const SIMP = '星辰学院建在浮空岛上，只收十六岁以上的见习法师。院长讲话很慢。\n# 院长\n关键字：院长\n他从不离开塔顶。';
+
+test('decodeText：UTF-8（含 BOM）與 UTF-16 直接讀', () => {
+    assert.deepEqual(decodeText(new TextEncoder().encode(TRAD)), { text: TRAD, encoding: 'UTF-8' });
+    assert.equal(decodeText(Uint8Array.from([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('嗨')])).text, '嗨');
+    const u16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(TRAD, 'utf16le')]);
+    assert.deepEqual(decodeText(u16), { text: TRAD, encoding: 'UTF-16' });
+    assert.equal(decodeText(new TextEncoder().encode('plain ascii')).encoding, 'UTF-8');
+});
+
+test('decodeText：Windows 記事本的舊編碼——繁體 Big5、簡體 GBK 都能讀對', () => {
+    assert.deepEqual(decodeText(encoder('big5')(TRAD)), { text: TRAD, encoding: 'Big5' });
+    assert.deepEqual(decodeText(encoder('gbk')(SIMP)), { text: SIMP, encoding: 'GBK' });
+});
+
+test('decodeText：不是文字檔（圖片、壓縮檔）不要硬讀成亂碼', () => {
+    assert.deepEqual(decodeText(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0xff, 0xfe, 0x80])), { text: '', encoding: '二進位' });
+});
+
+test('範例格式：照著寫就能匯入——沒有關鍵字的一直帶入、有關鍵字的出現才帶入', () => {
+    const r = parseWorldbookText(EXAMPLE_TEXT);
+    assert.deepEqual(r.warnings, []);
+    assert.deepEqual(r.entries.map(e => [e.name, e.target]), [['世界規則', 'global'], ['星辰學院', 'keyword'], ['院長', 'keyword']]);
+    assert.deepEqual(r.entries[1].keywords, ['學院', '星辰學院', '魔法學校']);
 });

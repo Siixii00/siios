@@ -1,7 +1,7 @@
 import Router from '../../router.js';
 import { createElement, createIOSNavBar, createToast } from '../../components.js';
 import worldbookInstaller from '../../core/worldbook-installer.js';
-import { parseWorldbookText } from '../../core/worldbook-parser.js';
+import { parseWorldbookText, decodeText, EXAMPLE_TEXT } from '../../core/worldbook-parser.js';
 
 const TARGET_LABEL = { global: '全域', keyword: '關鍵字', theater: '劇場' };
 const PRIORITY_LABEL = { front: '前置', middle: '中置', back: '後置' };
@@ -23,8 +23,8 @@ async function renderImportWorldbook() {
     }));
 
     // ── 選檔 ──
+    // 不設 accept：iOS／安卓的檔案選擇器不認得 .md，設了副檔名篩選反而會把 .md 檔反灰、點不了
     const fileInput = createElement('input', '', { type: 'file' });
-    fileInput.accept = '.json,.txt,.md,.markdown,text/plain,application/json';
     fileInput.multiple = true;
     fileInput.style.cssText = 'display:none';
     const pickBtn = createElement('button', 'ios-btn', { textContent: '選擇檔案（可多選）' });
@@ -35,12 +35,20 @@ async function renderImportWorldbook() {
     // ── 貼上 ──
     const nameInput = createElement('input', 'ios-input', { type: 'text', placeholder: '條目名稱（選填；貼上的文字沒有標題時使用）' });
     nameInput.style.cssText = FIELD_STYLE + 'margin-top:16px;';
-    const pasteArea = createElement('textarea', 'ios-input', { placeholder: '或在這裡貼上世界書內容（JSON 或純文字）' });
+    const pasteArea = createElement('textarea', 'ios-input', { placeholder: '或在這裡貼上、直接寫世界書內容（JSON 或純文字）' });
     pasteArea.rows = 8;
     pasteArea.style.cssText = FIELD_STYLE + 'margin-top:8px;resize:vertical;';
+    const BTN_STYLE = 'margin-top:8px;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:15px;';
     const parseBtn = createElement('button', 'ios-btn', { textContent: '解析貼上的內容' });
-    parseBtn.style.cssText = 'margin-top:8px;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:15px;';
-    main.append(nameInput, pasteArea, parseBtn);
+    parseBtn.style.cssText = BTN_STYLE;
+    const exampleBtn = createElement('button', 'ios-btn', { textContent: '插入範例格式' });
+    exampleBtn.style.cssText = BTN_STYLE + 'margin-left:8px;';
+    exampleBtn.addEventListener('click', () => { pasteArea.value = pasteArea.value.trim() ? pasteArea.value.trimEnd() + '\n\n' + EXAMPLE_TEXT : EXAMPLE_TEXT; pasteArea.focus(); });
+    const formatHint = createElement('div', 'text-xs text-ios-muted', {
+        textContent: '自己寫：每個條目用「# 標題」開頭；標題下一行寫「關鍵字：甲, 乙」，聊天出現關鍵字才會帶入；不寫關鍵字就是每次聊天都帶入。'
+    });
+    formatHint.style.marginTop = '6px';
+    main.append(nameInput, pasteArea, formatHint, parseBtn, exampleBtn);
 
     // ── 預覽與匯入 ──
     const preview = createElement('div', '');
@@ -129,7 +137,10 @@ async function renderImportWorldbook() {
         const messages = [];
         for (const file of Array.from(fileInput.files || [])) {
             try {
-                const r = addParsed(await file.text(), file.name);
+                const { text, encoding } = decodeText(await file.arrayBuffer());
+                if (encoding === '二進位') { messages.push(`${file.name}：不是文字檔（要 .txt、.md 或 .json）`); continue; }
+                if (encoding === 'Big5' || encoding === 'GBK') messages.push(`${file.name}：不是 UTF-8 檔案，已猜測是 ${encoding} 來讀；如果預覽有亂碼，請另存成 UTF-8，或直接把內容貼在下面`);
+                const r = addParsed(text, file.name);
                 r.warnings.forEach(w => messages.push(`${file.name}：${w}`));
             } catch (e) {
                 messages.push(`${file.name}：讀取失敗（${e.message}）`);

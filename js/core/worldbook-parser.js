@@ -185,3 +185,32 @@ export function parseWorldbookText(input, { fileName = '' } = {}) {
     if (!r.entries.length) warnings.push('沒有找到可匯入的內容');
     return { ...r, warnings };
 }
+
+// 讀檔案的文字。手機與電腦傳來的 txt 不一定是 UTF-8：Windows 舊版記事本存的「ANSI」在繁中系統是 Big5、簡中是 GBK，「Unicode」是 UTF-16。
+// 回傳 { text, encoding }；不是文字檔（圖片、壓縮檔）回傳空字串與 '二進位'。
+export function decodeText(input) {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const dec = (label, opts) => new TextDecoder(label, opts).decode(b);
+    if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return { text: dec('utf-8'), encoding: 'UTF-8' };
+    if (b[0] === 0xff && b[1] === 0xfe) return { text: dec('utf-16le'), encoding: 'UTF-16' };
+    if (b[0] === 0xfe && b[1] === 0xff) return { text: dec('utf-16be'), encoding: 'UTF-16' };
+    if (b.subarray(0, 1024).includes(0)) return { text: '', encoding: '二進位' };
+    try { return { text: dec('utf-8', { fatal: true }), encoding: 'UTF-8' }; } catch (_) { /* 不是 UTF-8，往下試舊編碼 */ }
+    // GB2312 的雙位元組第二碼一定 ≥ 0xA1；Big5 的字約一半落在 0x40–0x7E
+    let pairs = 0, low = 0;
+    for (let i = 0; i < b.length - 1; i++) if (b[i] >= 0x81) { pairs++; if (b[i + 1] < 0xa1) low++; i++; }
+    const big5 = pairs > 0 && low / pairs > 0.15;
+    return { text: dec(big5 ? 'big5' : 'gbk'), encoding: big5 ? 'Big5' : 'GBK' };
+}
+
+// 「插入範例格式」按鈕放進貼上框的文字：沒有「關鍵字：」的條目每次聊天都會帶入，有的只在訊息出現關鍵字時帶入
+export const EXAMPLE_TEXT = `# 世界規則
+這個世界的魔法來自月光，只有夜晚才能施展。
+
+# 星辰學院
+關鍵字：學院, 星辰學院, 魔法學校
+星辰學院建在浮空島上，只收十六歲以上的見習法師。
+
+# 院長
+關鍵字：院長, 老法師
+院長是一位沉默的老法師，講話很慢，從不離開塔頂。`;
