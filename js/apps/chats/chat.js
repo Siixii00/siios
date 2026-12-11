@@ -890,7 +890,7 @@ async function renderChat(params) {
         { icon: 'psychology', label: '思維鏈', onSelect: () => showRecall('thought') },
         { icon: 'favorite', label: '心聲', onSelect: () => showRecall('inner_voice') },
         { icon: 'summarize', label: '生成總結', onSelect: () => openResultSheet({ title: '對話總結', note: '由 AI 整理，僅供閱覽，不會自動寫入記憶', load: () => generateSummary(currentChat) }) },
-        { icon: 'import_contacts', label: 'Wiki', onSelect: () => Router.navigate('/personal-wiki') },
+        { icon: 'import_contacts', label: 'Wiki', onSelect: () => Router.navigate(currentChat.is_group || !currentChat.character_id ? '/personal-wiki' : '/personal-wiki/c/' + encodeURIComponent(currentChat.character_id)) },
         { icon: 'photo_library', label: '相簿', onSelect: () => openAlbumPicker(src => sendPrepared(() => prepareImage(src, '相簿圖片')), { onGenerate: () => openImageGenerator(sendRich) }) },
         { icon: 'photo_camera', label: '拍照', onSelect: () => pickAndSend({ accept: 'image/*', capture: 'environment', prepare: f => prepareImage(f, '照片') }) },
         { icon: 'videocam', label: '影片', onSelect: () => openVideoChoice(sendRich, sendPrepared) },

@@ -1729,13 +1729,18 @@ async function renderPersonalWiki(params) {
 
     renderSidebar(container);
 
-    if (records.length > 0 && !activePageId) {
+    // 從聊天室打開時（/personal-wiki/c/角色編號）直接開到這個角色的頁面
+    const own = params?.charId ? records.find(r => r.page_type === 'character' && r.character_id === params.charId) : null;
+    if (own) {
+        navigateToPage(container, own.id);
+    } else if (records.length > 0 && !activePageId) {
         const lastPage = recentPages.length > 0 ? getRecord(recentPages[0]) : null;
         const firstPage = lastPage || records[0];
         if (firstPage) navigateToPage(container, firstPage.id);
     } else if (activePageId) {
         renderEditor(container);
     }
+    if (params?.charId && !own) createToast('這個角色還沒有 Wiki 頁面：按左下的「同步角色數據」就會建立');
 
     return { element: container, cleanup };
 }
@@ -1745,7 +1750,8 @@ export default {
     name: '角色 Wiki',
     icon: 'import_contacts',
     routes: [
-        { path: '/personal-wiki', render: renderPersonalWiki }
+        { path: '/personal-wiki', render: renderPersonalWiki },
+        { path: '/personal-wiki/c/:charId', render: renderPersonalWiki } // 從聊天室打開：直接開到這個角色的頁面
     ],
     navItem: { label: '角色 Wiki', icon: 'import_contacts', path: '/personal-wiki', showInNav: true, order: 130 },
     stylesPath: 'js/apps/personal-wiki/style.css'
