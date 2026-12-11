@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar } from '../../components.js';
 import { GlobalSettingsDB } from '../../db.js';
+import { bookTagger } from '../../core/worldbook-store.js';
 
 async function renderGlobalSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -16,7 +17,8 @@ async function renderGlobalSettings() {
     main.style.paddingTop = '16px';
     
     const entries = await GlobalSettingsDB.getAll();
-    
+    const tagOf = await bookTagger();
+
     const listContainer = createElement('div', 'px-4');
     
     if (entries.length === 0) {
@@ -33,7 +35,8 @@ async function renderGlobalSettings() {
             
             const content = createElement('div', 'flex-1 min-h-[44px] flex flex-col justify-center');
             content.appendChild(createElement('span', 'text-base font-semibold', { textContent: entry.name }));
-            
+            if (tagOf(entry)) content.appendChild(createElement('span', 'text-xs text-ios-muted', { textContent: tagOf(entry) }));
+
             cell.appendChild(content);
             cell.appendChild(createIcon('chevron_right', 'text-ios-muted'));
             

@@ -2,6 +2,7 @@
 import { createElement, createIcon } from '../../components.js';
 import builtinWorldbooks from './builtin-worldbooks.js';
 import importWorldbook from './import-worldbook.js';
+import bookPages from './book-pages.js';
 
 
 let returnToChat = null;
@@ -11,7 +12,7 @@ async function renderWorldInfo() {
     const origin = Router.history[Router.history.length - 1] || '';
     if (/^\/chat\//.test(origin)) {
         returnToChat = origin;
-    } else if (!/^\/(world-info|builtin-worldbooks|global-|theater-settings|keyword-settings)/.test(origin)) {
+    } else if (!/^\/(world-info|builtin-worldbooks|worldbook|global-|theater-settings|keyword-settings)/.test(origin)) {
         returnToChat = null;
     }
 
@@ -133,6 +134,11 @@ async function renderWorldInfo() {
     
     const settingsCells = [
         {
+            title: '我的世界書',
+            description: '整本開關、只給特定角色用',
+            onClick: () => Router.navigate('/worldbooks')
+        },
+        {
             title: '內建世界書',
             description: '安裝並管理內建的世界書',
             onClick: () => Router.navigate('/builtin-worldbooks')
@@ -236,7 +242,8 @@ export default {
     routes: [
         { path: '/world-info', render: renderWorldInfo },
         ...builtinWorldbooks.routes,
-        ...importWorldbook.routes
+        ...importWorldbook.routes,
+        ...bookPages.routes
     ],
     navItem: {
         label: 'World Info',

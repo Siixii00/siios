@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar } from '../../components.js';
 import { KeywordSettingsDB } from '../../db.js';
+import { bookTagger } from '../../core/worldbook-store.js';
 
 async function renderKeywordSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -22,7 +23,8 @@ async function renderKeywordSettings() {
     main.style.paddingTop = '16px';
     
     const entries = await KeywordSettingsDB.getAll();
-    
+    const tagOf = await bookTagger();
+
     const listContainer = createElement('div', 'px-4');
     
     if (entries.length === 0) {
@@ -45,7 +47,8 @@ async function renderKeywordSettings() {
                 keywordsEl.textContent = entry.keywords.slice(0, 3).join(', ') + (entry.keywords.length > 3 ? '...' : '');
                 content.appendChild(keywordsEl);
             }
-            
+            if (tagOf(entry)) content.appendChild(createElement('span', 'text-xs text-ios-muted', { textContent: tagOf(entry) }));
+
             cell.appendChild(content);
             cell.appendChild(createIcon('chevron_right', 'text-ios-muted'));
             

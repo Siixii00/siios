@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIOSToggle, createToast } from '../../components.js';
 import { GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB } from '../../db.js';
+import { listBooks } from '../../core/worldbook-store.js';
 
 let formState = { name: '', content: '', keywords: [], priority: 'front', enabled: true };
 let entryId = null;
@@ -100,6 +101,23 @@ async function renderEntryEditor(params) {
     const enabledToggle = createIOSToggle(formState.enabled, (checked) => { formState.enabled = checked; });
     enabledCell.appendChild(enabledToggle);
     settingsGroup.appendChild(enabledCell);
+
+    // 屬於哪本書（還沒有任何書就不顯示這一列）
+    const books = await listBooks();
+    if (books.length) {
+        const bookCell = createElement('div', 'ios-list-cell ios-list-cell-full');
+        bookCell.appendChild(createElement('span', 'flex-1', { textContent: '所屬書' }));
+        const bookSelect = createElement('select', 'bg-transparent outline-none');
+        bookSelect.appendChild(createElement('option', '', { value: '', textContent: '不屬於任何書' }));
+        books.forEach(b => {
+            const option = createElement('option', '', { value: b.id, textContent: b.name });
+            if (formState.book_id === b.id) option.selected = true;
+            bookSelect.appendChild(option);
+        });
+        bookSelect.onchange = (e) => formState.book_id = e.target.value || null;
+        bookCell.appendChild(bookSelect);
+        settingsGroup.appendChild(bookCell);
+    }
     main.appendChild(settingsGroup);
     
     container.appendChild(main);

@@ -45,6 +45,22 @@ async function allEntries() {
     return out;
 }
 
+// 每本書各有幾個條目：Map(書的 id → 數量)
+export async function bookCounts() {
+    const counts = new Map();
+    for (const { entry } of await allEntries()) if (entry.book_id) counts.set(entry.book_id, (counts.get(entry.book_id) || 0) + 1);
+    return counts;
+}
+
+// 清單畫面標出條目屬於哪本書：回傳 entry => '書：書名（已停用）'，不屬於書就是 ''
+export async function bookTagger() {
+    const byId = new Map((await listBooks()).map(b => [b.id, b]));
+    return entry => {
+        const book = entry.book_id && byId.get(entry.book_id);
+        return book ? '書：' + book.name + (book.enabled === false ? '（已停用）' : '') : '';
+    };
+}
+
 export async function entriesOfBook(bookId) {
     return (await allEntries()).filter(x => x.entry.book_id === bookId);
 }

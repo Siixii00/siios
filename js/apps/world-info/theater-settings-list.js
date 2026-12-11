@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
 import { TheaterSettingsDB, SettingsDB } from '../../db.js';
+import { bookTagger } from '../../core/worldbook-store.js';
 
 async function renderTheaterSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -22,6 +23,7 @@ async function renderTheaterSettings() {
     main.style.paddingTop = '16px';
     
     const entries = await TheaterSettingsDB.getAll();
+    const tagOf = await bookTagger();
     let mountedIds = await SettingsDB.get('theater_mounted_settings') || [];
     
     const listContainer = createElement('div', 'px-4');
@@ -38,6 +40,7 @@ async function renderTheaterSettings() {
             
             const content = createElement('div', 'flex-1 min-h-[44px] flex flex-col justify-center');
             content.appendChild(createElement('span', 'text-base font-semibold', { textContent: entry.name }));
+            if (tagOf(entry)) content.appendChild(createElement('span', 'text-xs text-ios-muted', { textContent: tagOf(entry) }));
             if (!entry.enabled) content.appendChild(createElement('span', 'text-xs text-ios-muted', { textContent: '未啟用：到編輯頁打開「啟用」，掛載才會生效' }));
             
             const toggle = createElement('div', 'ios-toggle');
