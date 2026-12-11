@@ -98,6 +98,7 @@ async function createRawMemories(character, chat, msgs, userName) {
 export async function applyImport(plan, { onProgress } = {}) {
     const result = { characters: 0, chats: 0, messages: 0, memories: 0, characterIds: [] };
     const made = new Map(); // draft 物件 → 已建立的角色（同一個角色卡對到多個聊天只建一次）
+    result.byDraft = made; // 呼叫端要知道每張卡建出來的角色（例如把卡附帶的世界書綁給它）
     let i = 0;
     for (const item of plan.items || []) {
         onProgress?.(++i, plan.items.length);

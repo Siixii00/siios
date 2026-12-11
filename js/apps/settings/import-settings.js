@@ -4,6 +4,7 @@ import { askConfirm } from '../../core/dialogs.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
 import worldbookInstaller from '../../core/worldbook-installer.js';
+import { createBook, deleteBook } from '../../core/worldbook-store.js';
 import { parseWorldbookText } from '../../core/worldbook-parser.js';
 import { parseImport, parseTranscript } from '../../core/importers/parse.js';
 import { planSend, buildChatRecipeMessages, parseChatRecipe, buildCharacterMessages, parseCharacterResponse, buildPersonaMessages, parsePersonaResponse } from '../../core/importers/ai-assist.js';
@@ -232,7 +233,7 @@ async function renderImportSettings() {
                 const bcb = createElement('input', '', { type: 'checkbox' });
                 bcb.checked = c.importBook;
                 bcb.onchange = () => { c.importBook = bcb.checked; };
-                bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條，內容同樣請先檢查）` }));
+                bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條，內容同樣請先檢查；會建成一本只給這個角色用的書）` }));
                 cell.appendChild(bl);
             }
 
@@ -251,7 +252,7 @@ async function renderImportSettings() {
             const bcb = createElement('input', '', { type: 'checkbox' });
             bcb.checked = c.importBook;
             bcb.onchange = () => { c.importBook = bcb.checked; };
-            bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條）` }));
+            bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條；會建成一本只給這個角色用的書）` }));
             cell.appendChild(bl);
         }
 
@@ -397,7 +398,11 @@ async function renderImportSettings() {
             let books = 0;
             for (const c of cardsChosen.filter(x => x.importBook && x.draft.book)) {
                 const wb = parseWorldbookText(JSON.stringify(c.draft.book), { fileName: c.draft.name });
-                if (wb.entries.length) { const r = await worldbookInstaller.importEntries(wb.entries, 'skip'); books += r.created; }
+                if (!wb.entries.length) continue;
+                // 卡附帶的世界書建成一本，只綁給這張卡建出來的角色；全部同名被略過就不留空書
+                const book = await createBook({ name: `${c.draft.name}的世界書`, character_ids: [result.byDraft.get(draftOf.get(c.key)).id] });
+                const r = await worldbookInstaller.importEntries(wb.entries, 'skip', { bookId: book.id });
+                if (r.created) books += r.created; else await deleteBook(book.id);
             }
             showDone(result, books);
         } catch (e) {
