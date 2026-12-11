@@ -143,6 +143,11 @@ async function renderWorldInfo() {
             onClick: () => Router.navigate('/import-worldbook')
         },
         {
+            title: 'AI 撰寫世界書',
+            description: '沒有現成的？描述你的世界，請 AI 代寫',
+            onClick: () => Router.navigate('/ai-worldbook')
+        },
+        {
             title: '全局設定',
             description: '管理全局設定項目',
             onClick: () => Router.navigate('/global-settings')

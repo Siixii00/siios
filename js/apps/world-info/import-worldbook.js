@@ -2,14 +2,16 @@ import Router from '../../router.js';
 import { createElement, createIOSNavBar, createToast } from '../../components.js';
 import worldbookInstaller from '../../core/worldbook-installer.js';
 import { parseWorldbookText, decodeText, EXAMPLE_TEXT } from '../../core/worldbook-parser.js';
+import { createAiSection } from './ai-worldbook.js';
 
 const TARGET_LABEL = { global: '全域', keyword: '關鍵字', theater: '劇場' };
 const PRIORITY_LABEL = { front: '前置', middle: '中置', back: '後置' };
 const FIELD_STYLE = 'width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px;background:#fff;';
 
-async function renderImportWorldbook() {
+// 匯入世界書與「請 AI 撰寫」共用同一套預覽與匯入：ai=true 時上半部換成 AI 撰寫的教學與表單
+async function renderImportWorldbook({ ai = false } = {}) {
     const container = createElement('div', 'app-container bg-ios-bg');
-    container.appendChild(createIOSNavBar({ title: '匯入世界書', backPath: '/world-info' }));
+    container.appendChild(createIOSNavBar({ title: ai ? 'AI 撰寫世界書' : '匯入世界書', backPath: '/world-info' }));
 
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-24');
     main.style.marginTop = 'calc(44px + env(safe-area-inset-top, 0px))';
@@ -19,7 +21,9 @@ async function renderImportWorldbook() {
     let entries = []; // 已解析、可勾選的條目：{ ...entry, checked }
 
     main.appendChild(createElement('div', 'text-sm text-ios-muted', {
-        textContent: '支援 JSON（SIIOS 世界書、SillyTavern 等 Lorebook、條目陣列）、TXT／Markdown，或直接貼上文字。純文字會依「# 標題」分成多個條目；標題下方第一行寫「關鍵字：甲, 乙」會變成關鍵字觸發條目，沒有標題就整段當一個條目。'
+        textContent: ai
+            ? '描述你的世界，請 AI 幫你寫成世界書條目。寫好的會先放在預覽，你檢查、取消不要的之後才會匯入。'
+            : '支援 JSON（SIIOS 世界書、SillyTavern 等 Lorebook、條目陣列）、TXT／Markdown，或直接貼上文字。純文字會依「# 標題」分成多個條目；標題下方第一行寫「關鍵字：甲, 乙」會變成關鍵字觸發條目，沒有標題就整段當一個條目。'
     }));
 
     // ── 選檔 ──
@@ -30,7 +34,7 @@ async function renderImportWorldbook() {
     const pickBtn = createElement('button', 'ios-btn', { textContent: '選擇檔案（可多選）' });
     pickBtn.style.cssText = 'margin-top:12px;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:15px;';
     pickBtn.addEventListener('click', () => fileInput.click());
-    main.append(fileInput, pickBtn);
+    if (!ai) main.append(fileInput, pickBtn);
 
     // ── 貼上 ──
     const nameInput = createElement('input', 'ios-input', { type: 'text', placeholder: '條目名稱（選填；貼上的文字沒有標題時使用）' });
@@ -48,12 +52,28 @@ async function renderImportWorldbook() {
         textContent: '自己寫：每個條目用「# 標題」開頭；標題下一行寫「關鍵字：甲, 乙」，聊天出現關鍵字才會帶入；不寫關鍵字就是每次聊天都帶入。'
     });
     formatHint.style.marginTop = '6px';
-    main.append(nameInput, pasteArea, formatHint, parseBtn, exampleBtn);
+    const otherLink = createElement('button', 'ios-btn', { textContent: ai ? '已經有檔案或文字？改到「匯入世界書」→' : '沒有現成的世界書？讓 AI 幫你寫 →' });
+    otherLink.style.cssText = 'margin-top:16px;padding:6px 0;color:#b45309;font-size:14px;';
+    otherLink.addEventListener('click', () => Router.navigate(ai ? '/import-worldbook' : '/ai-worldbook'));
+    if (!ai) main.append(nameInput, pasteArea, formatHint, parseBtn, exampleBtn);
 
     // ── 預覽與匯入 ──
     const preview = createElement('div', '');
     preview.style.marginTop = '20px';
-    main.appendChild(preview);
+    if (ai) {
+        main.appendChild(createAiSection({
+            existingNames: () => entries.map(e => e.name),
+            onResult: text => {
+                const r = addParsed(text, 'AI 撰寫');
+                const msgs = [...r.warnings];
+                if (r.format === '純文字（單一條目）') msgs.push('AI 沒有照格式分成多個條目，整段被當成一個條目。可以取消勾選，改簡介後再按一次。');
+                renderPreview(msgs);
+                preview.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+                return r.entries.length;
+            }
+        }));
+    }
+    if (ai) main.append(preview, otherLink); else main.append(otherLink, preview); // 匯入頁：連結在輸入區下面；AI 頁：連結在整頁最底
 
     function addParsed(text, fileName) {
         const r = parseWorldbookText(text, { fileName });
@@ -97,7 +117,18 @@ async function renderImportWorldbook() {
                 tag.textContent = `${TARGET_LABEL[t]} · ${PRIORITY_LABEL[e.priority]}${kw} · ${e.content.length} 字${e.enabled ? '' : ' · 停用'} · 來源：${e.source}`;
             });
             body.appendChild(tag);
-            body.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: e.content.slice(0, 60).replace(/\s+/g, ' ') + (e.content.length > 60 ? '…' : ''), style: 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;' }));
+            // 內容預設只顯示一行，點一下展開全文（AI 寫的條目匯入前要能讀完）；preventDefault 避免點內容時勾選框跟著切換
+            const short = e.content.slice(0, 60).replace(/\s+/g, ' ') + (e.content.length > 60 ? '…' : '');
+            const text = createElement('div', 'text-sm text-ios-muted', { textContent: short, style: 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;' });
+            text.addEventListener('click', ev => {
+                ev.preventDefault();
+                const open = text.dataset.open !== '1';
+                text.dataset.open = open ? '1' : '';
+                text.textContent = open ? e.content : short;
+                text.style.whiteSpace = open ? 'pre-wrap' : 'nowrap';
+                text.style.textOverflow = open ? 'clip' : 'ellipsis';
+            });
+            body.appendChild(text);
             cell.append(cb, body);
             list.appendChild(cell);
         });
@@ -162,5 +193,8 @@ export default {
     id: 'import-worldbook',
     name: 'Import Worldbook',
     icon: 'upload_file',
-    routes: [{ path: '/import-worldbook', render: renderImportWorldbook }]
+    routes: [
+        { path: '/import-worldbook', render: renderImportWorldbook },
+        { path: '/ai-worldbook', render: () => renderImportWorldbook({ ai: true }) }
+    ]
 };

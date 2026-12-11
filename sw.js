@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v303';
+const CACHE_NAME = 'sxios-v304';
 
 // 外部資源（資料庫函式庫、圖示與字型、Tailwind）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字，版面也會亂掉（index.html 用 Tailwind CDN）。
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com'];
@@ -246,6 +246,7 @@ const APP_ASSETS = [
   '/siios/js/apps/widget/style.css',
   '/siios/js/apps/work/index.js',
   '/siios/js/apps/work/style.css',
+  '/siios/js/apps/world-info/ai-worldbook.js',
   '/siios/js/apps/world-info/builtin-worldbooks.js',
   '/siios/js/apps/world-info/entry-editor.js',
   '/siios/js/apps/world-info/global-forbidden-list.js',
@@ -356,6 +357,7 @@ const APP_ASSETS = [
   '/siios/js/core/widget-layout.js',
   '/siios/js/core/widgets.js',
   '/siios/js/core/world-info-loader.js',
+  '/siios/js/core/worldbook-ai.js',
   '/siios/js/core/worldbook-installer.js',
   '/siios/js/core/worldbook-parser.js',
   '/siios/js/core/zip-store.js',
