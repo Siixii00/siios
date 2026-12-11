@@ -169,13 +169,15 @@ class WorldbookInstaller {
         return entries.filter(e => existing[e.target].some(x => x.name === e.name));
     }
 
-    async importEntries(entries, mode = 'skip') {
+    // bookId：放進哪本書。沒給就不動 book_id（覆蓋同名條目時，不會把它從原本的書裡拿出來）
+    async importEntries(entries, mode = 'skip', { bookId = null } = {}) {
         const stores = { global: GlobalSettingsDB, keyword: KeywordSettingsDB, theater: TheaterSettingsDB };
         const existing = {};
         for (const [type, db] of Object.entries(stores)) existing[type] = await db.getAll();
         let created = 0, overwritten = 0, skipped = 0;
         for (const e of entries) {
             const data = { name: e.name, content: e.content, priority: e.priority, enabled: e.enabled !== false };
+            if (bookId) data.book_id = bookId;
             if (e.target === 'keyword') data.keywords = e.keywords || [];
             const found = existing[e.target].find(x => x.name === e.name);
             if (found) {
