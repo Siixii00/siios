@@ -4,6 +4,7 @@ import { SettingsDB, CharactersDB, UsersDB, MemoryDB, WorldInfoDB, GlobalSetting
 import { pushMemories, pullDiscordMemories, diagnoseMemoryPipeline } from '../../core/discord-memory-sync.js';
 import { EXPECTED_WORKER_VERSION } from './discord-guide-data.js';
 import { workerFetch, testWorkerAccess } from '../../core/discord-worker-client.js';
+import { filterByBooks } from '../../core/worldbook-store.js';
 
 async function renderDiscordSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -400,9 +401,10 @@ async function renderDiscordSettings() {
                 return;
             }
 
+            // Discord 那邊不分角色：停用的書、綁給特定角色的書都不送（免得綁給某個角色的設定被所有角色看到）
             const [globalSettings, globalForbidden, worldInfo] = await Promise.all([
-                GlobalSettingsDB.getAll(),
-                GlobalForbiddenDB.getAll(),
+                GlobalSettingsDB.getAll().then(list => filterByBooks(list, null)),
+                GlobalForbiddenDB.getAll().then(list => filterByBooks(list, null)),
                 WorldInfoDB.getAll()
             ]);
 

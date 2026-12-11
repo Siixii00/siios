@@ -1,4 +1,6 @@
 ﻿import { GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB, CharactersDB, UsersDB, ChatsDB, SettingsDB } from '../db.js';
+import { listBooks } from './worldbook-store.js';
+import { filterEntries } from './worldbooks.js';
 
 const PRIORITY_ORDER = { 'front': 0, 'middle': 1, 'back': 2 };
 
@@ -68,7 +70,12 @@ function formatEntry(entry, type, defaultPriority) {
 async function loadWorldInfoContext(chatId, userMessage, options = {}) {
     const results = [];
     
-    const globalSettings = await GlobalSettingsDB.getAll();
+    // 「書」的綁定看現在是哪個角色在說話；呼叫端沒給就用聊天室的角色（群聊沒有單一角色，只帶不限角色的書）
+    const books = await listBooks();
+    const bookCharId = options.characterId || (chatId ? (await ChatsDB.getById(chatId))?.character_id : null) || null;
+    const inBooks = entries => filterEntries(entries, books, bookCharId);
+
+    const globalSettings = inBooks(await GlobalSettingsDB.getAll());
     for (const entry of globalSettings) {
         if (entry.enabled) {
             const formatted = formatEntry(entry, 'global', 'front');
@@ -76,7 +83,7 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
         }
     }
     
-    const globalForbidden = await GlobalForbiddenDB.getAll();
+    const globalForbidden = inBooks(await GlobalForbiddenDB.getAll());
     for (const entry of globalForbidden) {
         if (entry.enabled) {
             const formatted = formatEntry(entry, 'forbidden', 'front');
@@ -157,7 +164,7 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
             }
         }
         
-        const theaterSettings = await loadTheaterSettings(chatId);
+        const theaterSettings = inBooks(await loadTheaterSettings(chatId));
         for (const entry of theaterSettings) {
             const formatted = formatEntry(entry, 'theater', 'middle');
             if (formatted) results.push(formatted);
@@ -165,7 +172,7 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
     }
     
     if (userMessage) {
-        const keywordMatches = await matchKeywords(userMessage);
+        const keywordMatches = inBooks(await matchKeywords(userMessage));
         for (const entry of keywordMatches) {
             const formatted = formatEntry(entry, 'keyword', 'middle');
             if (formatted) results.push(formatted);

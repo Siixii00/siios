@@ -3,6 +3,7 @@ import { createElement, createToast } from '../../components.js';
 import { CharactersDB, SettingsDB, UsersDB, ChatsDB, MessagesDB, GlobalSettingsDB, KeywordSettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
+import { filterByBooks } from '../../core/worldbook-store.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
 import { learnDislikesFromText } from '../../core/dislikes.js';
@@ -116,7 +117,7 @@ async function readRelationHint(charId) {
         const c = await CharactersDB.getById(charId);
         if (!c) return null;
         const sources = [{ kind: 'card', name: '角色設定', text: [c.personality, c.scenario, c.description].filter(Boolean).join('\n') }];
-        for (const e of [...await GlobalSettingsDB.getAll(), ...await KeywordSettingsDB.getAll()]) {
+        for (const e of await filterByBooks([...await GlobalSettingsDB.getAll(), ...await KeywordSettingsDB.getAll()], charId)) {
             if (e.enabled && e.content) sources.push({ kind: 'world', name: e.name, text: e.content });
         }
         return detectRelationHint({ charName: c.name, sources });

@@ -1,5 +1,7 @@
 ﻿import { minorSafetyPrompt } from './age-gate.js';
 import { CharactersDB, UsersDB, SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, KeywordSettingsDB } from '../db.js';
+import { listBooks } from './worldbook-store.js';
+import { filterEntries } from './worldbooks.js';
 import { buildMemoryFilters } from './memory-prefs.js';
 import { getDislikePrompt } from './dislikes.js';
 import { describeRecentShopping } from './gift-ideas.js';
@@ -35,7 +37,11 @@ async function buildAppContext(options = {}) {
         context.user = await UsersDB.getById(context.character.bound_user_id);
     }
 
-    const globalSettings = await GlobalSettingsDB.getAll();
+    // 世界書的「書」：整本停用，或綁給別的角色時，這個角色用不到它的條目
+    const books = await listBooks();
+    const inBooks = entries => filterEntries(entries, books, characterId);
+
+    const globalSettings = inBooks(await GlobalSettingsDB.getAll());
     for (const entry of globalSettings) {
         if (entry.enabled) {
             context.worldInfo.push({
@@ -47,7 +53,7 @@ async function buildAppContext(options = {}) {
         }
     }
 
-    const globalForbidden = await GlobalForbiddenDB.getAll();
+    const globalForbidden = inBooks(await GlobalForbiddenDB.getAll());
     for (const entry of globalForbidden) {
         if (entry.enabled) {
             context.forbidden.push({
@@ -62,7 +68,7 @@ async function buildAppContext(options = {}) {
     const triggerText = [userMessage, keywordText].filter(Boolean).join('\n');
     if (triggerText) {
         try {
-            for (const entry of await KeywordSettingsDB.matchKeywords(triggerText)) {
+            for (const entry of inBooks(await KeywordSettingsDB.matchKeywords(triggerText))) {
                 if (entry.content) context.worldInfo.push({ id: entry.id, name: entry.name, content: entry.content, priority: entry.priority || 'middle' });
             }
         } catch { /* 世界書讀取失敗不影響其他內容 */ }

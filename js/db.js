@@ -938,6 +938,7 @@ const GlobalSettingsDB = {
             priority: data.priority || 'front',
             enabled: data.enabled !== undefined ? data.enabled : true,
             created_at: Date.now(),
+            book_id: data.book_id || null,
             updated_at: Date.now()
         };
         await database.put('globalSettings', entry);
@@ -985,6 +986,7 @@ const GlobalForbiddenDB = {
             priority: data.priority || 'front',
             enabled: data.enabled !== undefined ? data.enabled : true,
             created_at: Date.now(),
+            book_id: data.book_id || null,
             updated_at: Date.now()
         };
         await database.put('globalForbidden', entry);
@@ -1032,6 +1034,7 @@ const TheaterSettingsDB = {
             priority: data.priority || 'middle',
             enabled: data.enabled !== undefined ? data.enabled : true,
             created_at: Date.now(),
+            book_id: data.book_id || null,
             updated_at: Date.now()
         };
         await database.put('theaterSettings', entry);
@@ -1080,6 +1083,7 @@ const KeywordSettingsDB = {
             priority: data.priority || 'middle',
             enabled: data.enabled !== undefined ? data.enabled : true,
             created_at: Date.now(),
+            book_id: data.book_id || null,
             updated_at: Date.now()
         };
         await database.put('keywordSettings', entry);

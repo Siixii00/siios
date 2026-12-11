@@ -3,6 +3,7 @@ import { createElement, createToast } from '../../components.js';
 import APIClient from '../../api.js';
 import { CharactersDB, SettingsDB, TheaterSettingsDB } from '../../db.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
+import { filterByBooks } from '../../core/worldbook-store.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { escapeHtml } from '../../utils/html.js';
@@ -29,7 +30,7 @@ async function mountedTheaters() {
 }
 
 async function generateScript(character) {
-  const [context, theaters] = await Promise.all([buildAppContext({ characterId: character.id }), mountedTheaters()]);
+  const [context, theaters] = await Promise.all([buildAppContext({ characterId: character.id }), mountedTheaters().then(list => filterByBooks(list, character.id))]);
   // 互動 HTML 動輒上千字，輸出上限要夠大，不然會在中途被截斷
   const text = await APIClient.complete(buildScriptMessages(context.systemPrompt, character, theaters), { temperature: 0.9, maxTokens: 4000 });
   const script = parseScript(text);

@@ -1,0 +1,75 @@
+// 世界書的「書」的讀寫。書很少、很小，存在設定庫（備份與還原自動跟著走，不用升級資料庫）；
+// 條目在原本的四個清單裡，各自用 book_id 指向書。判斷邏輯在 worldbooks.js。
+import { SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB } from '../db.js';
+import { filterEntries } from './worldbooks.js';
+
+const KEY = 'worldbooks';
+
+export const ENTRY_STORES = { global: GlobalSettingsDB, forbidden: GlobalForbiddenDB, theater: TheaterSettingsDB, keyword: KeywordSettingsDB };
+export const TYPE_LABEL = { global: '全域', forbidden: '禁詞', theater: '劇場', keyword: '關鍵字' };
+
+export async function listBooks() {
+    const books = await SettingsDB.get(KEY);
+    return Array.isArray(books) ? books : [];
+}
+
+export async function getBook(id) {
+    return (await listBooks()).find(b => b.id === id) || null;
+}
+
+export async function createBook({ name, character_ids = [], enabled = true } = {}) {
+    const book = {
+        id: 'wb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        name: (name || '').trim() || '未命名的書',
+        enabled,
+        character_ids,
+        created_at: Date.now()
+    };
+    await SettingsDB.set(KEY, [...await listBooks(), book]);
+    return book;
+}
+
+export async function updateBook(id, patch) {
+    const books = await listBooks();
+    const book = books.find(b => b.id === id);
+    if (!book) throw new Error('找不到這本書');
+    Object.assign(book, patch);
+    await SettingsDB.set(KEY, books);
+    return book;
+}
+
+// 每個條目變成 { type, entry }，type 是 global／forbidden／theater／keyword
+async function allEntries() {
+    const out = [];
+    for (const [type, db] of Object.entries(ENTRY_STORES)) for (const entry of await db.getAll()) out.push({ type, entry });
+    return out;
+}
+
+export async function entriesOfBook(bookId) {
+    return (await allEntries()).filter(x => x.entry.book_id === bookId);
+}
+
+// 不屬於任何書的條目（book_id 空，或指到已經刪掉的書）
+export async function looseEntries() {
+    const ids = new Set((await listBooks()).map(b => b.id));
+    return (await allEntries()).filter(x => !x.entry.book_id || !ids.has(x.entry.book_id));
+}
+
+// items：[{ type, id }]；bookId 空＝移出書
+export async function moveEntries(items, bookId) {
+    for (const { type, id } of items) await ENTRY_STORES[type].update(id, { book_id: bookId || null });
+}
+
+// withEntries=true 連條目一起刪；否則條目留下來，變成不屬於任何書
+export async function deleteBook(id, { withEntries = false } = {}) {
+    for (const { type, entry } of await entriesOfBook(id)) {
+        if (withEntries) await ENTRY_STORES[type].delete(entry.id);
+        else await ENTRY_STORES[type].update(entry.id, { book_id: null });
+    }
+    await SettingsDB.set(KEY, (await listBooks()).filter(b => b.id !== id));
+}
+
+// 這個角色現在該帶入的條目
+export async function filterByBooks(entries, characterId) {
+    return filterEntries(entries, await listBooks(), characterId);
+}
