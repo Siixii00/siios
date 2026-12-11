@@ -344,7 +344,7 @@ export const MIN_DATE_TURNS = 3; // 至少聊到這麼多輪才算一次約會�
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ───── 提示詞 ─────
-export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', appearance = '', homeFacts = '', dayFacts = '', wearing = '', charOutfit = '', mood = '', turns = 0, gift = null, milestone = '' }) {
+export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, stage: stageIn = null, note = '', worldFacts = '', cardFacts = '', chatHistory = '', appearance = '', homeFacts = '', dayFacts = '', wearing = '', charOutfit = '', charLook = '', mood = '', turns = 0, gift = null, milestone = '' }) {
     const stage = stageIn || stageFor(dates);
     const lines = [
         '# 約會（虛擬見面）',
@@ -359,6 +359,7 @@ export function buildDatePrompt({ charName, userName, scene, slot, dates = 0, st
         appearance ? `對方今天的外貌與打扮：${appearance}。可以自然地注意到、說一句，但不要每次都提。` : '',
         wearing ? `對方身上戴著你送的：${wearing}。你可以自然地注意到、稱讚一句，不必每次都提。` : '',
         charOutfit ? `你今天的打扮是對方幫你挑的：${charOutfit}。` : '',
+        charLook ? `你的長相與外型（你的立繪畫的樣子）：${charLook}。這是你本來的樣子，描寫自己時要一致，不要每次都提。` : '',
         worldFacts ? `\n## 必須遵守的世界設定（世界書）\n以下是這個世界的事實，約會中不能違背；與上面的場景規則或你的臆測衝突時，以它為準（例如你們的關係、身分、稱呼、各自的背景）。\n${worldFacts}` : '',
         cardFacts ? `\n## 你的角色設定（重申）\n${cardFacts}\n這是你的本質：說話方式、價值觀與底線都要符合，不要因為場景輕鬆就偏離。` : '',
         chatHistory ? `\n## 你們最近在聊天室聊過的事（參考）\n以下是你和${userName || '對方'}最近的聊天內容。把它當成你記得的過往，自然地承接，不要逐字複述，也不要說明那是聊天紀錄。\n${chatHistory}` : '',

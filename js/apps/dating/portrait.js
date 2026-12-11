@@ -15,6 +15,9 @@ export const EXPRESSIONS = [
 ];
 const KEYS = ['default', ...EXPRESSIONS.map(e => e.key)];
 const MAX_URL = 2000;
+const MAX_DESC = 60;
+// 外貌敘述（AI 看圖寫的一句話，約會時角色只讀這句）：整理空白、60 字內
+const cleanDesc = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_DESC) : '');
 
 export const okUrl = s => typeof s === 'string' && s.length <= MAX_URL && /^https?:\/\/[^\s"'<>]+$/i.test(s);
 
@@ -34,7 +37,8 @@ export function sanitizePortrait(raw) {
             if (/^\d+$/.test(k) && Number(k) < TOPS.length && Object.keys(set).length) byTop[Number(k)] = set;
         }
     }
-    return Object.keys(byTop).length ? { ...out, byTop } : out;
+    const body = Object.keys(byTop).length ? { ...out, byTop } : out, desc = cleanDesc(raw?.desc);
+    return desc && Object.keys(body).length ? { ...body, desc } : body; // 沒有任何立繪網址，敘述就沒有意義，不留
 }
 
 // 整份存檔 { [角色或使用者 id]: 立繪 }
@@ -54,15 +58,25 @@ export function portraitUrl(entry, mood = '', top = -1) {
 
 // 編輯時選要改哪一套：'base' 是預設那套，其餘是上衣編號（字串）
 export const setOf = (entry, which) => {
-    const { byTop, ...base } = sanitizePortrait(entry);
+    const { byTop, desc, ...base } = sanitizePortrait(entry); // 敘述不屬於任何一套，不混進網址欄位
     return which === 'base' ? base : byTop?.[which] || {};
 };
 export function putSet(entry, which, set) {
     const { byTop, ...base } = sanitizePortrait(entry), clean = sanitizeSet(set);
-    if (which === 'base') return sanitizePortrait({ ...clean, byTop });
+    if (which === 'base') return sanitizePortrait({ ...clean, desc: base.desc, byTop });
     const next = { ...byTop };
     if (Object.keys(clean).length) next[which] = clean; else delete next[which];
     return sanitizePortrait({ ...base, byTop: next });
+}
+export const portraitDesc = entry => sanitizePortrait(entry).desc || '';
+export function putDesc(entry, text) {
+    const { desc, ...rest } = sanitizePortrait(entry);
+    return sanitizePortrait(cleanDesc(text) ? { ...rest, desc: text } : rest);
+}
+// 請 AI 看圖時送哪一張：預設那張；沒有預設就找第一張有設的（先表情、再各種上衣的那幾套）
+export function describeUrl(entry) {
+    const p = sanitizePortrait(entry);
+    return p.default || KEYS.map(k => p[k]).find(Boolean) || Object.values(p.byTop || {}).flatMap(s => KEYS.map(k => s[k])).find(Boolean) || '';
 }
 export function portraitSets(entry) {
     const mark = set => (Object.keys(set).length ? '・已設定' : '');

@@ -145,3 +145,24 @@ test('normalizeAlbums：壞資料不會讓畫面壞掉；指到已不存在曲�
     assert.deepEqual([out[1].name, out[1].cover, out[1].songIds, out[1].createdAt], ['未命名專輯', '', [], 0]);
     assert.deepEqual(normalizeAlbums(out, songs), out);
 });
+
+// ───── 封面敘述（AI 看圖寫的一句話，陪聽時角色只讀這句）─────
+test('封面敘述：選填、60 字內；沒有封面網址就不留；沒寫的專輯不多出欄位', () => {
+    const songs = threeSongs();
+    const { albums } = createAlbum([], { name: 'A', cover: 'https://example.com/c.png', coverDesc: '  夜晚的海邊\n 一盞燈 ' }, 1);
+    assert.equal(albums[0].coverDesc, '夜晚的海邊 一盞燈');
+    assert.equal(createAlbum([], { name: 'B', cover: 'https://example.com/c.png', coverDesc: '字'.repeat(90) }, 1).album.coverDesc.length, 60);
+    assert.equal('coverDesc' in createAlbum([], { name: 'C', cover: 'https://example.com/c.png' }, 1).album, false);
+    assert.equal('coverDesc' in createAlbum([], { name: 'D', coverDesc: '沒有封面網址就不留' }, 1).album, false);
+    assert.deepEqual(normalizeAlbums([{ id: 'x', cover: 'https://example.com/c.png', coverDesc: '雨天' }, { id: 'y', coverDesc: '沒封面' }], songs).map(a => a.coverDesc), ['雨天', undefined]);
+    assert.deepEqual(normalizeAlbums(normalizeAlbums(albums, songs), songs), normalizeAlbums(albums, songs));
+});
+
+test('封面敘述：編輯專輯時沒給就保留；換了封面網址沒給新敘述就清掉；清空封面也清掉', () => {
+    const a0 = createAlbum([], { name: 'A', cover: 'https://example.com/c.png', coverDesc: '雨天' }, 1).albums;
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A2', artist: '', cover: 'https://example.com/c.png' })[0].coverDesc, '雨天');
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/other.png' })[0].coverDesc, undefined);
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/other.png', coverDesc: '新的' })[0].coverDesc, '新的');
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: '' })[0].coverDesc, undefined);
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/c.png', coverDesc: '' })[0].coverDesc, undefined);
+});

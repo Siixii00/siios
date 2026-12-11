@@ -17,7 +17,8 @@ import {
 } from './dating-data.js';
 import { spriteHtml, lookFromSeed, sanitizeLook, randomLook, SKINS, TOPS } from './pixel.js';
 import { lookTabs, lookRows, lookBox } from './look-editor.js';
-import { portraitUrl, sanitizePortraits, portraitFields, parsePortraitForm, setOf, putSet, portraitSets } from './portrait.js';
+import { portraitUrl, sanitizePortraits, portraitFields, parsePortraitForm, setOf, putSet, portraitSets, portraitDesc, putDesc, describeUrl } from './portrait.js';
+import { describeImage } from '../../core/vision-describe.js';
 import { nailsInit, nailsHtml, nailsMount } from './studio.js';
 import { designerInit, designerHtml, designerMount, wornAppearance } from './designer-ui.js';
 import { SPECS, initialOutfits, outfitToLook } from './design-specs.js';
@@ -751,17 +752,43 @@ async function editPortraitSet(id, title, which) {
     }
 }
 
+// 外貌敘述：約會時角色讀的就是這一句。ai = true 時先請 AI 看預設立繪寫一句（按了才花 token），再讓使用者確認或修改；看不到圖就直接讓使用者自己寫
+async function editPortraitDesc(id, name, ai) {
+    let text = portraitDesc(portraits[id]);
+    if (ai) {
+        const src = describeUrl(portraits[id]);
+        if (!src) { createToast('先設定一張立繪，AI 才有圖可以看', 'error'); return false; }
+        try { createToast('AI 看圖中…'); text = await describeImage(src); } catch (e) { createToast(e?.message || '沒有成功，自己寫一句也可以', 'error'); }
+    }
+    const form = await askForm({
+        title: `${name} 的外貌敘述`,
+        fields: [{ key: 'desc', label: '外貌敘述（60 字內）', value: text, placeholder: '例：銀色短髮、紅色眼睛、穿水手服的女生' }],
+        hint: '約會時，角色會讀這一句，才知道你設的立繪長什麼樣子（AI 只看得懂文字）。清空就是不要。',
+        submitLabel: '儲存'
+    });
+    if (!form) return false;
+    await savePortrait(id, putDesc(portraits[id], form.desc));
+    createToast(portraitDesc(portraits[id]) ? '外貌敘述已儲存' : '已清除外貌敘述');
+    return true;
+}
+
+const descOptions = entry => [
+    { value: 'desc', label: portraitDesc(entry) ? `外貌敘述・${portraitDesc(entry)}` : '外貌敘述（讓角色知道這張圖長什麼樣）' },
+    { value: 'ai', label: '請 AI 看預設立繪，幫我寫外貌敘述' }
+];
+
 // 先選要改哪一套（預設，或某種上衣各一套），改完回到選單；關掉選單就回到畫面
 async function openPortraitSheet(go, id, name) {
     let changed = false;
     for (;;) {
         const pick = await askForm({
             title: `${name} 的立繪`,
-            fields: [{ key: 'which', label: '要編輯哪一套', type: 'select', options: portraitSets(portraits[id]) }],
+            fields: [{ key: 'which', label: '要編輯哪一套', type: 'select', options: [...portraitSets(portraits[id]), ...descOptions(portraits[id])] }],
             hint: '預設那套是沒有對應衣服時用的。也可以替某種上衣（制服、浴衣…）另外加一套：像素小人在衣櫥穿上那種上衣，立繪就換成那一套。',
             submitLabel: '編輯這一套'
         });
         if (!pick) break;
+        if (pick.which === 'desc' || pick.which === 'ai') { if (await editPortraitDesc(id, name, pick.which === 'ai')) changed = true; continue; }
         const label = pick.which === 'base' ? '預設' : `穿「${TOPS[pick.which]}」時`;
         if (await editPortraitSet(id, `${name} 的立繪・${label}`, pick.which)) changed = true;
     }
@@ -1031,7 +1058,7 @@ async function reply(container, { gift = null, opening = false }) {
         const last = st.messages[st.messages.length - 1];
         const recentText = st.messages.filter(m => !m.local).slice(-4).map(m => m.api || m.content).join('\n');
         const ctx = await buildAppContext({ characterId: c.id, userId: st.persona?.id, userMessage: (last.content || last.api || '').replace(/[（）]/g, ''), keywordText: [recentText, st.scene.name, st.scene.desc, relOf(c.id).note].join('\n') });
-        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, dates: relOf(c.id).dates, milestone: milestoneOf(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: st.appearance, homeFacts: st.homeFacts, dayFacts: st.dayFacts, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
+        const system = [ctx.systemPrompt, buildDatePrompt({ charName: c.name, userName: st.userName, scene: st.scene, slot: st.slot, dates: relOf(c.id).dates, milestone: milestoneOf(relOf(c.id)), stage: relationStage(relOf(c.id)), note: relOf(c.id).note, worldFacts: formatWorldFacts(ctx.worldInfo), cardFacts: [c.personality && `性格：${String(c.personality).slice(0, 600)}`, c.scenario && `背景：${String(c.scenario).slice(0, 600)}`].filter(Boolean).join('\n'), chatHistory: st.digest, appearance: [st.appearance, portraitDesc(portraits[meKey()]) && `長相：${portraitDesc(portraits[meKey()])}`].filter(Boolean).join('；'), charLook: portraitDesc(portraits[c.id]), homeFacts: st.homeFacts, dayFacts: st.dayFacts, wearing: wornNames(lookOf(st.persona)), charOutfit: st.charWorn || (relOf(c.id).look ? describeOutfit(partnerLook(c)) : ''), mood: st.mood, turns: opening ? 0 : st.turns, gift })].filter(Boolean).join('\n\n');
         const raw = await APIClient.complete([{ role: 'system', content: system }, ...apiHistory()], { temperature: 0.9, maxTokens: 800 });
         ({ text, mood } = parseReply(raw));
     } catch (e) {

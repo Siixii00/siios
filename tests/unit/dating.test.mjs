@@ -241,3 +241,13 @@ test('提示詞：角色今天的日常（dayFacts）有就帶進去，沒有就
     assert.ok(p.includes('小雪今天的日常') && p.includes('花店店員'));
     assert.ok(!buildDatePrompt({ charName: '小雪', scene, slot, dates: 4, turns: 2 }).includes('今天的日常'));
 });
+
+test('提示詞：立繪的外貌敘述帶進「你的長相」；沒有的時候和以前一模一樣', () => {
+    const scene = SCENES[0], slot = timeSlot(new Date(2026, 0, 1, 10));
+    const base = { charName: '小雪', userName: '阿明', scene, slot, dates: 3, turns: 2 };
+    const p = buildDatePrompt({ ...base, charLook: '銀色短髮、紅色眼睛、穿水手服的女生' });
+    assert.ok(p.includes('你的長相') && p.includes('銀色短髮、紅色眼睛、穿水手服的女生'));
+    assert.ok(p.includes('不要每次都提'));
+    assert.equal(buildDatePrompt({ ...base, charLook: '' }), buildDatePrompt(base));
+    assert.ok(!buildDatePrompt(base).includes('你的長相'));
+});

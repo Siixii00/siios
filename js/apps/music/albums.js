@@ -7,11 +7,13 @@ import {
     createAlbum, updateAlbum, removeAlbum, addToAlbum, removeFromAlbum, moveInAlbum, albumTracks, albumSeconds, coverBackground
 } from '../../core/music-library.js';
 import { esc, formatDuration, trackOf, renderBytes, safeFile, saveUrl } from './playback.js';
+import { describeImage } from '../../core/vision-describe.js';
 
 const albumFields = a => [
     { key: 'name', label: '專輯名稱', value: a?.name ?? '', required: true },
     { key: 'artist', label: '演出者（選填）', value: a?.artist ?? '', placeholder: '留空就顯示「作曲室」' },
-    { key: 'cover', label: '封面圖片網址（選填）', value: a?.cover ?? '', placeholder: '留空就自動產生一張' }
+    { key: 'cover', label: '封面圖片網址（選填）', value: a?.cover ?? '', placeholder: '留空就自動產生一張' },
+    { key: 'coverDesc', label: '封面敘述（選填）', value: a?.coverDesc ?? '', placeholder: '陪聽時角色會讀這句；有封面網址的話，專輯上有「看封面」可以請 AI 寫' }
 ];
 
 // api: { host, songs(), albums(), commit(nextAlbums)（存檔後會再叫 render） }
@@ -23,7 +25,7 @@ export function mountAlbums(root, api) {
         </div>`;
     const $ = sel => root.querySelector(sel);
 
-    const toTracks = a => albumTracks(a, api.songs()).map(s => trackOf(s.name, s.params, { artist: `${a.artist || '作曲室'}｜${a.name}`, cover: coverBackground(a.cover, a.id) }));
+    const toTracks = a => albumTracks(a, api.songs()).map(s => trackOf(s.name, s.params, { artist: `${a.artist || '作曲室'}｜${a.name}`, cover: coverBackground(a.cover, a.id), coverDesc: a.coverDesc }));
 
     function render() {
         const songs = api.songs(), albums = api.albums();
@@ -39,6 +41,7 @@ export function mountAlbums(root, api) {
                 <div class="album-actions">
                     <button class="ai-btn-small" data-act="play" type="button"><i class="fas fa-play"></i> 播放整張</button>
                     <button class="ai-btn-small" data-act="zip" type="button"><i class="fas fa-download"></i> 整張下載</button>
+                    ${a.cover ? '<button class="ai-btn-small" data-act="see" type="button"><i class="fas fa-eye"></i> 看封面</button>' : ''}
                     <button class="ai-btn-small" data-act="edit" type="button"><i class="fas fa-pen"></i> 編輯</button>
                     <button class="ai-btn-small" data-act="del" type="button"><i class="fas fa-trash"></i></button>
                 </div>
@@ -90,7 +93,16 @@ export function mountAlbums(root, api) {
             const start = act === 'track' ? albumTracks(album, api.songs()).findIndex(s => s.id === songId) : 0;
             api.host.playTracks(tracks, Math.max(0, start)); // 要在點擊事件裡直接呼叫；之後 <audio> 播完會自動接下一首
         } else if (act === 'zip') downloadAlbum(album, btn);
-        else if (act === 'edit') {
+        else if (act === 'see') { // 請 AI 看封面寫一句敘述（按了才呼叫、結果存起來，之後陪聽時角色讀的是這句）
+            const label = btn.innerHTML;
+            btn.disabled = true; btn.textContent = 'AI 看圖中…';
+            try {
+                const coverDesc = await describeImage(album.cover);
+                await api.commit(updateAlbum(api.albums(), album.id, { ...album, coverDesc }));
+                createToast(`封面敘述：${coverDesc}`);
+            } catch (err) { createToast(err?.message || '看圖失敗', 'error'); }
+            btn.disabled = false; btn.innerHTML = label;
+        } else if (act === 'edit') {
             const res = await askForm({ title: '編輯專輯', fields: albumFields(album) });
             if (res) await api.commit(updateAlbum(api.albums(), album.id, res));
         } else if (act === 'del') {

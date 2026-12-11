@@ -28,7 +28,7 @@
 | 鍵 | 內容 |
 |---|---|
 | `music_songs` | `[{ id, name, params, createdAt }]`；`params` 是完整參數 `{ seed, mode, key, bpm, prog, timbre, drums, length }`（兩首約 370 位元組） |
-| `music_albums` | `[{ id, name, artist, cover, songIds, createdAt }]`；`cover` 是 http(s) 圖片網址，空字串＝自動封面（一張約 170 位元組） |
+| `music_albums` | `[{ id, name, artist, cover, coverDesc?, songIds, createdAt }]`；`cover` 是 http(s) 圖片網址，空字串＝自動封面（一張約 170 位元組）；`coverDesc` 是選填的一句話封面敘述（60 字內，AI 看圖寫或手寫，沒有封面網址就不留），陪聽時帶進角色的提示詞 |
 
 - 備份會連這兩個鍵一起帶走（備份本來就匯出全部 SettingsDB）。
 - 刪曲子會從所有專輯的曲目表拿掉它；專輯裡指到不存在曲子的曲目讀出來時會被丟掉。

@@ -113,3 +113,37 @@ test('選單：預設加每種上衣，已設定的標出來', () => {
     const some = portraitSets({ default: A, byTop: { [UNIFORM]: { default: B } } });
     assert.deepEqual(some.filter(o => o.label.includes('已設定')).map(o => o.value), ['base', String(UNIFORM)]);
 });
+
+// ───── 外貌敘述（AI 看圖寫的一句話，約會時角色只讀這句）─────
+import { portraitDesc, putDesc, describeUrl } from '../../js/apps/dating/portrait.js';
+
+test('外貌敘述：選填、整理空白、60 字內；沒有任何立繪網址就不留', () => {
+    assert.equal(sanitizePortrait({ default: A, desc: '  黑長髮 \n 戴眼鏡  ' }).desc, '黑長髮 戴眼鏡');
+    assert.equal(sanitizePortrait({ default: A, desc: '字'.repeat(90) }).desc.length, 60);
+    assert.deepEqual(sanitizePortrait({ default: A, desc: '   ' }), { default: A });
+    assert.deepEqual(sanitizePortrait({ desc: '沒有圖的敘述' }), {});
+    assert.deepEqual(sanitizePortrait({ default: A, desc: 5 }), { default: A });
+    assert.equal(portraitDesc({ default: A, desc: '短髮' }), '短髮');
+    assert.equal(portraitDesc({ default: A }), '');
+});
+
+test('外貌敘述：舊資料（沒有 desc）不變；改立繪不會弄丟敘述；敘述不會混進一套立繪的欄位', () => {
+    const old = { default: A, happy: B, byTop: { [UNIFORM]: { default: B } } };
+    assert.deepEqual(sanitizePortrait(old), old);
+    const withDesc = putDesc(old, '短髮、制服');
+    assert.equal(portraitDesc(withDesc), '短髮、制服');
+    assert.equal(portraitUrl(withDesc), A);
+    assert.equal(portraitDesc(putSet(withDesc, 'base', { default: B })), '短髮、制服');
+    assert.equal(portraitDesc(putSet(withDesc, String(UNIFORM), { default: A })), '短髮、制服');
+    assert.deepEqual(setOf(withDesc, 'base'), { default: A, happy: B });
+    assert.equal(portraitDesc(putDesc(withDesc, '')), '');
+    assert.equal('desc' in putDesc(withDesc, ''), false);
+});
+
+test('外貌敘述：把整份立繪的圖拿掉，敘述也一起不留；看圖用預設那張，沒有預設就找第一張', () => {
+    assert.deepEqual(sanitizePortraits({ x: { desc: '孤零零' }, y: { default: A, desc: '有圖' } }), { y: { default: A, desc: '有圖' } });
+    assert.equal(describeUrl({ default: A, happy: B }), A);
+    assert.equal(describeUrl({ happy: B }), B);
+    assert.equal(describeUrl({ byTop: { [UNIFORM]: { shy: B } } }), B);
+    assert.equal(describeUrl({}), '');
+});

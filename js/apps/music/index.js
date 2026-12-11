@@ -20,7 +20,7 @@ async function generateTrackComments(character, track) {
     const persona = context.character ? context.systemPrompt : `你是「${character.name}」，性格：${character.personality || '自然隨和'}。\n${context.systemPrompt || ''}`;
     const text = await APIClient.complete([
         { role: 'system', content: persona + '\n\n你正在陪使用者一起聽音樂。用第一人稱、完全照這個角色平常說話的口吻，說四句對這首歌的感想：一行一句、每句 15 字內、彼此不要重複，不要提到自己是 AI，不要編號，只輸出那四句。' },
-        { role: 'user', content: `現在播放：《${track.title}》— ${track.artist}` }
+        { role: 'user', content: `現在播放：《${track.title}》— ${track.artist}${track.coverDesc ? `（專輯封面：${track.coverDesc}）` : ''}` }
     ], { temperature: 0.9, maxTokens: 200 });
     return parseComments(text);
 }

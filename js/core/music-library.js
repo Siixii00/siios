@@ -44,6 +44,8 @@ export const removeSong = (songs, id) => songs.filter(s => s.id !== id);
 // ───────── 專輯：把存好的曲子排成曲目表 ─────────
 // 封面只收 http(s) 圖片網址（不是網址就當沒有，由代號自動產生一張漸層）
 export const normalizeCover = cover => { const u = String(cover ?? '').trim(); return /^https?:\/\/\S+$/i.test(u) && u.length <= 1000 ? u : ''; };
+// 封面敘述（AI 看圖寫的一句話，陪聽時角色只讀這句）：60 字內；沒有封面網址或沒寫就不留這個欄位
+const withCoverDesc = (cover, desc) => { const d = String(desc ?? '').replace(/\s+/g, ' ').trim().slice(0, 60); return normalizeCover(cover) && d ? { coverDesc: d } : {}; };
 // 給 CSS background 用：網址要用 JSON.stringify 包成安全的字串
 export const coverBackground = (cover, key) => normalizeCover(cover) ? `url(${JSON.stringify(normalizeCover(cover))}) center/cover` : coverGradient(key);
 
@@ -55,7 +57,7 @@ export function normalizeAlbums(list, songs) {
         if (!a || typeof a.id !== 'string' || seen.has(a.id)) continue;
         seen.add(a.id);
         out.push({
-            id: a.id, name: cleanName(a.name, '未命名專輯'), artist: cleanName(a.artist, ''), cover: normalizeCover(a.cover),
+            id: a.id, name: cleanName(a.name, '未命名專輯'), artist: cleanName(a.artist, ''), cover: normalizeCover(a.cover), ...withCoverDesc(a.cover, a.coverDesc),
             songIds: [...new Set(Array.isArray(a.songIds) ? a.songIds : [])].filter(id => have.has(id)),
             createdAt: Number.isFinite(a.createdAt) ? a.createdAt : 0
         });
@@ -63,12 +65,16 @@ export function normalizeAlbums(list, songs) {
     return out;
 }
 
-export function createAlbum(albums, { name, artist, cover }, now = Date.now()) {
-    const album = { id: newId('a', new Set(albums.map(a => a.id)), now), name: cleanName(name, '未命名專輯'), artist: cleanName(artist, ''), cover: normalizeCover(cover), songIds: [], createdAt: now };
+export function createAlbum(albums, { name, artist, cover, coverDesc }, now = Date.now()) {
+    const album = { id: newId('a', new Set(albums.map(a => a.id)), now), name: cleanName(name, '未命名專輯'), artist: cleanName(artist, ''), cover: normalizeCover(cover), ...withCoverDesc(cover, coverDesc), songIds: [], createdAt: now };
     return { albums: [...albums, album], album };
 }
 const edit = (albums, id, fn) => albums.map(a => a.id === id ? fn(a) : a);
-export const updateAlbum = (albums, id, { name, artist, cover }) => edit(albums, id, a => ({ ...a, name: cleanName(name, a.name), artist: cleanName(artist, ''), cover: normalizeCover(cover) }));
+// coverDesc 沒給就保留；封面網址換了又沒給新的敘述就清掉（舊敘述講的是別張圖）
+export const updateAlbum = (albums, id, { name, artist, cover, coverDesc }) => edit(albums, id, a => {
+    const { coverDesc: old, ...rest } = a, next = normalizeCover(cover);
+    return { ...rest, name: cleanName(name, a.name), artist: cleanName(artist, ''), cover: next, ...withCoverDesc(next, coverDesc !== undefined ? coverDesc : next === a.cover ? old : '') };
+});
 export const removeAlbum = (albums, id) => albums.filter(a => a.id !== id);
 export const addToAlbum = (albums, id, songId) => edit(albums, id, a => a.songIds.includes(songId) ? a : { ...a, songIds: [...a.songIds, songId] });
 export const removeFromAlbum = (albums, id, songId) => edit(albums, id, a => ({ ...a, songIds: a.songIds.filter(s => s !== songId) }));
