@@ -4,7 +4,8 @@
 import Router from '../router.js';
 import { createElement } from '../components.js';
 import { getAllApps } from '../apps/registry.js';
-import { loadRecents, saveRecents, recordVisit, timeAgo } from './recents.js';
+import { loadRecents, saveRecents, recordVisit, timeAgo, appForPath, loadThumbs, saveThumb, removeThumb, clearThumbs } from './recents.js';
+import { snapshot } from './thumbnail.js';
 
 const OPEN_DISTANCE = 80;     // 橫條往上拖超過這麼多 px 放開，就打開切換器
 const HOLD_MS = 450;          // 長按橫條這麼久也會打開（備用，手勢和 Safari 的邊緣手勢打架時用）；要比手機瀏覽器長按選單（約 500ms）快
@@ -56,12 +57,32 @@ function forwardTap(el, x, y) {
     t.click?.();
 }
 
+// ───── 卡片的畫面縮圖：使用者停下來之後在閒置時拍一張（最多每 3 秒一次），按住橫條的那一刻再拍一張最新的 ─────
+// （thumbnail.js 畫的是簡化版：底色、圖片與文字色塊，不是真的截圖）
+const SHOT_IDLE_MS = 1500, SHOT_MIN_GAP = 3000, SHOT_EVENTS = ['pointerup', 'input', 'scroll']; // 這些事情之後畫面可能變了，等安靜下來再拍
+let shotTimer = null, lastShot = -Infinity;
+const currentBase = () => appForPath(getAllApps(), location.hash)?.navItem?.path || '';
+
+function capture(force) {
+    const a = appEl(), base = currentBase();
+    if (!a || !base || view || document.hidden || window.App?.isLocked || a.style.transform) return; // 桌面、切換器開著、畫面正在縮小都不拍
+    if (!force && performance.now() - lastShot < SHOT_MIN_GAP) { scheduleShot(); return; }
+    lastShot = performance.now();
+    try { const shot = snapshot(a); if (shot) saveThumb(base, shot); } catch (e) { console.warn('[切換器] 拍縮圖失敗：', e); }
+}
+
+function scheduleShot() {
+    clearTimeout(shotTimer);
+    shotTimer = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(() => capture(false), { timeout: 2000 }) : capture(false)), SHOT_IDLE_MS);
+}
+
 // ───── 底部橫條的手勢：往上拖＝畫面跟著縮小，放開時超過距離就打開；長按也打開 ─────
 function bindGesture(el) {
     let g = null;
     const down = e => {
         if (view || e.button > 0 || window.App?.isLocked) return;
         e.preventDefault(); // 不然瀏覽器會當成選取文字／原生拖放，指標事件被搶走，手勢就斷了
+        capture(true); // 還沒開始動，趁畫面是原樣先拍一張最新的（最多 80 毫秒，手指還沒開始拖，看不出來）
         g = { id: e.pointerId, y: e.clientY, dy: 0, opened: false };
         try { el.setPointerCapture(e.pointerId); } catch (_) { /* 指標已失效就略過 */ }
         g.timer = setTimeout(() => { if (g && g.dy < 8) { g.opened = true; swallowClick = true; open(); } }, HOLD_MS); // 長按打開後，放開手指那一下的 click 會落在剛出現的切換器上，要吃掉
@@ -88,7 +109,7 @@ function bindGesture(el) {
 // ───── 切換器 ─────
 function open() {
     if (view) return;
-    view = buildView(loadRecents());
+    view = buildView(loadRecents(), loadThumbs());
     screen().appendChild(view);
     shrink(1, true);
     requestAnimationFrame(() => requestAnimationFrame(() => view?.classList.add('on')));
@@ -121,12 +142,17 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 
 function pick(r) { closeNow(); Router.navigate(r.last || r.path); }
 
-function buildCard(r, onRemoved) {
+function buildCard(r, shot, onRemoved) {
     const card = createElement('div', 'sx-sw-card');
     card.style.setProperty('--sw-h', [...r.path].reduce((s, c) => s + c.charCodeAt(0) * 37, 0) % 360);
     const head = createElement('div', 'sx-sw-head');
     head.append(createElement('span', 'material-symbols-outlined sx-sw-ico', { textContent: r.icon || 'apps' }), createElement('span', 'sx-sw-name', { textContent: r.label }));
     const body = createElement('div', 'sx-sw-body');
+    if (shot) { // 有縮圖就顯示畫面（深色模式時縮圖存的是反相前的顏色，套上當時 #app 的濾鏡）；沒有就是圖示卡片
+        const img = createElement('img', 'sx-sw-shot', { src: shot.url, alt: '', draggable: false });
+        if (shot.filter) img.style.filter = shot.filter;
+        body.classList.add('has-shot'); body.appendChild(img);
+    }
     body.append(createElement('span', 'material-symbols-outlined sx-sw-big', { textContent: r.icon || 'apps' }), createElement('span', 'sx-sw-when', { textContent: timeAgo(r.at) }));
     card.append(head, body);
 
@@ -152,7 +178,7 @@ function buildCard(r, onRemoved) {
         card.style.transition = '';
         if (was.dy < -REMOVE_DISTANCE) {
             card.style.transform = 'translateY(-120%)'; card.style.opacity = '0';
-            saveRecents(loadRecents().filter(x => x.path !== r.path));
+            saveRecents(loadRecents().filter(x => x.path !== r.path)); removeThumb(r.path);
             setTimeout(() => { card.remove(); onRemoved(); }, 200);
         } else { card.style.transform = ''; card.style.opacity = ''; }
     });
@@ -161,15 +187,17 @@ function buildCard(r, onRemoved) {
     return card;
 }
 
-function buildView(list) {
+function buildView(list, thumbs) {
     const el = createElement('div', 'sx-switcher');
     const row = createElement('div', 'sx-sw-row');
     const dots = createElement('div', 'sx-sw-dots');
     const empty = createElement('div', 'sx-sw-empty', { textContent: '沒有最近使用的 App' });
+    const clear = createElement('button', 'sx-sw-clear', { textContent: '全部清除', type: 'button' });
+    clear.onclick = e => { e.stopPropagation(); saveRecents([]); clearThumbs(); [...row.children].forEach(c => c.remove()); refresh(); };
     // 小圓點：有幾個 App、現在看到第幾個
     const refresh = () => {
         const cards = [...row.children];
-        empty.hidden = cards.length > 0; row.hidden = dots.hidden = !cards.length;
+        empty.hidden = cards.length > 0; row.hidden = dots.hidden = clear.hidden = !cards.length;
         while (dots.children.length < cards.length) dots.appendChild(document.createElement('span'));
         while (dots.children.length > cards.length) dots.lastChild.remove();
         const mid = row.scrollLeft + row.clientWidth / 2;
@@ -177,12 +205,12 @@ function buildView(list) {
         cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
         [...dots.children].forEach((s, i) => s.classList.toggle('on', i === best));
     };
-    list.forEach(r => row.appendChild(buildCard(r, refresh)));
+    list.forEach(r => row.appendChild(buildCard(r, thumbs[r.path], refresh)));
     row.addEventListener('scroll', refresh, { passive: true });
     // 桌面用滑鼠滾輪也能左右翻
     row.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     el.addEventListener('click', e => { if (!swallowClick && !e.target.closest('.sx-sw-card')) close(); });
-    el.append(row, dots, empty);
+    el.append(row, dots, clear, empty);
     requestAnimationFrame(refresh);
     return el;
 }
@@ -195,9 +223,11 @@ export function setAppSwitcher(on) {
         handle = createElement('div', 'sx-switch-handle', { title: '往上滑：切換 App' });
         screen().appendChild(handle);
         unbinds = [handle, document.querySelector('.phone-home-indicator')].filter(Boolean).map(bindGesture);
-        hashHandler = () => { recordVisit(location.hash, getAllApps()); closeNow(); };
+        hashHandler = () => { recordVisit(location.hash, getAllApps()); closeNow(); scheduleShot(); };
         window.addEventListener('hashchange', hashHandler);
         document.addEventListener('click', swallowNativeClick, true);
+        SHOT_EVENTS.forEach(n => document.addEventListener(n, scheduleShot, { passive: true, capture: true }));
+        scheduleShot();
         recordVisit(location.hash, getAllApps());
     } else {
         closeNow();
@@ -205,5 +235,6 @@ export function setAppSwitcher(on) {
         handle?.remove(); handle = null;
         window.removeEventListener('hashchange', hashHandler);
         document.removeEventListener('click', swallowNativeClick, true); forwarded = null;
+        SHOT_EVENTS.forEach(n => document.removeEventListener(n, scheduleShot, { capture: true })); clearTimeout(shotTimer);
     }
 }

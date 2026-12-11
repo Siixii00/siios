@@ -31,3 +31,27 @@ export function timeAgo(at, now = Date.now()) {
     const d = Math.floor(h / 24);
     return d === 1 ? '昨天' : d + ' 天前';
 }
+
+// ───── 切換器卡片的畫面縮圖：{ [App 的路徑]: { url: JPEG 的 data URL, filter: 畫面當時的 CSS 濾鏡（深色模式的反相）} } ─────
+// 只留在最近使用清單裡的 App；內容只收 data:image 開頭的圖與單純的濾鏡字串（存在 localStorage，不信任讀出來的東西）
+const THUMBS_KEY = 'sx_recent_thumbs';
+const okShot = s => s && typeof s.url === 'string' && /^data:image\/jpeg;base64,[\w+/=]+$/.test(s.url);
+const cleanFilter = f => (typeof f === 'string' && /^[\w\s().,%-]*$/.test(f) ? f : '');
+
+export function loadThumbs() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(THUMBS_KEY) || '{}');
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+        return Object.fromEntries(Object.entries(raw).filter(([, s]) => okShot(s)).map(([k, s]) => [k, { url: s.url, filter: cleanFilter(s.filter) }]));
+    } catch (_) { return {}; }
+}
+const writeThumbs = all => { try { Object.keys(all).length ? localStorage.setItem(THUMBS_KEY, JSON.stringify(all)) : localStorage.removeItem(THUMBS_KEY); } catch (_) { /* 滿了或不能存就算了，卡片退回圖示 */ } };
+export function saveThumb(path, shot, keep = loadRecents().map(r => r.path)) {
+    if (!okShot(shot)) return;
+    const all = loadThumbs();
+    all[path] = { url: shot.url, filter: cleanFilter(shot.filter) };
+    for (const k of Object.keys(all)) if (k !== path && !keep.includes(k)) delete all[k];
+    writeThumbs(all);
+}
+export function removeThumb(path) { const all = loadThumbs(); delete all[path]; writeThumbs(all); }
+export const clearThumbs = () => writeThumbs({});

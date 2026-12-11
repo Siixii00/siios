@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadRecents, saveRecents, appForPath, recordVisit, timeAgo, MAX_RECENTS } from '../../js/core/recents.js';
 
 const store = new Map();
-globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 beforeEach(() => store.clear());
 
 const apps = [
@@ -55,4 +55,35 @@ test('timeAgo：剛剛、分鐘、小時、昨天、幾天前', () => {
     assert.equal(timeAgo(now - 3 * 3600000, now), '3 小時前');
     assert.equal(timeAgo(now - 30 * 3600000, now), '昨天');
     assert.equal(timeAgo(now - 3 * 86400000, now), '3 天前');
+});
+
+// ───── 切換器卡片的畫面縮圖（和最近使用清單放在一起，離開清單的就丟掉）─────
+import { loadThumbs, saveThumb, removeThumb, clearThumbs } from '../../js/core/recents.js';
+
+test('縮圖：存一張、讀回來；清單裡沒有的 App 的縮圖在存新的時一起丟掉', () => {
+    saveRecents([{ path: '/chats' }, { path: '/settings' }]);
+    saveThumb('/chats', { url: 'data:image/jpeg;base64,AAA', filter: '' });
+    saveThumb('/settings', { url: 'data:image/jpeg;base64,BBB', filter: 'invert(1)' });
+    assert.deepEqual(Object.keys(loadThumbs()).sort(), ['/chats', '/settings']);
+    assert.equal(loadThumbs()['/settings'].filter, 'invert(1)');
+    saveRecents([{ path: '/chats' }, { path: '/weather' }]); // 設定被擠出清單
+    saveThumb('/weather', { url: 'data:image/jpeg;base64,CCC', filter: '' });
+    assert.deepEqual(Object.keys(loadThumbs()).sort(), ['/chats', '/weather']);
+});
+
+test('縮圖：移除單張、全部清掉；壞掉的內容讀出來是空的；只收 data:image 開頭的圖', () => {
+    saveRecents([{ path: '/a' }, { path: '/b' }]);
+    saveThumb('/a', { url: 'data:image/jpeg;base64,AAA', filter: '' });
+    saveThumb('/b', { url: 'data:image/jpeg;base64,BBB', filter: '' });
+    removeThumb('/a');
+    assert.deepEqual(Object.keys(loadThumbs()), ['/b']);
+    clearThumbs();
+    assert.deepEqual(loadThumbs(), {});
+    store.set('sx_recent_thumbs', '[1,2'); assert.deepEqual(loadThumbs(), {});
+    store.set('sx_recent_thumbs', '[1]'); assert.deepEqual(loadThumbs(), {});
+    saveThumb('/a', { url: 'https://evil.example.com/x.png', filter: '' });
+    saveThumb('/b', { url: 'javascript:alert(1)', filter: '' });
+    assert.deepEqual(loadThumbs(), {});
+    store.set('sx_recent_thumbs', JSON.stringify({ '/a': { url: 'https://evil.example.com/x.png', filter: '' }, '/b': { url: 'data:image/jpeg;base64,OK', filter: 'x"y' } }));
+    assert.deepEqual(loadThumbs(), { '/b': { url: 'data:image/jpeg;base64,OK', filter: '' } });
 });
