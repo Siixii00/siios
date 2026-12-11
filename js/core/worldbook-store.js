@@ -17,7 +17,8 @@ export async function getBook(id) {
     return (await listBooks()).find(b => b.id === id) || null;
 }
 
-export async function createBook({ name, character_ids = [], enabled = true } = {}) {
+// source：這本書從哪裡裝來的（例如 'builtin:opus'），重裝內建世界書時用它找回同一本；自己建的書沒有
+export async function createBook({ name, character_ids = [], enabled = true, source } = {}) {
     const book = {
         id: 'wb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
         name: (name || '').trim() || '未命名的書',
@@ -25,6 +26,7 @@ export async function createBook({ name, character_ids = [], enabled = true } = 
         character_ids,
         created_at: Date.now()
     };
+    if (source) book.source = source;
     await SettingsDB.set(KEY, [...await listBooks(), book]);
     return book;
 }

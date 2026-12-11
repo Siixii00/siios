@@ -82,9 +82,11 @@ class WorldbookInstaller {
         return { worldbook, duplicates };
     }
     
-    async importWorldbook(worldbookId, mode = 'skip') {
+    // bookId：放進哪本書（新增的與被覆蓋的條目都會放進去；被略過的不動）。沒給就不動 book_id
+    async importWorldbook(worldbookId, mode = 'skip', { bookId = null } = {}) {
         const { worldbook, duplicates } = await this.checkDuplicates(worldbookId);
-        
+        const inBook = bookId ? { book_id: bookId } : {};
+
         let imported = 0;
         let skipped = 0;
         
@@ -109,20 +111,23 @@ class WorldbookInstaller {
                             await GlobalSettingsDB.update(duplicate.existingId, {
                                 content: entry.content || '',
                                 priority: priority,
-                                enabled: entry.enabled !== undefined ? entry.enabled : true
+                                enabled: entry.enabled !== undefined ? entry.enabled : true,
+                                ...inBook
                             });
                         } else if (duplicate.type === 'keyword') {
                             await KeywordSettingsDB.update(duplicate.existingId, {
                                 content: entry.content || '',
                                 keywords: entry.triggers || [],
                                 priority: priority,
-                                enabled: entry.enabled !== undefined ? entry.enabled : true
+                                enabled: entry.enabled !== undefined ? entry.enabled : true,
+                                ...inBook
                             });
                         } else if (duplicate.type === 'theater') {
                             await TheaterSettingsDB.update(duplicate.existingId, {
                                 content: entry.content || '',
                                 priority: priority,
-                                enabled: entry.enabled !== undefined ? entry.enabled : true
+                                enabled: entry.enabled !== undefined ? entry.enabled : true,
+                                ...inBook
                             });
                         }
                         imported++;
@@ -135,7 +140,8 @@ class WorldbookInstaller {
                             name: name,
                             content: entry.content || '',
                             priority: priority,
-                            enabled: entry.enabled !== undefined ? entry.enabled : true
+                            enabled: entry.enabled !== undefined ? entry.enabled : true,
+                            ...inBook
                         });
                     } else if (targetDB === 'keyword') {
                         await KeywordSettingsDB.create({
@@ -143,14 +149,16 @@ class WorldbookInstaller {
                             content: entry.content || '',
                             keywords: entry.triggers || [],
                             priority: priority,
-                            enabled: entry.enabled !== undefined ? entry.enabled : true
+                            enabled: entry.enabled !== undefined ? entry.enabled : true,
+                            ...inBook
                         });
                     } else if (targetDB === 'theater') {
                         await TheaterSettingsDB.create({
                             name: name,
                             content: entry.content || '',
                             priority: priority,
-                            enabled: entry.enabled !== undefined ? entry.enabled : true
+                            enabled: entry.enabled !== undefined ? entry.enabled : true,
+                            ...inBook
                         });
                     }
                     imported++;
@@ -194,14 +202,14 @@ class WorldbookInstaller {
         return { created, overwritten, skipped };
     }
 
-    async importWorldbookWithPrompt(worldbookId, onProgress) {
+    async importWorldbookWithPrompt(worldbookId, onProgress, { bookId = null } = {}) {
         const { worldbook, duplicates } = await this.checkDuplicates(worldbookId);
-        
+
         if (duplicates.length > 0) {
             return { needPrompt: true, duplicates, worldbook };
         }
-        
-        return await this.importWorldbook(worldbookId, 'overwrite');
+
+        return await this.importWorldbook(worldbookId, 'overwrite', { bookId });
     }
 }
 
