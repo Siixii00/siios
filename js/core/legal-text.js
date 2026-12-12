@@ -1,8 +1,37 @@
 // 隱私權政策與使用條款的文字。App 裡的頁面（js/apps/legal）與網站上的靜態頁（privacy.html、terms.html，
 // 由 scripts/build-legal-pages.mjs 產生）都用這一份，內容只改這裡。純資料、不碰瀏覽器，Node 也能讀。
 // 每個區塊：字串＝一段文字，陣列＝項目清單。
-export const LEGAL_UPDATED = '2026-12-12';
+export const LEGAL_UPDATED = '2026-12-13';
 export const ISSUES_URL = 'https://github.com/Siixii00/siios/issues';
+
+// 免責聲明：簡短、白話的幾點。第一次開啟時（年齡確認畫面）、隱私權政策與使用條款兩頁的頂端、
+// 網站上的 privacy.html／terms.html 都顯示這一份；格式和下面兩份文件的 sections 一樣。
+export const DISCLAIMER = {
+    id: 'disclaimer',
+    title: '免責聲明',
+    sections: [
+        {
+            h: '不追蹤使用者',
+            blocks: ['SIIOS 沒有帳號、廣告或分析追蹤程式，開發者不會追蹤你的使用，也收不到你的聊天、角色或設定，這些只存在你的裝置上。只有你自己開啟的選填功能（如預設關閉的「研究參與」）才會依隱私權政策送出有限的資料。']
+        },
+        {
+            h: 'AI 生成的內容',
+            blocks: ['角色的回覆、世界書、貼文、圖片等內容都由你選的 AI 服務生成，可能不正確、不恰當或令人不舒服。角色與情節都是虛構的。']
+        },
+        {
+            h: '不是專業意見',
+            blocks: ['健康、投資、星座等功能只是遊戲或參考，不是醫療、法律、財務或心理建議，請不要依賴 AI 的回覆做重要決定；有緊急狀況請找專業人員。']
+        },
+        {
+            h: '內容由你自己負責',
+            blocks: ['開發者不會看到、也不審查你產生的內容；你送出的內容依你選的 AI 服務自己的政策處理，怎麼使用由你自己負責。內建的年齡限制與內容過濾只是輔助，不保證完全正確。']
+        },
+        {
+            h: '依現況提供',
+            blocks: ['SIIOS 免費、依現況提供，不保證沒有錯誤、不中斷或資料不遺失，請自己定期備份；開發者不負責因使用造成的損失。']
+        }
+    ]
+};
 
 export const PRIVACY = {
     id: 'privacy',

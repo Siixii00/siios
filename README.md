@@ -434,7 +434,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 
 ## 隱私與安全
 
-完整說明見**隱私權政策**與**使用條款**：App 裡的「設定 → 隱私權政策／使用條款」，或網站上的 [privacy.html](privacy.html)、[terms.html](terms.html)。重點如下：
+完整說明見**隱私權政策**與**使用條款**：App 裡的「設定 → 隱私權政策／使用條款」，或網站上的 [privacy.html](privacy.html)、[terms.html](terms.html)。兩頁的最上面都有**免責聲明**（第一次開啟時也會顯示）：SIIOS 不追蹤使用者、AI 生成的內容可能不正確或不恰當（角色與情節是虛構的、不是專業意見）、內容由使用者自己負責、依現況提供。重點如下：
 
 - 聊天、記憶、設定都存在你的瀏覽器裡；只有你設定的 AI 服務、Worker 與（選用的）GitHub／Google 會收到相關資料。
 - 各 Worker 的金鑰（`MCP_API_KEY`、`SYNTH_TOKEN`、Discord Token）存在 Cloudflare 的 Secrets，不要放進程式碼或貼到公開地方。
@@ -471,7 +471,7 @@ node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更
 
 - 純 JavaScript（ES modules），程式本身沒有建置步驟；**只有 Tailwind 的樣式要建置**：第一次先 `npm install`，之後新增或改了 Tailwind 的 class，就執行 `npm run build:css`，產生 `css/tailwind.css`（要一起 commit；有裝 `node_modules` 時 `npm test` 會檢查它是最新的；設定在 `tailwind.config.js`）。
 - 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。仍從 jsDelivr 載入的只剩 three.js（3D 預覽）與 JSZip（MCP 市集），用到才下載。
-- 隱私權政策與使用條款的文字在 `js/core/legal-text.js`（App 裡的頁面與網站上的 `privacy.html`、`terms.html` 共用），改了之後執行 `node scripts/build-legal-pages.mjs`。
+- 隱私權政策、使用條款與免責聲明的文字在 `js/core/legal-text.js`（第一次開啟的畫面、App 裡的頁面與網站上的 `privacy.html`、`terms.html` 共用），改了之後執行 `node scripts/build-legal-pages.mjs`。
 - **安全更新**：在自己電腦跑測試／wrangler 的 Node.js 請用已修補的版本（2026-10-21 的安全更新：22.23.4、24.22.1、26.12.1 以上）。PWA 本身跑在瀏覽器、Worker 跑在 Cloudflare，不受本機 Node 版本影響；專案沒有用到 PHP 或 Go。
 - 修改 `sw.js` 或任何會被快取的檔案後，請把 `sw.js` 的 `CACHE_NAME` 版本加一。
 - `scripts/discord-bot-worker.js` 是單一檔案（貼到 Cloudflare 用）；裡面的 `WORKER_VERSION` 要和 `js/apps/settings/discord-guide-data.js` 的 `EXPECTED_WORKER_VERSION` 一致（測試會檢查）。

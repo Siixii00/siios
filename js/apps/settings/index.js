@@ -147,14 +147,14 @@ async function renderSettings() {
             icon: 'policy',
             iconBg: 'bg-slate-500',
             title: '隱私權政策',
-            desc: '資料存在哪裡、什麼時候會離開你的裝置',
+            desc: '資料存在哪裡、什麼時候會離開你的裝置；頁首有免責聲明',
             path: '/legal/privacy'
         },
         {
             icon: 'gavel',
             iconBg: 'bg-slate-600',
             title: '使用條款',
-            desc: '免費提供、AI 生成內容、虛擬貨幣的說明',
+            desc: '免費提供、AI 生成內容、虛擬貨幣的說明；頁首有免責聲明',
             path: '/legal/terms'
         }
     ];
