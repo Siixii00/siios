@@ -163,6 +163,8 @@ test('封面敘述：編輯專輯時沒給就保留；換了封面網址沒給�
     assert.equal(updateAlbum(a0, a0[0].id, { name: 'A2', artist: '', cover: 'https://example.com/c.png' })[0].coverDesc, '雨天');
     assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/other.png' })[0].coverDesc, undefined);
     assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/other.png', coverDesc: '新的' })[0].coverDesc, '新的');
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/other.png', coverDesc: '雨天' })[0].coverDesc, undefined, '換了封面、敘述還是舊的那句（編輯表單原樣送回）→ 清掉');
+    assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/c.png', coverDesc: '改過的' })[0].coverDesc, '改過的', '封面沒換、只改敘述 → 用新的');
     assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: '' })[0].coverDesc, undefined);
     assert.equal(updateAlbum(a0, a0[0].id, { name: 'A', artist: '', cover: 'https://example.com/c.png', coverDesc: '' })[0].coverDesc, undefined);
 });

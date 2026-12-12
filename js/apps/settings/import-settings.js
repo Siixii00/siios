@@ -396,15 +396,24 @@ async function renderImportSettings() {
                 personas: state.personas.filter(p => p.checked).map(p => p.persona)
             }, {});
             let books = 0;
+            const bookFailed = [];
             for (const c of cardsChosen.filter(x => x.importBook && x.draft.book)) {
-                const wb = parseWorldbookText(JSON.stringify(c.draft.book), { fileName: c.draft.name });
-                if (!wb.entries.length) continue;
-                // 卡附帶的世界書建成一本，只綁給這張卡建出來的角色；全部同名被略過就不留空書
-                const book = await createBook({ name: `${c.draft.name}的世界書`, character_ids: [result.byDraft.get(draftOf.get(c.key)).id] });
-                const r = await worldbookInstaller.importEntries(wb.entries, 'skip', { bookId: book.id });
-                if (r.created) books += r.created; else await deleteBook(book.id);
+                let book = null;
+                try {
+                    const wb = parseWorldbookText(JSON.stringify(c.draft.book), { fileName: c.draft.name });
+                    if (!wb.entries.length) continue;
+                    // 卡附帶的世界書建成一本，只綁給這張卡建出來的角色；全部同名被略過就不留空書
+                    book = await createBook({ name: `${c.draft.name}的世界書`, character_ids: [result.byDraft.get(draftOf.get(c.key)).id] });
+                    const r = await worldbookInstaller.importEntries(wb.entries, 'skip', { bookId: book.id });
+                    if (r.created) books += r.created; else await deleteBook(book.id);
+                } catch (e) {
+                    // 角色已經建好了，不能整個當成匯入失敗（重按一次會重複建角色）。這本書連同寫到一半的條目一起收掉（「跳過」只會新增，全是這次寫的）
+                    bookFailed.push(c.draft.name);
+                    if (book) await deleteBook(book.id, { withEntries: true }).catch(() => {});
+                }
             }
             showDone(result, books);
+            if (bookFailed.length) createToast(`「${bookFailed.join('、')}」的世界書沒有匯入成功（角色已建好）`, 'error');
         } catch (e) {
             createToast('匯入失敗：' + (e?.message || e), 'error');
             btn.disabled = false; btn.textContent = '開始匯入';

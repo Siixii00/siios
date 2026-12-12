@@ -70,10 +70,11 @@ export function createAlbum(albums, { name, artist, cover, coverDesc }, now = Da
     return { albums: [...albums, album], album };
 }
 const edit = (albums, id, fn) => albums.map(a => a.id === id ? fn(a) : a);
-// coverDesc 沒給就保留；封面網址換了又沒給新的敘述就清掉（舊敘述講的是別張圖）
+// coverDesc 沒給就保留；封面網址換了，敘述沒給、或還是舊的那句（編輯表單會把舊敘述原樣送回來）就清掉（舊敘述講的是別張圖）
 export const updateAlbum = (albums, id, { name, artist, cover, coverDesc }) => edit(albums, id, a => {
-    const { coverDesc: old, ...rest } = a, next = normalizeCover(cover);
-    return { ...rest, name: cleanName(name, a.name), artist: cleanName(artist, ''), cover: next, ...withCoverDesc(next, coverDesc !== undefined ? coverDesc : next === a.cover ? old : '') };
+    const { coverDesc: old, ...rest } = a, next = normalizeCover(cover), same = next === a.cover;
+    const desc = coverDesc !== undefined ? coverDesc : same ? old : '';
+    return { ...rest, name: cleanName(name, a.name), artist: cleanName(artist, ''), cover: next, ...withCoverDesc(next, !same && desc === old ? '' : desc) };
 });
 export const removeAlbum = (albums, id) => albums.filter(a => a.id !== id);
 export const addToAlbum = (albums, id, songId) => edit(albums, id, a => a.songIds.includes(songId) ? a : { ...a, songIds: [...a.songIds, songId] });

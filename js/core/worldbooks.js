@@ -3,7 +3,8 @@
 // 條目用 book_id 指向書。沒有 book_id（舊資料、內建世界書）或書已經不存在＝不屬於任何書，照舊一律帶入。
 
 // 這本書現在用得到嗎？character_ids 空＝所有角色。
-// characterId 空（群聊、沒指定角色、Discord 同步）時，只有不限角色的書算數，免得綁給別人的書漏給所有人。
+// characterId 空（沒指定角色的 App 呼叫、Discord 同步）時，只有不限角色的書算數，免得綁給別人的書漏給所有人。
+// 群聊每位成員回覆時都帶自己的角色編號（api.js 的 groupStream），所以綁給某角色的書只在那位成員說話時有效。
 export function bookApplies(book, characterId) {
     if (!book || book.enabled === false) return false;
     const ids = book.character_ids || [];

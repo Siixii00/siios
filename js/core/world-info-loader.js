@@ -70,7 +70,7 @@ function formatEntry(entry, type, defaultPriority) {
 async function loadWorldInfoContext(chatId, userMessage, options = {}) {
     const results = [];
     
-    // 「書」的綁定看現在是哪個角色在說話；呼叫端沒給就用聊天室的角色（群聊沒有單一角色，只帶不限角色的書）
+    // 「書」的綁定看現在是哪個角色在說話（群聊每位成員回覆時各自帶自己的編號）；呼叫端沒給就用聊天室的角色，兩邊都沒有就只帶不限角色的書
     const books = await listBooks();
     const bookCharId = options.characterId || (chatId ? (await ChatsDB.getById(chatId))?.character_id : null) || null;
     const inBooks = entries => filterEntries(entries, books, bookCharId);
