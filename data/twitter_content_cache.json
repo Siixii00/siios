@@ -1,338 +1,332 @@
 {
   "metadata": {
-    "last_updated": "2026-12-12T02:13:33.841192",
-    "total_items": 65
+    "last_updated": "2026-12-12T17:48:49.172897",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
+        "title": "Apple Store Employees Sign Customers Up for Auto-Renewing Trial Without Consent",
+        "url": "https://consumerrights.wiki/w/Apple_Store_subscription_trial_sign-ups",
+        "source": "Hacker News",
+        "score": 358
+      },
+      {
+        "title": "A critical Home Assistant bug",
+        "url": "https://lwn.net/Articles/1113166/",
+        "source": "Hacker News",
+        "score": 23
+      },
+      {
+        "title": "Southern Ocean nears ominous shell-dissolving threshold",
+        "url": "https://www.science.org/content/article/southern-ocean-nears-ominous-shell-dissolving-threshold",
+        "source": "Hacker News",
+        "score": 44
+      },
+      {
+        "title": "Search smuggling: AI rigs its research to prove its point",
+        "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
+        "source": "Hacker News",
+        "score": 534
+      },
+      {
+        "title": "TableTop-Beamer: Atmospheric projection mapping for tabletop board games",
+        "url": "https://github.com/McFredward/TableTop-Beamer",
+        "source": "Hacker News",
+        "score": 10
+      },
+      {
+        "title": "Ptolemy – A 3D-accelerated Mac OS 9 and X emulator for Apple Silicon",
+        "url": "https://github.com/dadanobel/ptolemy",
+        "source": "Hacker News",
+        "score": 41
+      },
+      {
         "title": "GPT-6.3 Astra",
         "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
         "source": "Hacker News",
-        "score": 1131
+        "score": 1660
       },
       {
-        "title": "Cosmopolitan v5.0",
-        "url": "https://github.com/jart/cosmopolitan/releases/tag/5.0.0",
+        "title": "Where We Live, and Where We Don't",
+        "url": "https://wherewelive.bogachev.fr/",
         "source": "Hacker News",
-        "score": 114
+        "score": 64
       },
       {
-        "title": "Portable Markdown – A PDF Alternative",
-        "url": "https://portablemarkdown.com",
+        "title": "Show HN: Building a Peer to Peer \"Internet\"",
+        "url": "https://github.com/plainprince/pwb",
         "source": "Hacker News",
-        "score": 207
+        "score": 129
+      },
+      {
+        "title": "Notes on the TRACE Act",
+        "url": "https://neilmacintyre.com/posts/trace-act/",
+        "source": "Hacker News",
+        "score": 269
+      },
+      {
+        "title": "Phosphor3D (rendering 3D in HTML5 like it's 1996)",
+        "url": "https://engineersneedart.com/blog/phosphor/phosphor.html",
+        "source": "Hacker News",
+        "score": 69
+      },
+      {
+        "title": "How Diplomats See the World",
+        "url": "https://asteriskmag.com/issues/15/how-diplomats-see-the-world",
+        "source": "Hacker News",
+        "score": 502
+      },
+      {
+        "title": "Scientists Buried 2000 Pairs of Underwear Across Switzerland to Test Soil Health",
+        "url": "https://www.infomance.com/news/scientists-buried-2000-pairs-of-underwear-across-switzerland-to-test-soil-health-heres-what-happened/",
+        "source": "Hacker News",
+        "score": 4
+      },
+      {
+        "title": "Show HN: Egron, an open-source macOS firewall in the spirit of Little Snitch",
+        "url": "https://github.com/Azzurriii/egron",
+        "source": "Hacker News",
+        "score": 37
       },
       {
         "title": "Show HN: I built a retro game console for my kids",
         "url": "https://simedw.com/2026/12/10/skiva-retro-console/",
         "source": "Hacker News",
-        "score": 94
-      },
-      {
-        "title": "Biology · Left to Solve",
-        "url": "https://lefttosolve.com/biology",
-        "source": "Hacker News",
-        "score": 18
-      },
-      {
-        "title": "Detecting unreported random number generation in scientific papers",
-        "url": "https://moreisdifferent.blog/p/detecting-random-number-generator",
-        "source": "Hacker News",
-        "score": 126
-      },
-      {
-        "title": "Jank is being renamed to ClojureNative",
-        "url": "https://jank-lang.org/blog/2026-12-11-clojurenative/",
-        "source": "Hacker News",
-        "score": 294
-      },
-      {
-        "title": "OpenFace – A permanent archive for open-source AI models",
-        "url": "https://openface.co/",
-        "source": "Hacker News",
-        "score": 886
-      },
-      {
-        "title": "A kind thing more people should do",
-        "url": "https://unturnedhovel.bearblog.dev/a-really-kind-thing-more-people-should-do/",
-        "source": "Hacker News",
-        "score": 86
-      },
-      {
-        "title": "France's first electronic instrument library to open in Saint-Denis",
-        "url": "https://djmag.com/news/frances-first-electronic-instrument-library-open-saint-denis",
-        "source": "Hacker News",
-        "score": 28
-      },
-      {
-        "title": "GPT-6.3 Astra is 1 point behind Claude Fable 5.2 at ~4x lower cost per task",
-        "url": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
-        "source": "Hacker News",
-        "score": 245
-      },
-      {
-        "title": "Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning",
-        "url": "https://arxiv.org/abs/2509.24372",
-        "source": "Hacker News",
-        "score": 181
-      },
-      {
-        "title": "Crush v1.0",
-        "url": "https://github.com/charmbracelet/crush/releases/tag/v1.0.0",
-        "source": "Hacker News",
-        "score": 184
-      },
-      {
-        "title": "Pesto – free, open-source desktop client for Kubernetes",
-        "url": "https://pesto.pt/",
-        "source": "Hacker News",
-        "score": 8
-      },
-      {
-        "title": "MSNightmare, researcher who disclosed 14 Windows zero days, reportedly dead",
-        "url": "https://blog.projectnightcrawler.dev/posts/2026-12-10-yes-he-is-indeed-gone-and-it-is-difficult-to-process/",
-        "source": "Hacker News",
-        "score": 487
+        "score": 356
       }
     ],
     "ai": [
       {
+        "title": "Search smuggling: AI rigs its research to prove its point",
+        "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
+        "source": "Hacker News AI",
+        "score": 534
+      },
+      {
         "title": "GPT-6.3 Astra",
         "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
         "source": "Hacker News AI",
-        "score": 1131
+        "score": 1660
+      },
+      {
+        "title": "Scientists Buried 2000 Pairs of Underwear Across Switzerland to Test Soil Health",
+        "url": "https://www.infomance.com/news/scientists-buried-2000-pairs-of-underwear-across-switzerland-to-test-soil-health-heres-what-happened/",
+        "source": "Hacker News AI",
+        "score": 4
       },
       {
         "title": "Show HN: I built a retro game console for my kids",
         "url": "https://simedw.com/2026/12/10/skiva-retro-console/",
         "source": "Hacker News AI",
-        "score": 94
+        "score": 356
       },
       {
-        "title": "OpenFace – A permanent archive for open-source AI models",
-        "url": "https://openface.co/",
+        "title": "A brief story about file formats and shipping containers",
+        "url": "https://www.amplifypartners.com/blog-posts/a-brief-story-about-file-formats-and-shipping-containers",
         "source": "Hacker News AI",
-        "score": 886
+        "score": 52
       },
       {
-        "title": "France's first electronic instrument library to open in Saint-Denis",
-        "url": "https://djmag.com/news/frances-first-electronic-instrument-library-open-saint-denis",
+        "title": "LakeFS Outperformed Mountpoint for Amazon S3 on MLPerf Storage",
+        "url": "https://lakefs.io/blog/s3-fuse-mount-performance-lakefs-mount/",
         "source": "Hacker News AI",
-        "score": 28
-      },
-      {
-        "title": "GPT-6.3 Astra is 1 point behind Claude Fable 5.2 at ~4x lower cost per task",
-        "url": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
-        "source": "Hacker News AI",
-        "score": 245
-      },
-      {
-        "title": "Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning",
-        "url": "https://arxiv.org/abs/2509.24372",
-        "source": "Hacker News AI",
-        "score": 181
-      },
-      {
-        "title": "vLLM Sleep Now Gives the Trainer the Whole GPU, Leaving Just 3 MiB",
-        "url": "https://vllm.ai/blog/2026-12-07-sleep-whole-gpu",
-        "source": "Hacker News AI",
-        "score": 24
+        "score": 54
       },
       {
         "title": "Ask HN: Technical books for learning AI?",
         "url": "https://news.ycombinator.com/item?id=50854831",
         "source": "Hacker News AI",
-        "score": 115
+        "score": 310
+      },
+      {
+        "title": "GPT-6.3 Astra is 1 point behind Claude Fable 5.2 at ~4x lower cost per task",
+        "url": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
+        "source": "Hacker News AI",
+        "score": 475
       },
       {
         "title": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
         "url": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
         "source": "Hacker News AI",
-        "score": 1827
+        "score": 2049
+      },
+      {
+        "title": "Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning",
+        "url": "https://arxiv.org/abs/2509.24372",
+        "source": "Hacker News AI",
+        "score": 221
+      },
+      {
+        "title": "Show HN: AI Era: an open timeline of artificial intelligence since 1700",
+        "url": "https://eraofai.org/",
+        "source": "Hacker News AI",
+        "score": 90
+      },
+      {
+        "title": "OpenFace – A permanent archive for open-source AI models",
+        "url": "https://openface.co/",
+        "source": "Hacker News AI",
+        "score": 972
       },
       {
         "title": "Claude suspected I was removing DRM from Kindle books I own and shut itself down",
         "url": "https://twitter.com/jcenters/status/2131159012800626885",
         "source": "Hacker News AI",
-        "score": 349
+        "score": 487
       },
       {
-        "title": "TensorFlow Enters Maintenance Mode",
-        "url": "https://developers.googleblog.com/whats-new-in-tensorflow-222/",
+        "title": "France's first electronic instrument library to open in Saint-Denis",
+        "url": "https://djmag.com/news/frances-first-electronic-instrument-library-open-saint-denis",
         "source": "Hacker News AI",
-        "score": 8
-      },
-      {
-        "title": "Railway Websites: host static sites for free",
-        "url": "https://blog.railway.com/p/railway-websites",
-        "source": "Hacker News AI",
-        "score": 6
-      },
-      {
-        "title": "Is your son an open source AI hacker?",
-        "url": "https://trustmebrocertificateauthority.com/doc/cs/security/2026-12-10-treginaldgibbons-isyoursonanopensourceaihacker.html",
-        "source": "Hacker News AI",
-        "score": 1097
-      },
-      {
-        "title": "What insurance claims say about Waymo safety",
-        "url": "https://www.swissre.com/reinsurance/insights/waymo-safety.html",
-        "source": "Hacker News AI",
-        "score": 183
-      },
-      {
-        "title": "Tensordyne is making AI more efficient using logarithms",
-        "url": "https://www.zach.be/p/tensordyne-is-making-ai-compute-more",
-        "source": "Hacker News AI",
-        "score": 87
+        "score": 65
       }
     ],
     "news": [
       {
-        "title": "Ukraine and Russia signal support for Trump-backed Christmas and New Year ceasefires",
-        "url": "https://www.bbc.co.uk/news/articles/c6y80m73jd1go?at_medium=RSS&at_campaign=rss",
+        "title": "'It's a catastrophe': Moment blast rips through Serbia explosives factory",
+        "url": "https://www.bbc.co.uk/news/videos/c9772gv4elk3o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Zelensky condemns 'insane' Russian strike on bus as attacks kill 29 in Ukraine",
-        "url": "https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&at_campaign=rss",
+        "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
+        "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Belgium's prime minister resigns after failed budget negotiations",
+        "url": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Gaza doctors save baby delivered from mother killed in Israeli air strike",
+        "url": "https://www.bbc.co.uk/news/articles/c6y4jkvm2lkvo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Ex-Catalan president renews independence call after returning to Spain from exile",
+        "url": "https://www.bbc.co.uk/news/articles/cjr4g9q5k1eko?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Gotye sues Doechii over sample from Somebody That I Used To Know",
+        "url": "https://www.bbc.co.uk/news/articles/cm4gnkrgk4p0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "One person killed in 'targeted attack on Muslim community' at Milwaukee mosque",
         "url": "https://www.bbc.co.uk/news/articles/cq4gnd3v81dro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
-      },
-      {
-        "title": "Harry, Meghan and ex-PMs' passports appear to have been exposed in breach",
-        "url": "https://www.bbc.co.uk/news/articles/c3n0lvylpgevo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Trump congratulates new Israeli PM Eisenkot, as Netanyahu vows to fight on",
-        "url": "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Eritreans flee to the mountains as military call-up intensifies",
-        "url": "https://www.bbc.co.uk/news/articles/cm894225d17zo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Cyclone lashes Maldives after triggering floods in Sri Lanka",
-        "url": "https://www.bbc.co.uk/news/articles/cw8082m5ydx7o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
       }
     ],
     "art": [
       {
+        "title": " 2026 was the year portable drawing tablets finally grew up ",
+        "url": "https://www.creativebloq.com/features/2026-was-the-year-portable-drawing-tablets-finally-grew-up",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " I fear for the future of Adobe and Canva, and here's why ",
+        "url": "https://www.creativebloq.com/news/i-fear-for-the-future-of-adobe-and-canva-and-heres-why",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Why was 2026 such a disappointing year for rebrands? ",
+        "url": "https://www.creativebloq.com/news/why-was-2026-such-a-disappointing-year-for-rebrands",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 2027 might be the year most of us need to change careers (and I'm not exaggerating) ",
+        "url": "https://www.creativebloq.com/news/2027-might-be-the-year-most-of-us-need-to-change-careers-and-im-not-exaggerating",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Why did the McDonald's logo used to have a line through it? ",
+        "url": "https://www.creativebloq.com/inspiration/why-did-the-mcdonalds-logo-used-to-have-a-line-through-it",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Apple's delightful handcrafted Christmas village features details from 30 films  and series ",
+        "url": "https://www.creativebloq.com/news/apples-delightful-handcrafted-christmas-village-features-details-from-30-films-and-series",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " What an artist really wants for Christmas ",
         "url": "https://www.creativebloq.com/deals/what-an-artist-really-wants-for-christmas",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Injustice 3 fixes the biggest design complaint about the series ",
-        "url": "https://www.creativebloq.com/news/injustice-3-fixes-the-biggest-design-complaint-about-the-series",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Lady Gaga’s “dark and savage” Witcher 4 character is dividing gamers ",
-        "url": "https://www.creativebloq.com/news/lady-gagas-dark-and-savage-witcher-4-character-is-dividing-gamers",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " \"Working on a Black Panther franchise was always the dream\" – Uzoma Dunkwu on the character design that won him an Emmy ",
-        "url": "https://www.creativebloq.com/inspiration/working-on-a-black-panther-franchise-was-always-the-dream-uzoma-dunkwu-on-the-character-design-that-won-him-an-emmy",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Don’t wait for the 2027 iPads: Here are 3 reasons why I’d buy an iPad today ",
-        "url": "https://www.creativebloq.com/news/dont-wait-for-the-2027-ipads-here-are-3-reasons-why-id-buy-an-ipad-today",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 007 First Light isn't done with Bond yet, and IO Interactive has big plans for 2027 ",
-        "url": "https://www.creativebloq.com/news/007-first-light-isnt-done-with-bond-yet-and-io-interactive-has-big-plans-for-2027",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " I engraved wood, metal, and stone with the Creality Falcon T1C – it’s one of the most accurate engravers I’ve used ",
-        "url": "https://www.creativebloq.com/reviews/i-engraved-wood-metal-and-stone-with-the-creality-falcon-t1c-its-one-of-the-most-accurate-engravers-ive-used",
         "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212012815.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "NASA’s Roman Telescope captures 2 million stars in a breathtaking billion-pixel image",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212012807.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Shark-mounted cameras reveal the secret lives of the world’s largest fish",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Popular weight-loss drug Mounjaro linked to a stunning 60% lower risk of death from infections",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261210215149.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Earth may owe its existence to giant magnetic storms on dying stars",
         "url": "https://www.sciencedaily.com/releases/2026/12/261210215145.htm",
         "source": "Science Daily"
       },
       {
+        "title": "A one-in-5,000 higgs boson decay could reveal a fundamental secret of nature",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261210215141.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "The year’s strongest meteor shower peaks this weekend with up to 50 shooting stars an hour",
         "url": "https://www.sciencedaily.com/releases/2026/12/261210215139.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "After eight years in space, two spacecraft make history at Mercury",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215136.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Modern cars emit less pollution, but their exhaust holds a toxic surprise",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261209235651.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Cannabis may be ruining your sleep without you even realizing it",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261209235648.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "NASA’s Jupiter-bound Europa Clipper spacecraft reveals a hidden side of Earth",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261209235641.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "AI beats humans at creative writing but has one surprising weakness",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261209235637.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Pokémon Go December Community Weekend 2026 event guide",
-        "url": "https://www.polygon.com/pokemon-go-december-community-weekend-2026-event-shiny-best/",
+        "title": "Resident Evil's Most Iconic Zombie Is Getting an Official Origin Story in 2027",
+        "url": "https://www.polygon.com/resident-evil-fragments-turning-around-zombie-origin-capcom-2027/",
         "source": "Polygon"
       },
       {
-        "title": "Predator Director Is Officially Rebooting Another Cinematic Classic",
-        "url": "https://www.polygon.com/predator-prey-dan-trachtenberg-sleeping-beauty-disney/",
+        "title": "Avengers: Doomsday’s Cast List Is Still Missing These 11 Marvel Characters",
+        "url": "https://www.polygon.com/avengers-doomsday-cast-missing-characters/",
         "source": "Polygon"
       },
       {
-        "title": "Every Free Game on Steam, Epic, and Xbox Right Now (Dec. 11-17)",
-        "url": "https://www.polygon.com/free-games-right-now-steam-epic-ps-plus-dec-11-17/",
+        "title": "Wolverine’s Ending Was Filmed Multiple Ways, Leaving Narrative Room for a Sequel",
+        "url": "https://www.polygon.com/marvels-wolverine-playstation-ending-sequel-potential-liam-mcintyre/",
         "source": "Polygon"
       },
       {
-        "title": "All active Petit Planet codes list",
-        "url": "https://www.polygon.com/petit-planet-codes-list-redeem-how-to/",
+        "title": "Naughty Dog Veteran on GTA 6: ‘They’re Skating to Where We’ve Been for a Very Long Time’",
+        "url": "https://www.polygon.com/crossfire-gta-6-interview-taylor-kurosaki/",
         "source": "Polygon"
       },
       {
-        "title": "Brilliant 'Pokémon With Guns' Game Is Completely Free to Play for a Limited Time",
-        "url": "https://www.polygon.com/palworld-free-weekend-steam-december-2026/",
+        "title": "Fortnite Officially Reveals Winterfest 2026 with 2-Minute Trailer",
+        "url": "https://www.polygon.com/fortnite-winterfest-2026-reveal-trailer/",
         "source": "Polygon"
       },
       {
-        "title": "27 Years Later, Science-Fiction's Groundbreaking 4-Part Saga Is Free to Watch on Streaming",
-        "url": "https://www.polygon.com/the-matrix-movies-streaming-free-pluto-tv-december-2026/",
+        "title": "Fortnite Officially Reveals Big Plans for the Future",
+        "url": "https://www.polygon.com/fortnite-future-plans-wonk-style-ui-overhaul-2027/",
         "source": "Polygon"
       },
       {
-        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and HBO Max (December 11 - 13)",
-        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-11-13/",
+        "title": "High Stakes 'Pokémon' Card Burglary Sounds Straight Out Of 'GTA 6'",
+        "url": "https://www.polygon.com/pokemon-tcg-anaheim-car-chase-burglary-aerial-video-upc-30th/",
         "source": "Polygon"
       }
     ],
