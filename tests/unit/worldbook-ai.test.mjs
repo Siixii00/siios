@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, DEFAULT_KINDS, GUIDE, buildWorldbookMessages, cleanAiOutput, maxTokensFor } from '../../js/core/worldbook-ai.js';
+import { KINDS, DEFAULT_KINDS, GUIDE, buildWorldbookMessages, cleanAiOutput, maxTokensFor, messagesToPrompt } from '../../js/core/worldbook-ai.js';
 import { parseWorldbookText } from '../../js/core/worldbook-parser.js';
 
 test('提示詞：系統訊息講清楚格式與寫法，使用者訊息帶簡介、類型、數量、補充', () => {
@@ -54,4 +54,11 @@ test('教學與類型清單：有內容、類型 id 不重複、預設類型都�
     assert.ok(GUIDE.length >= 5 && GUIDE.every(s => s.title && s.lines.length));
     assert.equal(new Set(KINDS.map(k => k.id)).size, KINDS.length);
     assert.ok(DEFAULT_KINDS.every(id => KINDS.some(k => k.id === id)));
+});
+
+test('複製指令：同一份提示詞合成一段，系統規則與使用者要求都在', () => {
+    const msgs = buildWorldbookMessages({ brief: '現代都市', count: 5 });
+    const prompt = messagesToPrompt(msgs);
+    assert.ok(prompt.includes(msgs[0].content) && prompt.includes(msgs[1].content));
+    assert.ok(prompt.indexOf(msgs[0].content) < prompt.indexOf(msgs[1].content));
 });

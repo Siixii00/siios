@@ -54,6 +54,9 @@ export function buildWorldbookMessages({ brief, kinds = DEFAULT_KINDS, count = 8
     return [{ role: 'system', content: system }, { role: 'user', content: user }];
 }
 
+// 不接 API 時：把同一份提示詞合成一段文字，讓使用者複製去別的 AI 對話，再把回覆貼回來
+export const messagesToPrompt = ([system, user]) => `${system.content}\n\n————\n\n${user.content}`;
+
 // 每個條目約 250 字，留餘裕；各家 API 的上限不同，不要求太多
 export const maxTokensFor = count => Math.min(6000, 600 + count * 450);
 

@@ -1,7 +1,7 @@
 import { createElement, createToast } from '../../components.js';
 import APIClient from '../../api.js';
 import { SettingsDB } from '../../db.js';
-import { KINDS, DEFAULT_KINDS, COUNTS, EXAMPLE_BRIEF, GUIDE, buildWorldbookMessages, cleanAiOutput, maxTokensFor } from '../../core/worldbook-ai.js';
+import { KINDS, DEFAULT_KINDS, COUNTS, EXAMPLE_BRIEF, GUIDE, buildWorldbookMessages, cleanAiOutput, maxTokensFor, messagesToPrompt } from '../../core/worldbook-ai.js';
 
 const FIELD = 'width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px;background:#fff;';
 const BTN = 'padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:15px;';
@@ -71,6 +71,36 @@ export function createAiSection({ existingNames, onResult }) {
     const status = createElement('div', 'text-sm', { style: 'margin-top:8px;color:#15803d;' });
     box.append(note, go, status);
 
+    const makeMessages = brief => buildWorldbookMessages({ brief, kinds: KINDS.map(k => k.id).filter(id => kindSet.has(id)), count: Number(countSel.value), extra: extraInput.value, existing: existingNames() });
+
+    // ── 沒有 API：複製指令去別的 AI，回覆貼回來 ──
+    const manual = createElement('details', '');
+    manual.style.cssText = 'background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin-top:16px;';
+    manual.appendChild(createElement('summary', '', { textContent: '沒有 API？用其他 AI 生成再貼回來', style: 'font-weight:600;font-size:15px;cursor:pointer;' }));
+    manual.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: '1. 填好上面的簡介與選項，按「複製指令」。2. 貼到任何 AI（ChatGPT、Gemini、Claude…）的對話送出。3. 把它的回覆整段貼到下面，按「解析貼上的內容」。這個做法不會把任何內容送到你設定的 API。', style: 'margin-top:8px;' }));
+    const copyBtn = createElement('button', 'ios-btn', { textContent: '複製指令' });
+    copyBtn.style.cssText = BTN + 'margin-top:8px;';
+    const replyInput = createElement('textarea', 'ios-input', { placeholder: '把其他 AI 的回覆貼在這裡' });
+    replyInput.rows = 8;
+    replyInput.style.cssText = FIELD + 'margin-top:8px;resize:vertical;';
+    const parseBtn = createElement('button', 'ios-btn', { textContent: '解析貼上的內容' });
+    parseBtn.style.cssText = BTN + 'margin-top:8px;';
+    manual.append(copyBtn, replyInput, parseBtn);
+    box.appendChild(manual);
+
+    copyBtn.addEventListener('click', async () => {
+        const brief = briefInput.value.trim();
+        if (!brief) { createToast('先寫幾句這個世界的簡介（可以按「填入範例簡介」看看）', 'error'); return; }
+        try { await navigator.clipboard.writeText(messagesToPrompt(makeMessages(brief))); createToast('已複製指令，貼到其他 AI 的對話即可'); }
+        catch (_) { createToast('無法複製，請改用瀏覽器允許剪貼簿權限', 'error'); }
+    });
+    parseBtn.addEventListener('click', () => {
+        const text = cleanAiOutput(replyInput.value);
+        if (!text) { createToast('先把其他 AI 的回覆貼進來', 'error'); return; }
+        const n = onResult(text);
+        if (n) { replyInput.value = ''; status.textContent = `已加入預覽 ${n} 條。往下看、檢查後再按「匯入」。`; }
+    });
+
     let busy = false;
     go.addEventListener('click', async () => {
         if (busy) return;
@@ -81,7 +111,7 @@ export function createAiSection({ existingNames, onResult }) {
         const count = Number(countSel.value);
         busy = true; go.disabled = true; go.textContent = '撰寫中…（約十幾秒到一分鐘）'; status.textContent = '';
         try {
-            const messages = buildWorldbookMessages({ brief, kinds: KINDS.map(k => k.id).filter(id => kindSet.has(id)), count, extra: extraInput.value, existing: existingNames() });
+            const messages = makeMessages(brief);
             const n = onResult(cleanAiOutput(await APIClient.complete(messages, { temperature: 0.8, maxTokens: maxTokensFor(count) })));
             status.textContent = n ? `已加入預覽 ${n} 條。往下看、檢查後再按「匯入」；不滿意可以改簡介再按一次，新的會追加在後面。` : '';
         } catch (e) {
