@@ -2,7 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createIOSToggle, createToast } from '../../components.js';
 import { CharactersDB } from '../../db.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
-import { scopeLabel } from '../../core/worldbooks.js';
+import { scopeLabel, isRestricted } from '../../core/worldbooks.js';
 import { listBooks, getBook, createBook, updateBook, deleteBook, entriesOfBook, looseEntries, moveEntries, bookCounts, TYPE_LABEL } from '../../core/worldbook-store.js';
 import { createCharacterPicker } from './character-picker.js';
 
@@ -127,17 +127,20 @@ async function renderBook({ id }) {
 
 async function removeBook(book, count) {
     let withEntries = false;
+    const restricted = isRestricted(book); // 只給特定角色用或已停用的書：保留的條目先停用，免得突然變成所有角色都用得到
     if (count) {
         const r = await askForm({
             title: `刪除「${book.name}」`,
-            hint: `這本書裡有 ${count} 個條目。保留的條目會變成不屬於任何書，所有角色都會用到。`,
-            fields: [{ key: 'mode', label: '書裡的條目', type: 'select', options: [{ value: 'keep', label: '保留條目（變成一般條目）' }, { value: 'delete', label: '連條目一起刪除（不能復原）' }] }],
+            hint: restricted
+                ? `這本書裡有 ${count} 個條目。這本書${book.enabled === false ? '已停用' : '只給特定角色用'}，保留下來的條目會先全部停用，免得突然變成所有角色都用得到；要用再到條目編輯頁打開。`
+                : `這本書裡有 ${count} 個條目。保留的條目會變成不屬於任何書，所有角色都會用到。`,
+            fields: [{ key: 'mode', label: '書裡的條目', type: 'select', options: [{ value: 'keep', label: restricted ? '保留條目（先全部停用）' : '保留條目（變成一般條目）' }, { value: 'delete', label: '連條目一起刪除（不能復原）' }] }],
             submitLabel: '刪除'
         });
         if (!r) return;
         withEntries = r.mode === 'delete';
     } else if (!await askConfirm(`刪除「${book.name}」？`, { title: '刪除世界書', confirmLabel: '刪除' })) return;
-    await deleteBook(book.id, { withEntries });
+    await deleteBook(book.id, { withEntries, disableEntries: restricted });
     createToast('已刪除', 'success');
     Router.navigate('/worldbooks');
 }

@@ -8,6 +8,7 @@ import {
     GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB,
     MemoryDB, WikiRecordsDB, HealthDB, MCPConfigDB, ActivityDB
 } from '../db.js';
+import { mergeBooks } from './worldbooks.js';
 
 const BACKUP_VERSION = 1;
 const GITHUB_REPO_NAME = 'siios-backup';
@@ -96,7 +97,8 @@ class BackupManager {
                 for (const [key, value] of Object.entries(backupData.data.settings)) {
                     if (key === 'user_birthdate') continue; // 年齡確認以這台裝置填的為準，還原備份不能覆蓋
                     try {
-                        await SettingsDB.set(key, value);
+                        // 世界書的書：和本機的合併，不整份覆蓋（不然本機獨有的書消失，它的條目就變成所有角色都用得到的一般條目）
+                        await SettingsDB.set(key, key === 'worldbooks' ? mergeBooks(await SettingsDB.get(key), value) : value);
                         report.imported.settings = (report.imported.settings || 0) + 1;
                     } catch (e) {
                         report.errors.push(`設定 ${key} 匯入失敗: ${e.message}`);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bookApplies, filterEntries, scopeLabel } from '../../js/core/worldbooks.js';
+import { bookApplies, filterEntries, scopeLabel, isRestricted, mergeBooks } from '../../js/core/worldbooks.js';
 
 const book = (over = {}) => ({ id: 'b1', name: '星辰學院', enabled: true, character_ids: [], ...over });
 
@@ -38,6 +38,32 @@ test('filterEntries：沒有任何書時原樣回傳（沒用到書的人不受�
     const entries = [{ id: 'a', book_id: 'x' }];
     assert.equal(filterEntries(entries, [], 'c1'), entries);
     assert.equal(filterEntries(entries, undefined, 'c1'), entries);
+});
+
+test('isRestricted：綁了角色或已停用的書才算受限；不限角色且啟用的不算', () => {
+    assert.equal(isRestricted(book()), false);
+    assert.equal(isRestricted(book({ enabled: undefined })), false); // 舊資料沒有 enabled 欄位時當作啟用
+    assert.equal(isRestricted(book({ character_ids: ['c1'] })), true);
+    assert.equal(isRestricted(book({ enabled: false })), true);
+    assert.equal(isRestricted(book({ character_ids: undefined })), false);
+    assert.equal(isRestricted(null), false);
+});
+
+test('mergeBooks：兩邊的書都留下，同一個 id 以備份為準，本機的順序在前', () => {
+    const local = [book({ id: 'a', name: '本機的 A' }), book({ id: 'b', name: '只在本機' })];
+    const incoming = [book({ id: 'c', name: '只在備份' }), book({ id: 'a', name: '備份的 A', character_ids: ['c1'] })];
+    const merged = mergeBooks(local, incoming);
+    assert.deepEqual(merged.map(b => b.id), ['a', 'b', 'c']);
+    assert.equal(merged[0].name, '備份的 A');
+    assert.deepEqual(merged[0].character_ids, ['c1']);
+    assert.equal(merged[1].name, '只在本機');
+});
+
+test('mergeBooks：本機沒有書、備份沒有書、資料不是陣列、混進壞資料都不會出錯', () => {
+    assert.deepEqual(mergeBooks(undefined, [book({ id: 'a' })]).map(b => b.id), ['a']);
+    assert.deepEqual(mergeBooks([book({ id: 'a' })], undefined).map(b => b.id), ['a']);
+    assert.deepEqual(mergeBooks(null, 'oops'), []);
+    assert.deepEqual(mergeBooks([null, { name: '沒有 id' }, book({ id: 'a' })], [undefined]).map(b => b.id), ['a']);
 });
 
 test('scopeLabel：所有角色／指名／綁定的角色都被刪掉', () => {

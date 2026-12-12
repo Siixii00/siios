@@ -28,3 +28,13 @@ export function scopeLabel(book, characters = []) {
     const names = ids.map(id => characters.find(c => c.id === id)).filter(Boolean).map(c => c.name || '未命名');
     return names.length ? '僅 ' + names.join('、') : '綁定的角色已不存在，這本書現在不會被用到';
 }
+
+// 這本書只給特定角色用、或已經停用：條目一旦離開書就變成所有角色都用得到、一直有效，所以刪書時保留條目要先停用
+export const isRestricted = book => !!book && (book.enabled === false || (book.character_ids || []).length > 0);
+
+// 還原備份時把備份裡的書併進本機的書：兩邊的書都留下，同一個 id 以備份為準（其他資料的還原也是只合併、不刪除）
+export function mergeBooks(local, incoming) {
+    const byId = new Map();
+    for (const b of [...(Array.isArray(local) ? local : []), ...(Array.isArray(incoming) ? incoming : [])]) if (b?.id) byId.set(b.id, b);
+    return [...byId.values()];
+}

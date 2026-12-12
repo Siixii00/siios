@@ -78,11 +78,12 @@ export async function moveEntries(items, bookId) {
     for (const { type, id } of items) await ENTRY_STORES[type].update(id, { book_id: bookId || null });
 }
 
-// withEntries=true 連條目一起刪；否則條目留下來，變成不屬於任何書
-export async function deleteBook(id, { withEntries = false } = {}) {
+// withEntries=true 連條目一起刪；否則條目留下來，變成不屬於任何書。
+// disableEntries=true 時留下來的條目順便停用：刪的是只給特定角色用、或已停用的書時要用，不然條目一離開書就變成所有角色都用得到
+export async function deleteBook(id, { withEntries = false, disableEntries = false } = {}) {
     for (const { type, entry } of await entriesOfBook(id)) {
         if (withEntries) await ENTRY_STORES[type].delete(entry.id);
-        else await ENTRY_STORES[type].update(entry.id, { book_id: null });
+        else await ENTRY_STORES[type].update(entry.id, disableEntries ? { book_id: null, enabled: false } : { book_id: null });
     }
     await SettingsDB.set(KEY, (await listBooks()).filter(b => b.id !== id));
 }
