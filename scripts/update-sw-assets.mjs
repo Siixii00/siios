@@ -1,18 +1,18 @@
-// 產生 sw.js 裡的「離線快取清單」：所有 js/、css/ 底下的檔案。
+// 產生 sw.js 裡的「離線快取清單」：所有 js/、css/ 底下的檔案，加上自架的字型與圖示（assets/vendor 的 .woff2 與 .css）。
 // 新增或移除檔案後執行：node scripts/update-sw-assets.mjs（tests/unit/sw-assets.test.mjs 會檢查清單是最新的）
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export function listAppAssets(root) {
     const out = [];
-    const walk = dir => {
+    const walk = (dir, ext = /\.(js|css)$/) => {
         for (const name of readdirSync(join(root, dir)).sort()) {
             const rel = `${dir}/${name}`;
-            if (statSync(join(root, rel)).isDirectory()) walk(rel);
-            else if (/\.(js|css)$/.test(name)) out.push('/siios/' + rel);
+            if (statSync(join(root, rel)).isDirectory()) walk(rel, ext);
+            else if (ext.test(name)) out.push('/siios/' + rel);
         }
     };
-    walk('js'); walk('css');
+    walk('js'); walk('css'); walk('assets/vendor', /\.(woff2|css)$/);
     return out;
 }
 

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, posix } from 'node:path';
 import { listAppAssets } from '../../scripts/update-sw-assets.mjs';
 
 const root = new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -13,10 +16,9 @@ test('sw.js 的離線快取清單包含所有 js/、css/ 檔案（新增檔案�
     assert.deepEqual(missing, []);
 });
 
-test('sw.js：外部 CDN 會被快取（idb 函式庫、圖示字型）', () => {
-    assert.match(sw, /cdn\.jsdelivr\.net/);
-    assert.match(sw, /fonts\.gstatic\.com/);
-    assert.match(sw, /idb@8/);
+test('sw.js：啟動所需的東西都已自架，外部網址只剩 three.js 與 JSZip 用的 jsdelivr', () => {
+    assert.match(sw, /const CDN_HOSTS = \['cdn\.jsdelivr\.net'\];/);
+    for (const gone of ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.tailwindcss.com', 'idb@8']) assert.ok(!sw.includes(gone), `sw.js 不該再提到 ${gone}`);
 });
 
 // ───── 模擬 Service Worker 執行環境，確認安裝與 CDN 快取行為 ─────
@@ -46,50 +48,75 @@ function loadSw({ offline = false } = {}) {
     return { handlers, store, added, fetched };
 }
 
-test('安裝時快取：核心檔案、CDN（idb、圖示字型）與全部 App 程式碼', async () => {
+test('安裝時快取：核心檔案、自架的 idb／Tailwind／字型與全部 App 程式碼，而且一個外部網址都不抓', async () => {
     const { handlers, added } = loadSw();
     let done; handlers.install({ waitUntil: p => { done = p; } });
     await done;
     assert.ok(added.includes('/siios/index.html'));
-    assert.ok(added.includes('https://cdn.jsdelivr.net/npm/idb@8/+esm'));
-    assert.ok(added.some(u => u.includes('Material+Symbols+Outlined')));
+    for (const f of ['/siios/js/vendor/idb.js', '/siios/css/tailwind.css', '/siios/css/fonts.css', '/siios/assets/vendor/fonts/material-symbols-outlined.woff2', '/siios/assets/vendor/fontawesome/css/all.min.css', '/siios/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2'])
+        assert.ok(added.includes(f), `安裝時要快取 ${f}`);
     assert.ok(added.includes('/siios/js/apps/farm/index.js'));
     assert.ok(added.includes('/siios/js/core/discord-memory-sync.js'));
+    assert.deepEqual(added.filter(u => /^https?:/.test(u)), [], '安裝時不該去抓任何外部網址（第一次安裝完就要能離線）');
 });
 
-test('外部 CDN 請求：快取優先，沒有才上網並存起來；其他網站不攔截', async () => {
+test('外部 CDN 請求（three.js、JSZip）：快取優先，沒有才上網並存起來；其他網站不攔截', async () => {
     const { handlers, store, fetched } = loadSw();
     const run = url => {
         let p = null;
         handlers.fetch({ request: { url, method: 'GET', mode: 'cors' }, respondWith: x => { p = x; } });
         return p;
     };
-    const first = run('https://fonts.gstatic.com/s/materialsymbols/v1/font.woff2');
+    const three = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    const first = run(three);
     assert.ok(first, '應該攔截 CDN 請求');
     await first;
     assert.equal(fetched.length, 1);
     await new Promise(r => setTimeout(r, 0));
-    assert.ok(store.has('https://fonts.gstatic.com/s/materialsymbols/v1/font.woff2'));
-    await run('https://fonts.gstatic.com/s/materialsymbols/v1/font.woff2'); // 第二次走快取
+    assert.ok(store.has(three));
+    await run(three); // 第二次走快取
     assert.equal(fetched.length, 1);
     assert.equal(run('https://example.com/x.js'), null, '非白名單的外部網站不攔截');
+    assert.equal(run('https://fonts.gstatic.com/s/x.woff2'), null, '字型已經自架，不再攔截 Google 字型網址');
 });
 
 // ───── 離線啟動（iPhone 主畫面 App 沒網路時要打得開）─────
 test('index.html 載入的本地 CSS 都在離線快取清單裡（不看 ?v= 參數）', () => {
     const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    const css = [...html.matchAll(/href="(\/siios\/css\/[^"?]+\.css)(?:\?[^"]*)?"/g)].map(m => m[1]);
+    const css = [...html.matchAll(/href="(\/siios\/(?:css|assets\/vendor)\/[^"?]+\.css)(?:\?[^"]*)?"/g)].map(m => m[1]);
     assert.ok(css.length >= 5, '應該讀得到 index.html 裡的 CSS 連結');
     const listed = new Set([...sw.matchAll(/'(\/siios\/[^']+)'/g)].map(m => m[1]));
     assert.deepEqual(css.filter(f => !listed.has(f)), []);
 });
 
-test('Tailwind CDN 也會被快取（index.html 用它，離線時沒有它版面會亂掉）', async () => {
-    assert.match(sw, /'cdn\.tailwindcss\.com'/);
-    const { handlers, added } = loadSw();
-    let done; handlers.install({ waitUntil: p => { done = p; } });
-    await done;
-    assert.ok(added.some(u => u.startsWith('https://cdn.tailwindcss.com/')));
+test('index.html 不連任何外部網站：Tailwind、Google 字型、Font Awesome 都是自己的檔案', () => {
+    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    assert.deepEqual([...html.matchAll(/(?:href|src)="(https?:[^"]+)"/g)].map(m => m[1]), []);
+    assert.ok(!/tailwind\.config/.test(html), '設定已搬到 tailwind.config.js');
+    assert.match(html, /href="\/siios\/css\/tailwind\.css\?v=/);
+    assert.ok(html.indexOf('/css/tailwind.css') > html.indexOf('/css/motion.css'), 'tailwind.css 要放在其他 CSS 後面（和以前 Play CDN 的 <style> 同位置，層疊順序才不變）');
+});
+
+test('自架的字型：css/fonts.css 與 Font Awesome 的 CSS 引用的每個字型檔都存在，而且在離線快取清單裡', () => {
+    const listed = new Set([...sw.matchAll(/'(\/siios\/[^']+)'/g)].map(m => m[1]));
+    for (const [cssPath, dir] of [['css/fonts.css', 'css'], ['assets/vendor/fontawesome/css/all.min.css', 'assets/vendor/fontawesome/css']]) {
+        const text = readFileSync(new URL('../../' + cssPath, import.meta.url), 'utf8');
+        const woff2 = [...text.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m => m[1].replace(/['"]/g, ''));
+        assert.ok(woff2.length >= 4, `${cssPath} 應該讀得到字型檔`);
+        for (const rel of new Set(woff2)) {
+            const fromRoot = posix.normalize(dir + '/' + rel); // 例如 css/../assets/vendor/fonts/x.woff2 → assets/vendor/fonts/x.woff2
+            assert.ok(existsSync(join(root, fromRoot)), `${cssPath} 引用的 ${rel} 不存在`);
+            assert.ok(listed.has('/siios/' + fromRoot), `${fromRoot} 不在離線快取清單`);
+        }
+    }
+});
+
+test('建置好的 Tailwind CSS：帶有 tailwind.config.js 的自訂顏色、預設樣式（preflight）與 forms 外掛', () => {
+    const css = readFileSync(new URL('../../css/tailwind.css', import.meta.url), 'utf8');
+    assert.ok(css.includes('.bg-ios-bg{'), '自訂顏色 ios-bg（body 用的）');
+    assert.ok(css.includes('.bg-kakao-yellow{'), '自訂顏色 kakao-yellow');
+    assert.ok(css.includes('box-sizing:border-box'), 'preflight');
+    assert.ok(css.includes('[type=text]'), 'forms 外掛的基礎樣式');
 });
 
 test('離線：帶版本參數的子資源（js/app.js?v=…）用不帶參數的快取補上；真的沒有快取才回 503', async () => {
@@ -102,9 +129,9 @@ test('離線：帶版本參數的子資源（js/app.js?v=…）用不帶參數�
     assert.equal((await run('/siios/some/page', 'document')).body, 'shell', '文件類型找不到時回 index.html');
 });
 
-test('index.html 的 Google 字型 CSS 都在預先快取清單裡（離線第一次載入才不會缺字型 CSS）', () => {
-    const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-    const urls = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/g)].map(m => m[1]);
-    assert.ok(urls.length >= 6, '應該讀得到 index.html 裡的字型連結');
-    assert.deepEqual(urls.filter(u => !sw.includes(`'${u}'`)), []);
+test('css/tailwind.css 是最新的：重新建置的結果要和 repo 裡的一樣（沒裝 node_modules 時略過）', { skip: !existsSync(new URL('../../node_modules/tailwindcss/package.json', import.meta.url)) && '沒有 node_modules（先 npm install）' }, () => {
+    const out = join(tmpdir(), `tw-check-${process.pid}.css`);
+    execFileSync(process.execPath, [join(root, 'node_modules/tailwindcss/lib/cli.js'), '-c', 'tailwind.config.js', '-i', 'scripts/tailwind-input.css', '-o', out, '--minify'], { cwd: root, stdio: 'pipe' });
+    const lf = f => readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // Windows 的 git 可能把換行換成 CRLF，內容一樣就好
+    assert.equal(lf(out), lf(join(root, 'css/tailwind.css')), '程式裡用到了新的 Tailwind class？請執行 npm run build:css');
 });

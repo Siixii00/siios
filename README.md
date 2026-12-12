@@ -426,11 +426,15 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 - Google Drive。
 - 可設定自動備份間隔。
 
+**清除所有資料**：同一頁最下面的「清除所有資料」按鈕，會刪掉這台裝置上的聊天、角色、記憶、設定、API 金鑰與出生日期，不能復原；要輸入「清除」才會執行，刪完回到第一次開啟的樣子。已經備份到 GitHub、Google Drive、Notion 或你的 Worker 的資料不會被刪，要到那些服務自己刪；如果別的分頁開著 SIIOS，會等它們關掉才完成。
+
 備份包含聊天、角色、記憶、設定等；**備份檔內含你的 API 金鑰與各種 Token**，請妥善保管。還原是「合併」不是覆蓋（世界書的書也是：兩邊的書都留下，同一本以備份為準）；出生日期以這台裝置填的為準（還原不會改它，避免繞過年齡確認）。
 
 ---
 
 ## 隱私與安全
+
+完整說明見**隱私權政策**與**使用條款**：App 裡的「設定 → 隱私權政策／使用條款」，或網站上的 [privacy.html](privacy.html)、[terms.html](terms.html)。重點如下：
 
 - 聊天、記憶、設定都存在你的瀏覽器裡；只有你設定的 AI 服務、Worker 與（選用的）GitHub／Google 會收到相關資料。
 - 各 Worker 的金鑰（`MCP_API_KEY`、`SYNTH_TOKEN`、Discord Token）存在 Cloudflare 的 Secrets，不要放進程式碼或貼到公開地方。
@@ -446,7 +450,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 
 | 狀況 | 處理 |
 |---|---|
-| 圖示變成一串英文字 | 圖示字型沒載入：確認網路後重新整理。已使用過的 App 之後離線也能顯示（Service Worker 會快取字型與程式碼）。**剛安裝後請先連著網路再開一次**，樣式庫與字型才會存進離線快取，之後才能完整離線使用 |
+| 圖示變成一串英文字 | 圖示字型沒載入：重新整理一次。樣式、字型與圖示都隨 App 自架，第一次安裝時就一起存進離線快取（Service Worker），安裝完成後離線也能完整使用 |
 | 手機匯不進世界書（.md／.txt） | 匯入頁不限制副檔名，檔案選擇器看得到的檔都能選；讀出來是亂碼，多半是舊版記事本存的 Big5／GBK 編碼（會提示），請另存成 UTF-8，或直接把內容貼在匯入頁的文字框 |
 | 更新後畫面沒變 | 重新整理一次；PWA 用 Service Worker，新版會在下次開啟時生效 |
 | 角色沒有想起舊的事 | 設定 → 記憶設定確認來源有勾；沒設嵌入模型時只有關鍵字比對（相鄰兩字要有重疊） |
@@ -459,15 +463,19 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 ## 開發
 
 ```bash
-npm test                              # Node 22.5 以上（單元測試用到 node:sqlite；約 1,050 項）
+npm install                           # 第一次：裝 Tailwind（只有建置樣式才需要，執行 App 與跑測試都不用）
+npm run build:css                     # 新增或改了 Tailwind 的 class 後，重新產生 css/tailwind.css
+npm test                              # Node 22.5 以上（單元測試用到 node:sqlite；約 1,060 項）
 node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更新離線快取清單
 ```
 
-- 純 JavaScript（ES modules），沒有建置步驟；Tailwind CSS（Play CDN，在瀏覽器裡即時產生樣式）、IndexedDB（idb）、Material Symbols、Font Awesome、Google Fonts 從 CDN 載入並由 Service Worker 快取。
+- 純 JavaScript（ES modules），程式本身沒有建置步驟；**只有 Tailwind 的樣式要建置**：第一次先 `npm install`，之後新增或改了 Tailwind 的 class，就執行 `npm run build:css`，產生 `css/tailwind.css`（要一起 commit；有裝 `node_modules` 時 `npm test` 會檢查它是最新的；設定在 `tailwind.config.js`）。
+- 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。仍從 jsDelivr 載入的只剩 three.js（3D 預覽）與 JSZip（MCP 市集），用到才下載。
+- 隱私權政策與使用條款的文字在 `js/core/legal-text.js`（App 裡的頁面與網站上的 `privacy.html`、`terms.html` 共用），改了之後執行 `node scripts/build-legal-pages.mjs`。
 - **安全更新**：在自己電腦跑測試／wrangler 的 Node.js 請用已修補的版本（2026-10-21 的安全更新：22.23.4、24.22.1、26.12.1 以上）。PWA 本身跑在瀏覽器、Worker 跑在 Cloudflare，不受本機 Node 版本影響；專案沒有用到 PHP 或 Go。
 - 修改 `sw.js` 或任何會被快取的檔案後，請把 `sw.js` 的 `CACHE_NAME` 版本加一。
 - `scripts/discord-bot-worker.js` 是單一檔案（貼到 Cloudflare 用）；裡面的 `WORKER_VERSION` 要和 `js/apps/settings/discord-guide-data.js` 的 `EXPECTED_WORKER_VERSION` 一致（測試會檢查）。
-- 專案結構：`js/apps/*` 各 App、`js/core/*` 共用核心（記憶系統、同步、錢包…）、`worldbook/` 內建世界書、`*-worker/` 各 Worker、`activity-extension/` 瀏覽器擴充功能、`tests/unit/` 單元測試、`docs/` 設計與流程文件。
+- 專案結構：`js/apps/*` 各 App、`js/core/*` 共用核心（記憶系統、同步、錢包…）、`assets/vendor/` 自架的字型與圖示、`worldbook/` 內建世界書、`*-worker/` 各 Worker、`activity-extension/` 瀏覽器擴充功能、`tests/unit/` 單元測試、`docs/` 設計與流程文件。
 
 ## 授權
 

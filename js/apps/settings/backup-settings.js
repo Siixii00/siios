@@ -2,7 +2,8 @@ import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import { backupManager } from '../../core/backup-manager.js';
-import { askConfirm } from '../../core/dialogs.js';
+import { askConfirm, askForm } from '../../core/dialogs.js';
+import { requestWipe } from '../../core/data-reset.js';
 
 const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
 
@@ -343,6 +344,30 @@ async function renderBackupSettings() {
     };
     backupAllSection.appendChild(backupAllBtn);
     main.appendChild(backupAllSection);
+
+    // 清除所有資料（刪的是這台裝置上的；雲端的備份不在這裡刪）
+    const wipeSection = createElement('div', 'mx-4 mt-8');
+    wipeSection.appendChild(createElement('p', 'ios-section-header mb-2', { textContent: '清除資料' }));
+    wipeSection.appendChild(createElement('p', 'text-sm text-ios-muted mb-3', {
+        textContent: '把這台裝置上的聊天、角色、記憶、設定、API 金鑰與出生日期全部刪掉，不能復原，刪完會回到第一次開啟的樣子。已經備份到 GitHub、Google Drive、Notion 或你自己的 Worker 的資料不會被刪，要到那些服務自己刪。建議先下載備份。'
+    }));
+    const wipeBtn = createElement('button', 'ios-btn w-full py-4', { textContent: '清除所有資料' });
+    wipeBtn.style.cssText = 'color:#d33;background:#fff;border:1px solid #d33;border-radius:10px;';
+    wipeBtn.onclick = async () => {
+        const form = await askForm({
+            title: '清除所有資料',
+            hint: '這台裝置上的所有資料都會刪掉，不能復原。確定的話，在下面輸入「清除」。',
+            fields: [{ key: 'word', label: '請輸入「清除」兩個字確認', placeholder: '清除', required: true }],
+            submitLabel: '清除所有資料'
+        });
+        if (!form) return;
+        if (form.word.trim() !== '清除') { createToast('沒有輸入「清除」，所以沒有刪除任何資料', 'error'); return; }
+        requestWipe();
+        createToast('正在清除資料…', 'info');
+        setTimeout(() => location.reload(), 400);
+    };
+    wipeSection.appendChild(wipeBtn);
+    main.appendChild(wipeSection);
 
     container.appendChild(main);
 

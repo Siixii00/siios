@@ -17,16 +17,9 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/siios/assets/icons/icon-512.png">
     <link rel="apple-touch-icon" href="/siios/assets/icons/icon-192.png">
     
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- 圖示字型用 display=block：字型還沒載入時不顯示文字（用 swap 會先閃出一串 keyboard_arrow_up 之類的英文字） -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- 字型與圖示都自架（assets/vendor、css/fonts.css），不連 Google Fonts／cdnjs；Material Symbols 用 display: block：字型還沒載入時不顯示文字（用 swap 會先閃出一串 keyboard_arrow_up 之類的英文字） -->
+    <link rel="stylesheet" href="/siios/css/fonts.css?v=202612121800">
+    <link rel="stylesheet" href="/siios/assets/vendor/fontawesome/css/all.min.css?v=6.5.1">
     
     <link rel="stylesheet" href="/siios/css/shared.css?v=202610191200">
     <link rel="stylesheet" href="/siios/css/ios.css?v=202612111200">
@@ -35,66 +28,9 @@
     <link rel="stylesheet" href="/siios/css/notion-tokens.css?v=202608111134">
     <link rel="stylesheet" href="/siios/css/claude-tokens.css?v=202608111134">
     <link rel="stylesheet" href="/siios/css/motion.css?v=202611281200">
+    <!-- 建置好的 Tailwind（npm run build:css）。放在最後面，和以前 Play CDN 產生的 <style> 的位置一樣，層疊順序才不會變 -->
+    <link rel="stylesheet" href="/siios/css/tailwind.css?v=202612121800">
     
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "ios-blue": "#141413",
-                        "ios-bg": "#FAF9F6",
-                        "ios-surface": "#FFFFFF",
-                        "ios-text": "#111827",
-                        "ios-muted": "#6B6B6B",
-                        "ios-accent": "#16A34A",
-                        "ios-border": "rgba(20,20,19,0.12)",
-                        "kakao-yellow": "#FEE500",
-                        "kakao-brown": "#AC7F5E",
-                        "kakao-blue": "#B3C7D5",
-                        "kakao-bg": "#FAF9F6",
-                        "riso-primary": "#141413",
-                        "riso-secondary": "#FAF9F6",
-                        "riso-success": "#16A34A",
-                        "riso-warning": "#D97706",
-                        "riso-danger": "#DC2626",
-                        "riso-surface": "#FFFFFF",
-                        "riso-text": "#111827",
-                        "riso-bg": "#FAF9F6",
-                        "claude-primary": "#141413",
-                        "claude-secondary": "#FAF9F6",
-                        "claude-surface": "#FFFFFF",
-                        "claude-text": "#111827",
-                        "claude-muted": "#6B6B6B",
-                        "claude-border": "rgba(20,20,19,0.12)",
-                    },
-                    fontFamily: {
-                        "ios-display": ["Inter", "sans-serif"],
-                        "ios-text": ["Inter", "sans-serif"],
-                        "kakao": ["Inter", "sans-serif"],
-                        "riso": ["Inter", "sans-serif"],
-                        "riso-mono": ["JetBrains Mono", "monospace"],
-                        "claude": ["Inter", "sans-serif"],
-                        "claude-mono": ["JetBrains Mono", "monospace"],
-                    },
-                    borderRadius: {
-                        "ios-group": "0px",
-                        "ios-bubble": "0px",
-                        "riso-sm": "4px",
-                        "riso-md": "8px",
-                        "claude-sm": "4px",
-                        "claude-md": "8px",
-                        "claude-none": "0px",
-                        "claude-cta-bottom": "0 0 8px 8px",
-                    },
-                    spacing: {
-                        "safe-top": "env(safe-area-inset-top)",
-                        "safe-bottom": "env(safe-area-inset-bottom)",
-                    },
-                },
-            },
-        }
-    </script>
 </head>
 <body class="bg-ios-bg text-ios-text overflow-hidden" style="background:#FAF9F6;color:#111827;">
     <div id="app"></div>

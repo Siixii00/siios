@@ -11,6 +11,7 @@ import { ziweiLazyLoader } from './core/ziwei-lazy-loader.js';
 import { backupManager } from './core/backup-manager.js';
 import { initAssistiveTouch } from './core/assistive-touch.js';
 import { initMotion } from './core/motion.js';
+import { runPendingWipe } from './core/data-reset.js';
 
 window.showError = function(errorInfo) {
     const info = typeof errorInfo === 'string'
@@ -89,6 +90,9 @@ const App = {
             if (!this.isMobile) {
                 this.createPhoneFrame();
             }
+
+            // 使用者按了「清除所有資料」：要在資料庫還沒開起來之前刪（開著連線會擋住刪除）；刪完會自己重新載入，這次就不用往下初始化
+            if (await runPendingWipe()) return;
 
             console.log('[App] 開始初始化數據庫...');
             await initDB();

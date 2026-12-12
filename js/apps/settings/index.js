@@ -140,8 +140,22 @@ async function renderSettings() {
             icon: 'backup',
             iconBg: 'bg-gradient-to-r from-blue-500 to-purple-600',
             title: '資料備份與還原',
-            desc: '本地 + GitHub + Google Drive 三重備份',
+            desc: '本地 + GitHub + Google Drive 三重備份；清除所有資料',
             path: '/settings/backup'
+        },
+        {
+            icon: 'policy',
+            iconBg: 'bg-slate-500',
+            title: '隱私權政策',
+            desc: '資料存在哪裡、什麼時候會離開你的裝置',
+            path: '/legal/privacy'
+        },
+        {
+            icon: 'gavel',
+            iconBg: 'bg-slate-600',
+            title: '使用條款',
+            desc: '免費提供、AI 生成內容、虛擬貨幣的說明',
+            path: '/legal/terms'
         }
     ];
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱私權政策｜SIIOS</title>
+<meta name="description" content="SIIOS 的資料存在哪裡、什麼時候會離開你的裝置、怎麼全部刪掉。">
+<style>
+body{margin:0;background:#faf9f6;color:#111827;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 6px}
+p,li{font-size:15px}ul{padding-left:22px}li{margin:4px 0}
+.meta{color:#6b6b6b;font-size:14px}a{color:#0b57d0}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">回到 SIIOS</a><a href="./terms.html">使用條款</a></nav>
+<h1>隱私權政策</h1>
+<p class="meta">最後更新：2026-12-12</p>
+<h2>先講重點</h2>
+<p>SIIOS 是開放原始碼、免費的網頁 App（PWA）。你的資料都存在你自己的裝置上。開發者沒有帳號系統、沒有自己的資料庫伺服器，也沒有廣告或分析追蹤程式，所以收不到你的聊天、角色、記憶或設定。</p>
+<ul>
+<li>只有在你自己設定並使用某個功能時，相關內容才會從你的裝置送到你指定的服務（見下面「什麼時候資料會離開你的裝置」）。</li>
+<li>你可以隨時下載備份，也可以在「設定 → 資料備份與還原 → 清除所有資料」把這台裝置上的資料全部刪掉。</li>
+</ul>
+<h2>存在你裝置上的資料</h2>
+<ul>
+<li>聊天紀錄與訊息、角色與使用者面具、記憶、世界書。</li>
+<li>設定：包含你填的 AI 服務網址、API 金鑰，以及 GitHub、Notion、Discord Worker 等服務的 Token。</li>
+<li>你填的出生日期：只用來判斷是否滿 18 歲，只存在這台裝置上。</li>
+<li>你加入的圖片網址或照片、遊戲與虛擬經濟的進度。</li>
+<li>App 切換器的縮圖：畫面的簡化版，文字只畫成色條、不含實際文字，但可能含頭像等小圖。</li>
+</ul>
+<p>這些存在瀏覽器的 IndexedDB 與 localStorage。清除瀏覽器的網站資料、解除安裝主畫面上的 App，或使用「清除所有資料」都會把它們刪掉。</p>
+<p>API 金鑰與 Token 存在你的瀏覽器裡，備份檔也會包含它們。請妥善保管備份檔，也不要在共用的裝置上使用。</p>
+<h2>什麼時候資料會離開你的裝置</h2>
+<p>以下都是你設定或使用那個功能時才會發生；沒設定、沒用就不會送出。</p>
+<ul>
+<li>聊天用的 AI 服務（你在「聊天 API 串接設定」填的網址，例如 OpenAI 相容服務、Google Gemini 等）：和角色聊天、各個 App 的生成、AI 撰寫世界書、聊天總結等，會把聊天內容、角色設定、世界書、記憶（依功能）和你的名字送給這個服務。使用「看圖」功能時會送出圖片網址或圖片資料。</li>
+<li>嵌入模型（記憶的語意搜尋，選填）：記憶的文字會送給你設定的嵌入服務。</li>
+<li>你自己部署的 Worker（合成服務的語音與圖片、MCP 工具、Discord 機器人、研究參與）：資料送到你自己的 Cloudflare 帳號，Worker 再依你的設定轉給 Cloudflare Workers AI 或你指定的第三方服務。</li>
+<li>備份：GitHub（你自己的私人 repo，用你提供的 Token）與 Google Drive（經你授權）。備份檔包含聊天、角色、記憶與設定（含金鑰）。</li>
+<li>Notion 同步、跨裝置活動同步（GitHub Gist）、Discord 整合：都是選填，開啟後才會連線。</li>
+<li>研究參與（選填、預設關閉）：只送匿名編號、週別、這週用過哪些 App 的名稱，不含任何內容或個人資料；未滿 18 歲看不到、也不會送出，隨時可退出。</li>
+<li>傳送位置：你在聊天室傳送位置時，會用瀏覽器的定位（要你允許），位置會成為聊天內容的一部分；地圖由 OpenStreetMap 提供。</li>
+<li>天氣與「真實世界背景」：會用你輸入的城市名稱（或你允許的位置）向 Open-Meteo 查天氣與地理編碼。</li>
+<li>你按下「上傳」把頭像傳到圖床時，圖片會送到 catbox.moe（第三方免費圖床，網址是公開的）。</li>
+<li>社群、影音與資訊類的 App：Twitter 與 Bilibili 的內容來自本專案 GitHub 倉庫裡定期更新的公開快取，另有 Hacker News 的公開 API；Instagram App 的示範圖片來自 Unsplash；YouTube、Bilibili 的影片用它們自己的嵌入播放器，這些網站可能放 Cookie 或記錄你的觀看。</li>
+<li>3D 預覽與 MCP 工具：第一次用到時，會從 jsDelivr（公開的 JavaScript 載入服務）下載 three.js 與 JSZip 程式庫。</li>
+</ul>
+<p>上面這些連線，對方都會看到你的 IP 位址與瀏覽器資訊；各服務如何處理，依它們自己的隱私政策。此外，網站本身放在 GitHub Pages，GitHub 會依它的政策記錄一般的連線資訊。</p>
+<h2>第三方 AI 服務</h2>
+<p>你選的 AI 服務會依它自己的隱私政策處理你送出的內容，可能會保存紀錄、也可能用來改善模型。請在使用前閱讀它的政策，也不要送出你不想讓對方知道的個人資料。SIIOS 的開發者看不到、也無法控制這些內容。</p>
+<h2>年齡與兒童</h2>
+<p>第一次開啟時會請你填出生日期，只存在這台裝置、用來判斷是否滿 18 歲；未滿 18 歲時，部分內容會鎖起來。這是自行申報，不是身分驗證。</p>
+<p>SIIOS 不是為 13 歲以下的兒童設計的，請不要讓他們使用。</p>
+<h2>你的選擇與控制</h2>
+<ul>
+<li>備份：「設定 → 資料備份與還原」可以下載備份檔，也可以備份到你自己的 GitHub 或 Google Drive。</li>
+<li>清除：「設定 → 資料備份與還原 → 清除所有資料」會刪掉這台裝置上的聊天、角色、記憶、設定、API 金鑰與出生日期，不能復原，刪完會回到第一次開啟的樣子。</li>
+<li>雲端的副本不在清除範圍內：已經存到 GitHub、Google Drive、Notion、你的 Worker 或 AI 服務那邊的資料，要到那些服務自己刪。</li>
+<li>你隨時可以不設定、關掉或不使用上面列的任何一個會連線的功能。</li>
+</ul>
+<h2>政策更新</h2>
+<p>這份政策有更新時，會改這一頁的內容與「最後更新」日期。</p>
+<h2>聯絡</h2>
+<p>有問題或想提出意見，請到 GitHub 開一個 Issue：<a href="https://github.com/Siixii00/siios/issues">https://github.com/Siixii00/siios/issues</a></p>
+</main>
+</body>
+</html>

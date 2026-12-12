@@ -47,13 +47,21 @@
 **2026-12-12 上架前自查（使用者要求「補驗沒跑過的、列出還差什麼才能上架」）**
 - ✅ 這輪補驗了（手機規格 WebKit，本機假 AI／假 Worker，全過）：從「設定 → 備份」實際下載備份檔、再從「從檔案還原」選檔還原，書的清單合併正確（13 項）；群聊用假 AI 實際送訊息並按「生成回應」，綁給某角色的書只在那位成員說話時帶入（含停用、改綁兩個對照，9 項）；劇場生成劇本、約會依世界書判斷關係、Discord 同步世界書這三條原本只讀過程式的帶入路徑（各自含對照）；離線：安裝後斷網重新整理、換頁都開得起來；離線快取清單 369 個檔案全部 200、與磁碟上的 js／css 一致；全專案沒有寫死的金鑰。
 - ✅ 前幾天功能用目前的 main 重跑（全過）：App 切換器 21＋縮圖 13＋Chrome 真觸控 10、看圖辨識 22（Chrome；這台電腦的 Playwright WebKit 連標準 WAV 都播不出、`<audio>` error 4，所以「陪聽」那一項只能在 Chrome 驗）、世界書匯入 11／AI 撰寫 22／書的資料與帶入 16／匯入進書 19／內建世界書 26、聊天 17、外觀與安卓 87、iPhone 多機型版面 157、主畫面 50 個 App 圖示逐一點進去 68（唯一未過是「角色 Wiki 找不到返回鈕」：舊的偵測限制，Wiki 的返回鈕在頁首右側，見 `docs/自我檢測.md`）。
-- 🟡 這輪抓到、還沒修：**離線要「第二次連著網路載入」之後才完整**。`sw.js` 預先快取 Tailwind 時，`cdn.tailwindcss.com` 會 302 轉址、轉址回應沒有 CORS 標頭，`mode: 'cors'` 的 `cache.add` 一定失敗（被 `allSettled` 吞掉），字型檔則是執行時才抓；第一次安裝時 `app.js` 刻意不重新載入頁面，所以 Tailwind 與 Google 字型檔要到第二次連網載入才進快取（實測：第一次 0 個、第二次 Tailwind 1＋字型 2，之後斷網重新整理樣式與圖示都正常）。README 已提醒「剛安裝後先連著網路再開一次」。根本解法是下面第 1、2 項。
+- ✅ 這輪抓到的「離線要第二次連網載入後才完整」已修（見下面第 1、2 項）：原因是 `sw.js` 預先快取 Tailwind 時，`cdn.tailwindcss.com` 會 302 轉址、轉址回應沒有 CORS 標頭，`cache.add` 一定失敗（被 `allSettled` 吞掉），字型檔又是執行時才抓；第一次安裝時 `app.js` 刻意不重新載入頁面，所以要到第二次連網載入才進快取。現在這些全部自架、安裝時就一起快取。
+- ✅ 第 1～3 項做完後的驗證（2026-12-12，手機規格 WebKit 與 Chrome／Pixel 7，都過）：
+  - 全專案 101 個頁面、約 7,100 個元素，舊版（CDN）與新版（自架）逐元素比對 computed style（含 chat、世界書、編輯頁等帶編號的頁面）：舊版 Tailwind 即時產生的 396 條規則，新版全都有（缺 0 條）；樣式差異都能歸因——隨機內容（淘寶、Twitch 的隨機縮圖與觀看人數，同一版跑兩次也會不同）、SVG 小圖示的寫法不同（forms 外掛的下拉箭頭、單選點、勾選，3 組實際畫成 64×64 像素逐點比對，0 點不同）、設定頁與備份頁新增的格子與按鈕、外觀編輯器的「套用範圍」多了一個「隱私權政策與使用條款」選項（所有註冊的頁面都會列進去）。**比對中抓到一個真差異並修掉：**Inter 原本只留 latin 子集，AO3 語言按鈕「Русский」的西里爾字母掉到系統字型、寬度 79→74 px；現在 Google 給的每個子集都留（34 個字型檔，1.67 MB），按鈕寬度與舊版完全一樣。
+  - 連線：第一次載入加逛 6 個頁面，新版連到的外部網站 0 個（舊版 5 個：fonts.googleapis.com、fonts.gstatic.com、cdnjs.cloudflare.com、cdn.tailwindcss.com、cdn.jsdelivr.net）。
+  - **第一次安裝後立刻斷網**（中間沒有第二次連網載入）：新版 WebKit 與 Chrome 都過——離線快取 406／408 項、重新整理後 Tailwind 樣式有套用、Material Symbols 與 Font Awesome 字型載入、7 個頁面（含隱私權政策與使用條款）都真的進得去、0 個失敗的請求；同一支腳本跑舊版：Tailwind 沒套用、圖示字型沒載入、`Can't find variable: tailwind`、3 個網站的請求失敗。
+  - **升級路徑**（已經裝了舊版的人）：同一個網址先提供舊版（v309）讓 service worker 裝好，再把網站換成新版並讓瀏覽器檢查更新——WebKit 與 Chrome 都過：新 service worker 接手、新快取 v310 裝好（417 項）且舊的 v309 刪掉、頁面改用自架的 tailwind.css／fonts.css、之後 0 個外部連線、升級前建立的資料都還在、升級完立刻斷網重新整理樣式與圖示字型正常、4 個頁面進得去。
+  - 隱私權政策與使用條款：設定頁兩格、內文與返回鈕、兩頁互相切換、`privacy.html`／`terms.html` 可以開；清除所有資料：輸錯字不刪、另一個 SIIOS 分頁開著也刪得掉、資料庫被別的分頁握著時畫面說明在等且不清一半、對方放手後自己完成，刪完回到年齡確認畫面（資料庫只剩重新建立的那一個）。
+  - 既有回歸（新版）：單元測試 1063（1061 通過、2 略過）；切換器 21、縮圖 13、世界書各項（匯入 11／AI 22／核心 16／匯入進書 19／內建 26／管理畫面 28／卡附書 13／刪書與還原 12／備份還原 13／群聊 9／帶入路徑 11）、聊天 17、外觀與安卓 87、iPhone 多機型版面 157、主畫面 68（唯一未過仍是「角色 Wiki 找不到返回鈕」的舊偵測限制）。
+  - **順便發現、沒修（舊的）：**`js/scroll-handler.js` 在換頁後 100 毫秒才把 `.app-container` 設成 inline 的 `display:flex`，但音樂、AO3 自己的 CSS 是 `display:grid`，兩邊誰先到決定最後是 grid 還是 flex，新舊兩版都會隨機翻轉。
 - 沒重跑：iOS 模擬器（`ios-system.mjs` 要 Appium＋macOS）與安卓模擬器的雲端測試（`ci/device-test` 分支，上次 12-10；要重跑就把 main 併進那個分支再推，約半小時以上，會用 GitHub Actions 分鐘數）；iOS 滑動手勢從來沒在真 Safari 驗過。
 
 **要「可以直接上架」，還差什麼（依影響排序；通路不同，要做的也不同）**
-1. 🔴 **Tailwind 改成建置好的 CSS**：現在用 Play CDN（`index.html` 載入 `cdn.tailwindcss.com`、執行時在瀏覽器裡產生樣式），Tailwind 官方說它只適合開發、不適合正式上線；也是上面離線缺口的根因。要加一個建置步驟（Tailwind CLI 3.4，掃 `js/**` 與 `index.html`），輸出 `css/tailwind.css` 進離線快取；風險是程式裡動態組出來的 class 會被漏掃，需要全專案視覺回歸（現有的掃描與版面腳本可以用）。
-2. 🔴 **其他 CDN 改成自架**：Google Fonts、Font Awesome、idb（jsdelivr）。離線第一次就完整、少一個「依賴第三方網站」、也不用把使用者的 IP 送給 Google。
-3. 🔴 **隱私權政策與使用條款網頁**（商店上架表單要填網址；現在只有 README 的「隱私與安全」一節）＋**清除所有資料**的按鈕（現在找不到這個功能）。
+1. ✅ **Tailwind 改成建置好的 CSS**（2026-12-12 已做）：`tailwind.config.js`（內容照搬以前 `index.html` 內嵌的設定，forms 0.5.10、container-queries 0.1.1，和 Play CDN 當時載入的一樣）＋`npm run build:css` 產生 `css/tailwind.css`（約 35 KB，放在其他 CSS 後面，位置和以前 Play CDN 產生的 `<style>` 一樣，層疊順序才不變）；`index.html` 不再載入任何外部網址。有裝 `node_modules` 時，`tests/unit/sw-assets.test.mjs` 會重新建置並檢查 `css/tailwind.css` 是最新的。驗證：新舊兩版逐頁逐元素比對 computed style（見下面「驗證」）。
+2. ✅ **其他 CDN 改成自架**（已做）：Google Fonts 五個字型（）與 Material Symbols → `css/fonts.css`＋`assets/vendor/fonts/`；Font Awesome 6.5.1 → `assets/vendor/fontawesome/`；idb 8.0.4 → `js/vendor/idb.js`；授權文字在 `assets/vendor/licenses/`，來源與版本在 `assets/vendor/README.md`。`sw.js` 的 `CDN_HOSTS` 只剩 `cdn.jsdelivr.net`（three.js 與 JSZip 仍是用到才下載）；`scripts/update-sw-assets.mjs` 現在也會把 `assets/vendor` 的 `.woff2`／`.css` 列進離線快取。**沒做：**three.js（3D）、JSZip（MCP 市集）還在 jsDelivr，離線時這兩個功能要先在線上用過一次才有。
+3. ✅ **隱私權政策與使用條款**（已做）：文字在 `js/core/legal-text.js`（單一來源），App 裡 `設定 → 隱私權政策／使用條款`（`js/apps/legal`）與網站上的 `privacy.html`、`terms.html`（`node scripts/build-legal-pages.mjs` 產生，測試檢查是最新的）共用。**這是我依程式實際連的服務寫的草稿，不是律師審過的法律文件，上架前請你自己讀過、補上你的聯絡方式（現在只留 GitHub Issues）、確認「13 歲以下不適用」等取捨。**＋**清除所有資料**（已做）：`設定 → 資料備份與還原` 最下面，要輸入「清除」才會執行；做法是先設旗標、重新載入，在資料庫還沒開起來前刪掉所有 IndexedDB 與 localStorage／sessionStorage（`js/core/data-reset.js`，`app.js` 的 `init` 一開頭呼叫）；別的分頁握著資料庫時會明講在等、對方放手後自己完成，不會先清一半。**取捨：**出生日期也會一起清掉，所以清除後可以重新填一個生日（年齡確認本來就是自行申報，還原備份時刻意不覆蓋生日，清除則是你要求的「全部刪掉」）。
 4. 🔴 **向第三方 AI 送資料的事前揭露與同意**：App Store 5.1.2(i)（2025-11 起）要求把個人資料分享給第三方 AI 前，要明講送什麼、送給誰、並取得使用者同意，只改隱私政策常被退件。本專案是自備 API Key（聊天內容、角色設定、圖片網址會送到使用者自己設的服務）；要在第一次使用時加一個明確的同意畫面。
 5. 🔴 **回報不當輸出的功能**：Google Play 的生成式 AI 政策要求 App 內有讓使用者回報／檢舉不當 AI 輸出的功能；現在沒有。
 6. 🔴 **內建世界書 38 個檔（3 MB）的來源與授權沒有記錄**，其中至少 11 個含破限或成人字眼（象牙塔、蛾摩拉、月讀、`body_*` 等）。上架版要逐個確認授權、移除或改成使用者自己匯入。
@@ -62,7 +70,11 @@
 9. 🟡 **商店素材**：只有 192／512 的圖示，沒有 1024×1024（App Store 要不透明）；`manifest.json` 的 `purpose: "any maskable"` 是同一張圖，要拆成 any 與 maskable 兩張；缺截圖、特色圖、商店描述（`index.html` 也沒有 `<meta name="description">`）。
 10. 🟡 **第三方授權與致謝頁**：Kenney（CC0）的授權檔在 `assets/`，App 裡沒有「致謝／開放原始碼授權」畫面；其他素材來源也沒有集中記錄。
 11. 🟡 **抽卡模擬**：商店對機率揭露有要求；App 內有機率與保底，要確認顯示位置夠明顯。
-12. 🟡 **通路要先選**：只當 PWA（GitHub Pages、加到主畫面）現在就能用；Google Play 可以用 TWA 包 PWA；App Store 沒有單純網頁殼的路（4.2 最低功能要求，同質於網站的 App 常被退件），要加有意義的原生功能，成功率不確定。
+12. 🟡 **通路**（使用者 2026-12-12：只上免費的東西、PWA 一定要、Google Play 要不要錢想先了解、想讓人用 Sideloadly 自己簽署）：
+    - **PWA**：現在就能用，免費、沒有審查；第 1、2 項做完後第一次安裝就能完整離線。
+    - **Google Play 要錢嗎**：免費 App 也要先註冊開發者帳號，據查是**一次性 US$25**（不是年費；這次搜尋沒有查到官方頁面可引用，註冊頁會顯示實際金額）。免費 App 不用設定收款。另一個更麻煩的規定：2023-11-13 之後建立的**個人帳號**，要先做封閉測試——至少 **12 位測試者、連續 14 天**都在測試名單裡——才能申請正式上架（[Google 說明頁](https://support.google.com/googleplay/android-developer/answer/14151465)）；組織帳號不受這條限制，但需要 D-U-N-S 編號。技術上可以用 TWA（Bubblewrap／PWABuilder）把 PWA 包成 Android App。另外 Google Play 的生成式 AI 政策要求 App 內有回報不當輸出的功能（第 5 項）。
+    - **Sideloadly（iOS）**：Sideloadly 簽的是 `.ipa`，**PWA 不是 `.ipa`**，要先包成 iOS App 殼（Capacitor／WKWebView，把這個網站的檔案放進去）。macOS 才能編譯，但 GitHub Actions 有 macOS 執行器，公開 repo 免費，可以不簽名打包出 `.ipa` 放在 GitHub Release，使用者再用 Sideloadly 以自己的免費 Apple ID 簽。限制（各來源說法略有出入）：免費 Apple ID 簽的 App **7 天到期要重簽**（Sideloadly 在電腦開著、手機同網路時可自動續簽）、同時最多約 3 個自簽 App、使用者需要一台 Windows／Mac 電腦。**判斷：**對這個 App 來說，Safari「加入主畫面」的 PWA 沒有 7 天到期、不需要電腦，通常更好；Sideloadly 版只有在需要網頁做不到的原生功能時才有價值。要做的話，工作是：Capacitor 專案＋macOS 的 GitHub Actions 流程＋把 `.ipa` 掛上 Release＋寫安裝說明；**沒做、也沒驗證過能簽能裝**（需要真 iPhone）。
+    - **App Store**：沒有單純網頁殼的路（4.2 最低功能要求，同質於網站的 App 常被退件），付費開發者帳號 US$99／年；你說只上免費的東西，建議先不考慮。
 13. ⚪ **真機與真服務**（上面「需要真機、真帳號或真實 AI 才能驗」那一段）至少要在一支真 iPhone 與一支真 Android 上走過一輪，並用一個真實模型跑過「AI 撰寫世界書」「看圖」「約會」「音樂命名」。
 
 ---

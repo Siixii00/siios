@@ -1,18 +1,8 @@
-const CACHE_NAME = 'sxios-v309';
+const CACHE_NAME = 'sxios-v310';
 
-// 外部資源（資料庫函式庫、圖示與字型、Tailwind）也要進快取：離線時沒有它們，App 連啟動都不行（idb 是 db.js 的 ES 模組），圖示也會變成一串英文字，版面也會亂掉（index.html 用 Tailwind CDN）。
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com'];
-const CDN_PRECACHE = [
-  'https://cdn.tailwindcss.com/?plugins=forms,container-queries',
-  'https://cdn.jsdelivr.net/npm/idb@8/+esm',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;500;600;700&display=swap',
-  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap'
-];
+// 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型）都已自架，安裝時就一起快取，第一次安裝完就能離線。
+// 外部網址只剩 three.js（3D 預覽）與 JSZip（MCP 市集）：用到時才下載，之後存起來。
+const CDN_HOSTS = ['cdn.jsdelivr.net'];
 
 // <<app-assets（由 scripts/update-sw-assets.mjs 產生，請勿手改）
 const APP_ASSETS = [
@@ -159,6 +149,7 @@ const APP_ASSETS = [
   '/siios/js/apps/kakaopay/index.js',
   '/siios/js/apps/kakaopay/savings-ui.js',
   '/siios/js/apps/kakaopay/style.css',
+  '/siios/js/apps/legal/index.js',
   '/siios/js/apps/lofter/index.js',
   '/siios/js/apps/lofter/style.css',
   '/siios/js/apps/match-3/engine.js',
@@ -298,6 +289,7 @@ const APP_ASSETS = [
   '/siios/js/core/cross-device/encryption.js',
   '/siios/js/core/cross-device/github-sync.js',
   '/siios/js/core/cross-device/sync-manager.js',
+  '/siios/js/core/data-reset.js',
   '/siios/js/core/dialogs.js',
   '/siios/js/core/discord-diagnose.js',
   '/siios/js/core/discord-memory-sync.js',
@@ -316,6 +308,7 @@ const APP_ASSETS = [
   '/siios/js/core/importers/parse.js',
   '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
+  '/siios/js/core/legal-text.js',
   '/siios/js/core/local-tools.js',
   '/siios/js/core/mcp-client.js',
   '/siios/js/core/mcp-intelligence/index.js',
@@ -377,14 +370,56 @@ const APP_ASSETS = [
   '/siios/js/scroll-handler.js',
   '/siios/js/utils/html.js',
   '/siios/js/utils/image.js',
+  '/siios/js/vendor/idb.js',
   '/siios/js/vendor/qrcode-generator.js',
   '/siios/css/android.css',
   '/siios/css/claude-tokens.css',
+  '/siios/css/fonts.css',
   '/siios/css/ios.css',
   '/siios/css/kakao.css',
   '/siios/css/motion.css',
   '/siios/css/notion-tokens.css',
-  '/siios/css/shared.css'
+  '/siios/css/shared.css',
+  '/siios/css/tailwind.css',
+  '/siios/assets/vendor/fontawesome/css/all.min.css',
+  '/siios/assets/vendor/fontawesome/webfonts/fa-brands-400.woff2',
+  '/siios/assets/vendor/fontawesome/webfonts/fa-regular-400.woff2',
+  '/siios/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2',
+  '/siios/assets/vendor/fontawesome/webfonts/fa-v4compatibility.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-400.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-500.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-600.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-700.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-ext-400.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-ext-500.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-ext-600.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-latin-ext-700.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-vietnamese-400.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-vietnamese-500.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-vietnamese-600.woff2',
+  '/siios/assets/vendor/fonts/be-vietnam-pro-vietnamese-700.woff2',
+  '/siios/assets/vendor/fonts/inter-cyrillic-400.woff2',
+  '/siios/assets/vendor/fonts/inter-cyrillic-ext-400.woff2',
+  '/siios/assets/vendor/fonts/inter-greek-400.woff2',
+  '/siios/assets/vendor/fonts/inter-greek-ext-400.woff2',
+  '/siios/assets/vendor/fonts/inter-latin-400.woff2',
+  '/siios/assets/vendor/fonts/inter-latin-ext-400.woff2',
+  '/siios/assets/vendor/fonts/inter-vietnamese-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-cyrillic-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-cyrillic-ext-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-greek-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-latin-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-latin-ext-400.woff2',
+  '/siios/assets/vendor/fonts/jetbrains-mono-vietnamese-400.woff2',
+  '/siios/assets/vendor/fonts/material-symbols-outlined.woff2',
+  '/siios/assets/vendor/fonts/overpass-mono-cyrillic-400.woff2',
+  '/siios/assets/vendor/fonts/overpass-mono-cyrillic-ext-400.woff2',
+  '/siios/assets/vendor/fonts/overpass-mono-latin-400.woff2',
+  '/siios/assets/vendor/fonts/overpass-mono-latin-ext-400.woff2',
+  '/siios/assets/vendor/fonts/overpass-mono-vietnamese-400.woff2',
+  '/siios/assets/vendor/fonts/space-grotesk-latin-400.woff2',
+  '/siios/assets/vendor/fonts/space-grotesk-latin-ext-400.woff2',
+  '/siios/assets/vendor/fonts/space-grotesk-vietnamese-400.woff2'
 ];
 // app-assets>>
 
@@ -436,12 +471,8 @@ self.addEventListener('install', (event) => {
       .then((cache) => {
         console.log('[SW] Caching static assets');
         return cache.addAll(STATIC_ASSETS).then(() =>
-          // 外部資源盡力快取（安裝時剛好沒網路也不能讓整個安裝失敗）
-          Promise.allSettled([
-            ...CDN_PRECACHE.map((u) => cache.add(new Request(u, { mode: 'cors' }))),
-            // 全部 App 的程式碼也一併快取，離線時每個功能都開得起來（個別檔案失敗不影響安裝）
-            ...APP_ASSETS.map((u) => cache.add(u))
-          ]));
+          // 全部 App 的程式碼、樣式、字型也一併快取，離線時每個功能都開得起來（個別檔案失敗不影響安裝）
+          Promise.allSettled(APP_ASSETS.map((u) => cache.add(u))));
       })
       .then(() => {
         console.log('[SW] Skip waiting');
