@@ -10,7 +10,7 @@ import { createCharacterPicker } from './character-picker.js';
 
 const TARGET_LABEL = { global: '全域', keyword: '關鍵字', theater: '劇場' };
 const PRIORITY_LABEL = { front: '前置', middle: '中置', back: '後置' };
-const FIELD_STYLE = 'width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px;background:#fff;';
+const FIELD_STYLE = 'width:100%;padding:10px;border:1px solid var(--ios-border);border-radius:0;box-sizing:border-box;font-size:15px;line-height:1.5;background:var(--ios-surface);';
 
 // 匯入世界書與「請 AI 撰寫」共用同一套預覽與匯入：ai=true 時上半部換成 AI 撰寫的教學與表單
 async function renderImportWorldbook({ ai = false } = {}) {
@@ -145,18 +145,18 @@ async function renderImportWorldbook({ ai = false } = {}) {
         preview.append(destSel, newBox, placeSel, dupSel);
 
         const list = createElement('div', 'ios-grouped-list');
-        list.style.marginTop = '12px';
+        list.style.margin = '16px 0 0'; // 和上面的欄位同寬（預設左右有 16px 外距，會比欄位窄一圈）
         const refreshTags = [];
         entries.forEach(e => {
             const cell = createElement('label', 'ios-list-cell ios-list-cell-full');
-            cell.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:10px 12px;';
+            cell.style.cssText = 'display:flex;gap:10px;align-items:flex-start;padding:12px 16px;';
             const cb = createElement('input', '', { type: 'checkbox' });
             cb.checked = e.checked;
             cb.addEventListener('change', () => { e.checked = cb.checked; updateButton(); });
             const body = createElement('div', 'flex-1');
-            body.style.minWidth = '0';
+            body.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:4px;';
             body.appendChild(createElement('div', 'text-base font-semibold', { textContent: e.name }));
-            const tag = createElement('div', 'text-xs text-ios-muted');
+            const tag = createElement('div', 'text-xs text-ios-muted', { style: 'line-height:1.5;' });
             refreshTags.push(() => {
                 const t = placeSel.value === 'auto' ? e.target : placeSel.value;
                 const kw = t === 'keyword' && e.keywords.length ? ` · 關鍵字：${e.keywords.slice(0, 6).join('、')}${e.keywords.length > 6 ? '…' : ''}` : '';
@@ -165,7 +165,7 @@ async function renderImportWorldbook({ ai = false } = {}) {
             body.appendChild(tag);
             // 內容預設只顯示一行，點一下展開全文（AI 寫的條目匯入前要能讀完）；preventDefault 避免點內容時勾選框跟著切換
             const short = e.content.slice(0, 60).replace(/\s+/g, ' ') + (e.content.length > 60 ? '…' : '');
-            const text = createElement('div', 'text-sm text-ios-muted', { textContent: short, style: 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;' });
+            const text = createElement('div', 'text-sm text-ios-muted', { textContent: short, style: 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.5;' });
             text.addEventListener('click', ev => {
                 ev.preventDefault();
                 const open = text.dataset.open !== '1';
@@ -182,8 +182,8 @@ async function renderImportWorldbook({ ai = false } = {}) {
         placeSel.addEventListener('change', () => refreshTags.forEach(f => f()));
         refreshTags.forEach(f => f());
 
-        const importBtn = createElement('button', 'px-4 py-2 rounded-lg bg-kakao-yellow text-kakao-brown font-medium');
-        importBtn.style.cssText = 'margin-top:16px;width:100%;padding:12px;font-size:16px;';
+        const importBtn = createElement('button', 'ios-btn');
+        importBtn.style.cssText = 'margin-top:24px;width:100%;min-height:48px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--ios-blue);color:#fff;';
         const clearBtn = createElement('button', 'ios-btn', { textContent: '清除全部重來' });
         clearBtn.style.cssText = 'margin-top:8px;width:100%;padding:10px;color:#666;';
         function updateButton() {
