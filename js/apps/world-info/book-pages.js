@@ -6,6 +6,7 @@ import { scopeLabel, isRestricted } from '../../core/worldbooks.js';
 import { listBooks, getBook, createBook, updateBook, deleteBook, entriesOfBook, looseEntries, moveEntries, bookCounts, TYPE_LABEL } from '../../core/worldbook-store.js';
 import { createCharacterPicker } from './character-picker.js';
 import { isImportedBook, BOOK_LOCK_NOTE } from '../../core/siiosbook.js';
+import { PENDING_KEY } from './import-key.js';
 
 const EDIT_ROUTE = { global: '/global-settings/edit/', forbidden: '/global-forbidden/edit/', theater: '/theater-settings/edit/', keyword: '/keyword-settings/edit/' };
 const BTN_STYLE = 'margin:16px 16px 0;width:calc(100% - 32px);padding:12px;border-radius:10px;background:#fff;border:1px solid #ddd;font-size:16px;';
@@ -101,6 +102,13 @@ async function renderBook({ id }) {
         [['來源', 'SIIOS 資源包'], ['作者', s.author || '（沒有註明）'], s.license ? ['授權', s.license] : null, ['版本', String(s.revision)], Number.isFinite(d.getTime()) ? ['匯入時間', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`] : null]
             .filter(Boolean).forEach(([l, v]) => box.appendChild(createElement('div', '', { textContent: `${l}：${v}` })));
         box.appendChild(createElement('div', '', { textContent: BOOK_LOCK_NOTE })).style.marginTop = '4px';
+        // 從書庫取得的書：手動檢查有沒有新版（把金鑰交給「用金鑰導入」頁，它會向書庫取用並比對版本；不會在背景自動檢查）
+        if (s.library_key) {
+            const upd = createElement('button', 'ios-btn', { textContent: '檢查更新', id: 'book-check-update' });
+            upd.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid #9db4ee;font-size:13px;';
+            upd.onclick = () => { try { sessionStorage.setItem(PENDING_KEY, s.library_key); } catch { /* 沒有就請使用者自己貼金鑰 */ } Router.navigate('/import-worldbook-key'); };
+            box.appendChild(upd);
+        }
         main.appendChild(box);
     }
 

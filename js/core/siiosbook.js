@@ -1,13 +1,15 @@
-// SIIOS 資源包（副檔名 .siiosbook）：作者把一本世界書（以後也能附角色卡）加密成一個包，別人拿金鑰解開、匯入。
-// 純函式、沒有網路與資料庫：格式、金鑰、加解密、驗證、風險掃描都在這裡。傳輸（檔案、貼上碼，以後是雲端書庫）不在這裡。
+// SIIOS 資源包（副檔名 .siiosbook）：作者把世界書與角色卡加密成一個包，別人拿金鑰解開、匯入。
+// 純函式、沒有網路與資料庫：格式、金鑰、加解密、驗證、指紋、風險掃描都在這裡。傳輸（檔案、貼上碼、書庫）不在這裡。
 //
 // 內層（解密後）：
-//   { format: 'siios-package', version: 1, id: 'pkg_…', revision: 1, name, author, license, description,
-//     created_at, updated_at, worldbook: { entries: [{ name, content, keywords: [], target: 'global'|'keyword'|'theater', priority: 'front'|'middle'|'back', enabled }] },
-//     cards: [] }   ← 預留給角色卡（這個版本只讀得懂、不會匯入，看到會提醒）
-// 外層（檔案或貼上碼）：{ format: 'siios-package-enc', version: 1, alg: 'AES-256-GCM', iv, data }（都是 Base64）
+//   { format: 'siios-package', version: 1, id: 'pkg_…', revision: 1, name, author, license, description, created_at, updated_at,
+//     worldbook: { entries: [{ name, content, keywords: [], target: 'global'|'keyword'|'theater', priority: 'front'|'middle'|'back', enabled }] },
+//     cards: [{ id: 'c1', name, description, personality, scenario, first_message, tags: [], creator, creator_notes, book?: { entries: [...] } }] }
+//   不放任何圖片（版權考量）：頭像等圖片欄位、文字裡的圖片（data:image、<img>、![](…)）驗證時一律自動拿掉；要頭像，讀者在自己的 App 設，只存在本機。
+// 外層（檔案、貼上碼、雲端書庫存的）：{ format: 'siios-package-enc', version: 1, alg: 'AES-256-GCM', iv, data }（都是 Base64）
 //
 // 金鑰：256 位元隨機（WebCrypto），顯示成 SB1-XXXXX-XXXXX-… （Crockford Base32，含 2 位元組的 CRC 檢查碼，打錯一個字就能發現）。
+// 書庫的「查詢碼」由金鑰單向算出（伺服器只看得到查詢碼，推不出金鑰）；作者的「管理碼」是另一組 MG1-… 的隨機值，伺服器只存它的雜湊。
 // 加密沿用跨裝置同步用的 Encryption（AES-256-GCM）：GCM 的驗證標籤同時驗證「金鑰對不對」與「內容有沒有被改」，錯了就不會給出半成品。
 import { Encryption } from './cross-device/encryption.js';
 import { assessCardRisk } from './importers/parse.js';
@@ -16,20 +18,29 @@ export const FORMAT = 'siios-package';
 export const ENC_FORMAT = 'siios-package-enc';
 export const VERSION = 1;
 export const EXT = '.siiosbook';
-export const LIMITS = { entries: 2000, entryChars: 20000, bytes: 5 * 1024 * 1024, name: 80, author: 100, license: 200, description: 2000, keywords: 50, keywordChars: 80, cards: 200 };
+export const LIMITS = {
+    entries: 2000, entryChars: 20000, bytes: 5 * 1024 * 1024, name: 80, author: 100, license: 200, description: 2000, keywords: 50, keywordChars: 80,
+    cards: 200, cardChars: 20000, cardNotes: 2000, tags: 20, tagChars: 40
+};
 const MAX_ENVELOPE_CHARS = Math.ceil(LIMITS.bytes * 4 / 3) + 4096; // 5 MiB 的內容加密再轉 Base64 的長度上限
 const MAX_PASTE_CHARS = Math.ceil(MAX_ENVELOPE_CHARS * 4 / 3) + 16; // 貼上碼是外層再轉一次 Base64，又長 1/3
+export const MAX_ENVELOPE_LENGTH = MAX_ENVELOPE_CHARS;
 
 export class SiiosBookError extends Error {
     constructor(code, message, details = []) { super(message); this.name = 'SiiosBookError'; this.code = code; this.details = details; }
 }
 
-// ───── 金鑰 ─────
+// ───── 雜湊與編碼 ─────
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford：沒有 I L O U
-const KEY_BYTES = 32;
-const KEY_CHARS = 55; // (32 + 2 位元組檢查碼) × 8 ÷ 5 = 54.4 → 55
-const KEY_PREFIX = 'SB1';
-
+const utf8 = s => new TextEncoder().encode(s);
+const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const bytesToB64 = bytes => btoa(String.fromCharCode(...bytes));
+const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+async function sha256(...parts) {
+    const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', all));
+}
 function crc16(bytes) {
     let crc = 0xffff;
     for (const b of bytes) {
@@ -58,49 +69,82 @@ function fromBase32(str) {
     }
     return { bytes: Uint8Array.from(out), leftover: value }; // leftover 必須是 0（補齊用的位元）
 }
-const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-const bytesToB64 = bytes => btoa(String.fromCharCode(...bytes));
+
+// ───── 金鑰（SB1-）與管理碼（MG1-）：同一種寫法，前綴不同 ─────
+const SECRET_BYTES = 32;
+const SECRET_CHARS = 55; // (32 + 2 位元組檢查碼) × 8 ÷ 5 = 54.4 → 55
+const SECRETS = { key: { prefix: 'SB1', what: '金鑰' }, manage: { prefix: 'MG1', what: '管理碼' } };
+
+function encodeSecret(kind, raw) {
+    if (raw.length !== SECRET_BYTES) throw new SiiosBookError('bad-key', `${SECRETS[kind].what}長度不對`);
+    const crc = crc16(raw);
+    const chars = toBase32(Uint8Array.from([...raw, crc >> 8, crc & 255]));
+    return `${SECRETS[kind].prefix}-${chars.match(/.{1,5}/g).join('-')}`;
+}
+// 使用者貼上或打的字串 → 原始位元組。大小寫、空白、連字號都不計，O 當 0、I／L 當 1
+function decodeSecret(kind, text) {
+    const { prefix, what } = SECRETS[kind], other = SECRETS[kind === 'key' ? 'manage' : 'key'];
+    let s = String(text ?? '').toUpperCase().replace(/[\s-]+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    if (s.startsWith(other.prefix) && s.length === other.prefix.length + SECRET_CHARS) throw new SiiosBookError('bad-key', `這是${other.what}，不是${what}`);
+    if (s.startsWith(prefix) && s.length === prefix.length + SECRET_CHARS) s = s.slice(prefix.length);
+    if (!s) throw new SiiosBookError('bad-key', `還沒有填${what}`);
+    const bad = [...s].find(ch => !ALPHABET.includes(ch));
+    if (bad) throw new SiiosBookError('bad-key', `${what}裡有不認得的字元「${bad}」`);
+    if (s.length !== SECRET_CHARS) throw new SiiosBookError('bad-key', `${what}長度不對（應該是 ${prefix} 開頭、共 ${SECRET_CHARS} 個字元，現在是 ${s.length} 個）`);
+    const { bytes, leftover } = fromBase32(s);
+    const raw = bytes.slice(0, SECRET_BYTES), crc = (bytes[SECRET_BYTES] << 8) | bytes[SECRET_BYTES + 1];
+    if (leftover !== 0 || bytes.length !== SECRET_BYTES + 2 || crc16(raw) !== crc) throw new SiiosBookError('bad-key', `${what}有打錯的地方（檢查碼不符），請對照一次`);
+    return raw;
+}
 
 // 產生一把新金鑰，回傳顯示用的字串（SB1-…）
 export async function generateKey() {
     return formatKey(await Encryption.generateKey());
 }
-
 // Base64（32 位元組）→ SB1-XXXXX-XXXXX-…
-export function formatKey(base64) {
-    const raw = b64ToBytes(base64);
-    if (raw.length !== KEY_BYTES) throw new SiiosBookError('bad-key', '金鑰長度不對');
-    const crc = crc16(raw);
-    const chars = toBase32(Uint8Array.from([...raw, crc >> 8, crc & 255]));
-    return `${KEY_PREFIX}-${chars.match(/.{1,5}/g).join('-')}`;
-}
+export const formatKey = base64 => encodeSecret('key', b64ToBytes(base64));
+// 使用者貼上或打的金鑰 → Base64（32 位元組）
+export const parseKey = text => bytesToB64(decodeSecret('key', text));
 
-// 使用者貼上或打的金鑰 → Base64（32 位元組）。大小寫、空白、連字號都不計，O 當 0、I／L 當 1
-export function parseKey(text) {
-    let s = String(text ?? '').toUpperCase().replace(/[\s-]+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
-    if (s.startsWith(KEY_PREFIX) && s.length === KEY_PREFIX.length + KEY_CHARS) s = s.slice(KEY_PREFIX.length);
-    if (!s) throw new SiiosBookError('bad-key', '還沒有填金鑰');
-    const bad = [...s].find(ch => !ALPHABET.includes(ch));
-    if (bad) throw new SiiosBookError('bad-key', `金鑰裡有不認得的字元「${bad}」`);
-    if (s.length !== KEY_CHARS) throw new SiiosBookError('bad-key', `金鑰長度不對（應該是 ${KEY_PREFIX} 開頭、共 ${KEY_CHARS} 個字元，現在是 ${s.length} 個）`);
-    const { bytes, leftover } = fromBase32(s);
-    const raw = bytes.slice(0, KEY_BYTES), crc = (bytes[KEY_BYTES] << 8) | bytes[KEY_BYTES + 1];
-    if (leftover !== 0 || bytes.length !== KEY_BYTES + 2 || crc16(raw) !== crc) throw new SiiosBookError('bad-key', '金鑰有打錯的地方（檢查碼不符），請對照一次');
-    return bytesToB64(raw);
+// 書庫的「查詢碼」：金鑰單向算出來的 26 個字元（小寫）。伺服器只存得到它，推不出金鑰
+export async function lookupId(key) {
+    const digest = await sha256(utf8('siios-lookup:'), decodeSecret('key', key));
+    return toBase32(digest.slice(0, 16)).toLowerCase();
 }
+export const LOOKUP_ID_RE = /^[a-z0-9]{26}$/;
+
+// 管理碼：作者用它更新或刪除書庫裡的包。伺服器只存雜湊（hex）
+export function generateManageToken() {
+    return encodeSecret('manage', crypto.getRandomValues(new Uint8Array(SECRET_BYTES)));
+}
+export async function manageHash(token) {
+    return hex(await sha256(utf8('siios-manage:'), decodeSecret('manage', token)));
+}
+// 要證明自己是作者時送給書庫的值（管理碼的原始 32 位元組，Base64）；書庫自己算雜湊來比對，所以建立時只送雜湊、之後才送這個
+export const manageSecret = token => bytesToB64(decodeSecret('manage', token));
+
+// ───── 圖片：不放任何圖片（版權考量） ─────
+// 先拿 <img>，再拿 Markdown 圖片，最後才拿 data:image 網址（<img src="data:…"> 只算一張）
+const IMAGE_PATTERNS = [/<img\b[^>]*>/gi, /!\[[^\]]*\]\([^)]*\)/g, /data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=_-]+/gi];
+export function stripImages(text) {
+    let t = String(text ?? ''), removed = 0;
+    for (const re of IMAGE_PATTERNS) t = t.replace(re, () => { removed++; return ''; });
+    return { text: t, removed };
+}
+const IMAGE_FIELDS = ['avatar', 'image', 'images', 'icon', 'picture', 'portrait', 'cover', 'banner'];
 
 // ───── 包的內容與驗證 ─────
 const TARGETS = ['global', 'keyword', 'theater'];
 const PRIORITIES = ['front', 'middle', 'back'];
-const str = v => (typeof v === 'string' ? v.trim() : '');
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const hasValue = v => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null && v !== false);
 
 export function newPackageId() {
     return 'pkg_' + toBase32(crypto.getRandomValues(new Uint8Array(10))).toLowerCase();
 }
 
-// 檢查並整理一個包（解密後的內容、或編輯器要匯出的內容）。不合格就丟出 SiiosBookError('invalid-package', …, 問題清單)
-// 回傳 { package, warnings }：package 是整理過的乾淨版本（多餘的欄位丟掉）
+// 檢查並整理一個包（解密後的內容、或編輯器要上傳的內容）。不合格就丟出 SiiosBookError('invalid-package', …, 問題清單)
+// 回傳 { package, cardCount, warnings, imageRemoved }：package 是整理過的乾淨版本（多餘的欄位丟掉、圖片拿掉）
 export function validatePackage(raw) {
     const errors = [], warnings = [];
     if (!isObj(raw)) throw new SiiosBookError('invalid-package', '這個包的內容不是正確的格式', ['不是物件']);
@@ -108,77 +152,130 @@ export function validatePackage(raw) {
     if (!Number.isInteger(raw.version) || raw.version < 1) throw new SiiosBookError('invalid-package', '這個包沒有版本', ['version 不是正整數']);
     if (raw.version > VERSION) throw new SiiosBookError('unsupported-version', '這個包是比較新的格式，請先更新 App 再匯入', [`包的版本 ${raw.version}，這個 App 看得懂到 ${VERSION}`]);
 
-    const id = str(raw.id);
+    let imageRemoved = 0;
+    const clean = s => { const r = stripImages(typeof s === 'string' ? s : ''); imageRemoved += r.removed; return r.text.trim(); };
+    const dropImageFields = o => { for (const k of IMAGE_FIELDS) if (hasValue(o[k])) imageRemoved++; };
+    dropImageFields(raw);
+
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
     if (!/^pkg_[a-z0-9]{8,40}$/.test(id)) errors.push('id 的格式不對');
     const revision = raw.revision === undefined ? 1 : raw.revision;
     if (!Number.isInteger(revision) || revision < 1) errors.push('revision 要是正整數');
-    const name = str(raw.name), author = str(raw.author), license = str(raw.license), description = str(raw.description);
+    const name = clean(raw.name), author = clean(raw.author), license = clean(raw.license), description = clean(raw.description);
     if (!name) errors.push('書名是空的');
     if (name.length > LIMITS.name) errors.push(`書名超過 ${LIMITS.name} 字`);
     if (author.length > LIMITS.author) errors.push(`作者名超過 ${LIMITS.author} 字`);
     if (license.length > LIMITS.license) errors.push(`授權說明超過 ${LIMITS.license} 字`);
     if (description.length > LIMITS.description) errors.push(`簡介超過 ${LIMITS.description} 字`);
 
-    const rawEntries = raw.worldbook === undefined ? [] : isObj(raw.worldbook) && Array.isArray(raw.worldbook.entries) ? raw.worldbook.entries : null;
-    if (rawEntries === null) errors.push('worldbook.entries 不是清單');
-    const entries = [];
-    if (rawEntries) {
-        if (rawEntries.length > LIMITS.entries) errors.push(`條目超過 ${LIMITS.entries} 條（共 ${rawEntries.length} 條）`);
-        const seen = new Set();
-        rawEntries.slice(0, LIMITS.entries).forEach((e, i) => {
-            const at = `第 ${i + 1} 條`;
+    let entryTotal = 0;
+    // 一份條目清單（整個包的世界書，或某張卡附帶的書）；同一份清單裡同一種類型的名稱不能重複
+    const checkEntries = (list, where) => {
+        const out = [], seen = new Set();
+        list.forEach((e, i) => {
+            if (++entryTotal > LIMITS.entries) return;
+            const at = `${where}第 ${i + 1} 條`;
             if (!isObj(e)) { errors.push(`${at}不是物件`); return; }
-            const ename = str(e.name), content = str(e.content);
+            dropImageFields(e);
+            const ename = clean(e.name), content = clean(e.content), tag = ename.slice(0, 12);
             if (!ename) errors.push(`${at}沒有名稱`);
-            else if (ename.length > LIMITS.name) errors.push(`${at}「${ename.slice(0, 12)}…」名稱超過 ${LIMITS.name} 字`);
-            if (!content) errors.push(`${at}「${ename.slice(0, 12)}」沒有內容`);
-            else if (content.length > LIMITS.entryChars) errors.push(`${at}「${ename.slice(0, 12)}」內容超過 ${LIMITS.entryChars} 字（${content.length} 字）`);
-            if (!TARGETS.includes(e.target)) errors.push(`${at}「${ename.slice(0, 12)}」的類型不對（要是 global、keyword、theater 其中一種）`);
+            else if (ename.length > LIMITS.name) errors.push(`${at}「${tag}…」名稱超過 ${LIMITS.name} 字`);
+            if (!content) errors.push(`${at}「${tag}」沒有內容`);
+            else if (content.length > LIMITS.entryChars) errors.push(`${at}「${tag}」內容超過 ${LIMITS.entryChars} 字（${content.length} 字）`);
+            if (!TARGETS.includes(e.target)) errors.push(`${at}「${tag}」的類型不對（要是 global、keyword、theater 其中一種）`);
             const priority = e.priority === undefined ? (e.target === 'global' ? 'front' : 'middle') : e.priority;
-            if (!PRIORITIES.includes(priority)) errors.push(`${at}「${ename.slice(0, 12)}」的優先順序不對`);
-            if (e.enabled !== undefined && typeof e.enabled !== 'boolean') errors.push(`${at}「${ename.slice(0, 12)}」的 enabled 不是 true／false`);
+            if (!PRIORITIES.includes(priority)) errors.push(`${at}「${tag}」的優先順序不對`);
+            if (e.enabled !== undefined && typeof e.enabled !== 'boolean') errors.push(`${at}「${tag}」的 enabled 不是 true／false`);
             let keywords = [];
             if (e.keywords !== undefined) {
-                if (!Array.isArray(e.keywords) || e.keywords.some(k => typeof k !== 'string')) errors.push(`${at}「${ename.slice(0, 12)}」的關鍵字不是文字清單`);
+                if (!Array.isArray(e.keywords) || e.keywords.some(k => typeof k !== 'string')) errors.push(`${at}「${tag}」的關鍵字不是文字清單`);
                 else keywords = [...new Set(e.keywords.map(k => k.trim()).filter(Boolean))];
             }
-            if (keywords.length > LIMITS.keywords) errors.push(`${at}「${ename.slice(0, 12)}」關鍵字超過 ${LIMITS.keywords} 個`);
-            if (keywords.some(k => k.length > LIMITS.keywordChars)) errors.push(`${at}「${ename.slice(0, 12)}」有關鍵字超過 ${LIMITS.keywordChars} 字`);
-            if (e.target === 'keyword' && !keywords.length) errors.push(`${at}「${ename.slice(0, 12)}」是關鍵字條目，卻沒有關鍵字`);
+            if (keywords.length > LIMITS.keywords) errors.push(`${at}「${tag}」關鍵字超過 ${LIMITS.keywords} 個`);
+            if (keywords.some(k => k.length > LIMITS.keywordChars)) errors.push(`${at}「${tag}」有關鍵字超過 ${LIMITS.keywordChars} 字`);
+            if (e.target === 'keyword' && !keywords.length) errors.push(`${at}「${tag}」是關鍵字條目，卻沒有關鍵字`);
             const dupKey = `${e.target}:${ename}`;
-            if (ename && seen.has(dupKey)) errors.push(`${at}「${ename.slice(0, 12)}」和前面的條目同名（同一種類型裡名稱不能重複）`);
+            if (ename && seen.has(dupKey)) errors.push(`${at}「${tag}」和前面的條目同名（同一種類型裡名稱不能重複）`);
             seen.add(dupKey);
-            entries.push({ name: ename, content, keywords: e.target === 'keyword' ? keywords : [], target: e.target, priority, enabled: e.enabled !== false });
+            out.push({ name: ename, content, keywords: e.target === 'keyword' ? keywords : [], target: e.target, priority, enabled: e.enabled !== false });
         });
-    }
+        return out;
+    };
 
-    let cardCount = 0;
+    const rawEntries = raw.worldbook === undefined ? [] : isObj(raw.worldbook) && Array.isArray(raw.worldbook.entries) ? raw.worldbook.entries : null;
+    if (rawEntries === null) errors.push('worldbook.entries 不是清單');
+    const entries = rawEntries ? checkEntries(rawEntries, '') : [];
+
+    const cards = [];
     if (raw.cards !== undefined) {
         if (!Array.isArray(raw.cards) || raw.cards.some(c => !isObj(c))) errors.push('cards 不是物件清單');
         else {
-            cardCount = raw.cards.length;
-            if (cardCount > LIMITS.cards) errors.push(`角色卡超過 ${LIMITS.cards} 張`);
-            if (cardCount) warnings.push(`這個包還附了 ${cardCount} 張角色卡，這個版本的 App 還不能匯入角色卡，只會匯入世界書的部分。`);
+            if (raw.cards.length > LIMITS.cards) errors.push(`角色卡超過 ${LIMITS.cards} 張`);
+            const ids = new Set();
+            raw.cards.slice(0, LIMITS.cards).forEach((c, i) => {
+                const at = `第 ${i + 1} 張角色卡`;
+                dropImageFields(c);
+                const cid = typeof c.id === 'string' ? c.id.trim() : '', cname = clean(c.name);
+                if (!/^c[a-z0-9]{1,15}$/.test(cid)) errors.push(`${at}的 id 格式不對（要像 c1）`);
+                else if (ids.has(cid)) errors.push(`${at}的 id「${cid}」重複`);
+                ids.add(cid);
+                if (!cname) errors.push(`${at}沒有名稱`);
+                else if (cname.length > LIMITS.name) errors.push(`${at}「${cname.slice(0, 12)}…」名稱超過 ${LIMITS.name} 字`);
+                const card = { id: cid, name: cname };
+                for (const f of ['description', 'personality', 'scenario', 'first_message']) {
+                    card[f] = clean(c[f]);
+                    if (card[f].length > LIMITS.cardChars) errors.push(`${at}「${cname.slice(0, 12)}」的 ${f} 超過 ${LIMITS.cardChars} 字`);
+                }
+                if (!card.description && !card.personality && !card.scenario && !card.first_message) errors.push(`${at}「${cname.slice(0, 12)}」沒有任何內容`);
+                card.creator = clean(c.creator); card.creator_notes = clean(c.creator_notes);
+                if (card.creator.length > LIMITS.author) errors.push(`${at}的原作者名超過 ${LIMITS.author} 字`);
+                if (card.creator_notes.length > LIMITS.cardNotes) errors.push(`${at}的作者備註超過 ${LIMITS.cardNotes} 字`);
+                card.tags = [];
+                if (c.tags !== undefined) {
+                    if (!Array.isArray(c.tags) || c.tags.some(t => typeof t !== 'string')) errors.push(`${at}的標籤不是文字清單`);
+                    else card.tags = [...new Set(c.tags.map(t => t.trim()).filter(Boolean))];
+                }
+                if (card.tags.length > LIMITS.tags || card.tags.some(t => t.length > LIMITS.tagChars)) errors.push(`${at}的標籤太多或太長（最多 ${LIMITS.tags} 個、每個 ${LIMITS.tagChars} 字）`);
+                card.book = null;
+                if (c.book !== undefined && c.book !== null) {
+                    if (!isObj(c.book) || !Array.isArray(c.book.entries)) errors.push(`${at}附帶的世界書不是 { entries: [] }`);
+                    else card.book = { entries: checkEntries(c.book.entries, `${at}附帶的世界書`) };
+                }
+                cards.push(card);
+            });
         }
     }
-    if (!entries.length && !cardCount && !errors.length) errors.push('這個包裡沒有任何條目');
+    if (entryTotal > LIMITS.entries) errors.push(`條目超過 ${LIMITS.entries} 條（世界書加上角色卡附帶的書，共 ${entryTotal} 條）`);
+    if (!entries.length && !cards.length && !errors.length) errors.push('這個包裡沒有任何條目或角色卡');
+    if (imageRemoved) warnings.push(`已自動拿掉 ${imageRemoved} 張圖片：資源包不放任何圖片（版權考量）。要頭像請在 SIIOS 的 Char 設定自己設，只存在你的手機上。`);
 
     const out = {
         format: FORMAT, version: VERSION, id, revision, name, author, license, description,
         created_at: Number.isFinite(raw.created_at) ? raw.created_at : 0,
         updated_at: Number.isFinite(raw.updated_at) ? raw.updated_at : 0,
-        worldbook: { entries }
+        worldbook: { entries }, cards
     };
     if (!errors.length) {
-        const bytes = new TextEncoder().encode(JSON.stringify(out)).length;
+        const bytes = utf8(JSON.stringify(out)).length;
         if (bytes > LIMITS.bytes) errors.push(`整包超過 ${LIMITS.bytes / 1024 / 1024} MB（現在 ${(bytes / 1024 / 1024).toFixed(1)} MB）`);
     }
     if (errors.length) throw new SiiosBookError('invalid-package', `這個包有 ${errors.length} 個問題，不能使用`, errors.slice(0, 20));
-    return { package: out, cardCount, warnings };
+    return { package: out, cardCount: cards.length, warnings, imageRemoved };
+}
+
+// ───── 內容指紋（撤下名單用） ─────
+// 只看「內容」：條目（類型、名稱、內容、關鍵字）與角色卡（名稱、四個文字欄位、標籤、附帶的書）。排序後算 SHA-256（hex）。
+// 書名、作者、授權、版本、id、優先順序、啟用與否都不算，所以改個作者名或版本號躲不掉；內容只要差一個字就是不同的指紋（「原封不動」才擋）
+const nfc = s => String(s ?? '').normalize('NFC').trim();
+const entryKey = e => JSON.stringify([e.target, nfc(e.name), nfc(e.content), [...e.keywords].map(nfc).sort()]);
+const cardKey = c => JSON.stringify([nfc(c.name), nfc(c.description), nfc(c.personality), nfc(c.scenario), nfc(c.first_message), [...c.tags].map(nfc).sort(), c.book ? c.book.entries.map(entryKey).sort() : []]);
+export async function contentFingerprint(pkg) {
+    const canonical = JSON.stringify({ e: pkg.worldbook.entries.map(entryKey).sort(), c: pkg.cards.map(cardKey).sort() });
+    return hex(await sha256(utf8(canonical)));
 }
 
 // ───── 加密與解密 ─────
-// 把一個包加密成「外層」物件（寫成檔案或轉成貼上碼）。key 是 SB1-… 字串
+// 把一個包加密成「外層」物件（寫成檔案、轉成貼上碼、或上傳到書庫）。key 是 SB1-… 字串
 export async function encryptPackage(pkg, key) {
     const { package: clean } = validatePackage(pkg);
     const sealed = await Encryption.encrypt(clean, parseKey(key));
@@ -206,7 +303,7 @@ export function parseEnvelope(input) {
     return obj;
 }
 
-// 解開並驗證：回傳 { package, cardCount, warnings }
+// 解開並驗證：回傳 { package, cardCount, warnings, imageRemoved }
 export async function decryptPackage(input, key) {
     const envelope = parseEnvelope(input);
     const raw = parseKey(key);
@@ -220,20 +317,34 @@ export async function decryptPackage(input, key) {
 // 回傳 { flags: [{ id, label, severe, excerpt? }], blocked }；涉及未成年的性內容會 blocked＝不提供匯入
 export function assessPackageRisk(pkg) {
     const texts = [pkg.name, pkg.description];
-    for (const e of pkg.worldbook.entries) texts.push(e.name, e.content, e.keywords.join(' '));
+    const addEntries = list => { for (const e of list) texts.push(e.name, e.content, e.keywords.join(' ')); };
+    addEntries(pkg.worldbook.entries);
+    for (const c of pkg.cards) {
+        texts.push(c.name, c.description, c.personality, c.scenario, c.first_message, c.tags.join(' '), c.creator_notes);
+        if (c.book) addEntries(c.book.entries);
+    }
     return assessCardRisk(texts);
 }
 
-// ───── 匯入的書：來源紀錄與鎖（比照角色卡的 card_source）─────
+// ───── 匯入的書與卡：來源紀錄與鎖（比照角色卡的 card_source）─────
 export const BOOK_CONSENT_LABEL = '這本書是我自己的，或已取得作者同意';
 export const BOOK_LOCK_NOTE = '依規則，匯入的世界書不能匯出或分享。';
-export const BOOK_RULE_SHORT = '請不要照搬別人的世界書：匯入前要取得作者同意。匯入進來的書會標示來源與作者，而且不能匯出或分享。';
+export const BOOK_RULE_SHORT = '請不要照搬別人的世界書與角色卡：匯入前要取得作者同意。匯入進來的書與卡會標示來源與作者，而且不能匯出或分享。';
+// 不是從 SXIOS 書庫取得的包（檔案、貼上碼）匯入前要先確認這句
+export const OFFSITE_NOTICE = '這個檔案不是從 SXIOS 書庫取得，SXIOS 不維護也不負責，任何問題由你自行承擔責任和風險';
 export const bookSourceKey = packageId => 'siiosbook:' + packageId;
+export const cardBookSourceKey = (packageId, cardId) => `siiosbook:${packageId}:${cardId}`;
 
-export function buildBookSource(pkg, { now = Date.now() } = {}) {
-    return { kind: 'siiosbook', package_id: pkg.id, revision: pkg.revision, author: pkg.author, license: pkg.license, imported_at: now, consent: 'self-or-authorized' };
+export function buildBookSource(pkg, { now = Date.now(), libraryKey = '', cardId = '' } = {}) {
+    return {
+        kind: 'siiosbook', package_id: pkg.id, ...(cardId ? { card_id: cardId } : {}), revision: pkg.revision, author: pkg.author, license: pkg.license, imported_at: now, consent: 'self-or-authorized',
+        ...(libraryKey ? { library_key: libraryKey } : {}) // 從書庫取得的才記金鑰，之後「檢查更新」用
+    };
 }
 // 有 package_source 就是匯入的書（鎖定）。自己建的書、內建世界書、角色卡附帶的書都沒有這個欄位，不受影響
 export const isImportedBook = book => isObj(book?.package_source);
 export const canExportBook = book => !isImportedBook(book);
 export const findInstalledBook = (books, packageId) => (books || []).find(b => b.source === bookSourceKey(packageId)) || null;
+export const findInstalledCardBook = (books, packageId, cardId) => (books || []).find(b => b.source === cardBookSourceKey(packageId, cardId)) || null;
+// 這張卡以前匯入過嗎（用包 id＋卡 id 找；角色的 card_source 記著）
+export const findImportedCard = (characters, packageId, cardId) => (characters || []).find(c => c.card_source?.package_id === packageId && c.card_source?.card_id === cardId) || null;

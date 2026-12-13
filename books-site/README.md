@@ -1,0 +1,103 @@
+# SIIOS 書庫（Cloudflare Pages＋Worker＋R2）
+
+作者把世界書與角色卡在**自己的瀏覽器裡**加密後上傳，別人拿**金鑰**就能取用，不用互傳檔案。伺服器**只存密文**：看不到內容，也推不出金鑰。
+
+```
+books-site/
+  worker/index.js     書庫 API（Cloudflare Worker，只用一個 R2 bucket）
+  wrangler.toml       Worker 設定（R2 綁定、每天一次的排程）
+  public/             書庫網頁（取用頁 index.html、作者頁 author.html、原作者主張頁 claim.html）
+  dist/               建置出來的網頁（不進 git；node scripts/build-books-site.mjs 產生）
+```
+
+## 運作方式
+
+| 誰 | 做什麼 |
+|---|---|
+| 作者（`author.html`） | 在瀏覽器編輯世界書、角色卡（可附帶一本世界書）→ 瀏覽器產生金鑰（`SB1-…`）與管理碼（`MG1-…`）→ 在瀏覽器加密 → 把**密文**上傳。草稿、金鑰、管理碼只存在作者那個瀏覽器的 localStorage |
+| 讀者（`index.html` 或 App） | 輸入金鑰 → 瀏覽器把金鑰**單向**算成 26 字元的「查詢碼」→ 用查詢碼向書庫要密文 → 在本機用金鑰解密。金鑰不會離開讀者的裝置 |
+| 書庫（Worker） | 只收發密文。沒有「列出全部」的端點，不能瀏覽；沒有帳號、cookie、分析；不存 IP；不記誰讀了什麼 |
+
+**金鑰、查詢碼、管理碼**：查詢碼＝`SHA-256("siios-lookup:" ‖ 金鑰的 32 位元組)` 取前 128 位元（小寫 Base32，26 字元）；管理碼是另一組隨機的 256 位元，書庫只存它的雜湊（`SHA-256("siios-manage:" ‖ 管理碼)`），建立時連管理碼本身都不會送出，之後更新／刪除才送原始值讓書庫自己算雜湊比對。
+
+### 原作者自助處理違規
+
+1. 原作者拿到金鑰、在 `claim.html` 看過內容 → 勾「我是原作者」＋附原作出處網址 → **該包立刻停止新的下載**（讀取回 423），同時出現「聯絡 SXIOS 作者刪除」的表單（信寄到你設定的信箱，信裡附查詢碼、**不附金鑰、不附 IP**）。
+2. 上傳者**7 天內**可以用管理碼異議（在 `author.html` 看得到狀態）→ 變成「爭議中」，繼續停止下載、永遠不會自動撤下，並寄信通知你，由你用管理員端點處理。
+3. 7 天沒有異議 → **永久撤下**：密文刪除、留墓碑（同一個查詢碼不能再用），並把這份內容的「內容指紋」記進公開的撤下名單。**原作者算的指紋和上傳者宣告的指紋對不上**時不會自動撤下，改成「爭議中」交給你（避免有人亂填指紋污染名單）。
+4. 撤下名單（`GET /api/v1/blocklist`，只有指紋）：書庫在上傳時比對；App 在匯入時下載名單、**在本機比對**（書庫不會知道讀者匯入了什麼）。
+5. 被主張期間上傳者自己刪除＝當作認了，照撤下處理；一般的刪除（沒有主張）只刪密文與資料，沒有墓碑。
+
+「內容指紋」只看內容（條目的類型／名稱／內容／關鍵字，角色卡的名稱與文字欄位／標籤／附帶的書），排序後算 SHA-256；改書名、作者、授權、版本都躲不掉，內容差一個字就不同，所以**只擋「原封不動」的**。
+
+## 部署（需要你自己的 Cloudflare 帳號；我沒有也不會替你部署）
+
+前置：Node.js、`npm i -g wrangler`（或用 `npx wrangler`）、`wrangler login`。
+
+1. **R2 bucket**：Cloudflare 控制台建一個 bucket，名稱預設 `siios-books`（要改就同時改 `wrangler.toml` 的 `bucket_name`）。
+2. **Turnstile**：控制台 → Turnstile → 新增 widget，網域填你的 Pages 網址（例如 `siios-books.pages.dev`）→ 記下 **Site key**（公開）與 **Secret key**。
+3. **寄信（聯絡表單用）**：沒有自己的網域時，`*.pages.dev` 不能用 Cloudflare Email Routing，預設改用 [Resend](https://resend.com) 的 HTTP API：註冊 → 建 API key。沒有網域的話，Resend 只允許用 `onboarding@resend.dev` 寄給你**註冊時的信箱**，剛好就是你要的收件人。想換別的寄信服務，改 `worker/index.js` 的 `sendMail`（一個函式）。
+4. **設定秘密值**（在 `books-site/` 資料夾）：
+   ```bash
+   wrangler secret put TURNSTILE_SECRET   # 步驟 2 的 Secret key
+   wrangler secret put SALT_SECRET        # 一串隨機文字，例如 openssl rand -hex 32
+   wrangler secret put CONTACT_EMAIL      # 聯絡表單的收件信箱（你的信箱）
+   wrangler secret put MAIL_API_KEY       # 步驟 3 的 API key
+   wrangler secret put ADMIN_TOKEN        # 選填：管理員端點的密碼；沒設就沒有管理員端點
+   ```
+   **收件信箱 `CONTACT_EMAIL` 是 secret，不要寫進 `wrangler.toml`、不要寫進任何會進 repo 的檔案，前端程式碼與網頁裡完全沒有它**（表單只把訊息 POST 給 Worker，由 Worker 寄信）。
+5. **部署 Worker**：`wrangler deploy`（在 `books-site/`）→ 記下網址，例如 `https://siios-books-api.<你的帳號>.workers.dev`。
+6. **部署網頁（Pages）**：Cloudflare Pages 連這個 GitHub repo，**Build command** `node scripts/build-books-site.mjs`，**Build output directory** `books-site/dist`。部署前先把 `books-site/public/config.js` 改成：
+   ```js
+   window.SIIOS_BOOKS = { api: 'https://siios-books-api.<你的帳號>.workers.dev', turnstileSiteKey: '<Site key>', appUrl: 'https://siixii00.github.io/siios/' };
+   ```
+   （Site key 與 API 網址都是公開的，可以進 repo。）
+7. **App 端**：到 App「World Info → 用金鑰導入」展開「書庫」，貼上步驟 5 的 Worker 網址並儲存；或把網址填進 `js/core/library-config.js` 的 `DEFAULT_LIBRARY_URL`（所有人預設用同一個書庫）。
+
+### 設定值
+
+| 名稱 | 種類 | 預設 | 說明 |
+|---|---|---|---|
+| `TURNSTILE_SECRET` | secret | — | 建立、原作者主張、聯絡表單都要過 Turnstile；沒設就拒絕（503，不會放行） |
+| `SALT_SECRET` | secret | — | 計算「每個 IP 每天次數」的鹽；沒設就拒絕上傳（503），寧可擋下也不要沒有限流 |
+| `CONTACT_EMAIL` | secret | — | 聯絡表單收件信箱；沒設，表單回 503，主張照常可用 |
+| `MAIL_API_KEY` | secret | — | 寄信服務的 API key |
+| `ADMIN_TOKEN` | secret | — | 管理員端點的 Bearer token；沒設＝沒有管理員端點（404） |
+| `MAIL_FROM` | var | `SIIOS 書庫 <onboarding@resend.dev>` | 寄件人 |
+| `MAIL_API_URL` | var | `https://api.resend.com/emails` | 寄信服務的網址（測試用，可指向假的伺服器） |
+| `CLAIM_WINDOW_MS` | var | 7 天 | 原作者主張後，上傳者的異議期限 |
+| `UPLOADS_PER_IP_PER_DAY` | var | 20 | 每個 IP 每天上傳（含更新）次數上限 |
+| `CLAIMS_PER_IP_PER_DAY` | var | 10 | 每個 IP 每天提出主張的次數上限 |
+| `CONTACT_PER_IP_PER_DAY` | var | 5 | 每個 IP 每天送聯絡表單的次數上限 |
+
+## 管理員端點（有爭議時才用）
+
+都要 `Authorization: Bearer <ADMIN_TOKEN>`，`<id>` 是信裡附的查詢碼：
+
+```bash
+curl -H "Authorization: Bearer $ADMIN_TOKEN" https://<api>/api/v1/admin/packages/<id>                       # 看狀態（含主張、異議）
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://<api>/api/v1/admin/packages/<id>/restore      # 駁回主張：恢復下載
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "content-type: application/json" -d '{}' https://<api>/api/v1/admin/packages/<id>/remove   # 永久撤下並記指紋（預設記這個包上傳時宣告的指紋；有疑慮時帶 {"fingerprint":"<64 位 hex>"}，那是你向原作者要了金鑰、解密看過內容之後自己算的）
+```
+
+已經永久撤下的不能恢復（密文已刪除）。
+
+## 本機開發與測試
+
+```bash
+node scripts/build-books-site.mjs        # 建置網頁到 books-site/dist
+cd books-site && wrangler dev --local    # 本機跑 Worker（R2 是本機模擬，不連 Cloudflare）
+node --test tests/unit/books-worker.test.mjs   # Worker 的單元測試（假 R2、假 Turnstile、假寄信服務）
+```
+
+本機用 `.dev.vars`（不要進 git）放 `TURNSTILE_SECRET`、`SALT_SECRET`、`CONTACT_EMAIL`、`MAIL_API_KEY`；要測 Turnstile 與寄信，可以用 `TURNSTILE_VERIFY_URL`、`MAIL_API_URL` 指向本機的假伺服器（見 `tests/` 的做法），不會連到真的服務。
+
+## 隱私與限制（也寫進了隱私權政策）
+
+- 書庫**看不到內容**，所以**無法自動審查**，也沒辦法替你判斷什麼是違規；處理靠原作者自助＋你處理爭議。你仍然是「提供儲存的人」，各地法規不同，請自行確認。
+- 不存 IP：限流計數用「`HMAC(每天換鹽, IP)` 的前 32 字元」當 key，兩天內由排程清掉，無法還原成 IP，也不能跨天串起同一個人。Cloudflare 作為基礎設施本身看得到連線的 IP，依它自己的政策。
+- 書庫知道「哪個查詢碼被取用」（沒有這個就沒辦法服務），但不知道是誰、不記次數、不記時間序列。
+- Turnstile 是 Cloudflare 的第三方服務。
+- 密文不會自動過期：久沒更新的書一直放著（R2 免費額度內免費，超過另計；用量請自己留意）。
+- 沒有作者簽章：任何人都能在包裡寫別人的名字（第二版再做）。
+- 原作者的身分沒有驗證：任何拿到金鑰的人都能提出主張，讓這個包暫停下載至少 7 天（直到上傳者異議或你處理）。這是自助處理的代價，所以有次數上限、Turnstile、指紋對照與管理員端點。

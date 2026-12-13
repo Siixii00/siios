@@ -1,0 +1,28 @@
+# SIIOS 書庫 API（Cloudflare Worker＋R2）。部署步驟見 books-site/README.md。
+name = "siios-books-api"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+# 唯一的儲存：一個 R2 bucket（密文、狀態、撤下名單、次數計數都放這裡）。先在 Cloudflare 建好同名的 bucket，或改掉 bucket_name
+[[r2_buckets]]
+binding = "BOOKS"
+bucket_name = "siios-books"
+
+# 每天跑一次：處理到期的主張、清掉兩天前的次數計數（就算沒跑，讀取時也會即時處理到期的主張）
+[triggers]
+crons = ["17 3 * * *"]
+
+# 可以公開的設定值（不是秘密）。需要時取消註解：
+# [vars]
+# CLAIM_WINDOW_MS = "604800000"        # 原作者主張後，上傳者的異議期限（毫秒，預設 7 天）
+# UPLOADS_PER_IP_PER_DAY = "20"        # 每個 IP 每天上傳（含更新）次數上限
+# CLAIMS_PER_IP_PER_DAY = "10"         # 每個 IP 每天提出主張的次數上限
+# CONTACT_PER_IP_PER_DAY = "5"         # 每個 IP 每天送聯絡表單的次數上限
+# MAIL_FROM = "SIIOS 書庫 <onboarding@resend.dev>"   # 寄件人（沒有自己的網域時，Resend 只允許用這個寄給你自己）
+
+# 秘密值一律用 `wrangler secret put <名稱>` 設定，絕對不要寫在這個檔案或任何會進 repo 的地方：
+#   TURNSTILE_SECRET   Cloudflare Turnstile 的 Secret key
+#   SALT_SECRET        一串隨機文字（算每個 IP 每天次數用的鹽）
+#   CONTACT_EMAIL      聯絡表單的收件信箱（你的信箱；不會出現在任何網頁或回應裡）
+#   MAIL_API_KEY       寄信服務（預設是 Resend）的 API key
+#   ADMIN_TOKEN        管理員端點的密碼（選填；沒設就沒有管理員端點）

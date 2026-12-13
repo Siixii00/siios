@@ -13,10 +13,13 @@ function fakeDb({ books = [], rows = {} } = {}) {
         async delete(id) { if (++state.deletes >= state.failDeleteAt) throw new Error('刪除失敗（假的）'); this.rows.delete(id); }
     });
     const stores = { global: mk('global'), forbidden: mk('forbidden'), theater: mk('theater'), keyword: mk('keyword') };
+    state.chars = [];
     const deps = {
         stores,
         listBooks: async () => state.books,
-        createBook: async ({ name, source }) => { const b = { id: 'wb_' + ++n, name, enabled: true, character_ids: [], source }; state.books.push(b); return b; },
+        listCharacters: async () => state.chars,
+        createCharacter: async data => { const c = { id: 'char_' + ++n, ...data }; state.chars.push(c); return c; },
+        createBook: async ({ name, source, character_ids = [] }) => { const b = { id: 'wb_' + ++n, name, enabled: true, character_ids, source }; state.books.push(b); return b; },
         updateBook: async (id, patch) => Object.assign(state.books.find(b => b.id === id), patch),
         deleteBook: async (id, { withEntries } = {}) => { if (withEntries) for (const [t, s] of Object.entries(stores)) for (const [rid, r] of s.rows) if (r.book_id === id) s.rows.delete(rid); state.books = state.books.filter(b => b.id !== id); },
         entriesOfBook: async id => Object.entries(stores).flatMap(([type, s]) => [...s.rows.values()].filter(r => r.book_id === id).map(entry => ({ type, entry })))
@@ -111,4 +114,82 @@ test('不同的包是不同的書：id 不同就各建一本；沒有來源（�
     assert.equal(state.books.find(b => b.id === 'wb_own').package_source, undefined);
     await installPackage(pkg(ID, [E('A2')]), deps);
     assert.equal(state.books.length, 3, '同一個包再匯入不會多一本');
+});
+
+// ───── 角色卡與卡附帶的世界書 ─────
+import { installCards } from '../../js/core/siiosbook-install.js';
+import { isImportedCard, canExportCharacter } from '../../js/core/card-source.js';
+const cardPkg = (over = {}, cards) => pkg(ID, [], { cards: cards || [
+    { id: 'c1', name: '小遙', description: '咖啡店店員', personality: '開朗', first_message: '歡迎光臨', tags: ['日常'], creator: '阿月', book: { entries: [E('咖啡店', 'keyword'), E('營業時間')] } },
+    { id: 'c2', name: '小明', scenario: '學校' }
+], ...over });
+const sel = (cardId, importCard = true, withBook = false) => ({ cardId, importCard, withBook });
+
+test('匯入卡：建出角色（沒有頭像、有 card_source 記包與卡、因此鎖定）；附帶的世界書預設不匯入；沒勾的卡不建', async () => {
+    const { state, deps } = fakeDb();
+    const r = await installCards(cardPkg(), [sel('c1')], deps, { now: 77 });
+    assert.equal(r.length, 1); assert.equal(r[0].characterMode, 'created'); assert.equal(r[0].book, undefined);
+    assert.equal(state.chars.length, 1);
+    const c = state.chars[0];
+    assert.deepEqual([c.name, c.avatar, c.description, c.personality, c.first_message, c.tags, c.imported_from], ['小遙', '', '咖啡店店員', '開朗', '歡迎光臨', ['日常'], 'siios-package']);
+    assert.deepEqual(c.card_source, { kind: 'siios-package', package_id: ID, card_id: 'c1', creator: '阿月', version: '1', file: '', imported_at: 77, consent: 'self-or-authorized' });
+    assert.equal(isImportedCard(c), true); assert.equal(canExportCharacter(c), false);
+    assert.equal(state.books.length, 0, '附帶的世界書沒勾就不匯入');
+    assert.equal((await installCards(cardPkg(), [sel('c2', false)], deps)).length, 1);
+    assert.equal(state.chars.length, 1, '沒勾匯入的卡不建');
+});
+
+test('卡的原作者：卡自己沒寫就用包的作者', async () => {
+    const { state, deps } = fakeDb();
+    await installCards(cardPkg(), [sel('c2')], deps);
+    assert.equal(state.chars[0].card_source.creator, '阿月');
+});
+
+test('勾了一併匯入附帶的世界書：建成「<卡名>的世界書」、只綁這個角色、來源記包與卡、條目都建出來', async () => {
+    const { state, deps, inBook } = fakeDb();
+    const [r] = await installCards(cardPkg(), [sel('c1', true, true)], deps, { now: 5, libraryKey: 'SB1-KEY' });
+    assert.equal(r.book.mode, 'created'); assert.equal(r.book.created, 2);
+    const b = state.books[0];
+    assert.equal(b.name, '小遙的世界書'); assert.deepEqual(b.character_ids, [state.chars[0].id]); assert.equal(b.source, `siiosbook:${ID}:c1`);
+    assert.equal(b.package_source.card_id, 'c1'); assert.equal(b.package_source.library_key, 'SB1-KEY'); assert.equal(isImportedBook(b), true);
+    assert.deepEqual(inBook(b.id), ['global:營業時間', 'keyword:咖啡店']);
+});
+
+test('之後可再用同金鑰補匯入：卡已經匯入過就不再建（也不覆蓋使用者改過的角色），只補上附帶的世界書；沒有這張卡的書也不能單獨匯入', async () => {
+    const { state, deps } = fakeDb();
+    await installCards(cardPkg(), [sel('c1')], deps);
+    state.chars[0].personality = '使用者自己改過的個性';
+    const [r] = await installCards(cardPkg(), [sel('c1', true, true)], deps);
+    assert.equal(r.characterMode, 'exists'); assert.equal(state.chars.length, 1, '不會重複建角色');
+    assert.equal(state.chars[0].personality, '使用者自己改過的個性', '不覆蓋');
+    assert.equal(r.book.mode, 'created'); assert.deepEqual(state.books[0].character_ids, [state.chars[0].id]);
+    const [again] = await installCards(cardPkg({ revision: 2 }), [sel('c1', false, true)], deps);
+    assert.equal(again.book.mode, 'updated'); assert.equal(state.books.length, 1, '再補一次是更新那一本，不是多一本');
+    const fresh = fakeDb();
+    const [lone] = await installCards(cardPkg(), [sel('c1', false, true)], fresh.deps);
+    assert.match(lone.error, /要先匯入這張卡/); assert.equal(fresh.state.books.length, 0);
+});
+
+test('卡附帶的書寫到一半失敗：角色照樣建好、回報 bookError、不留空書；別張卡不受影響', async () => {
+    const { state, deps } = fakeDb();
+    state.failCreateAt = 2;
+    const r = await installCards(cardPkg(), [sel('c1', true, true), sel('c2')], deps);
+    assert.equal(r[0].characterMode, 'created'); assert.match(r[0].bookError, /寫入失敗/); assert.equal(state.books.length, 0);
+    assert.equal(r[1].characterMode, 'created'); assert.equal(state.chars.length, 2);
+});
+
+test('卡的書與整個世界書互不干擾：同一個包可以同時有世界書與兩張卡的書，各自更新各自的', async () => {
+    const { state, deps, inBook } = fakeDb();
+    const p = pkg(ID, [E('總則')], { cards: [{ id: 'c1', name: 'A', description: 'd', book: { entries: [E('A的書')] } }, { id: 'c2', name: 'B', description: 'd', book: { entries: [E('B的書')] } }] });
+    await installPackage(p, deps);
+    await installCards(p, [sel('c1', true, true), sel('c2', true, true)], deps);
+    assert.equal(state.books.length, 3);
+    const p2 = pkg(ID, [E('新總則')], { revision: 2, cards: [{ id: 'c1', name: 'A', description: 'd', book: { entries: [E('A的新書')] } }, { id: 'c2', name: 'B', description: 'd', book: { entries: [E('B的書')] } }] });
+    await installPackage(p2, deps);
+    await installCards(p2, [sel('c1', false, true)], deps);
+    assert.equal(state.books.length, 3);
+    const names = id => inBook(state.books.find(b => b.source === id).id);
+    assert.deepEqual(names(`siiosbook:${ID}`), ['global:新總則']);
+    assert.deepEqual(names(`siiosbook:${ID}:c1`), ['global:A的新書']);
+    assert.deepEqual(names(`siiosbook:${ID}:c2`), ['global:B的書'], 'c2 沒選就沒動');
 });
