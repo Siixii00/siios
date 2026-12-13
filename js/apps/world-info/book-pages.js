@@ -5,6 +5,7 @@ import { askForm, askConfirm } from '../../core/dialogs.js';
 import { scopeLabel, isRestricted } from '../../core/worldbooks.js';
 import { listBooks, getBook, createBook, updateBook, deleteBook, entriesOfBook, looseEntries, moveEntries, bookCounts, TYPE_LABEL } from '../../core/worldbook-store.js';
 import { createCharacterPicker } from './character-picker.js';
+import { isImportedBook, BOOK_LOCK_NOTE } from '../../core/siiosbook.js';
 
 const EDIT_ROUTE = { global: '/global-settings/edit/', forbidden: '/global-forbidden/edit/', theater: '/theater-settings/edit/', keyword: '/keyword-settings/edit/' };
 const BTN_STYLE = 'margin:16px 16px 0;width:calc(100% - 32px);padding:12px;border-radius:10px;background:#fff;border:1px solid #ddd;font-size:16px;';
@@ -43,7 +44,7 @@ async function renderBooks() {
             const body = createElement('div', 'flex-1 min-h-[44px] flex flex-col justify-center');
             body.style.minWidth = '0';
             const sub = createElement('span', 'text-xs text-ios-muted');
-            const refresh = () => { sub.textContent = `${counts.get(book.id) || 0} 個條目 · ${scopeLabel(book, characters)}${book.enabled === false ? ' · 已停用' : ''}`; };
+            const refresh = () => { sub.textContent = `${counts.get(book.id) || 0} 個條目 · ${scopeLabel(book, characters)}${book.enabled === false ? ' · 已停用' : ''}${isImportedBook(book) ? ' · 🔒 匯入的書' : ''}`; };
             refresh();
             body.append(createElement('span', 'text-base font-semibold', { textContent: book.name }), sub);
             const toggle = createIOSToggle(book.enabled !== false, async on => { book.enabled = on; await updateBook(book.id, { enabled: on }); refresh(); });
@@ -89,6 +90,19 @@ async function renderBook({ id }) {
     enabledCell.appendChild(createIOSToggle(book.enabled !== false, on => updateBook(id, { enabled: on })));
     basic.append(nameCell, enabledCell);
     main.appendChild(basic);
+
+    // 匯入的書（別人的資源包）：顯示來源與作者，並說明不能匯出或分享
+    if (isImportedBook(book)) {
+        const s = book.package_source;
+        const box = createElement('div', 'mx-4 text-xs', { id: 'book-source-box' });
+        box.style.cssText = 'margin-top:12px;padding:10px 12px;border-radius:8px;background:#eef3ff;border:1px solid #9db4ee;color:#1d3a8a;line-height:1.6;';
+        box.appendChild(createElement('b', '', { textContent: '🔒 這是匯入的世界書' }));
+        const d = new Date(s.imported_at);
+        [['來源', 'SIIOS 資源包'], ['作者', s.author || '（沒有註明）'], s.license ? ['授權', s.license] : null, ['版本', String(s.revision)], Number.isFinite(d.getTime()) ? ['匯入時間', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`] : null]
+            .filter(Boolean).forEach(([l, v]) => box.appendChild(createElement('div', '', { textContent: `${l}：${v}` })));
+        box.appendChild(createElement('div', '', { textContent: BOOK_LOCK_NOTE })).style.marginTop = '4px';
+        main.appendChild(box);
+    }
 
     main.appendChild(heading('適用角色'));
     const scope = note('');
