@@ -19,7 +19,12 @@ export async function fetchPackage(libraryUrl, key, { fetchImpl = globalThis.fet
     const base = baseOf(libraryUrl);
     const id = await lookupId(key);
     const res = await call(fetchImpl, `${base}/api/v1/packages/${id}`, { cache: 'no-store' });
-    if (res.status === 200) return parseEnvelope(await res.text());
+    if (res.status === 200) {
+        const envelope = parseEnvelope(await res.text());
+        delete envelope.staff; // 內容裡自己寫的不算，只認書庫的標頭
+        if (res.headers?.get('x-siios-staff') === '1') envelope.staff = true; // 站方在後台匯入的
+        return envelope;
+    }
     let body = {};
     try { body = await res.json(); } catch { /* 不是 JSON 就用狀態碼判斷 */ }
     if (res.status === 404) throw new SiiosBookError('not-found', '書庫裡找不到這把金鑰對應的包（金鑰打錯了，或作者已經刪除）');

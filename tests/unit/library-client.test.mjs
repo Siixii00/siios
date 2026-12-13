@@ -38,7 +38,7 @@ test('取包的各種失敗：找不到、已撤下、暫停下載（含期限�
     assert.equal((await code(fetchPackage(BASE, key, { fetchImpl: async () => { throw new TypeError('fetch failed'); } }))).code, 'network');
     assert.equal((await code(fetchPackage('', key, { fetchImpl: reply(200, '{}') }))).code, 'no-library');
     let called = false;
-    assert.equal((await code(fetchPackage(BASE, 'SB1-壞的', { fetchImpl: async () => { called = true; return new Response('{}'); } }))).code, 'bad-key'); assert.equal(called, false);
+    assert.equal((await code(fetchPackage(BASE, 'SC1-壞的', { fetchImpl: async () => { called = true; return new Response('{}'); } }))).code, 'bad-key'); assert.equal(called, false);
     assert.equal((await code(fetchPackage(BASE, key, { fetchImpl: reply(200, '{"hello":1}') }))).code, 'bad-envelope');
 });
 
@@ -56,4 +56,11 @@ test('撤下名單：只收 64 位 hex 的指紋、在本機比對；1 分鐘內
     assert.equal((await code(fetchBlocklist(BASE, { fetchImpl: async () => { throw new Error('x'); } }))).code, 'network');
     assert.equal((await code(fetchBlocklist('', {}))).code, 'no-library');
     assert.deepEqual([...await fetchBlocklist(BASE, { fetchImpl: async () => Response.json({}) })], []);
+});
+
+test('站方匯入的記號只認書庫回應的標頭，內容裡自己寫 staff 不算', async () => {
+    const key = await generateKey(), env = await encryptPackage(pkg(), key);
+    const serve = (body, headers) => async () => new Response(JSON.stringify(body), { status: 200, headers });
+    assert.equal((await fetchPackage(BASE, key, { fetchImpl: serve(env, { 'x-siios-staff': '1' }) })).staff, true);
+    assert.equal((await fetchPackage(BASE, key, { fetchImpl: serve({ ...env, staff: true }, {}) })).staff, undefined);
 });

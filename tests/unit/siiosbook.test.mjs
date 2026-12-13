@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     FORMAT, ENC_FORMAT, VERSION, LIMITS, SiiosBookError, generateKey, formatKey, parseKey, newPackageId, validatePackage, stripImages, contentFingerprint, lookupId, LOOKUP_ID_RE,
-    generateManageToken, manageHash, manageSecret, encryptPackage, decryptPackage, parseEnvelope, toPasteCode, envelopeToText, assessPackageRisk,
+    generateManageToken, manageHash, manageSecret, encryptPackage, decryptPackage, parseEnvelope, toPasteCode, envelopeToText, assessPackageRisk, findStContent,
     BOOK_CONSENT_LABEL, BOOK_LOCK_NOTE, BOOK_RULE_SHORT, OFFSITE_NOTICE, bookSourceKey, cardBookSourceKey, buildBookSource, isImportedBook, canExportBook, findInstalledBook, findInstalledCardBook, findImportedCard
 } from '../../js/core/siiosbook.js';
 import { TERMS, PRIVACY } from '../../js/core/legal-text.js';
@@ -15,20 +15,20 @@ const pkg = (over = {}) => ({ format: FORMAT, version: 1, id: newPackageId(), re
 const fails = async (fn, code) => { try { await quiet(fn); } catch (e) { assert.ok(e instanceof SiiosBookError, String(e)); assert.equal(e.code, code, e.message); return e; } assert.fail('應該要失敗：' + code); };
 
 // ───── 金鑰 ─────
-test('金鑰：SB1 開頭、11 組各 5 字元、每把都不一樣、剛好 256 位元', async () => {
+test('金鑰：SC1 開頭、11 組各 5 字元、每把都不一樣、剛好 256 位元', async () => {
     const a = await generateKey(), b = await generateKey();
-    assert.match(a, /^SB1(-[0-9A-HJKMNP-TV-Z]{5}){11}$/);
+    assert.match(a, /^SC1(-[0-9A-HJKMNP-TV-Z]{5}){11}$/);
     assert.notEqual(a, b);
     assert.equal(Buffer.from(parseKey(a), 'base64').length, 32);
 });
 
-test('金鑰：好抄好打——大小寫、空白、連字號、有沒有 SB1 都可以，O 當 0、I／L 當 1', async () => {
+test('金鑰：好抄好打——大小寫、空白、連字號、有沒有 SC1 都可以，O 當 0、I／L 當 1', async () => {
     const k = await generateKey(), raw = parseKey(k);
     assert.equal(formatKey(raw), k);
     assert.equal(parseKey(k.toLowerCase()), raw);
     assert.equal(parseKey(k.replace(/-/g, ' ')), raw);
     assert.equal(parseKey('  ' + k.replace(/-/g, '') + '\n'), raw);
-    assert.equal(parseKey(k.slice(4)), raw, '沒有 SB1 前綴也行');
+    assert.equal(parseKey(k.slice(4)), raw, '沒有 SC1 前綴也行');
     const swapped = k.replace(/0/g, 'O').replace(/1/g, 'l');
     assert.equal(parseKey(swapped), raw);
 });
@@ -194,7 +194,7 @@ test('查詢碼：由金鑰單向算出的 26 個小寫字元；同一把金鑰�
     assert.equal(await lookupId(k.toLowerCase().replace(/-/g, ' ')), id);
     assert.notEqual(await lookupId(await generateKey()), id);
     assert.ok(!k.replace(/-/g, '').toLowerCase().includes(id.slice(0, 8)) && !id.includes(k.slice(4, 9).toLowerCase()));
-    await assert.rejects(lookupId('SB1-壞的'), e => e.code === 'bad-key');
+    await assert.rejects(lookupId('SC1-壞的'), e => e.code === 'bad-key');
 });
 
 test('管理碼：MG1 開頭、11 組各 5 字元、有檢查碼；雜湊每次一樣；管理碼與金鑰不能互相貼錯', async () => {
@@ -226,8 +226,8 @@ test('卡的來源紀錄與找「這張卡匯入過嗎」：用包 id＋卡 id�
     const chars = [{ id: 'x', card_source: { package_id: 'pkg_aaaaaaaa', card_id: 'c1' } }, { id: 'y' }];
     assert.equal(findImportedCard(chars, 'pkg_aaaaaaaa', 'c1').id, 'x');
     assert.equal(findImportedCard(chars, 'pkg_aaaaaaaa', 'c2'), null); assert.equal(findImportedCard(null, 'p', 'c'), null);
-    const s = buildBookSource({ id: 'pkg_aaaaaaaa', revision: 3, author: 'A', license: 'L' }, { now: 5, libraryKey: 'SB1-X', cardId: 'c1' });
-    assert.deepEqual(s, { kind: 'siiosbook', package_id: 'pkg_aaaaaaaa', card_id: 'c1', revision: 3, author: 'A', license: 'L', imported_at: 5, consent: 'self-or-authorized', library_key: 'SB1-X' });
+    const s = buildBookSource({ id: 'pkg_aaaaaaaa', revision: 3, author: 'A', license: 'L' }, { now: 5, libraryKey: 'SC1-X', cardId: 'c1' });
+    assert.deepEqual(s, { kind: 'siiosbook', package_id: 'pkg_aaaaaaaa', card_id: 'c1', revision: 3, author: 'A', license: 'L', imported_at: 5, consent: 'self-or-authorized', library_key: 'SC1-X' });
     assert.equal('library_key' in buildBookSource({ id: 'pkg_aaaaaaaa', revision: 1, author: '', license: '' }), false, '檔案匯入的不記金鑰');
     assert.match(OFFSITE_NOTICE, /不是從 SXIOS 書庫取得，SXIOS 不維護也不負責，任何問題由你自行承擔責任和風險/);
 });
@@ -259,7 +259,7 @@ test('金鑰不對、或內容被改過：都解不開，而且不給半成品',
     const flip = s => s.slice(0, 20) + (s[20] === 'A' ? 'B' : 'A') + s.slice(21);
     await fails(() => decryptPackage({ ...env, data: flip(env.data) }, key), 'wrong-key');
     await fails(() => decryptPackage({ ...env, iv: flip(env.iv) }, key), 'wrong-key');
-    await fails(() => decryptPackage(env, 'SB1-不是金鑰'), 'bad-key');
+    await fails(() => decryptPackage(env, 'SC1-不是金鑰'), 'bad-key');
     await fails(() => decryptPackage(env, ''), 'bad-key');
 });
 
@@ -281,7 +281,7 @@ test('外層格式檢查：不是這個格式、版本太新、內容不完整�
 test('加密前一樣會檢查：不合格的包不能加密出去', async () => {
     const key = await generateKey();
     await fails(() => encryptPackage(pkg({ name: '' }), key), 'invalid-package');
-    await fails(() => encryptPackage(pkg(), 'SB1-壞的'), 'bad-key');
+    await fails(() => encryptPackage(pkg(), 'SC1-壞的'), 'bad-key');
 });
 
 test('剛好 5 MB 上限的包也能加密、解開（資料量上限是實際走得通的）', async () => {
@@ -374,4 +374,28 @@ test('解開之後還會驗證一次：金鑰對、但內容不合格的包（�
     assert.ok(e.details.length >= 2);
     const sealed2 = await Encryption.encrypt({ hello: 'world' }, raw);
     await fails(() => decryptPackage({ ...env, iv: sealed2.iv, data: sealed2.data }, key), 'invalid-package');
+});
+
+// ───── SillyTavern 現有的角色卡不收 ─────
+const stPkg = ({ name = '書', description = '', entries = [], cards = [] } = {}) => ({ name, author: '', license: '', description, worldbook: { entries }, cards });
+const stCard = o => ({ name: '自己寫的', description: '使用者的鄰居', personality: '', scenario: '', first_message: '嗨', tags: [], creator: '', creator_notes: '', book: null, ...o });
+const stEntry = content => ({ name: '條目', content, keywords: [] });
+
+test('寫明是 SillyTavern／酒館角色卡的字眼：書名簡介、世界書、角色卡、卡附帶的書，任何一處都認得出來', () => {
+    for (const w of ['用於SillyTavern', 'for silly tavern', 'SILLY_TAVERN', 'TavernAI', '酒館角色卡', '酒馆角色卡', '這是酒館的人設卡', '酒馆卡，拿去玩', '酒館專用', 'ST 角色卡', '{"spec":"chara_card_v2"}', '"first_mes": "hi"']) {
+        assert.deepEqual(findStContent(stPkg({ description: w })), ['書名、作者、授權或簡介'], w);
+        assert.deepEqual(findStContent(stPkg({ entries: [stEntry(w)] })), ['世界書「條目」'], w);
+        assert.deepEqual(findStContent(stPkg({ cards: [stCard({ tags: [w] })] })), ['角色卡「自己寫的」'], w);
+        assert.deepEqual(findStContent(stPkg({ cards: [stCard({ book: { entries: [stEntry(w)] } })] })), ['角色卡「自己寫的」'], w);
+    }
+});
+
+test('角色卡帶 SillyTavern 的代換標記也擋；世界書條目用 {{char}} 不算角色卡', () => {
+    for (const w of ['{{char}} 是店員', '歡迎，{{ User }}！', '<START>', '<BOT>', '{{original}}']) assert.equal(findStContent(stPkg({ cards: [stCard({ description: w })] })).length, 1, w);
+    assert.deepEqual(findStContent(stPkg({ entries: [stEntry('{{char}} 與 {{user}} 是同學')] })), []);
+});
+
+test('一般寫法不會誤判：奇幻世界的酒館、酒館卡座與卡牌、愛心符號、大括號', () => {
+    for (const w of ['他在酒館打工', '酒館卡座坐滿了人', '酒館卡牌遊戲很流行', '酒館角色很多', '喜歡 <3 和 {貓}', 'first message', '{名字}', 'best 角色卡'])
+        assert.deepEqual(findStContent(stPkg({ description: w, entries: [stEntry(w)], cards: [stCard({ description: w })] })), [], w);
 });

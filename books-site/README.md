@@ -9,7 +9,7 @@ books-site/
   schema.sql          D1 的資料表
   wrangler.toml       Worker 設定（D1 綁定、每天一次的排程）
   pages/              網頁的部署設定與 /api 轉送（functions/api/）
-  public/             書庫網頁（取用頁 index.html、作者頁 author.html、原作者主張頁 claim.html）
+  public/             書庫網頁（取用頁 index.html、作者頁 author.html、原作者主張頁 claim.html、管理者的後台匯入 admin.html）
   dist/               建置出來的網頁（不進 git；node scripts/build-books-site.mjs 產生）
 ```
 
@@ -17,8 +17,9 @@ books-site/
 
 | 誰 | 做什麼 |
 |---|---|
-| 作者（`author.html`） | 在瀏覽器編輯世界書、角色卡（可附帶一本世界書）→ 瀏覽器產生金鑰（`SB1-…`）與管理碼（`MG1-…`）→ 在瀏覽器加密 → 把**密文**上傳。草稿、金鑰、管理碼只存在作者那個瀏覽器的 localStorage |
+| 作者（`author.html`） | 在瀏覽器編輯世界書、角色卡（可附帶一本世界書）→ 瀏覽器產生金鑰（`SC1-…`）與管理碼（`MG1-…`）→ 在瀏覽器加密 → 把**密文**上傳。草稿、金鑰、管理碼只存在作者那個瀏覽器的 localStorage |
 | 讀者（`index.html` 或 App） | 輸入金鑰 → 瀏覽器把金鑰**單向**算成 26 字元的「查詢碼」→ 用查詢碼向書庫要密文 → 在本機用金鑰解密。金鑰不會離開讀者的裝置 |
+| 管理者（`admin.html`） | 用寄到 `CONTACT_EMAIL` 的登入碼登入 → 匯入 SillyTavern 角色卡與世界書檔案 → 上傳（見下面「後台匯入」） |
 | 書庫（Worker） | 只收發密文。沒有「列出全部」的端點，不能瀏覽；沒有帳號、cookie、分析；不存 IP；不記誰讀了什麼 |
 
 **金鑰、查詢碼、管理碼**：查詢碼＝`SHA-256("siios-lookup:" ‖ 金鑰的 32 位元組)` 取前 128 位元（小寫 Base32，26 字元）；管理碼是另一組隨機的 256 位元，書庫只存它的雜湊（`SHA-256("siios-manage:" ‖ 管理碼)`），建立時連管理碼本身都不會送出，之後更新／刪除才送原始值讓書庫自己算雜湊比對。
@@ -65,7 +66,7 @@ books-site/
 |---|---|---|---|
 | `TURNSTILE_SECRET` | secret | — | 建立、原作者主張、聯絡表單都要過 Turnstile；沒設就拒絕（503，不會放行） |
 | `SALT_SECRET` | secret | — | 計算「每個 IP 每天次數」的鹽；沒設就拒絕上傳（503），寧可擋下也不要沒有限流 |
-| `CONTACT_EMAIL` | secret | — | 聯絡表單收件信箱；沒設，表單回 503，主張照常可用 |
+| `CONTACT_EMAIL` | secret | — | 聯絡表單收件信箱，也是後台登入碼唯一會寄到的信箱；沒設，表單與後台登入回 503，主張照常可用 |
 | `MAIL_API_KEY` | secret | — | 寄信服務的 API key |
 | `ADMIN_TOKEN` | secret | — | 管理員端點的 Bearer token；沒設＝沒有管理員端點（404） |
 | `MAIL_FROM` | var | `SIIOS 書庫 <onboarding@resend.dev>` | 寄件人 |
@@ -74,6 +75,16 @@ books-site/
 | `UPLOADS_PER_IP_PER_DAY` | var | 20 | 每個 IP 每天上傳（含更新）次數上限 |
 | `CLAIMS_PER_IP_PER_DAY` | var | 10 | 每個 IP 每天提出主張的次數上限 |
 | `CONTACT_PER_IP_PER_DAY` | var | 5 | 每個 IP 每天送聯絡表單的次數上限 |
+| `ADMIN_CODES_PER_IP_PER_DAY`／`ADMIN_CODES_PER_DAY` | var | 5／15 | 後台登入碼每天最多寄幾次（每個 IP／全部） |
+| `ADMIN_LOGINS_PER_IP_PER_DAY` | var | 20 | 每個 IP 每天嘗試登入碼的次數上限 |
+
+## 後台匯入（只有管理者）
+
+`https://<書庫網址>/admin.html`：按「寄登入碼」（要過 Turnstile）→ 信箱收到 8 位數字 → 填進去登入。登入碼只寄到 `CONTACT_EMAIL`，沒有欄位可以指定別的信箱；10 分鐘過期、只能用一次、猜錯 5 次作廢。登入後的憑證有效 12 小時，只放在那個分頁（sessionStorage），D1 只存雜湊。
+
+後台比公開作者頁多一個「匯入現有的檔案」。帶著登入上傳的包記成站方匯入（下載時回 `x-siios-staff: 1`），App 與取用頁不會因為酒館字眼或標記擋它；用管理碼但沒登入去更新，記號就拿掉。改用檔案或貼上碼匯入 App 時沒有這個記號，照一般規則檢查。撤下名單對站方匯入一樣有效。
+
+酒館作品的原作者想放上來：作者頁最下面的「常見問題」有聯絡表單（`POST /api/v1/contact`，信箱必填），寄到 `CONTACT_EMAIL`，確認身分後由你在後台代為匯入。**身分要你自己確認**，書庫不會幫你驗。
 
 ## 管理員端點（有爭議時才用）
 
@@ -105,5 +116,6 @@ node --test tests/unit/books-worker.test.mjs tests/unit/books-d1-store.test.mjs 
 - 書庫知道「哪個查詢碼被取用」（沒有這個就沒辦法服務），但不知道是誰、不記次數、不記時間序列。
 - Turnstile 是 Cloudflare 的第三方服務。
 - 密文不會自動過期：久沒更新的書一直放著（D1 免費方案滿 500 MB 後不能再上傳，不會扣款；每天的讀寫額度用完時回錯誤，隔天恢復）。
+- **不收 SillyTavern 現有的角色卡**：作者頁不收任何檔案（SillyTavern 的卡是用 PNG、JSON、YAML、CharX、BYAF 檔案在傳；管理者的後台匯入除外），內容只能自己打字或貼上；寫著 SillyTavern、酒館角色卡等字眼，或角色卡裡有 `{{char}}`、`{{user}}`、`<START>` 這類標記的，作者頁不給上傳、App 也不匯入（`findStContent`）。伺服器只拿得到密文，擋不了把字眼改掉、自己重新打字，或改網頁程式的人。
 - 沒有作者簽章：任何人都能在包裡寫別人的名字（第二版再做）。
 - 原作者的身分沒有驗證：任何拿到金鑰的人都能提出主張，讓這個包暫停下載至少 7 天（直到上傳者異議或你處理）。這是自助處理的代價，所以有次數上限、Turnstile、指紋對照與管理員端點。

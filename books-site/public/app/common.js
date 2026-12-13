@@ -17,6 +17,8 @@ export function h(tag, props = {}, ...kids) {
     return el;
 }
 export const box = (kind, ...kids) => h('div', { class: `box ${kind}` }, ...kids);
+// 給原生的 append／replaceChildren 用：它們會把 null 印成文字「null」（h() 自己會略過）
+export const present = (...kids) => kids.filter(k => k != null && k !== false);
 
 export function navBar(current) {
     const link = (href, text, id) => h('a', { href, ...(id === current ? { 'aria-current': 'page' } : {}) }, text);

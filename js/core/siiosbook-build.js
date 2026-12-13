@@ -1,4 +1,4 @@
-// 書庫網頁的編輯器用：把別的格式（SillyTavern 角色卡 JSON／PNG、各種世界書檔案）整理成資源包的卡與條目。純函式。
+// 書庫網頁的後台匯入用（admin.html，一般作者頁不收任何檔案）：把別的格式（SillyTavern 角色卡 JSON／PNG、各種世界書檔案）整理成資源包的卡與條目。純函式。
 // 圖片一律不帶（資源包不放任何圖片）：PNG 角色卡的圖、頭像都會丟掉，並回報丟了幾張。
 import { parseImport } from './importers/parse.js';
 import { parseWorldbookText } from './worldbook-parser.js';

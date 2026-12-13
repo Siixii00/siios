@@ -8,7 +8,7 @@
 //   不放任何圖片（版權考量）：頭像等圖片欄位、文字裡的圖片（data:image、<img>、![](…)）驗證時一律自動拿掉；要頭像，讀者在自己的 App 設，只存在本機。
 // 外層（檔案、貼上碼、雲端書庫存的）：{ format: 'siios-package-enc', version: 1, alg: 'AES-256-GCM', iv, data }（都是 Base64）
 //
-// 金鑰：256 位元隨機（WebCrypto），顯示成 SB1-XXXXX-XXXXX-… （Crockford Base32，含 2 位元組的 CRC 檢查碼，打錯一個字就能發現）。
+// 金鑰：256 位元隨機（WebCrypto），顯示成 SC1-XXXXX-XXXXX-… （Crockford Base32，含 2 位元組的 CRC 檢查碼，打錯一個字就能發現）。
 // 書庫的「查詢碼」由金鑰單向算出（伺服器只看得到查詢碼，推不出金鑰）；作者的「管理碼」是另一組 MG1-… 的隨機值，伺服器只存它的雜湊。
 // 加密沿用跨裝置同步用的 Encryption（AES-256-GCM）：GCM 的驗證標籤同時驗證「金鑰對不對」與「內容有沒有被改」，錯了就不會給出半成品。
 import { Encryption } from './cross-device/encryption.js';
@@ -70,10 +70,10 @@ function fromBase32(str) {
     return { bytes: Uint8Array.from(out), leftover: value }; // leftover 必須是 0（補齊用的位元）
 }
 
-// ───── 金鑰（SB1-）與管理碼（MG1-）：同一種寫法，前綴不同 ─────
+// ───── 金鑰（SC1-）與管理碼（MG1-）：同一種寫法，前綴不同 ─────
 const SECRET_BYTES = 32;
 const SECRET_CHARS = 55; // (32 + 2 位元組檢查碼) × 8 ÷ 5 = 54.4 → 55
-const SECRETS = { key: { prefix: 'SB1', what: '金鑰' }, manage: { prefix: 'MG1', what: '管理碼' } };
+const SECRETS = { key: { prefix: 'SC1', what: '金鑰' }, manage: { prefix: 'MG1', what: '管理碼' } };
 
 function encodeSecret(kind, raw) {
     if (raw.length !== SECRET_BYTES) throw new SiiosBookError('bad-key', `${SECRETS[kind].what}長度不對`);
@@ -97,11 +97,11 @@ function decodeSecret(kind, text) {
     return raw;
 }
 
-// 產生一把新金鑰，回傳顯示用的字串（SB1-…）
+// 產生一把新金鑰，回傳顯示用的字串（SC1-…）
 export async function generateKey() {
     return formatKey(await Encryption.generateKey());
 }
-// Base64（32 位元組）→ SB1-XXXXX-XXXXX-…
+// Base64（32 位元組）→ SC1-XXXXX-XXXXX-…
 export const formatKey = base64 => encodeSecret('key', b64ToBytes(base64));
 // 使用者貼上或打的金鑰 → Base64（32 位元組）
 export const parseKey = text => bytesToB64(decodeSecret('key', text));
@@ -275,7 +275,7 @@ export async function contentFingerprint(pkg) {
 }
 
 // ───── 加密與解密 ─────
-// 把一個包加密成「外層」物件（寫成檔案、轉成貼上碼、或上傳到書庫）。key 是 SB1-… 字串
+// 把一個包加密成「外層」物件（寫成檔案、轉成貼上碼、或上傳到書庫）。key 是 SC1-… 字串
 export async function encryptPackage(pkg, key) {
     const { package: clean } = validatePackage(pkg);
     const sealed = await Encryption.encrypt(clean, parseKey(key));
@@ -324,6 +324,21 @@ export function assessPackageRisk(pkg) {
         if (c.book) addEntries(c.book.entries);
     }
     return assessCardRisk(texts);
+}
+
+// ───── SillyTavern 現有的角色卡：不收（書庫作者頁不給上傳、App 不匯入）─────
+// 只認得寫明了的：提到 SillyTavern／酒館角色卡的字眼，或角色卡裡帶著它特有的代換標記。把那些字改掉就認不出來；
+// 伺服器只拿得到密文，沒辦法代為檢查。「酒館」本身不算（奇幻世界觀常有酒館），要接著角色卡、卡、專用這類詞才算。
+const ST_WORDS = /silly[\s_-]*tavern|tavern[\s_-]*ai|chara_card_v\d|\bfirst_mes\b|\bmes_example\b|(?<![a-z])st\s*角色卡|(?:酒館|酒馆)\s*的?\s*(?:角色|人物|人設|人设)\s*卡|(?:酒館|酒馆)卡(?![座布牌車车])|(?:酒館|酒馆)(?:專用|专用|通用)/i;
+const ST_MARKERS = /\{\{\s*(?:char|user|original)\s*\}\}|<(?:start|bot|user)>/i;
+const allText = v => typeof v === 'string' ? v : Array.isArray(v) || isObj(v) ? Object.values(v).map(allText).join('\n') : '';
+// 回傳被擋的地方（空陣列＝沒事）。代換標記只看角色卡：世界書條目用 {{char}} 不算角色卡
+export function findStContent(pkg) {
+    const places = [];
+    if (ST_WORDS.test(allText([pkg.name, pkg.author, pkg.license, pkg.description]))) places.push('書名、作者、授權或簡介');
+    for (const e of pkg.worldbook.entries) if (ST_WORDS.test(allText(e))) places.push(`世界書「${e.name}」`);
+    for (const c of pkg.cards) { const t = allText(c); if (ST_WORDS.test(t) || ST_MARKERS.test(t)) places.push(`角色卡「${c.name}」`); }
+    return places;
 }
 
 // ───── 匯入的書與卡：來源紀錄與鎖（比照角色卡的 card_source）─────

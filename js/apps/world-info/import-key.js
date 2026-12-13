@@ -2,7 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIOSNavBar, createToast } from '../../components.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import { listBooks, createBook, updateBook, deleteBook, entriesOfBook, ENTRY_STORES } from '../../core/worldbook-store.js';
-import { decryptPackage, assessPackageRisk, contentFingerprint, formatKey, parseKey, findInstalledBook, findInstalledCardBook, findImportedCard, SiiosBookError, LIMITS, EXT, BOOK_CONSENT_LABEL, BOOK_RULE_SHORT, OFFSITE_NOTICE } from '../../core/siiosbook.js';
+import { decryptPackage, assessPackageRisk, findStContent, contentFingerprint, formatKey, parseKey, findInstalledBook, findInstalledCardBook, findImportedCard, SiiosBookError, LIMITS, EXT, BOOK_CONSENT_LABEL, BOOK_RULE_SHORT, OFFSITE_NOTICE } from '../../core/siiosbook.js';
 import { installPackage, installCards } from '../../core/siiosbook-install.js';
 import { CONSENT_LABEL } from '../../core/card-source.js';
 import { fetchPackage, fetchBlocklist } from '../../core/library-client.js';
@@ -33,13 +33,21 @@ async function renderImportKey() {
 
     const box = (style, text, id) => { const b = createElement('div', '', { textContent: text }); b.style.cssText = style; if (id) b.id = id; return b; };
     main.appendChild(createElement('div', 'text-sm text-ios-muted', {
-        textContent: `SIIOS 資源包（${EXT}）裡有世界書與角色卡，是加密的：作者給你一把「金鑰」（SB1 開頭）。有金鑰就能從書庫取用；如果作者給的是檔案或一長串貼上碼，也可以用檔案匯入。解密在你的手機上進行。`
+        textContent: `SIIOS 資源包（${EXT}）裡有世界書與角色卡，是加密的：作者給你一把「金鑰」（SC1 開頭）。有金鑰就能從書庫取用；如果作者給的是檔案或一長串貼上碼，也可以用檔案匯入。解密在你的手機上進行。`
     }));
     main.appendChild(box(WARN, '📌 ' + BOOK_RULE_SHORT + `匯入時每一項都要勾選「${BOOK_CONSENT_LABEL}」（角色卡是「${CONSENT_LABEL}」）。匯入的卡與書不放圖片，頭像請到 Char 設定自己設（只存在這支手機）。`));
 
+    // ── 常見問題：酒館作品的原作者 ──
+    const faq = createElement('details', '', { id: 'sbk-faq' }); faq.style.marginTop = '12px';
+    faq.appendChild(createElement('summary', 'text-sm', { textContent: '常見問題：我是酒館世界書／角色卡的原作者，想放上來怎麼辦？' }));
+    faq.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: '酒館的檔案和照貼的酒館角色卡不能自己上傳。你是原作者本人的話，到書庫的「我要上傳」頁最下面寫信給 SIIOS 作者，確認後由作者幫你匯入。' }));
+    const faqUrl = await libraryUrl();
+    if (faqUrl) faq.appendChild(createElement('a', 'text-sm', { textContent: '打開聯絡表單', href: `${faqUrl}/author.html#faq-st`, target: '_blank', rel: 'noopener' }));
+    main.appendChild(faq);
+
     // ── 書庫網址（沒設定就先填；存在這支手機）──
     const libBox = createElement('div'); libBox.style.marginTop = '12px';
-    const keyIn = createElement('input', 'ios-input', { type: 'text', id: 'sbk-key', placeholder: '金鑰：SB1-XXXXX-XXXXX-…' });
+    const keyIn = createElement('input', 'ios-input', { type: 'text', id: 'sbk-key', placeholder: '金鑰：SC1-XXXXX-XXXXX-…' });
     keyIn.setAttribute('autocomplete', 'off'); keyIn.setAttribute('autocapitalize', 'characters'); keyIn.setAttribute('spellcheck', 'false');
     keyIn.style.cssText = FIELD + 'margin-top:10px;font-family:ui-monospace,Menlo,monospace;';
     const libBtn = createElement('button', 'ios-btn', { textContent: '從書庫取用（只需要金鑰）', id: 'sbk-library' });
@@ -49,7 +57,7 @@ async function renderImportKey() {
     async function drawLibrary() {
         libBox.replaceChildren();
         const url = await libraryUrl();
-        const saved = createElement('input', 'ios-input', { type: 'url', id: 'sbk-lib-url', placeholder: '書庫網址，例如 https://siios-books-api.xxx.workers.dev', value: url });
+        const saved = createElement('input', 'ios-input', { type: 'url', id: 'sbk-lib-url', placeholder: '書庫網址，例如 https://siios-books.pages.dev', value: url });
         saved.style.cssText = FIELD;
         const save = createElement('button', 'ios-btn', { textContent: '儲存書庫網址', id: 'sbk-lib-save' });
         save.style.cssText = BTN + 'margin-top:6px;';
@@ -96,11 +104,12 @@ async function renderImportKey() {
     };
 
     // ── 預覽與匯入 ──
-    async function preview(result, { from, key, notes }) {
+    async function preview(result, { from, key, notes, staff }) {
         out.replaceChildren();
         const { package: pkg, warnings } = result;
         const risk = assessPackageRisk(pkg);
-        const blocked = risk.blocked;
+        const st = staff ? [] : findStContent(pkg); // 站方在後台匯入的不擋
+        const blocked = risk.blocked || st.length > 0;
         const [books, chars] = await Promise.all([listBooks(), CharactersDB.getAll()]);
         const existingBook = findInstalledBook(books, pkg.id);
         const hasWb = pkg.worldbook.entries.length > 0;
@@ -119,12 +128,13 @@ async function renderImportKey() {
 
         const riskBox = box(blocked ? DANGER : WARN, '');
         riskBox.appendChild(createElement('b', '', { textContent: blocked ? '⛔ 無法匯入這個包' : '⚠ 匯入前請先看過內容' }));
-        if (blocked) {
+        if (st.length) riskBox.appendChild(createElement('div', '', { textContent: `不接受 SillyTavern 現有的角色卡，這個包不提供匯入。有相關字眼或標記的地方：${st.join('、')}` }));
+        if (risk.blocked) {
             const f = risk.flags.find(x => x.id === 'minor-sexual');
             riskBox.appendChild(createElement('div', '', { textContent: '偵測到疑似涉及未成年角色的性內容，這類內容不提供匯入。' }));
             if (f?.excerpt) riskBox.appendChild(createElement('div', 'text-xs', { textContent: `觸發的那一句：「${f.excerpt}」` })).style.cssText = 'margin-top:6px;white-space:pre-wrap;word-break:break-word;';
             riskBox.appendChild(createElement('div', 'text-xs', { textContent: '這是自動判斷，可能誤判。如果內容沒有問題，請作者改掉那一句再重新給你。' })).style.marginTop = '6px';
-        } else riskBox.appendChild(createElement('div', '', { textContent: '來源不明的世界書或角色卡可能夾帶要求 AI 無視規則的提示詞，或你不想要的內容。' }));
+        } else if (!blocked) riskBox.appendChild(createElement('div', '', { textContent: '來源不明的世界書或角色卡可能夾帶要求 AI 無視規則的提示詞，或你不想要的內容。' }));
         if (risk.flags.length) { const ul = createElement('ul', 'text-xs'); ul.style.cssText = 'margin:6px 0 0 18px;list-style:disc;'; risk.flags.forEach(f => ul.appendChild(createElement('li', '', { textContent: f.label }))); riskBox.appendChild(ul); }
         else riskBox.appendChild(createElement('div', 'text-xs', { textContent: '沒有偵測到明顯的風險關鍵字，但自動偵測不可能抓到所有情況。' })).style.marginTop = '6px';
         out.appendChild(riskBox);
@@ -241,7 +251,7 @@ async function renderImportKey() {
                 if (e.code === 'blocked') throw e;
                 if (from !== 'library') notes.push(e.code === 'no-library' ? '還沒有設定書庫網址，無法檢查這份內容有沒有被原作者要求撤下。' : '連不上書庫，無法檢查這份內容有沒有被原作者要求撤下。');
             }
-            await preview(result, { from, key, notes });
+            await preview(result, { from, key, notes, staff: from === 'library' && input.staff === true });
         } catch (e) { if (e instanceof SiiosBookError) showError(e.message, e.details); else showError('發生了意外：' + (e?.message || e)); }
     }
     async function fromLibrary(key) {

@@ -5,7 +5,7 @@ import { decryptPackage, contentFingerprint, lookupId, SiiosBookError } from '..
 import { renderPackage } from './view.js';
 
 const app = $('#app');
-const keyIn = h('input', { type: 'text', id: 'key', placeholder: '金鑰：SB1-XXXXX-XXXXX-…', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
+const keyIn = h('input', { type: 'text', id: 'key', placeholder: '金鑰：SC1-XXXXX-XXXXX-…', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
 const stage = h('div', { id: 'stage' });
 app.append(navBar('claim'), h('h1', { text: '我是原作者' }),
     h('p', { class: 'muted', text: '你的作品被別人放到書庫了嗎？輸入那個包的金鑰，看過內容、確認是你的作品，就可以提出主張。提出後這個包會立刻停止新的下載。' }),

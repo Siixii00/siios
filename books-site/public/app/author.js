@@ -1,11 +1,14 @@
 // 作者頁：在瀏覽器裡編輯資源包（世界書、角色卡、卡附帶的世界書）→ 加密 → 上傳書庫 → 管理（更新、刪除、看主張、異議）
 // 草稿、金鑰與管理碼只存在這個瀏覽器的 localStorage。圖片一律不放（自動拿掉）。內容在這裡加密，書庫只收到密文。
-import { $, h, box, cfg, api, apiError, navBar, turnstile, askConfirm, copyText, fmtDate, FOOTER } from './common.js';
-import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
-import { importForEditor } from '../js/core/siiosbook-build.js';
-import { decodeText } from '../js/core/worldbook-parser.js';
+import { $, h, box, cfg, api, apiError, navBar, turnstile, askConfirm, copyText, fmtDate, FOOTER, present } from './common.js';
+import { faq } from './faq.js';
+import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, findStContent, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
 
-const LS_KEY = 'siios_books_drafts_v1';
+// admin.html 是同一個編輯器的後台模式：要先用寄到管理者信箱的登入碼登入，才能匯入檔案
+const ADMIN = document.body.dataset.admin === '1';
+const admin = ADMIN ? await import('./admin.js') : null;
+const LS_KEY = ADMIN ? 'siios_books_admin_drafts_v1' : 'siios_books_drafts_v1';
+const DECLARATION = ADMIN ? '我確認：這是我自己的創作，或是原作者本人請我代為匯入的。' : '我確認：這是我自己的創作，或已取得原作者同意轉載；角色卡不是 SillyTavern 現有的角色卡。';
 const TARGET = { global: '全域', keyword: '關鍵字', theater: '劇場' }, PRIORITY = { front: '前置', middle: '中置', back: '後置' };
 const app = $('#app');
 let store = { drafts: [], current: null };
@@ -92,13 +95,19 @@ async function check(d, revision) {
     const result = h('div', { id: 'check-result' });
     try {
         const { package: pkg, warnings, imageRemoved } = validatePackage(toPackage(d, revision));
+        const st = findStContent(pkg);
+        if (st.length && !ADMIN) {
+            result.append(box('bad', `⛔ 書庫不接受 SillyTavern 現有的角色卡。這些地方寫著 SillyTavern、酒館角色卡之類的字眼，或角色卡帶有它特有的標記（{{char}}、{{user}}、<START>）：${st.join('、')}。你是原作者本人的話，看本頁最下面的常見問題。`));
+            return { ok: false, result };
+        }
         const risk = assessPackageRisk(pkg);
         const fp = await contentFingerprint(pkg);
         const bytes = new TextEncoder().encode(JSON.stringify(pkg)).length;
-        result.append(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
+        result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
             ...warnings.map(w => box('warn', '⚠ ' + w)),
+            st.length ? box('warn', `後台匯入：有酒館的字眼或標記（${st.join('、')}），照樣可以上傳。`) : null,
             risk.blocked ? box('bad', '⛔ 偵測到疑似涉及未成年角色的性內容：SIIOS App 不提供匯入這類內容，請改掉再上傳。') : null,
-            ...risk.flags.filter(f => !f.severe).map(f => box('warn', '⚠ ' + f.label + '（讀者匯入時會看到這個提醒）')));
+            ...risk.flags.filter(f => !f.severe).map(f => box('warn', '⚠ ' + f.label + '（讀者匯入時會看到這個提醒）'))));
         return { ok: !risk.blocked, pkg, fp, result, imageRemoved };
     } catch (e) {
         if (!(e instanceof SiiosBookError)) throw e;
@@ -110,6 +119,7 @@ async function check(d, revision) {
 // ───── 主畫面 ─────
 let ts;
 function render() {
+    if (ADMIN && !admin.session()) return admin.loginView(app, render);
     const d = cur();
     const msg = h('div', { id: 'msg' });
     const say = (kind, text) => msg.replaceChildren(box(kind, h('span', { text })));
@@ -125,42 +135,22 @@ function render() {
             store.drafts = store.drafts.filter(x => x.id !== d.id); if (!store.drafts.length) store.drafts.push(newDraft()); store.current = store.drafts[0].id; persist(); render();
         } }));
 
-    // 匯入檔案
-    const fileIn = h('input', { type: 'file', id: 'import-file', multiple: true });
-    const importMsg = h('div', { id: 'import-msg' });
-    fileIn.addEventListener('change', async () => {
-        importMsg.replaceChildren();
-        let images = 0;
-        for (const f of fileIn.files) {
-            try {
-                const bytes = new Uint8Array(await f.arrayBuffer());
-                const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
-                const r = importForEditor({ name: f.name, ...(isPng ? { bytes } : { text: decodeText(bytes).text }) }, () => 'c' + d.nextCard++);
-                for (const c of r.cards) d.cards.push({ ...c, _open: false });
-                for (const e of r.entries) { let n = e.name, k = 2; while (d.entries.some(x => x.target === e.target && x.name === n)) n = `${e.name} (${k++})`; d.entries.push({ ...e, name: n }); }
-                images += r.imagesDropped;
-                importMsg.append(box(r.cards.length || r.entries.length ? 'ok' : 'warn', `${f.name}：加入 ${r.cards.length} 張角色卡、${r.entries.length} 條世界書${r.notes.length ? '。' + r.notes.join('；') : ''}`));
-            } catch (e) { importMsg.append(box('bad', `${f.name}：讀取失敗（${e.message}）`)); }
-        }
-        if (images) importMsg.append(box('warn', `已自動拿掉 ${images} 張圖片：資源包不放任何圖片（版權考量）。`));
-        persist(); fileIn.value = '';
-        $('#cards').replaceWith(cardsEditor(d)); $('#wb-entries').replaceWith(entriesEditor(d.entries, 'wb'));
-    });
-
     const checkBox = h('div', { id: 'check-area' });
     const checkBtn = h('button', { id: 'check', text: '檢查內容', onclick: async () => { const r = await check(d, d.publish ? d.publish.revision + 1 : d.revision); checkBox.replaceChildren(r.result); } });
 
-    app.replaceChildren(navBar('author'), h('h1', { text: '我要上傳（作者）' }),
+    const importing = ADMIN ? admin.importPanel(d, () => { persist(); $('#cards').replaceWith(cardsEditor(d)); $('#wb-entries').replaceWith(entriesEditor(d.entries, 'wb')); }) : null;
+    app.replaceChildren(...present(navBar(ADMIN ? '' : 'author'), h('h1', { text: ADMIN ? '後台匯入' : '我要上傳（作者）' }),
+        ADMIN ? h('div', { class: 'row' }, h('button', { id: 'admin-logout', text: '登出後台', onclick: async () => { await admin.logout(); render(); } })) : null,
         box('info', '在這裡編輯世界書與角色卡，在你的瀏覽器裡加密後上傳。書庫只存加密後的內容；讀者拿到金鑰才看得到。不放任何圖片：圖片會自動拿掉。'),
         persistFailed ? box('warn', '這個瀏覽器存不下草稿（可能是無痕模式），關掉頁面草稿就沒了。') : null,
         draftBar,
         h('h2', { text: '基本資料' }),
         textField('書名', d, 'name', { id: 'f-name' }), h('div', { class: 'grid2' }, textField('作者', d, 'author', { id: 'f-author' }), textField('授權說明（選填）', d, 'license', { id: 'f-license', placeholder: '例如 CC BY 4.0' })),
         textField('簡介', d, 'description', { area: true, id: 'f-description' }),
-        h('h2', { text: '匯入現有的檔案' }), h('p', { class: 'muted', text: 'SillyTavern 角色卡（JSON／PNG，圖不會帶）、世界書（JSON、TXT、Markdown）。系統提示類的額外指令不會放進資源包。' }), fileIn, importMsg,
+        ADMIN ? importing : box('warn', '內容請自己打字或貼上，這裡不收任何檔案。書庫不接受 SillyTavern 現有的角色卡。'),
         h('h2', { text: '世界書' }), entriesEditor(d.entries, 'wb'),
         h('h2', { text: '角色卡' }), cardsEditor(d),
-        h('h2', { text: '上傳' }), h('div', { class: 'row' }, checkBtn), checkBox, publishPanel(d, say, render), msg, FOOTER());
+        h('h2', { text: '上傳' }), h('div', { class: 'row' }, checkBtn), checkBox, publishPanel(d, say, render), msg, ADMIN ? null : faq(), FOOTER()));
     if (d.publish) refreshStatus(d);
 }
 // ───── 上傳與管理 ─────
@@ -169,7 +159,7 @@ function publishPanel(d, say, rerender) {
     const declare = h('input', { type: 'checkbox', id: 'declare' });
     const btn = h('button', { id: 'upload', class: 'primary', text: d.publish ? `更新上傳（版本 ${d.publish.revision + 1}）` : '加密並上傳' });
     const tsHolder = h('div', { id: 'turnstile-upload' });
-    if (!d.publish) ts = turnstile(tsHolder); // 更新靠管理碼，不需要人機驗證
+    if (!d.publish && !ADMIN) ts = turnstile(tsHolder); // 更新靠管理碼、後台靠登入，不需要人機驗證
     btn.addEventListener('click', async () => {
         if (!declare.checked) { say('bad', '請先勾選下面的聲明'); return; }
         btn.disabled = true;
@@ -183,10 +173,13 @@ function publishPanel(d, say, rerender) {
             if (first) { const key = await generateKey(), token = generateManageToken(); pub = { key, token, id: await lookupId(key), revision: 0 }; }
             const text = envelopeToText(await encryptPackage(toPackage(d, rev), pub.key));
             const headers = { 'x-fingerprint': c.fp };
-            if (first) { headers['x-manage-hash'] = await manageHash(pub.token); headers['x-turnstile-token'] = await ts.take(); }
+            if (first) headers['x-manage-hash'] = await manageHash(pub.token);
             else headers['x-manage-secret'] = manageSecret(pub.token);
+            if (ADMIN) headers['x-admin-session'] = admin.session();
+            else if (first) headers['x-turnstile-token'] = await ts.take();
             const r = await api('PUT', `/api/v1/packages/${pub.id}`, { headers, body: text });
-            if (first) ts.reset();
+            if (first && !ADMIN) ts.reset();
+            if (ADMIN && r.status === 401) { admin.forget(); render(); return; }
             if (r.status !== 200 && r.status !== 201) { say('bad', apiError(r)); btn.disabled = false; return; }
             d.publish = { ...pub, revision: rev, published_at: Date.now() }; d.revision = rev; persist();
             rerender();
@@ -194,7 +187,7 @@ function publishPanel(d, say, rerender) {
         } catch (e) { say('bad', e.message || String(e)); btn.disabled = false; }
     });
     if (!d.publish) {
-        wrap.append(h('label', { class: 'inline' }, declare, '我確認：這是我自己的創作，或已取得原作者同意轉載。'), tsHolder,
+        wrap.append(h('label', { class: 'inline' }, declare, DECLARATION), tsHolder,
             box('warn', '上傳後，金鑰與管理碼只會顯示一次、存在這個瀏覽器裡。管理碼遺失就無法更新或刪除雲端版，請另外抄下來。'), h('div', { class: 'row' }, btn));
         return wrap;
     }
@@ -214,7 +207,7 @@ function publishPanel(d, say, rerender) {
                 const a = h('a', { href: URL.createObjectURL(blob), download: `siios-book-${d.id}-keys.json` }); document.body.append(a); a.click(); a.remove();
             } })),
         h('h3', { text: '狀態' }), statusBox,
-        h('label', { class: 'inline' }, declare, '我確認：這是我自己的創作，或已取得原作者同意轉載。'),
+        h('label', { class: 'inline' }, declare, DECLARATION),
         h('div', { class: 'row' }, btn, h('button', { id: 'delete-cloud', class: 'danger', text: '刪除雲端版', onclick: async () => {
             if (!await askConfirm('只會刪除雲端版，已經被下載的副本刪不掉。\n確定要刪除雲端版嗎？', { danger: true, ok: '刪除雲端版' })) return;
             try {

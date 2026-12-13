@@ -368,3 +368,111 @@ test('網頁同網址的 /api 轉送：函式把請求原封不動交給 Worker�
     assert.deepEqual(await res.json(), { ok: true });
     assert.equal(seen.headers.get('cf-connecting-ip'), '198.51.100.3');
 });
+
+// ───── 後台登入（信箱登入碼）與站方匯入 ─────
+const sendCode = (over = {}, opts = {}) => call('POST', '/api/v1/admin/code', { ...opts, json: { turnstile_token: 'ok', ...over } });
+const mailedCode = () => calls.mail.at(-1).body.text.match(/登入碼：(\d{8})/)[1];
+const tryLogin = (code, opts = {}) => call('POST', '/api/v1/admin/login', { ...opts, json: { code } });
+const login = async () => { await sendCode(); return (await tryLogin(mailedCode())).data.session; };
+const staffPut = (a, session, { text = a.text, fp = a.fp, secret } = {}) => call('PUT', `/api/v1/packages/${a.id}`, { body: text, headers: { 'x-fingerprint': fp, 'x-admin-session': session, ...(secret ? { 'x-manage-secret': secret } : { 'x-manage-hash': a.hash }) } });
+const staffHeader = async a => (await get(a)).headers.get('x-siios-staff');
+
+test('後台登入碼只寄到設定的收信信箱（請求裡指定別的信箱沒有用），8 位數字、只能用一次', async () => {
+    assert.equal((await sendCode({ email: 'attacker@example.invalid', reply_to: 'attacker@example.invalid' })).status, 200);
+    assert.deepEqual(calls.mail.at(-1).body.to, ['owner-secret@example.invalid']);
+    const code = mailedCode();
+    assert.ok(!JSON.stringify([...stored()]).includes(code), '存的是雜湊，不是登入碼');
+    const ok = await tryLogin(code);
+    assert.equal(ok.status, 200); assert.match(ok.data.session, /^[0-9a-f]{64}$/); assert.equal(ok.data.expires_at, T0 + 12 * 3600000);
+    assert.ok(!JSON.stringify([...stored()]).includes(ok.data.session), '存的是雜湊，不是登入憑證');
+    assert.equal((await tryLogin(code)).data.error, 'bad-code');
+});
+
+test('登入碼：要過人機驗證、10 分鐘過期、猜錯 5 次就作廢、每天寄送與嘗試都有上限', async () => {
+    turnstileOk = false; assert.equal((await sendCode()).data.error, 'turnstile-failed'); turnstileOk = true; assert.equal(calls.mail.length, 0);
+    await sendCode(); const first = mailedCode();
+    now += 10 * 60000; assert.equal((await tryLogin(first)).data.error, 'bad-code');
+    await sendCode(); const second = mailedCode(), wrong = second === '00000000' ? '00000001' : '00000000';
+    for (let i = 0; i < 5; i++) assert.equal((await tryLogin(wrong)).status, 403);
+    assert.equal((await tryLogin(second)).status, 403, '猜錯 5 次後，對的也不收');
+    env.ADMIN_LOGINS_PER_IP_PER_DAY = '7'; assert.equal((await tryLogin(wrong)).status, 429);
+    env.ADMIN_CODES_PER_DAY = '3'; assert.equal((await sendCode({}, { ip: '198.51.100.1' })).status, 200);
+    assert.equal((await sendCode({}, { ip: '198.51.100.2' })).status, 429, '換 IP 也受每天總次數限制');
+    env.ADMIN_CODES_PER_DAY = '99'; env.ADMIN_CODES_PER_IP_PER_DAY = '1';
+    assert.equal((await sendCode({}, { ip: '198.51.100.3' })).status, 200);
+    assert.equal((await sendCode({}, { ip: '198.51.100.3' })).status, 429);
+});
+
+test('同時送很多個猜測也繞不過 5 次：真的拿去比對的最多 5 個', async () => {
+    await sendCode(); const code = mailedCode();
+    const wrongs = Array.from({ length: 15 }, (_, i) => String((Number(code) + i + 1) % 100000000).padStart(8, '0'));
+    const results = await Promise.all(wrongs.map(c => tryLogin(c)));
+    const compared = results.filter(r => r.data.message === '登入碼不對').length;
+    assert.ok(compared >= 1 && compared <= 5, String(compared));
+    assert.ok(JSON.parse(stored().get('admin/code').body).tries <= 5);
+});
+
+test('沒設定寄信服務就不能登入；假的或過期的登入憑證一律 401，不會被當成一般人放行', async () => {
+    delete env.MAIL_API_KEY; assert.equal((await sendCode()).data.error, 'contact-not-configured'); env.MAIL_API_KEY = 'mail-key';
+    const a = await author();
+    assert.equal((await staffPut(a, 'f'.repeat(64))).data.error, 'admin-session');
+    const s = await login(); now += 12 * 3600000;
+    assert.equal((await staffPut(a, s)).status, 401);
+    assert.equal((await get(a)).status, 404);
+});
+
+test('登出後憑證失效；排程清掉過期的憑證', async () => {
+    const s = await login();
+    assert.equal((await call('DELETE', '/api/v1/admin/session', { headers: { 'x-admin-session': s } })).status, 200);
+    assert.equal((await staffPut(await author(), s)).status, 401);
+    await login(); now += 12 * 3600000; await sweep();
+    assert.ok(![...stored().keys()].some(k => k.startsWith('admin/session/')));
+});
+
+test('站方匯入：不用人機驗證、不算每日次數，下載帶 x-siios-staff；一般上傳沒有', async () => {
+    const s = await login(); calls.turnstile.length = 0; env.UPLOADS_PER_IP_PER_DAY = '0';
+    const a = await author();
+    assert.equal((await staffPut(a, s)).status, 201);
+    assert.equal(calls.turnstile.length, 0);
+    assert.equal(await staffHeader(a), '1');
+    assert.equal((await get(a)).headers.get('access-control-expose-headers'), 'x-siios-staff', '別的網域的 App 要讀得到');
+    env.UPLOADS_PER_IP_PER_DAY = '20';
+    const b = await author(); await upload(b);
+    assert.equal(await staffHeader(b), null);
+    assert.equal((await call('PUT', `/api/v1/packages/${b.id}`, { body: b.text, headers: { 'x-fingerprint': b.fp, 'x-manage-hash': b.hash, 'x-siios-staff': '1' } })).status, 409, '自己帶標頭沒有用');
+});
+
+test('站方匯入的包被沒登入的人（只有管理碼）更新，記號就拿掉；登入後更新才會再有', async () => {
+    const s = await login(), a = await author(); await staffPut(a, s);
+    const v2 = await a.next(); assert.equal((await update(a, v2.text, v2.fp)).status, 200);
+    assert.equal(await staffHeader(a), null);
+    const v3 = await a.next(); assert.equal((await staffPut(a, s, { ...v3, secret: a.secret })).status, 200);
+    assert.equal(await staffHeader(a), '1');
+    const v4 = await a.next(); assert.equal((await staffPut(a, s, { ...v4, secret: 'A'.repeat(43) + '=' })).status, 403, '登入不能代替管理碼');
+});
+
+test('撤下名單對站方匯入一樣有效', async () => {
+    const s = await login(), a = await author(); await upload(a); await claim(a); now += 7 * DAY; await get(a);
+    const s2 = await login(); const again = await author({ worldbook: a.pkg.worldbook, name: a.pkg.name });
+    assert.equal((await staffPut(again, s2, { fp: a.fp })).data.error, 'content-blocked');
+    assert.ok(s !== s2);
+});
+
+// ───── 原作者請管理者代為匯入的聯絡表單 ─────
+const askImport = (json, opts = {}) => call('POST', '/api/v1/contact', { ...opts, json: { turnstile_token: 'ok', message: '我是原作者，請幫我匯入', reply_to: 'writer@example.invalid', ...json } });
+
+test('聯絡表單（代為匯入）：寄到管理者、可以直接回信；回應裡沒有管理者信箱', async () => {
+    const r = await askImport({});
+    assert.equal(r.status, 200); assert.ok(!r.text.includes('owner-secret'));
+    const mail = calls.mail.at(-1).body;
+    assert.deepEqual(mail.to, ['owner-secret@example.invalid']); assert.equal(mail.reply_to, 'writer@example.invalid'); assert.match(mail.text, /請幫我匯入/);
+});
+
+test('聯絡表單（代為匯入）：信箱必填且要像信箱、訊息 1～2000 字、要過人機驗證、每天有上限', async () => {
+    for (const bad of [{ reply_to: '' }, { reply_to: 'not-mail' }, { message: '' }, { message: 'x'.repeat(2001) }]) assert.equal((await askImport(bad)).status, 400, JSON.stringify(bad).slice(0, 40));
+    turnstileOk = false; assert.equal((await askImport({})).data.error, 'turnstile-failed'); turnstileOk = true;
+    assert.equal(calls.mail.length, 0);
+    env.CONTACT_PER_IP_PER_DAY = '2';
+    assert.equal((await askImport({})).status, 200); // 上面那次沒過驗證也算一次
+    assert.equal((await askImport({})).status, 429);
+});

@@ -147,11 +147,11 @@ test('卡的原作者：卡自己沒寫就用包的作者', async () => {
 
 test('勾了一併匯入附帶的世界書：建成「<卡名>的世界書」、只綁這個角色、來源記包與卡、條目都建出來', async () => {
     const { state, deps, inBook } = fakeDb();
-    const [r] = await installCards(cardPkg(), [sel('c1', true, true)], deps, { now: 5, libraryKey: 'SB1-KEY' });
+    const [r] = await installCards(cardPkg(), [sel('c1', true, true)], deps, { now: 5, libraryKey: 'SC1-KEY' });
     assert.equal(r.book.mode, 'created'); assert.equal(r.book.created, 2);
     const b = state.books[0];
     assert.equal(b.name, '小遙的世界書'); assert.deepEqual(b.character_ids, [state.chars[0].id]); assert.equal(b.source, `siiosbook:${ID}:c1`);
-    assert.equal(b.package_source.card_id, 'c1'); assert.equal(b.package_source.library_key, 'SB1-KEY'); assert.equal(isImportedBook(b), true);
+    assert.equal(b.package_source.card_id, 'c1'); assert.equal(b.package_source.library_key, 'SC1-KEY'); assert.equal(isImportedBook(b), true);
     assert.deepEqual(inBook(b.id), ['global:營業時間', 'keyword:咖啡店']);
 });
 
