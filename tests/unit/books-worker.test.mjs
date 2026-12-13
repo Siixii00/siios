@@ -1,10 +1,11 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { sweep } from '../../books-site/worker/index.js';
-import { fakeR2 } from './_fake-r2.mjs';
+import worker from '../../books-site/worker/index.js';
+import { d1Store } from '../../books-site/worker/d1-store.js';
+import { fakeD1 } from './_fake-d1.mjs';
 import { FORMAT, generateKey, lookupId, newPackageId, encryptPackage, contentFingerprint, validatePackage, generateManageToken, manageHash, manageSecret, envelopeToText } from '../../js/core/siiosbook.js';
 
-// ───── 測試環境：假 R2、假 Turnstile、假寄信服務，時間可以撥 ─────
+// ───── 測試環境：D1（Node 的 SQLite）、假 Turnstile、假寄信服務，時間可以撥 ─────
 const T0 = 1_760_000_000_000, DAY = 86_400_000;
 let now, env, calls, realFetch, realNow, turnstileOk, mailOk;
 beforeEach(() => {
@@ -16,7 +17,7 @@ beforeEach(() => {
         if (String(url).includes('mail.test')) { calls.mail.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) }); return mailOk ? Response.json({ id: 'm1' }) : new Response('no', { status: 500 }); }
         throw new Error('測試不該連到外面：' + url);
     };
-    env = { BOOKS: fakeR2(), SALT_SECRET: 'salt-for-tests', TURNSTILE_SECRET: 'ts-secret', TURNSTILE_VERIFY_URL: 'https://turnstile.test/verify', MAIL_API_URL: 'https://mail.test/send', MAIL_API_KEY: 'mail-key', CONTACT_EMAIL: 'owner-secret@example.invalid', ADMIN_TOKEN: 'admin-token', CLAIM_WINDOW_MS: String(7 * DAY) };
+    env = { DB: fakeD1(), SALT_SECRET: 'salt-for-tests', TURNSTILE_SECRET: 'ts-secret', TURNSTILE_VERIFY_URL: 'https://turnstile.test/verify', MAIL_API_URL: 'https://mail.test/send', MAIL_API_KEY: 'mail-key', CONTACT_EMAIL: 'owner-secret@example.invalid', ADMIN_TOKEN: 'admin-token', CLAIM_WINDOW_MS: String(7 * DAY) };
 });
 afterEach(() => { Date.now = realNow; globalThis.fetch = realFetch; });
 
@@ -44,6 +45,9 @@ const update = (a, text, fp, { secret = a.secret } = {}) => call('PUT', `/api/v1
 const claim = (a, over = {}, opts = {}) => call('POST', `/api/v1/packages/${a.id}/claim`, { ...opts, json: { statement: true, source_url: 'https://example.invalid/my-work', note: '這是我的作品', fingerprint: a.fp, turnstile_token: 'ok', ...over } });
 const get = a => call('GET', `/api/v1/packages/${a.id}`);
 const admin = (method, path, json) => call(method, `/api/v1/admin/packages/${path}`, { headers: { authorization: 'Bearer admin-token' }, json });
+const stored = () => env.DB.objects(); // 鍵 → { body }
+// 走 Worker 真正的排程入口
+const sweep = async () => { let done; await worker.scheduled({}, env, { waitUntil: p => { done = p; } }); await done; };
 const blocklist = async () => (await call('GET', '/api/v1/blocklist')).data.fingerprints;
 
 // ───── 基本 ─────
@@ -83,7 +87,7 @@ test('上傳的檢查：缺指紋／缺管理碼雜湊／不是資源包的格�
     assert.equal((await upload(a, { ts: '' })).data.error, 'turnstile-failed');
     delete env.TURNSTILE_SECRET; turnstileOk = true;
     assert.equal((await upload(a)).data.error, 'server-misconfigured');
-    assert.equal(env.BOOKS.store.has(`pkg/${a.id}/meta`), false, '失敗的上傳不能留下任何東西');
+    assert.equal(stored().has(`pkg/${a.id}/meta`), false, '失敗的上傳不能留下任何東西');
 });
 
 test('Turnstile 只在「建立」時要求；更新靠管理碼', async () => {
@@ -102,7 +106,7 @@ test('更新：沒帶管理碼 409、錯的管理碼 403、對的 200 且密文�
     assert.equal((await get(a)).text, a.text, '失敗的更新不能動到原本的內容');
     assert.equal((await update(a, n.text, n.fp)).status, 200);
     assert.equal((await get(a)).text, n.text);
-    const meta = JSON.parse(env.BOOKS.store.get(`pkg/${a.id}/meta`).body);
+    const meta = JSON.parse(stored().get(`pkg/${a.id}/meta`).body);
     assert.equal(meta.manage_hash, a.hash); assert.ok(!JSON.stringify(meta).includes(a.secret) && !JSON.stringify(meta).includes(a.token), '不能存管理碼本身');
 });
 
@@ -121,7 +125,7 @@ test('刪除：要管理碼；刪完 404；同一個金鑰之後還能重新上�
     const d = await call('DELETE', `/api/v1/packages/${a.id}`, { headers: { 'x-manage-secret': a.secret } });
     assert.equal(d.status, 200); assert.equal(d.data.deleted, true);
     assert.equal((await get(a)).status, 404);
-    assert.equal([...env.BOOKS.store.keys()].filter(k => k.includes(a.id)).length, 0, '雲端不能留下任何東西');
+    assert.equal([...stored().keys()].filter(k => k.includes(a.id)).length, 0, '雲端不能留下任何東西');
     assert.equal((await upload(a)).status, 201);
 });
 
@@ -135,9 +139,9 @@ test('每個 IP 每天上傳次數有上限；不同 IP 各算各的；隔天重
     assert.equal((await upload(await author(), { ip: ips[1] })).status, 201, '別的 IP 不受影響');
     now += DAY;
     assert.equal((await upload(await author(), { ip: ips[0] })).status, 201, '隔天重算');
-    const all = [...env.BOOKS.store.entries()].map(([k, v]) => k + v.body).join('\n');
-    for (const ip of ips) assert.ok(!all.includes(ip), `R2 裡不能出現原始 IP ${ip}`);
-    const rlKeys = [...env.BOOKS.store.keys()].filter(k => k.startsWith('rl/'));
+    const all = [...stored().entries()].map(([k, v]) => k + v.body).join('\n');
+    for (const ip of ips) assert.ok(!all.includes(ip), `儲存裡不能出現原始 IP ${ip}`);
+    const rlKeys = [...stored().keys()].filter(k => k.startsWith('rl/'));
     assert.ok(rlKeys.length >= 3 && rlKeys.every(k => /^rl\/\d+\/upload\/[0-9a-f]{32}$/.test(k)));
     // 隔天的雜湊和前一天不同（每天換鹽），所以不能跨天串起同一個人
     assert.equal(new Set(rlKeys.map(k => k.split('/')[3])).size, rlKeys.length);
@@ -150,10 +154,10 @@ test('沒設 SALT_SECRET 就不接受上傳（寧可擋下也不要沒有限流�
 
 test('排程會清掉兩天前的次數計數，不清今天與昨天的', async () => {
     await upload(await author());
-    await env.BOOKS.put(`rl/${Math.floor(now / DAY) - 3}/upload/old`, '{"n":1}');
-    await env.BOOKS.put(`rl/${Math.floor(now / DAY) - 1}/upload/yesterday`, '{"n":1}');
-    await sweep(env, now);
-    const keys = [...env.BOOKS.store.keys()].filter(k => k.startsWith('rl/'));
+    await d1Store(env.DB).put(`rl/${Math.floor(now / DAY) - 3}/upload/old`, '{"n":1}');
+    await d1Store(env.DB).put(`rl/${Math.floor(now / DAY) - 1}/upload/yesterday`, '{"n":1}');
+    await sweep();
+    const keys = [...stored().keys()].filter(k => k.startsWith('rl/'));
     assert.ok(!keys.some(k => k.endsWith('/old')) && keys.some(k => k.endsWith('/yesterday')) && keys.length >= 2);
 });
 
@@ -171,7 +175,7 @@ test('主張的檢查：要勾「我是原作者」、附出處網址、指紋�
     const g = await get(a);
     assert.equal(g.status, 423); assert.equal(g.data.error, 'held'); assert.equal(g.data.removes_at, now + 7 * DAY);
     assert.equal((await claim(a)).status, 409, '已經有人主張了');
-    assert.equal(env.BOOKS.store.has(`held/${a.id}`), true);
+    assert.equal(stored().has(`held/${a.id}`), true);
 });
 
 test('被主張的期間：上傳者不能更新（423）；管理資訊看得到主張與期限；密文還在（還沒撤下）', async () => {
@@ -181,7 +185,7 @@ test('被主張的期間：上傳者不能更新（423）；管理資訊看得�
     const info = await call('GET', `/api/v1/packages/${a.id}/manage`, { headers: { 'x-manage-secret': a.secret } });
     assert.equal(info.data.status, 'held'); assert.equal(info.data.claim.source_url, 'https://example.invalid/my-work'); assert.equal(info.data.claim.removes_at, now + 7 * DAY);
     assert.ok(!('fp' in info.data.claim), '不回傳指紋');
-    assert.equal(env.BOOKS.store.has(`pkg/${a.id}/data`), true);
+    assert.equal(stored().has(`pkg/${a.id}/data`), true);
 });
 
 test('上傳者 7 天內用管理碼異議 → 爭議中（仍停止下載、永久不會自動撤下）、通知管理員；錯的管理碼 403；沒有主張時 409', async () => {
@@ -193,12 +197,12 @@ test('上傳者 7 天內用管理碼異議 → 爭議中（仍停止下載、永
     const r = await call('POST', `/api/v1/packages/${a.id}/objection`, { headers: { 'x-manage-secret': a.secret }, json: { note: '這是我寫的，出處那個網站才是轉載我的' } });
     assert.equal(r.status, 200); assert.equal(r.data.status, 'disputed');
     assert.equal((await get(a)).data.error, 'disputed');
-    assert.equal(env.BOOKS.store.has(`held/${a.id}`), false);
+    assert.equal(stored().has(`held/${a.id}`), false);
     assert.equal(calls.mail.length, 1);
     assert.equal(calls.mail[0].body.to[0], 'owner-secret@example.invalid');
     assert.match(calls.mail[0].body.text, new RegExp(a.id)); assert.match(calls.mail[0].body.text, /這是我寫的/);
     now += 30 * DAY; // 再久都不會自動撤下
-    assert.equal((await get(a)).status, 423); assert.equal(env.BOOKS.store.has(`pkg/${a.id}/data`), true);
+    assert.equal((await get(a)).status, 423); assert.equal(stored().has(`pkg/${a.id}/data`), true);
     assert.deepEqual(await blocklist(), []);
 });
 
@@ -209,8 +213,8 @@ test('7 天沒有異議 → 永久撤下：密文刪除、留墓碑（410）、�
     now += 2;
     const g = await get(a);
     assert.equal(g.status, 410); assert.equal(g.data.error, 'removed');
-    assert.equal(env.BOOKS.store.has(`pkg/${a.id}/data`), false, '密文要真的刪掉');
-    assert.equal(env.BOOKS.store.has(`held/${a.id}`), false);
+    assert.equal(stored().has(`pkg/${a.id}/data`), false, '密文要真的刪掉');
+    assert.equal(stored().has(`held/${a.id}`), false);
     assert.deepEqual(await blocklist(), [a.fp]);
     assert.equal((await call('POST', `/api/v1/packages/${a.id}/objection`, { headers: { 'x-manage-secret': a.secret }, json: {} })).status, 410);
     const n = await a.next(); assert.equal((await update(a, n.text, n.fp)).status, 410);
@@ -220,7 +224,7 @@ test('7 天沒有異議 → 永久撤下：密文刪除、留墓碑（410）、�
     assert.equal(again.fp, a.fp);
     const b = await upload(again);
     assert.equal(b.status, 403); assert.equal(b.data.error, 'content-blocked');
-    assert.equal(env.BOOKS.store.has(`pkg/${again.id}/meta`), false);
+    assert.equal(stored().has(`pkg/${again.id}/meta`), false);
     // 只差一個字就是不同內容，不擋
     const tweaked = await author({ worldbook: { entries: [{ name: '校規', content: a.pkg.worldbook.entries[0].content + '！', target: 'global' }] } });
     assert.equal((await upload(tweaked)).status, 201);
@@ -229,8 +233,8 @@ test('7 天沒有異議 → 永久撤下：密文刪除、留墓碑（410）、�
 test('不靠排程也行：到期後第一次有人讀、改、問，就即時處理；排程（sweep）則處理沒人碰的', async () => {
     const a = await author(), b = await author(); await upload(a); await upload(b); await claim(a); await claim(b);
     now += 8 * DAY;
-    await sweep(env, now);
-    assert.equal(env.BOOKS.store.has(`pkg/${a.id}/data`), false); assert.equal(env.BOOKS.store.has(`pkg/${b.id}/data`), false);
+    await sweep();
+    assert.equal(stored().has(`pkg/${a.id}/data`), false); assert.equal(stored().has(`pkg/${b.id}/data`), false);
     assert.deepEqual((await blocklist()).sort(), [a.fp, b.fp].sort());
     assert.equal((await call('GET', `/api/v1/packages/${a.id}/manage`, { headers: { 'x-manage-secret': a.secret } })).data.status, 'removed');
 });
@@ -243,7 +247,7 @@ test('原作者算的指紋和上傳者宣告的對不上：7 天後不自動撤
     const g = await get(a);
     assert.equal(g.status, 423); assert.equal(g.data.error, 'disputed');
     assert.deepEqual(await blocklist(), []);
-    assert.equal(env.BOOKS.store.has(`pkg/${a.id}/data`), true);
+    assert.equal(stored().has(`pkg/${a.id}/data`), true);
     assert.equal(calls.mail.length, 1); assert.match(calls.mail[0].body.text, /對不上/);
 });
 
@@ -316,7 +320,7 @@ test('管理員端點：沒設 ADMIN_TOKEN 就當不存在、錯的 token 403；
     assert.equal((await call('GET', `/api/v1/admin/packages/${a.id}`)).status, 403);
     assert.equal((await admin('GET', a.id)).data.status, 'held');
     assert.equal((await admin('POST', `${a.id}/restore`)).data.status, 'active');
-    assert.equal((await get(a)).status, 200); assert.equal(env.BOOKS.store.has(`held/${a.id}`), false);
+    assert.equal((await get(a)).status, 200); assert.equal(stored().has(`held/${a.id}`), false);
     const rm = await admin('POST', `${b.id}/remove`, {});
     assert.equal(rm.data.status, 'removed'); assert.equal((await get(b)).status, 410); assert.ok((await blocklist()).includes(b.fp));
     assert.equal((await admin('POST', `${b.id}/restore`)).status, 409);
@@ -335,12 +339,12 @@ test('封鎖名單：公開、可快取、只有指紋（看不出內容）；�
     assert.ok(!r2.text.includes(a.id), '名單裡不能有查詢碼');
 });
 
-test('隱私：整個流程跑完，R2 裡找不到金鑰、管理碼、IP、收件信箱、也沒有人的讀取紀錄', async () => {
+test('隱私：整個流程跑完，儲存裡找不到金鑰、管理碼、IP、收件信箱、也沒有人的讀取紀錄', async () => {
     const a = await author(); await upload(a); await get(a); await get(a); await claim(a);
     await call('POST', `/api/v1/packages/${a.id}/contact`, { json: { message: 'hi', turnstile_token: 'ok' } });
-    const all = [...env.BOOKS.store.entries()].map(([k, v]) => k + '\n' + v.body).join('\n');
+    const all = [...stored().entries()].map(([k, v]) => k + '\n' + v.body).join('\n');
     for (const secret of [a.key, a.token, a.secret, '203.0.113.7', 'owner-secret']) assert.ok(!all.includes(secret), `不能出現：${secret}`);
-    const meta = JSON.parse(env.BOOKS.store.get(`pkg/${a.id}/meta`).body);
+    const meta = JSON.parse(stored().get(`pkg/${a.id}/meta`).body);
     assert.deepEqual(Object.keys(meta).sort(), ['claim', 'created_at', 'fp', 'id', 'manage_hash', 'size', 'status', 'updated_at'], '只有這些欄位：沒有讀取次數、沒有時間序列');
 });
 

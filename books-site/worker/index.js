@@ -1,12 +1,13 @@
-// SIIOS 書庫的 API（Cloudflare Worker＋R2）。只存密文：伺服器看不到內容、也推不出金鑰。
+// SIIOS 書庫的 API（Cloudflare Worker＋D1）。只存密文：伺服器看不到內容、也推不出金鑰。
 // 設計重點（細節與部署步驟見 books-site/README.md）：
 //   · 查詢碼＝金鑰單向算出來的 26 個字元（用戶端算）；沒有「列出全部」的端點，不能瀏覽書庫。
 //   · 作者用「管理碼」更新／刪除；伺服器只存管理碼的雜湊。沒有帳號、沒有 cookie、不存 IP、不記誰讀了什麼。
 //   · 違規處理是原作者自助：原作者主張 → 該包立刻停止下載 → 上傳者 7 天內可用管理碼異議 → 沒異議就永久撤下並記「內容指紋」，
 //     有爭議（異議、或指紋對不上）才由管理員處理（ADMIN_TOKEN 保護的端點）。
 //   · 防機器人：Turnstile（建立、主張、聯絡表單）＋每個 IP 每天的次數上限。IP 只用「每天換鹽的雜湊」記次數，兩天後清掉。
-// R2 裡的物件：pkg/<id>/meta、pkg/<id>/data（密文）、held/<id>（主張中的標記，排程清掃用）、blocklist.json、rl/<日>/<種類>/<雜湊>（次數）
+// 儲存的鍵（D1，見 d1-store.js）：pkg/<id>/meta、pkg/<id>/data（密文）、held/<id>（主張中的標記，排程清掃用）、blocklist.json、rl/<日>/<種類>/<雜湊>（次數）
 // 設定值（環境變數／secret）：見 README。收件信箱 CONTACT_EMAIL 是 secret，不在程式碼裡，也不會出現在任何頁面。
+import { d1Store } from './d1-store.js';
 
 const MAX_ENVELOPE_CHARS = Math.ceil(5 * 1024 * 1024 * 4 / 3) + 4096; // 和用戶端（js/core/siiosbook.js）的上限一致
 const DAY_MS = 86400000;
@@ -54,7 +55,7 @@ async function ipHash(env, request, now) {
     return hex(await crypto.subtle.sign('HMAC', key, enc.encode(ip))).slice(0, 32);
 }
 
-// ───── R2：meta、封鎖名單、次數 ─────
+// ───── 儲存：meta、封鎖名單、次數 ─────
 const metaKey = id => `pkg/${id}/meta`, dataKey = id => `pkg/${id}/data`, heldKey = id => `held/${id}`;
 async function readMeta(env, id) {
     const o = await env.BOOKS.get(metaKey(id));
@@ -358,14 +359,15 @@ async function route(request, env) {
     return fail(404, 'not-found', '找不到');
 }
 
+const withStore = env => ({ ...env, BOOKS: d1Store(env.DB) }); // DB 是 D1 綁定（wrangler.toml）
+
 export default {
     async fetch(request, env) {
-        try { return await route(request, env); }
+        try { return await route(request, withStore(env)); }
         catch (e) {
             if (e instanceof HttpError) return json({ error: e.code, message: e.message, ...e.extra }, e.status);
             return json({ error: 'server-error', message: '書庫發生了意外，請稍後再試' }, 500); // 不記錄請求內容與 IP
         }
     },
-    async scheduled(event, env, ctx) { ctx.waitUntil(sweep(env, Date.now())); }
+    async scheduled(event, env, ctx) { ctx.waitUntil(sweep(withStore(env), Date.now())); }
 };
-export { sweep };

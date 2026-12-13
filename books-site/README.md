@@ -1,11 +1,13 @@
-# SIIOS 書庫（Cloudflare Pages＋Worker＋R2）
+# SIIOS 書庫（Cloudflare Pages＋Worker＋D1）
 
 作者把世界書與角色卡在**自己的瀏覽器裡**加密後上傳，別人拿**金鑰**就能取用，不用互傳檔案。伺服器**只存密文**：看不到內容，也推不出金鑰。
 
 ```
 books-site/
-  worker/index.js     書庫 API（Cloudflare Worker，只用一個 R2 bucket）
-  wrangler.toml       Worker 設定（R2 綁定、每天一次的排程）
+  worker/index.js     書庫 API（Cloudflare Worker，只用一個 D1 資料庫）
+  worker/d1-store.js  儲存層（大的值切段存進 D1）
+  schema.sql          D1 的資料表
+  wrangler.toml       Worker 設定（D1 綁定、每天一次的排程）
   public/             書庫網頁（取用頁 index.html、作者頁 author.html、原作者主張頁 claim.html）
   dist/               建置出來的網頁（不進 git；node scripts/build-books-site.mjs 產生）
 ```
@@ -34,7 +36,8 @@ books-site/
 
 前置：Node.js、`npm i -g wrangler`（或用 `npx wrangler`）、`wrangler login`。
 
-1. **R2 bucket**：Cloudflare 控制台建一個 bucket，名稱預設 `siios-books`（要改就同時改 `wrangler.toml` 的 `bucket_name`）。
+1. **D1 資料庫**（在 `books-site/`）：`wrangler d1 create siios-books` → 把印出的 ID 填到 `wrangler.toml` 的 `database_id` → `wrangler d1 execute siios-books --remote --file=schema.sql` 建表。
+   用 D1 而不是 R2：Workers 免費方案超過額度時只會回錯誤、不會扣款。免費方案單一資料庫上限 500 MB。
 2. **Turnstile**：控制台 → Turnstile → 新增 widget，網域填你的 Pages 網址（例如 `siios-books.pages.dev`）→ 記下 **Site key**（公開）與 **Secret key**。
 3. **寄信（聯絡表單用）**：沒有自己的網域時，`*.pages.dev` 不能用 Cloudflare Email Routing，預設改用 [Resend](https://resend.com) 的 HTTP API：註冊 → 建 API key。沒有網域的話，Resend 只允許用 `onboarding@resend.dev` 寄給你**註冊時的信箱**，剛好就是你要的收件人。想換別的寄信服務，改 `worker/index.js` 的 `sendMail`（一個函式）。
 4. **設定秘密值**（在 `books-site/` 資料夾）：
@@ -86,8 +89,9 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "content-type: applicati
 
 ```bash
 node scripts/build-books-site.mjs        # 建置網頁到 books-site/dist
-cd books-site && wrangler dev --local    # 本機跑 Worker（R2 是本機模擬，不連 Cloudflare）
-node --test tests/unit/books-worker.test.mjs   # Worker 的單元測試（假 R2、假 Turnstile、假寄信服務）
+cd books-site && wrangler d1 execute siios-books --local --file=schema.sql   # 第一次：建本機資料表
+cd books-site && wrangler dev --local    # 本機跑 Worker（D1 是本機模擬，不連 Cloudflare）
+node --test tests/unit/books-worker.test.mjs tests/unit/books-d1-store.test.mjs   # Worker 與儲存層（用 Node 內建 SQLite 當 D1，需要 Node 22.13 以上；假 Turnstile、假寄信服務）
 ```
 
 本機用 `.dev.vars`（不要進 git）放 `TURNSTILE_SECRET`、`SALT_SECRET`、`CONTACT_EMAIL`、`MAIL_API_KEY`；要測 Turnstile 與寄信，可以用 `TURNSTILE_VERIFY_URL`、`MAIL_API_URL` 指向本機的假伺服器（見 `tests/` 的做法），不會連到真的服務。
@@ -98,6 +102,6 @@ node --test tests/unit/books-worker.test.mjs   # Worker 的單元測試（假 R2
 - 不存 IP：限流計數用「`HMAC(每天換鹽, IP)` 的前 32 字元」當 key，兩天內由排程清掉，無法還原成 IP，也不能跨天串起同一個人。Cloudflare 作為基礎設施本身看得到連線的 IP，依它自己的政策。
 - 書庫知道「哪個查詢碼被取用」（沒有這個就沒辦法服務），但不知道是誰、不記次數、不記時間序列。
 - Turnstile 是 Cloudflare 的第三方服務。
-- 密文不會自動過期：久沒更新的書一直放著（R2 免費額度內免費，超過另計；用量請自己留意）。
+- 密文不會自動過期：久沒更新的書一直放著（D1 免費方案滿 500 MB 後不能再上傳，不會扣款；每天的讀寫額度用完時回錯誤，隔天恢復）。
 - 沒有作者簽章：任何人都能在包裡寫別人的名字（第二版再做）。
 - 原作者的身分沒有驗證：任何拿到金鑰的人都能提出主張，讓這個包暫停下載至少 7 天（直到上傳者異議或你處理）。這是自助處理的代價，所以有次數上限、Turnstile、指紋對照與管理員端點。

@@ -1,12 +1,14 @@
-# SIIOS 書庫 API（Cloudflare Worker＋R2）。部署步驟見 books-site/README.md。
+# SIIOS 書庫 API（Cloudflare Worker＋D1）。部署步驟見 books-site/README.md。
 name = "siios-books-api"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
 
-# 唯一的儲存：一個 R2 bucket（密文、狀態、撤下名單、次數計數都放這裡）。先在 Cloudflare 建好同名的 bucket，或改掉 bucket_name
-[[r2_buckets]]
-binding = "BOOKS"
-bucket_name = "siios-books"
+# 唯一的儲存：一個 D1 資料庫（密文、狀態、撤下名單、次數計數都放這裡）。用 D1 是因為免費方案超過額度只會回錯誤、不會扣款。
+# 部署時：`wrangler d1 create siios-books`，把印出的 ID 填到 database_id，再用 schema.sql 建表。
+[[d1_databases]]
+binding = "DB"
+database_name = "siios-books"
+database_id = "00000000-0000-0000-0000-000000000000"
 
 # 每天跑一次：處理到期的主張、清掉兩天前的次數計數（就算沒跑，讀取時也會即時處理到期的主張）
 [triggers]
