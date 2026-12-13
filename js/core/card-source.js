@@ -1,0 +1,52 @@
+// 匯入進來的角色卡（別人的）：記錄來源與原作者，並且不能再匯出或分享。
+// 鎖和來源是同一件事：角色身上有 card_source 就是「匯入的卡」。沒有這個欄位的（使用者自己建的、只用名字建出來的聊天角色）完全不受影響。
+// 規則文字在這裡集中，匯入畫面、Char 設定頁、說明與使用條款都用同一份用語。
+
+export const CONSENT_LABEL = '這張卡是我自己的，或已取得作者同意';
+export const RULE_SHORT = '請不要照搬別人的角色卡：匯入前要取得作者同意。匯入進來的角色卡會標示來源與原作者，而且不能匯出或分享。';
+export const LOCK_NOTE = '依規則，匯入的角色卡不能匯出或分享。';
+
+const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+const KIND_LABEL = {
+    'tavern-card': 'SillyTavern 角色卡（JSON）',
+    'tavern-card-png': 'SillyTavern 角色卡（PNG）',
+    'ai-character': '貼上的文字（AI 整理）'
+};
+
+// 匯入當下要存的來源紀錄。draft 是解析結果；file 是檔名；format 是解析出的格式代號
+export function buildCardSource(draft, { file = '', format = '', now = Date.now() } = {}) {
+    return {
+        kind: draft?.origin === 'sillytavern' ? (format === 'tavern-card-png' ? 'tavern-card-png' : 'tavern-card') : 'ai-character',
+        creator: clip(draft?.creator, 100),
+        version: clip(draft?.character_version, 40),
+        file: clip(file, 120),
+        imported_at: now,
+        consent: 'self-or-authorized' // 使用者勾了「我自己的，或已取得作者同意」；這裡無法驗證，只是留下紀錄
+    };
+}
+
+// 匯入的角色卡（鎖定）。只看 card_source：舊資料沒有這個欄位，不會被誤鎖
+export const isImportedCard = char => !!char && typeof char.card_source === 'object' && char.card_source !== null;
+
+// 能不能匯出／分享。目前 App 沒有「匯出單張角色卡」的功能；任何會把角色內容送出 App 的新功能都應該先問這個
+export const canExportCharacter = char => !isImportedCard(char);
+
+const pad = n => String(n).padStart(2, '0');
+const dateOf = ms => { const d = new Date(ms); return Number.isFinite(d.getTime()) ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : ''; };
+
+// 顯示用的幾行：[{ label, value }]
+export function sourceLines(char) {
+    if (!isImportedCard(char)) return [];
+    const s = char.card_source;
+    return [
+        { label: '來源', value: KIND_LABEL[s.kind] || '匯入的角色卡' },
+        { label: '原作者', value: s.creator || '（卡片沒有註明）' },
+        s.version ? { label: '卡片版本', value: s.version } : null,
+        s.file ? { label: '檔案', value: s.file } : null,
+        s.imported_at ? { label: '匯入時間', value: dateOf(s.imported_at) } : null
+    ].filter(Boolean);
+}
+
+// 列表上的一行小標記
+export const sourceBadge = char => isImportedCard(char) ? `匯入的角色卡${char.card_source.creator ? ' · ' + char.card_source.creator : ''}` : '';

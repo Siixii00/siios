@@ -13,6 +13,7 @@ import { GIFTS, getInventoryCounts, consumeGift, addGift } from '../../core/gift
 import { openIconPicker, openSharePrompt, openPlaceSearch } from './chat-extras.js';
 import { getThought, getInnerVoice, generateSummary, openResultSheet, openDailyLogSheet } from './chat-ai-tools.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
+import { canExportCharacter } from '../../core/card-source.js';
 
 let currentChat = null;
 let messages = [];
@@ -510,6 +511,8 @@ async function renderChat(params) {
     async function exportChatToHTML() {
         const msgs = await MessagesDB.getByChatId(chatId);
         const char = currentChat;
+        // 匯入的角色卡（別人的）不能匯出：頭像就是那張卡的圖，匯出的網頁不帶它（自己建的角色照舊）
+        const withAvatar = canExportCharacter(char.character_id ? await CharactersDB.getById(char.character_id) : null);
         // 訊息內容與角色名稱都要跳脫：內容裡的 <、& 會破壞網頁（例如「<3」、被貼進來的標籤）
         const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         // 圖片直接嵌入；貼圖、位置、語音等非文字訊息用和 AI 看到的相同的文字描述；回覆裡的思考過程不匯出
@@ -535,7 +538,7 @@ async function renderChat(params) {
 </head>
 <body>
     <div class="header">
-        <img class="avatar" src="${esc(char.character_avatar || '')}" alt="${esc(char.character_name)}">
+        ${withAvatar ? `<img class="avatar" src="${esc(char.character_avatar || '')}" alt="${esc(char.character_name)}">` : ''}
         <h1>${esc(char.character_name)}</h1>
     </div>
     ${msgs.map(m => `<div class="msg ${m.role === 'user' ? 'user' : 'ai'}">${bodyOf(m)}<div class="time">${new Date(m.timestamp).toLocaleString()}</div></div>`).join('')}

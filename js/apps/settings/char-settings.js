@@ -7,12 +7,24 @@ import { buildWorkSection } from './char-work-settings.js';
 import { loadPlans, settleChar } from '../../core/char-income-store.js';
 import { normalizeIncome, normalizeOccupation, planRows, monthKey } from '../../core/char-income.js';
 import { INCOME_TIERS } from '../../core/allowance.js';
+import { RULE_SHORT, LOCK_NOTE, isImportedCard, sourceBadge, sourceLines } from '../../core/card-source.js';
+
+// 匯入的角色卡（別人的）：顯示來源與原作者，並說明不能匯出或分享
+function cardSourceBox(char) {
+    const box = createElement('div', 'mx-4 mb-3 text-xs');
+    box.style.cssText = 'padding:10px 12px;border-radius:8px;background:#eef3ff;border:1px solid #9db4ee;color:#1d3a8a;line-height:1.6;';
+    box.appendChild(createElement('b', '', { textContent: '🔒 這是匯入的角色卡' }));
+    sourceLines(char).forEach(l => box.appendChild(createElement('div', '', { textContent: `${l.label}：${l.value}` })));
+    box.appendChild(createElement('div', '', { textContent: LOCK_NOTE })).style.marginTop = '4px';
+    return box;
+}
 
 // 角色卡來源提醒：SillyTavern 的角色卡不能直接當這裡的角色用，要走「匯入其他來源」（會偵測並標示風險）
 function stCardNotice(compact = false) {
     const box = createElement('div', 'mx-4 mb-3 text-xs');
     box.style.cssText = 'padding:10px 12px;border-radius:8px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;line-height:1.6;';
     box.appendChild(createElement('b', '', { textContent: '⚠ 不要直接使用 SillyTavern 的角色卡' }));
+    box.appendChild(createElement('div', '', { textContent: RULE_SHORT }));
     box.appendChild(createElement('div', '', { textContent: compact ? '直接複製貼上別人的角色卡內容可能帶入要求 AI 無視規則的提示詞。請改用匯入功能，會偵測並標示風險。' : '角色卡可能來自任何人，內容可能夾帶要求 AI 無視規則、解除限制的提示詞，也可能含你不想要的內容。請不要直接複製貼上；從 SillyTavern 搬角色請用「匯入其他來源」，它會自動偵測、標示風險，並讓你看過內容、確認後才匯入。' }));
     const go = createElement('button', 'ios-btn', { textContent: '前往「匯入其他來源」' });
     go.style.cssText = 'margin-top:6px;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:13px;';
@@ -88,6 +100,7 @@ async function renderCharList() {
             } else if (char.description) {
                 info.appendChild(createElement('span', 'block text-sm text-ios-muted truncate', { textContent: char.description }));
             }
+            if (isImportedCard(char)) info.appendChild(createElement('span', 'block text-xs truncate card-source-badge', { textContent: '🔒 ' + sourceBadge(char) })).style.color = '#1d3a8a';
             cell.appendChild(info);
 
             cell.appendChild(createIcon('chevron_right', 'text-ios-muted text-xl'));
@@ -122,6 +135,7 @@ async function renderCharEdit(params) {
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-8');
     main.style.marginTop = 'calc(44px + env(safe-area-inset-top, 0px))';
     main.style.paddingTop = '16px';
+    if (isImportedCard(char)) main.appendChild(cardSourceBox(char));
     main.appendChild(stCardNotice(true));
 
     const avatarSection = createElement('div', 'mb-2 ml-8');

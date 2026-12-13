@@ -22,6 +22,8 @@ export async function createCharacterFromDraft(draft) {
         scenario: draft.scenario || '',
         first_message: draft.first_message || '',
         imported_from: 'import',
+        // 匯入的角色卡（別人的）：記下來源與原作者，並因此不能匯出或分享（見 core/card-source.js）；只用名字建出來的聊天角色沒有這個欄位
+        ...(draft.card_source ? { card_source: draft.card_source } : {}),
         tags: draft.tags || []
     });
 }

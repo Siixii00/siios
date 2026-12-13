@@ -55,6 +55,7 @@ async function renderBackupSettings() {
     // 本地備份區
     const localSection = createElement('div', 'ios-grouped-list mx-4 mt-4');
     localSection.appendChild(createElement('p', 'ios-section-header mb-2', { textContent: '本地備份' }));
+    localSection.appendChild(createElement('p', 'text-xs text-ios-muted mb-2', { textContent: '備份檔只用來還原你自己的資料，內容是純文字，請不要交給別人。裡面包含你匯入的別人的角色卡，依規則不能轉給別人或公開。' }));
 
     const localCard = createElement('div', 'bg-white rounded-xl shadow-sm');
 

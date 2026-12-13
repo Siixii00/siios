@@ -150,7 +150,9 @@ export function parseTavernCard(json, { userName = '', avatar = '' } = {}) {
         avatar, tags: Array.isArray(d.tags) ? d.tags.map(str).filter(Boolean).slice(0, 12) : [], book,
         origin: 'sillytavern',
         extra,
-        creator_notes: str(d.creator_notes).trim().slice(0, 1000)
+        creator_notes: str(d.creator_notes).trim().slice(0, 1000),
+        creator: str(d.creator).trim().slice(0, 100), // 原作者（v2／v3 卡有；v1 沒有）
+        character_version: str(d.character_version).trim().slice(0, 40)
     };
     const bookText = book ? book.entries.map(e => str(e.content)).join('\n') : '';
     card.risk = assessCardRisk([card.description, card.personality, card.scenario, card.first_message, extra.system_prompt, extra.post_history, extra.depth_prompt, bookText, str(d.alternate_greetings), card.creator_notes]);
