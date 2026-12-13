@@ -2,6 +2,9 @@
 name = "siios-books-api"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
+# 不開 workers.dev 網址（網址裡有帳號的子網域）：只讓書庫網頁在內部呼叫，見 pages/wrangler.toml
+workers_dev = false
+preview_urls = false
 
 # 唯一的儲存：一個 D1 資料庫（密文、狀態、撤下名單、次數計數都放這裡）。用 D1 是因為免費方案超過額度只會回錯誤、不會扣款。
 # 部署時：`wrangler d1 create siios-books`，把印出的 ID 填到 database_id，再用 schema.sql 建表。

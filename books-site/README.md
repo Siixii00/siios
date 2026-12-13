@@ -8,6 +8,7 @@ books-site/
   worker/d1-store.js  儲存層（大的值切段存進 D1）
   schema.sql          D1 的資料表
   wrangler.toml       Worker 設定（D1 綁定、每天一次的排程）
+  pages/              網頁的部署設定與 /api 轉送（functions/api/）
   public/             書庫網頁（取用頁 index.html、作者頁 author.html、原作者主張頁 claim.html）
   dist/               建置出來的網頁（不進 git；node scripts/build-books-site.mjs 產生）
 ```
@@ -49,13 +50,14 @@ books-site/
    wrangler secret put ADMIN_TOKEN        # 選填：管理員端點的密碼；沒設就沒有管理員端點
    ```
    **收件信箱 `CONTACT_EMAIL` 是 secret，不要寫進 `wrangler.toml`、不要寫進任何會進 repo 的檔案，前端程式碼與網頁裡完全沒有它**（表單只把訊息 POST 給 Worker，由 Worker 寄信）。
-5. **部署 Worker**：`wrangler deploy`（在 `books-site/`）→ 記下網址，例如 `https://siios-books-api.<你的帳號>.workers.dev`。
-6. **部署網頁（Pages）**：Cloudflare Pages 連這個 GitHub repo，**Build command** `node scripts/build-books-site.mjs`，**Build output directory** `books-site/dist`。部署前先把 `books-site/public/config.js` 改成：
-   ```js
-   window.SIIOS_BOOKS = { api: 'https://siios-books-api.<你的帳號>.workers.dev', turnstileSiteKey: '<Site key>', appUrl: 'https://siixii00.github.io/siios/' };
+5. **部署 Worker**：`wrangler deploy`（在 `books-site/`）。`wrangler.toml` 設了 `workers_dev = false`，所以它**沒有公開網址**（workers.dev 網址帶帳號的子網域，可能是你信箱的一部分），只讓書庫網頁在 Cloudflare 內部呼叫。
+6. **部署網頁（Pages）**：第一次先建專案 `wrangler pages project create siios-books --production-branch main`（新版 wrangler 會想改建成 Workers，要傳統的 `*.pages.dev` 就加 `--force`，只需要這一次）。`books-site/public/config.js` 填上步驟 2 的 **Site key**（公開值），然後：
+   ```bash
+   node scripts/build-books-site.mjs                        # 在 repo 根目錄
+   cd books-site/pages && wrangler pages deploy --branch main
    ```
-   （Site key 與 API 網址都是公開的，可以進 repo。）
-7. **App 端**：到 App「World Info → 用金鑰導入」展開「書庫」，貼上步驟 5 的 Worker 網址並儲存；或把網址填進 `js/core/library-config.js` 的 `DEFAULT_LIBRARY_URL`（所有人預設用同一個書庫）。
+   網頁和 API 是同一個網址（`https://siios-books.pages.dev`，API 在 `/api/…`），由 `pages/functions/api/` 用服務綁定轉給 Worker，所以要先部署 Worker。
+7. **App 端**：到 App「World Info → 用金鑰導入」展開「書庫」，貼上網頁的網址（`https://siios-books.pages.dev`）並儲存；或把網址填進 `js/core/library-config.js` 的 `DEFAULT_LIBRARY_URL`（所有人預設用同一個書庫）。
 
 ### 設定值
 

@@ -358,3 +358,13 @@ test('管理員撤下有爭議的包（原作者填的指紋和上傳者宣告�
     await admin('POST', `${b.id}/remove`, { fingerprint: poison.fp });
     assert.ok((await blocklist()).includes(poison.fp), '管理員明確指定的就記');
 });
+
+test('網頁同網址的 /api 轉送：函式把請求原封不動交給 Worker（服務綁定），連線 IP 的標頭也帶過去', async () => {
+    const { onRequest } = await import('../../books-site/pages/functions/api/[[path]].js');
+    let seen;
+    const binding = { fetch: r => { seen = r; return worker.fetch(r, env); } };
+    const request = new Request('https://site.test/api/v1/health', { headers: { 'cf-connecting-ip': '198.51.100.3' } });
+    const res = await onRequest({ request, env: { API: binding } });
+    assert.deepEqual(await res.json(), { ok: true });
+    assert.equal(seen.headers.get('cf-connecting-ip'), '198.51.100.3');
+});
