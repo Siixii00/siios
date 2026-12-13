@@ -3,6 +3,8 @@
 // 每個區塊：字串＝一段文字，陣列＝項目清單。
 export const LEGAL_UPDATED = '2026-12-13';
 export const ISSUES_URL = 'https://github.com/Siixii00/siios/issues';
+// 文字裡的網址（只含半形網址字元，後面接中文標點時不會把標點吃進去）：App 內與網站靜態頁都把它變成可點的連結
+export const URL_RE = /https?:\/\/[A-Za-z0-9\-._~:/?#@!$&'*+,;=%]+/g;
 
 // 免責聲明：簡短、白話的幾點。第一次開啟時（年齡確認畫面）、隱私權政策與使用條款兩頁的頂端、
 // 網站上的 privacy.html／terms.html 都顯示這一份；格式和下面兩份文件的 sections 一樣。
@@ -35,6 +37,7 @@ export const DISCLAIMER = {
 
 export const PRIVACY = {
     id: 'privacy',
+    disclaimer: true, // 頁首顯示免責聲明
     title: '隱私權政策',
     summary: 'SIIOS 的資料存在哪裡、什麼時候會離開你的裝置、怎麼全部刪掉。',
     sections: [
@@ -105,6 +108,7 @@ export const PRIVACY = {
 
 export const TERMS = {
     id: 'terms',
+    disclaimer: true,
     title: '使用條款',
     summary: 'SIIOS 免費提供，請在了解 AI 內容與虛擬貨幣的限制後使用。',
     sections: [
@@ -158,6 +162,64 @@ export const TERMS = {
                 '條款有更新時，會改這一頁的內容與「最後更新」日期。',
                 '有問題請到 GitHub 開一個 Issue：' + ISSUES_URL
             ]
+        }
+    ]
+};
+
+// 致謝與開源授權：只列在專案裡查得到授權的素材、字型、程式庫，與執行時用到的資料來源。授權全文在 assets/vendor/licenses。
+// 內建世界書與 data/ 裡的內容來源還在整理（見 docs/COMPLETION_WORKFLOW.md 第 6、7 項），整理完再補。
+export const LICENSES_URL = 'https://github.com/Siixii00/siios/tree/main/assets/vendor/licenses';
+export const CREDITS = {
+    id: 'credits',
+    title: '致謝與開源授權',
+    summary: 'SIIOS 用到的素材、字型、程式庫與資料來源，以及它們的授權。',
+    sections: [
+        {
+            h: '先講重點',
+            blocks: [
+                'SIIOS 本身以 MIT 授權公開，原始碼在 https://github.com/Siixii00/siios。下面是我們用到、由別人製作的東西，謝謝這些作者與社群。',
+                '字型、圖示與程式庫的授權全文放在專案的 assets/vendor/licenses 資料夾：' + LICENSES_URL
+            ]
+        },
+        {
+            h: '美術與圖示',
+            blocks: [[
+                'Kenney（https://kenney.nl）的 Roguelike Indoor pack（角色的家的地板與家具）與 Tiny Farm（農場的圖塊）：CC0（公眾領域）。作者不要求署名，但我們想謝謝他。',
+                'Material Symbols Outlined（Google）：Apache License 2.0，App 裡的圖示字型。',
+                'Font Awesome Free 6.5.1（Fonticons, Inc.，https://fontawesome.com）：圖示 CC BY 4.0、字型 SIL OFL 1.1、程式碼 MIT，授權見 https://fontawesome.com/license/free。'
+            ]]
+        },
+        {
+            h: '字型',
+            blocks: [
+                ['Inter（Copyright 2020 The Inter Project Authors）', 'Be Vietnam Pro（Copyright 2021 The Be Vietnam Pro Project Authors）', 'Space Grotesk（Copyright 2020 The Space Grotesk Project Authors）', 'Overpass Mono（Copyright 2021 The Overpass Project Authors）', 'JetBrains Mono（Copyright 2020 The JetBrains Mono Project Authors）'],
+                '以上都是 SIL Open Font License 1.1。中文使用你裝置內建的字型。'
+            ]
+        },
+        {
+            h: '程式庫',
+            blocks: [[
+                'idb 8.0.4（Jake Archibald）：ISC，IndexedDB 的小包裝。',
+                'qrcode-generator（Kazuhiko Arase）：MIT，產生付款碼的 QR Code。「QR Code」是 DENSO WAVE INCORPORATED 的註冊商標。',
+                'Tailwind CSS 3.4.17（含 forms、container-queries 外掛）：MIT，用來建置樣式，產生的 CSS 檔開頭保留了它的授權標示。',
+                'three.js：MIT，3D 預覽與約會的 3D 場景用到時才從 jsDelivr 下載。',
+                'JSZip：MIT 或 GPLv3（擇一），MCP 市集打包下載用到時才從 jsDelivr 下載。',
+                '紫微斗數 MCP 的 Worker 範本，會請你自己安裝 Hono（MIT）與 lunar-javascript（MIT）。'
+            ]]
+        },
+        {
+            h: '資料與服務',
+            blocks: [[
+                '天氣與地理編碼：Open-Meteo（https://open-meteo.com），資料採 CC BY 4.0。',
+                '地圖搜尋：OpenStreetMap 的 Nominatim，資料 © OpenStreetMap 貢獻者，ODbL，見 https://www.openstreetmap.org/copyright。',
+                'Instagram App 的示範照片：Unsplash 的攝影師們，Unsplash License，見 https://unsplash.com/license。',
+                'Hacker News 的公開 API（https://github.com/HackerNews/API）。',
+                'jsDelivr（公開的程式庫載入服務）與 GitHub Pages（網站與備份）。'
+            ]]
+        },
+        {
+            h: '補充與聯絡',
+            blocks: ['有授權上的疑問、或想補上遺漏的致謝，請到 GitHub 開一個 Issue：' + ISSUES_URL]
         }
     ]
 };

@@ -2,6 +2,8 @@
 // 機率、保底、扣款都在 index.js；這裡只負責畫面，透過 api 讀資料、下指令。
 // 橫式有兩種來源：手機真的轉成橫的（畫面本身變寬），或手機鎖定直向時按「旋轉」把整個畫面轉 90°，轉手機就能用橫式。
 
+import { rateInfo } from './gacha-rates.js';
+
 const RARITY_COLOR = { 3: '#59a9ff', 4: '#b57cff', 5: '#ffc94d' };
 const THEME = { genshin: ['#f6d58a', '#46b3a8'], starrail: ['#c9b0ff', '#4b8bff'], zzz: ['#ffb066', '#ff4f6a'] };
 const ROT_NEXT = { none: 'cw', cw: 'ccw', ccw: 'none' };
@@ -16,7 +18,6 @@ export function rotateBox(mode, cw, ch) {
   return { w: cw, h: ch, transform: 'none' };
 }
 
-const pct = r => (r * 100).toFixed(1).replace(/\.0$/, '') + '%';
 let lastRot = 'none'; // 這次使用期間記住上次選的旋轉方式
 
 // host：放畫面的容器（要是 position: relative 且 overflow: hidden）
@@ -66,11 +67,12 @@ export function openWish(host, api) {
           <div class="wish-pity">
             <div class="wish-pity-row"><span>5★ 保底進度</span><b>${s.pity5} / ${c.pity}</b></div>
             <div class="wish-bar"><i style="width:${Math.min(100, s.pity5 / c.pity * 100)}%"></i></div>
-            <small>5★ ${pct(c.rates.rarity5)}・4★ ${pct(c.rates.rarity4)}・每 10 抽至少 1 個 4★</small>
+            <small>${rateInfo(c).line}<br>${rateInfo(c).pityLine}</small>
           </div>
           <div class="wish-mini">
             <button data-act="daily" ${checked ? 'disabled' : ''}>${checked ? '今天已簽到' : '每日簽到 +' + api.DAILY_GEMS}</button>
             <button data-act="exchange">錢包兌換 ${api.money(api.EXCHANGE.cost)} → ${api.EXCHANGE.gems}</button>
+            <button data-act="rates">機率說明</button>
             <button data-act="history">紀錄</button>
           </div>
         </aside>
@@ -112,10 +114,19 @@ export function openWish(host, api) {
       <div class="wish-hist">${rows.map(h => `<div class="wh r${h.rarity}"><span>${h.rarity}★</span><b>${h.name}</b></div>`).join('') || '<p class="wish-empty">還沒有紀錄</p>'}</div>`;
   }
 
+  function ratesHtml() {
+    const c = cfg(), r = rateInfo(c);
+    return `<header class="wish-top"><b class="wish-title">機率說明・${c.name}</b><div class="wish-tools"><button class="wish-icon" data-act="back" aria-label="返回">✕</button></div></header>
+      <div class="wish-rates">
+        ${r.rows.map(x => `<div class="wr r${x.star}"><span>${x.star}★</span><b>${x.pct}</b><em>${x.kind} ${x.names.length} 種：${x.names.join('、')}</em></div>`).join('')}
+        <ul>${r.rules.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>`;
+  }
+
   function render() {
     layout();
     el.dataset.view = view;
-    const body = view === 'anim' ? animHtml() : view === 'result' ? `<div class="wish-ui">${resultHtml()}</div>` : view === 'hist' ? `<div class="wish-ui">${historyHtml()}</div>` : `<div class="wish-ui">${mainHtml()}</div>`;
+    const body = view === 'anim' ? animHtml() : view === 'result' ? `<div class="wish-ui">${resultHtml()}</div>` : view === 'hist' ? `<div class="wish-ui">${historyHtml()}</div>` : view === 'rates' ? `<div class="wish-ui">${ratesHtml()}</div>` : `<div class="wish-ui">${mainHtml()}</div>`;
     el.innerHTML = `<div class="wish-sky"></div>${body}`;
   }
 
@@ -137,6 +148,7 @@ export function openWish(host, api) {
       case 'skip': clearTimeout(timer); view = 'result'; return render();
       case 'ok': view = 'main'; return render();
       case 'history': view = 'hist'; return render();
+      case 'rates': view = 'rates'; return render();
       case 'back': view = 'main'; return render();
       case 'daily': case 'exchange': await api.refill(t.dataset.act); return render();
     }

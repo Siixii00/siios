@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v311';
+const CACHE_NAME = 'sxios-v312';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型）都已自架，安裝時就一起快取，第一次安裝完就能離線。
 // 外部網址只剩 three.js（3D 預覽）與 JSZip（MCP 市集）：用到時才下載，之後存起來。
@@ -18,6 +18,7 @@ const APP_ASSETS = [
   '/siios/js/apps/ao3/style.css',
   '/siios/js/apps/appearance/index.js',
   '/siios/js/apps/appearance/style.css',
+  '/siios/js/apps/arcade/gacha-rates.js',
   '/siios/js/apps/arcade/gacha-wish.js',
   '/siios/js/apps/arcade/games/bulls-core.js',
   '/siios/js/apps/arcade/games/bulls.js',

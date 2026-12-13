@@ -351,7 +351,7 @@
 :where(body[data-app="arcade"]) .wish-pity-row b { color: #ffd98a; }
 :where(body[data-app="arcade"]) .wish-bar { height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, .12); }
 :where(body[data-app="arcade"]) .wish-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--t2), var(--t1)); box-shadow: 0 0 10px var(--t1); }
-:where(body[data-app="arcade"]) .wish-pity small { font-size: 11px; color: rgba(255, 255, 255, .55); }
+:where(body[data-app="arcade"]) .wish-pity small { font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
 :where(body[data-app="arcade"]) .wish-mini { display: flex; flex-wrap: wrap; gap: 6px; }
 :where(body[data-app="arcade"]) .wish-mini button { flex: 1 1 auto; padding: 8px 10px; border-radius: 10px; font-size: 12px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
 :where(body[data-app="arcade"]) .wish-mini button:disabled { opacity: .45; }
@@ -410,3 +410,13 @@
 :where(body[data-app="arcade"]) .wh.r5 { --c: #ffc94d; } :where(body[data-app="arcade"]) .wh.r4 { --c: #b57cff; }
 :where(body[data-app="arcade"]) .wh span { width: 28px; font-weight: 800; color: var(--c); }
 :where(body[data-app="arcade"]) .wish-empty { margin: 0; padding: 30px; text-align: center; opacity: .6; }
+
+/* 機率說明 */
+:where(body[data-app="arcade"]) .wish-rates { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; font-size: 13px; line-height: 1.6; }
+:where(body[data-app="arcade"]) .wr { --c: #59a9ff; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .07); border-left: 3px solid var(--c); }
+:where(body[data-app="arcade"]) .wr.r5 { --c: #ffc94d; } :where(body[data-app="arcade"]) .wr.r4 { --c: #b57cff; }
+:where(body[data-app="arcade"]) .wr span { flex: none; width: 28px; font-weight: 800; color: var(--c); }
+:where(body[data-app="arcade"]) .wr b { flex: none; width: 52px; }
+:where(body[data-app="arcade"]) .wr em { flex: 1; min-width: 0; font-style: normal; font-size: 12px; color: rgba(255, 255, 255, .72); }
+:where(body[data-app="arcade"]) .wish-rates ul { margin: 6px 0 0; padding-left: 18px; }
+:where(body[data-app="arcade"]) .wish-rates li { margin: 5px 0; }

@@ -156,6 +156,13 @@ async function renderSettings() {
             title: '使用條款',
             desc: '免費提供、AI 生成內容、虛擬貨幣的說明；頁首有免責聲明',
             path: '/legal/terms'
+        },
+        {
+            icon: 'favorite',
+            iconBg: 'bg-slate-700',
+            title: '致謝與開源授權',
+            desc: '用到的素材、字型、程式庫與資料來源，以及它們的授權',
+            path: '/legal/credits'
         }
     ];
 

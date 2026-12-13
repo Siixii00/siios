@@ -5,6 +5,7 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
 import { openWish } from './gacha-wish.js';
+import { PITY4, rateInfo } from './gacha-rates.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
 import { LEVEL_COUNT as LSNAKE } from './games/snake-core.js';
 import { LEVELS as LMEMORY } from './games/memory-core.js';
@@ -95,7 +96,7 @@ function pull(config) {
   
   if (gachaState.pity5 >= config.pity - 1) {
     rarity = 5;
-  } else if (gachaState.pity4 >= 9) {
+  } else if (gachaState.pity4 >= PITY4 - 1) {
     rarity = Math.max(rarity, 4);
   }
   
@@ -191,7 +192,8 @@ function renderGachaGame(container) {
           <span class="currency-name">${config.currency}</span>
         </div>
         <div class="pity-info">
-          <span>保底進度: ${gachaState.pity5}/${config.pity}</span>
+          <span>保底進度: ${gachaState.pity5}/${config.pity}</span><br>
+          <span>${rateInfo(config).line}</span>
         </div>
       </div>
 

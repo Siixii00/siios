@@ -1,7 +1,8 @@
 {
+  "id": "/siios/",
   "name": "SIIOS",
   "short_name": "SIIOS",
-  "description": "AI character interactions PWA with iOS native feel",
+  "description": "和 AI 角色聊天、一起玩遊戲、逛虛擬 App 的手機風格 PWA。資料都存在你自己的裝置上，免費、可離線使用。",
   "start_url": "/siios/index.html",
   "display": "standalone",
   "background_color": "#519D9E",
@@ -12,13 +13,19 @@
       "src": "/siios/assets/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/siios/assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/siios/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/siios/assets/icons/icon.svg",
@@ -27,7 +34,15 @@
       "purpose": "any"
     }
   ],
-  "categories": ["productivity", "utilities"],
+  "screenshots": [
+    { "src": "/siios/docs/store/screenshots/android/01-home.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "手機風格的桌面" },
+    { "src": "/siios/docs/store/screenshots/android/02-chats.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "聊天列表" },
+    { "src": "/siios/docs/store/screenshots/android/03-chat.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "和 AI 角色聊天" },
+    { "src": "/siios/docs/store/screenshots/android/04-worldinfo.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "世界書：整本開關、AI 代寫" },
+    { "src": "/siios/docs/store/screenshots/android/05-farm.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "農場小遊戲" },
+    { "src": "/siios/docs/store/screenshots/android/06-settings.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "設定：角色、面具、AI 串接" }
+  ],
+  "categories": ["entertainment", "lifestyle", "social"],
   "lang": "zh-Hant",
   "scope": "/siios/",
   "prefer_related_applications": false
