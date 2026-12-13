@@ -1,189 +1,198 @@
 {
   "metadata": {
-    "last_updated": "2026-12-13T07:21:51.351435",
-    "total_items": 58
+    "last_updated": "2026-12-13T23:31:58.214413",
+    "total_items": 57
   },
   "content": {
     "tech": [
       {
-        "title": "Memory safe C and C++, checked at compile time",
-        "url": "https://safe-c-project.github.io/",
+        "title": "Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release",
+        "url": "https://gravitylinux.org/blog/m4-release/",
         "source": "Hacker News",
-        "score": 56
+        "score": 264
       },
       {
-        "title": "I found re-used images in Alzheimer's papers",
-        "url": "https://science.caseyhandmer.com/alzheimers/",
+        "title": "Ask HN: What are you working on? (December 2026)",
+        "url": "https://news.ycombinator.com/item?id=50880426",
         "source": "Hacker News",
-        "score": 471
+        "score": 107
       },
       {
-        "title": "OpenAI's proof of the Extended Riemann Hypothesis passes lean checks",
-        "url": "https://math.mit.edu/~drew/erh/",
+        "title": "Native macOS on OnePlus Pad 2 Pro",
+        "url": "https://github.com/yzddmr6/onepluspad-2pro-macos/blob/main/README.en.md",
         "source": "Hacker News",
-        "score": 318
+        "score": 70
       },
       {
-        "title": "Extracting Smart Home Device Firmware with Electromagnetic Fault Injection",
-        "url": "https://github.com/vegantransistor/BoschSmartHome/blob/main/P2/README.md",
+        "title": "The SØPHIA Android app can spot undercover cop cars using WiFi and Bluetooth",
+        "url": "https://www.thedrive.com/news/your-phone-can-spot-undercover-cop-cars-for-you-using-wifi-and-bluetooth",
         "source": "Hacker News",
-        "score": 47
+        "score": 183
       },
       {
-        "title": "The abc conjecture [pdf]",
-        "url": "https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf",
+        "title": "Ancient DNA shows no sign of modern dog breeds until the Middle Ages",
+        "url": "https://arstechnica.com/science/2026/12/europes-dog-breeds-can-be-traced-back-to-the-middle-ages/",
         "source": "Hacker News",
-        "score": 538
+        "score": 37
       },
       {
-        "title": "S-Transistors Reports 99.86% Pilot-Line Wafer Yield for Graphene Transistors",
-        "url": "https://quantumcomputingreport.com/s-transistors-reports-99-86-pilot-line-wafer-yield-for-graphene-based-superconducting-transistors/",
+        "title": "Google Fi adds Verizon as a second 5G network",
+        "url": "https://blog.google/products-and-platforms/products/google-fi-wireless/super-network/",
         "source": "Hacker News",
-        "score": 66
+        "score": 135
       },
       {
-        "title": "Installing PWA just became way easier",
-        "url": "https://blogs.windows.com/msedgedev/2026/12/10/making-the-web-a-better-place-to-discover-and-install-apps/",
+        "title": "First steps on a new server",
+        "url": "https://david.alvarezrosa.com/posts/first-steps-on-a-new-server/",
         "source": "Hacker News",
-        "score": 152
+        "score": 354
       },
       {
-        "title": "Where does P-256 live in a passport?",
-        "url": "https://unmitigatedrisk.com/2026/12/where-does-p-256-live-in-a-passport/",
+        "title": "AI is writing the equivalent of the public internet every 15 days",
+        "url": "https://www.sid.ai/research/llm-output-vs-human-text",
         "source": "Hacker News",
-        "score": 43
+        "score": 292
       },
       {
-        "title": "Cat Petting Simulator",
-        "url": "https://pet-the-cat.pages.dev/",
+        "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
+        "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
         "source": "Hacker News",
-        "score": 244
+        "score": 335
       },
       {
-        "title": "TableTop-Beamer: Atmospheric projection mapping for tabletop board games",
-        "url": "https://github.com/McFredward/TableTop-Beamer",
+        "title": "A guide through civil court for people who show up alone",
+        "url": "https://free.law/justice-initiatives/litigant-portal/",
         "source": "Hacker News",
-        "score": 326
+        "score": 69
       },
       {
-        "title": "OriDomi – fold the DOM like paper",
-        "url": "https://oridomi.dmotz.net/",
+        "title": "Bild AI (YC W25) Is a Founding Product Engineer",
+        "url": "https://jobs.ashbyhq.com/bild-ai/f147abf8-7548-46e4-bf0f-5873fdf16036",
         "source": "Hacker News",
-        "score": 18
+        "score": 1
       },
       {
-        "title": "SSH-only operating system for the Macintosh SE",
-        "url": "https://tinkerdifferent.com/threads/i-wrote-an-ssh-only-operating-system-for-the-macintosh-se-no-mac-os-underneath.5766/",
+        "title": "I turned my hometown into a 144 km² open world by talking to an old Echo Dot",
+        "url": "https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/",
         "source": "Hacker News",
-        "score": 28
+        "score": 278
       },
       {
-        "title": "Unblockable Communication with Gravity [pdf]",
-        "url": "https://arxiv.org/abs/2511.16710",
+        "title": "Checksums Won: Btrfs, Bcachefs, OpenZFS, XFS, NTFS and ReFS in Late 2026",
+        "url": "https://www.padoka.org/2026/09/25/checksums-won-btrfs-bcachefs-openzfs-xfs-ntfs-and-refs-in-late-2026/",
         "source": "Hacker News",
-        "score": 27
+        "score": 50
       },
       {
-        "title": "An Agreement with André, and What's Next",
-        "url": "https://rubycentral.org/news/an-agreement-and-whats-next/",
+        "title": "Consider the Lobster (2004) [pdf]",
+        "url": "https://www.columbia.edu/~col8/lobsterarticle.pdf",
         "source": "Hacker News",
-        "score": 17
+        "score": 96
       },
       {
-        "title": "MediaTek AP driver: WPA2/WPA3 auth bypass, SAE key recovery, pre-auth DoS, more",
-        "url": "https://www.openwall.com/lists/oss-security/2026/12/12/5",
+        "title": "Deterministic BitTorrent Infohashes for Open-Weight Models",
+        "url": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
         "source": "Hacker News",
-        "score": 326
+        "score": 229
       }
     ],
     "ai": [
       {
-        "title": "OpenAI's proof of the Extended Riemann Hypothesis passes lean checks",
-        "url": "https://math.mit.edu/~drew/erh/",
+        "title": "AI is writing the equivalent of the public internet every 15 days",
+        "url": "https://www.sid.ai/research/llm-output-vs-human-text",
         "source": "Hacker News AI",
-        "score": 318
+        "score": 292
       },
       {
-        "title": "Seagate has sold out all of next years HDD supply, raising prices to test demand",
-        "url": "https://www.tomshardware.com/pc-components/hdds/seagate-has-sold-out-all-of-next-years-hdd-supply-keeps-raising-prices-to-test-demand-and-still-hasnt-hit-a-price-ceiling-margins-surge-from-20-percent-to-60-percent-amid-14-quarter-shortage",
+        "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
+        "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
         "source": "Hacker News AI",
-        "score": 158
+        "score": 335
       },
       {
-        "title": "Algebraic Independence of Odd Zeta Values [pdf]",
-        "url": "https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf",
+        "title": "Bild AI (YC W25) Is a Founding Product Engineer",
+        "url": "https://jobs.ashbyhq.com/bild-ai/f147abf8-7548-46e4-bf0f-5873fdf16036",
         "source": "Hacker News AI",
-        "score": 59
+        "score": 1
       },
       {
-        "title": "A Brain Tumor Patient's Journey",
-        "url": "https://www.denizcemonduygu.com/2026/12/a-brain-tumor-patients-journey/",
+        "title": "TldrTLS: TLS in Plain English",
+        "url": "https://tldrtls.com/",
+        "source": "Hacker News AI",
+        "score": 14
+      },
+      {
+        "title": "OpenDNS Service Unavailable to Users in Belgium",
+        "url": "https://community.cisco.com/t5/security-knowledge-base/opendns-service-unavailable-to-users-in-belgium/ta-p/5590519",
+        "source": "Hacker News AI",
+        "score": 12
+      },
+      {
+        "title": "AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading",
+        "url": "https://www.air.security/blog-posts/ai-hulud",
         "source": "Hacker News AI",
         "score": 88
       },
       {
-        "title": "Show HN: Fixing IKEA's locked air monitor by writing to its sensor's I²C bus",
-        "url": "https://github.com/tuct/alpstuga-esphome",
+        "title": "Kaiser nurses set to strike over AI",
+        "url": "https://fox40.com/news/california-connection/kaiser-permanente-nurses-strike-ai/",
         "source": "Hacker News AI",
-        "score": 102
-      },
-      {
-        "title": "Search smuggling: AI rigs its research to prove its point",
-        "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
-        "source": "Hacker News AI",
-        "score": 720
-      },
-      {
-        "title": "HimitsuShell: Compile bash scripts to self contained obfuscated executables",
-        "url": "https://github.com/HimitsuShell/HimitsuShell",
-        "source": "Hacker News AI",
-        "score": 5
-      },
-      {
-        "title": "GPT-6.3 Astra",
-        "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
-        "source": "Hacker News AI",
-        "score": 1724
+        "score": 20
       }
     ],
     "news": [
       {
-        "title": "Volunteers give mattresses and food to those displaced by Serbian blast",
-        "url": "https://www.bbc.co.uk/news/videos/cw0k6myvv1ldo?at_medium=RSS&at_campaign=rss",
+        "title": "Serbia explosion death toll rises to 14 as thousands still displaced",
+        "url": "https://www.bbc.co.uk/news/articles/cm4gn5dd5w29o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
-        "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss",
+        "title": "Smoke rises from site of Serbia blast as cause remains unclear",
+        "url": "https://www.bbc.co.uk/news/videos/cq39gmk09wk7o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "A year on from Bondi shooting, a divided Australia looks for hope",
+        "url": "https://www.bbc.co.uk/news/articles/c3dx1e4l99yno?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Republicans win last two House seats of midterms following Louisiana runoffs",
+        "url": "https://www.bbc.co.uk/news/articles/cky86e85y1p2o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "TV actor Lee Majors dies aged 87",
+        "url": "https://www.bbc.co.uk/news/articles/cqx2wzne0v47o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Canada and India will cut or eliminate most bilateral tariffs, Carney says",
+        "url": "https://www.bbc.co.uk/news/articles/cqp9deerlrgdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Family of slain chef Liang Jie Cai calls for unity as rallies honour him across US ",
         "url": "https://www.bbc.co.uk/news/articles/c9n70n1j32m6o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
-      },
-      {
-        "title": "500 applications and no luck: A top student's battle to find a job in China",
-        "url": "https://www.bbc.co.uk/news/articles/crwy4kgk9q32o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "'My world fell apart' - Cuban migrant deported by US to Central African Republic",
-        "url": "https://www.bbc.co.uk/news/videos/cq4gn63p2d35o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Escaped tiger recaptured alive in India after a week on loose",
-        "url": "https://www.bbc.co.uk/news/articles/c6eq4ee2e997o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Belgium's prime minister resigns after failed budget negotiations",
-        "url": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " 9 affordable Apple-alternative Christmas gifts for Apple fans from just $20 ",
+        "url": "https://www.creativebloq.com/deals/9-affordable-apple-alternative-christmas-gifts-for-apple-fans-from-just-usd20",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " What if parents spoke like AI? This unsettling campaign shows us ",
+        "url": "https://www.creativebloq.com/news/what-if-parents-spoke-like-ai-this-unsettling-campaign-shows-us",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " This monster design blends inspiration from Aliens, Bloodborne and a real-life creature ",
+        "url": "https://www.creativebloq.com/features/this-monster-design-blends-inspirations-from-aliens-bloodborne-and-a-real-life-creature",
+        "source": "Creative Bloq"
+      },
       {
         "title": " 2026 was the year portable drawing tablets finally grew up ",
         "url": "https://www.creativebloq.com/features/2026-was-the-year-portable-drawing-tablets-finally-grew-up",
@@ -203,94 +212,79 @@
         "title": " 2027 might be the year most of us need to change careers (and I'm not exaggerating) ",
         "url": "https://www.creativebloq.com/news/2027-might-be-the-year-most-of-us-need-to-change-careers-and-im-not-exaggerating",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " Why did the McDonald's logo used to have a line through it? ",
-        "url": "https://www.creativebloq.com/inspiration/why-did-the-mcdonalds-logo-used-to-have-a-line-through-it",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Apple's delightful handcrafted Christmas village features details from 30 films  and series ",
-        "url": "https://www.creativebloq.com/news/apples-delightful-handcrafted-christmas-village-features-details-from-30-films-and-series",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " What an artist really wants for Christmas ",
-        "url": "https://www.creativebloq.com/deals/what-an-artist-really-wants-for-christmas",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
       {
+        "title": "Fossilized vomit reveals the secret lives of Jurassic sea monsters",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261213004704.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Popular weight-loss drugs may have a hidden health risk that users don’t even notice",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261213004700.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Time itself may have a tiny flaw that no clock can escape",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212222916.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Creatine may help build muscle and strength even without exercise",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212222006.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Scientists crack nature’s secret recipe for a lifesaving cancer drug",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212075349.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A forgotten part of the female body may hold clues to infertility and cancer",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261212075347.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "NASA’s Roman Space Telescope reveals the stunning aftermath of a galactic collision",
         "url": "https://www.sciencedaily.com/releases/2026/12/261212012815.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "NASA’s Roman Telescope captures 2 million stars in a breathtaking billion-pixel image",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261212012807.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Shark-mounted cameras reveal the secret lives of the world’s largest fish",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215202.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Popular weight-loss drug Mounjaro linked to a stunning 60% lower risk of death from infections",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215149.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Earth may owe its existence to giant magnetic storms on dying stars",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215145.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "A one-in-5,000 higgs boson decay could reveal a fundamental secret of nature",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215141.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "The year’s strongest meteor shower peaks this weekend with up to 50 shooting stars an hour",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261210215139.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "5 Sci-Fi Sequels That Are 10/10 Masterpieces",
-        "url": "https://www.polygon.com/best-sci-fi-movie-sequels-perfect-masterpieces/",
+        "title": "Fortnite Officially Teams Up With Avengers: Doomsday for Exclusive Trailer",
+        "url": "https://www.polygon.com/fortnite-avengers-doomsday-trailer/",
         "source": "Polygon"
       },
       {
-        "title": "5 Years Later, Oscar Isaac’s Best Dune Line Is Still the Greatest Quote About Power in Sci-Fi History ",
-        "url": "https://www.polygon.com/dune-oscar-isaac-best-sci-fi-quote-about-power/",
+        "title": "28 Years Later, The X-Files’ Best Christmas Episode Is Still a Perfect Ghost Story",
+        "url": "https://www.polygon.com/x-files-how-the-ghosts-stole-christmas-special-28th-anniversary/",
         "source": "Polygon"
       },
       {
-        "title": "GTA 6’s Boat Chases Do Not Need to Be So Annoying",
-        "url": "https://www.polygon.com/gta-6-boat-chases/",
+        "title": "Fire Emblem: Fortune’s Weave Fans Need to Play This Epic RPG With a Massive Cast",
+        "url": "https://www.polygon.com/fire-emblem-fortunes-weave-suikoden-2/",
         "source": "Polygon"
       },
       {
-        "title": "Star Trek Is No Longer TV's Best Space Exploration Sci-Fi Thanks to Apple's 5-Part Series",
-        "url": "https://www.polygon.com/star-trek-for-all-mankind-on-apple-tv-streaming/",
+        "title": "27 Years Later, One of the Best Animated Sci-Fi Movies Ever Made Is Now on HBO Max",
+        "url": "https://www.polygon.com/the-iron-giant-streaming-hbo-max-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Mortal Kombat’s Johnny Cage Was Inspired by an ’80s Action Movie You Can Watch for Free",
-        "url": "https://www.polygon.com/bloodsport-jean-claude-van-damme-80s-action-movie-free-streaming/",
+        "title": "CD Projekt Red Officially Reveals How The Witcher 4 Landed Lady Gaga",
+        "url": "https://www.polygon.com/the-witcher-4-lady-gaga-aurelia-interview-cdpr/",
         "source": "Polygon"
       },
       {
-        "title": "6 Upcoming Steam Games To Wishlist From Game Awards Season Reveals",
-        "url": "https://www.polygon.com/wishlister-dec-12/",
+        "title": "Post Malone's Weird Card Game Announcement Actually Makes A Lot Of Sense",
+        "url": "https://www.polygon.com/post-malone-sundown-announcement-context/",
         "source": "Polygon"
       },
       {
-        "title": "Nintendo Always Gets Snubbed at the Game Awards",
-        "url": "https://www.polygon.com/switchboard-game-awards-zelda-ocarina-of-time-art-direction/",
+        "title": "Critical Role Star Explains How Many Players Make the Ideal D&D Party",
+        "url": "https://www.polygon.com/critical-role-perfect-size-table-for-dungeons-and-dragons/",
         "source": "Polygon"
       }
     ],
