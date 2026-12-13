@@ -1,6 +1,6 @@
 {
   "name": "Siios Activity Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "同步您的數位活動到 Siios PWA，讓 AI 角色更了解您",
   "manifest_version": 3,
   "permissions": [

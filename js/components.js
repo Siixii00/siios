@@ -15,6 +15,10 @@ function createElement(tag, className, attrs = {}) {
             el.addEventListener(key.slice(2).toLowerCase(), value);
         } else if (key === 'value') {
             el.value = value;
+        } else if (typeof value === 'boolean' && key in el) {
+            // checked／selected／disabled／hidden 這類布林屬性要設成屬性值：setAttribute('checked', false) 會寫成 checked="false"，
+            // 瀏覽器只看有沒有這個屬性，反而變成「已勾選」（隱私設定頁的等級單選鈕、保留天數下拉都因此永遠選到最後一個）
+            el[key] = value;
         } else {
             el.setAttribute(key, value);
         }

@@ -38,7 +38,8 @@ class PrivacyFilter {
         title: activity.title ? this.truncate(activity.title, 50) : '',
         count: activity.count || 1
       },
-      metadata: activity.metadata || {}
+      // 「摘要」只有標題、次數與時長：網址、影片 ID 這類 metadata 只有「詳細」才帶（以前整包 metadata 都送出去，會洩漏網址）
+      metadata: typeof activity.metadata?.duration === 'number' ? { duration: activity.metadata.duration } : {}
     };
   }
 

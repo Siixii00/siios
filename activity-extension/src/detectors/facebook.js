@@ -3,11 +3,11 @@ class FacebookDetector {
      this.platform = 'facebook';
      this.lastActivityTime = 0;
      this.minInterval = 1000;
-+    this.queueKey = 'facebook_activity_queue';
-+    this.queue = [];
-+    this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
+     this.queueKey = 'facebook_activity_queue';
+     this.queue = [];
+     this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
      this.init();
-+    this.initQueue();
+     this.initQueue();
    }
 
   init() {

@@ -1,4 +1,4 @@
-// 產生商店／安裝用的圖片：App 圖示（1024 不透明、可遮罩 512、iOS 主畫面 180）、手機截圖（iOS 6.7 吋、Android）、Play 的特色圖。
+// 產生商店／安裝用的圖片：App 圖示（1024 不透明、可遮罩 512、iOS 主畫面 180）、Chrome 外掛圖示（16／48／128，放在 activity-extension/assets/）、手機截圖（iOS 6.7 吋、Android）、Play 的特色圖。
 // 要先有 Playwright（不是本專案的相依套件）：npm i --no-save playwright && npx playwright install webkit chromium
 // 用法：node scripts/store/capture-store-assets.mjs [icons] [shots] [graphic]   （不加參數＝全部）
 //   沒有 Playwright 的 Chromium 時，可用 CHROME_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe 指定 Chrome
@@ -17,6 +17,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 // ── 圖示：以 assets/icons/icon-512.png（現在主畫面用的那一張）為準，把四個透明的圓角補成同色的實心背景（商店與系統自己會裁圓角；
 //    有透明角落的圖示在 iOS 會變成黑角）。1024 是從 512 放大的，沒有原始向量檔；maskable 把圖案縮到 90%，留出安全區。 ──
 const ICONS = [['icon-1024.png', 1024, 1], ['icon-maskable-512.png', 512, 0.9], ['apple-touch-icon-180.png', 180, 1]];
+const EXT_ICON_SIZES = [16, 48, 128];
 
 // ── 截圖 ──
 const SHOTS = [['home', '桌面', '/home'], ['chats', '聊天列表', '/chats'], ['chat', '聊天室', '/chat/{chat}'], ['worldinfo', '世界書', '/world-info'], ['farm', '農場', '/farm'], ['settings', '設定', '/settings']];
@@ -55,6 +56,19 @@ async function renderIcons(browser, base) {
         }, { src: base + 'assets/icons/icon-512.png', size, k });
         fs.writeFileSync(path.join(ROOT, 'assets/icons', name), Buffer.from(dataUrl.split(',')[1], 'base64'));
         console.log('圖示', name, `${size}×${size}`);
+    }
+    // Chrome 外掛（activity-extension/manifest.json）用的 16／48／128：同一張圖縮小，保留圓角的透明處；一次縮一半，小尺寸才不會鋸齒
+    for (const size of EXT_ICON_SIZES) {
+        const dataUrl = await page.evaluate(async ({ src, size }) => {
+            const img = new Image(); img.src = src; await img.decode();
+            let cur = img, w = img.width;
+            while (w / 2 > size) { w = Math.round(w / 2); const t = document.createElement('canvas'); t.width = t.height = w; const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(cur, 0, 0, w, w); cur = t; }
+            const c = document.createElement('canvas'); c.width = c.height = size; const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cur, 0, 0, size, size);
+            return c.toDataURL('image/png');
+        }, { src: base + 'assets/icons/icon-512.png', size });
+        fs.mkdirSync(path.join(ROOT, 'activity-extension/assets'), { recursive: true });
+        fs.writeFileSync(path.join(ROOT, 'activity-extension/assets', `icon${size}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
+        console.log('外掛圖示', `activity-extension/assets/icon${size}.png`, `${size}×${size}`);
     }
     await page.close();
 }

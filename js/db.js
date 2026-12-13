@@ -1,4 +1,5 @@
 ﻿import { openDB, deleteDB } from './vendor/idb.js';
+import { activityTitle } from './core/activity-format.js';
 
 const DB_NAME = 'sxios';
 const DB_VERSION = 14;
@@ -1377,7 +1378,7 @@ const ActivityDB = {
             user_id: data.user_id || null,
             platform: data.platform || 'unknown',
             activity_type: data.activity_type || 'general',
-            title: data.title || '',
+            title: activityTitle(data), // 瀏覽器擴充功能的「摘要」等級把標題放在 summary.title，不能丟掉
             content: data.content || '',
             metadata: data.metadata || {},
             timestamp: data.timestamp || Date.now(),
@@ -1392,7 +1393,8 @@ const ActivityDB = {
         const database = await initDB();
         const activity = await database.get('activities', id);
         if (!activity) throw new Error('Activity not found');
-        const updated = { ...activity, ...data, synced_at: Date.now() };
+        const merged = { ...activity, ...data, synced_at: Date.now() };
+        const updated = { ...merged, title: activityTitle(merged) };
         await database.put('activities', updated);
         return updated;
     },

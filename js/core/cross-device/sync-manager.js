@@ -1,6 +1,7 @@
 import { Encryption } from './encryption.js';
 import { GitHubSync } from './github-sync.js';
 import { ActivityDB, ActivitySettingsDB, SettingsDB } from '../../db.js';
+import { activityTitle } from '../activity-format.js';
 
 class CrossDeviceSync {
   constructor() {
@@ -230,7 +231,8 @@ class CrossDeviceSync {
       const existing = await ActivityDB.getById(activity.id);
       if (!existing) {
         await ActivityDB.create(activity);
-      } else if (activity.timestamp > existing.timestamp) {
+      } else if (activity.timestamp > existing.timestamp || (!existing.title && activityTitle(activity))) {
+        // 第二個條件：修好之前存進來、標題被丟掉的舊紀錄，這次同步順便補回標題
         await ActivityDB.update(activity.id, activity);
       }
     }
@@ -251,7 +253,7 @@ class CrossDeviceSync {
 
     remote.forEach(a => {
       const existing = merged.get(a.id);
-      if (!existing || a.timestamp > existing.timestamp) {
+      if (!existing || a.timestamp > existing.timestamp || (a.timestamp === existing.timestamp && !activityTitle(existing) && activityTitle(a))) {
         merged.set(a.id, a);
       }
     });

@@ -18,6 +18,9 @@ const ago = (ts, now) => {
     return Math.round(m / 60 / 24) + ' 天前';
 };
 
+// 活動的標題：瀏覽器擴充功能的「摘要」等級把標題放在 summary.title，其他來源（手動記錄、「詳細」等級）放在 title。存進資料庫時用它，標題才不會被丟掉
+export const activityTitle = a => a?.title || a?.summary?.title || '';
+
 export function formatActivityContext(activities, { level = 'basic', hours = 24, now = Date.now(), maxItems = 8 } = {}) {
     const cutoff = now - hours * 3600 * 1000;
     const recent = (activities || []).filter(a => a && a.timestamp >= cutoff).sort((a, b) => b.timestamp - a.timestamp);
