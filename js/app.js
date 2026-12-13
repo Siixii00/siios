@@ -1,5 +1,5 @@
 ﻿import Router from './router.js';
-import { SettingsDB, initDB, GlobalForbiddenDB } from './db.js';
+import { SettingsDB, initDB, GlobalForbiddenDB, ActivitySettingsDB } from './db.js';
 import { createElement, createIcon, createToast, createErrorModal } from './components.js';
 import LockScreen from './lockscreen.js';
 import { loadBirthdate, hasBirthdate, showAgeGate } from './core/age-gate.js';
@@ -97,6 +97,12 @@ const App = {
             console.log('[App] 開始初始化數據庫...');
             await initDB();
             console.log('[App] 數據庫初始化成功');
+
+            // 一次性：舊版 bug 悄悄存成「詳細」的活動隱私等級改回「基本」（只跑一次，之後自己選的會保留）
+            try {
+                const { fixBuggyPrivacyLevel } = await import('./core/activity-privacy-fix.js');
+                if (await fixBuggyPrivacyLevel(SettingsDB, ActivitySettingsDB)) createToast('活動同步的隱私等級已重設為「基本」（修正舊版錯誤），要用「詳細」可到隱私設定重新選');
+            } catch (e) { console.warn('[App] 活動隱私等級遷移失敗（略過）：', e); }
 
             // 外觀（深色模式、主題色、字體、介面大小）
             import('./core/appearance-dom.js').then(m => m.initAppearance()).catch(e => console.warn('[App] 外觀初始化失敗：', e));
