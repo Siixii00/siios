@@ -1,5 +1,6 @@
 ﻿import { openDB, deleteDB } from './vendor/idb.js';
 import { activityTitle } from './core/activity-format.js';
+import { normalizeApiBase } from './core/api-url.js';
 
 const DB_NAME = 'sxios';
 const DB_VERSION = 14;
@@ -759,12 +760,15 @@ const SettingsDB = {
         for (const item of all) {
             settings[item.key] = item.value;
         }
+        // 很多功能拿到網址就直接接 /v1/...，舊資料或新手引導存的值可能帶著 /v1，讀出來時先清掉
+        if (settings.api_url) settings.api_url = normalizeApiBase(settings.api_url);
         return settings;
     },
 
     async get(key) {
         const database = await initDB();
         const item = await database.get('settings', key);
+        if (key === 'api_url' && item?.value) return normalizeApiBase(item.value);
         return item ? item.value : undefined;
     },
 

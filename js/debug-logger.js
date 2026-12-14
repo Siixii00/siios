@@ -191,6 +191,7 @@ class DebugLogger {
     addLog(type, args) {
         const timestamp = new Date().toLocaleTimeString('zh-TW', { hour12: false });
         const message = args.map(arg => {
+            if (arg instanceof Error) return `${arg.name}: ${arg.message}`; // JSON.stringify 會把錯誤變成 {}
             if (typeof arg === 'object') {
                 try {
                     return JSON.stringify(arg, null, 2);

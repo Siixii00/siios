@@ -358,7 +358,7 @@ ${memoryText}
         },
         body: JSON.stringify({
             model: settings.model,
-            messages: [{ role: 'system', content: prompt }],
+            messages: [{ role: 'user', content: prompt }],
             temperature: 0.7
         })
     });
@@ -493,13 +493,13 @@ ${contentDesc}
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'system', content: prompt }],
+                messages: [{ role: 'user', content: prompt }],
                 temperature: 0.8
             })
         });
-        
+
         if (!response.ok) {
-            throw new Error(`API error: ${response.status}`);
+            throw new Error(`API 錯誤: ${response.status} ${(await response.text()).slice(0, 300)}`);
         }
         
         const data = await response.json();
@@ -511,6 +511,7 @@ ${contentDesc}
         });
     } catch (error) {
         console.error('[Twitter] Real content conversion failed:', error);
+        window.showError?.({ title: 'Twitter 推薦生成失敗', message: error.message, details: error.stack || '' });
         return [];
     }
 }
@@ -544,13 +545,13 @@ async function generateAIOnlyTweets(character) {
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'system', content: prompt }],
+                messages: [{ role: 'user', content: prompt }],
                 temperature: 0.9
             })
         });
-        
+
         if (!response.ok) {
-            throw new Error(`API error: ${response.status}`);
+            throw new Error(`API 錯誤: ${response.status} ${(await response.text()).slice(0, 300)}`);
         }
         
         const data = await response.json();
@@ -558,6 +559,7 @@ async function generateAIOnlyTweets(character) {
         return extractArray(data.choices?.[0]?.message?.content);
     } catch (error) {
         console.error('[Twitter] AI generation failed:', error);
+        window.showError?.({ title: 'Twitter 推薦生成失敗', message: error.message, details: error.stack || '' });
         return [];
     }
 }
@@ -1136,7 +1138,8 @@ async function generateTweetWithAI(characterId = null) {
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
                 messages: [
-                    { role: 'system', content: systemPrompt + promptExtra(false) }
+                    { role: 'system', content: systemPrompt + promptExtra(false) },
+                    { role: 'user', content: '請寫一則推文。' }
                 ],
                 temperature: 0.9,
                 max_tokens: 150
