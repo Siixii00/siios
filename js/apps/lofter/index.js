@@ -225,8 +225,9 @@ function createCpSetupCard() {
     
     const cpList = createElement('div', 'cp-list');
     cpList.id = 'lofter-cp-list';
+    renderCpListElement(cpList);
     form.appendChild(cpList);
-    
+
     card.appendChild(form);
     return card;
 }
@@ -625,6 +626,8 @@ async function renderCpListElement(container) {
             onClick: async () => {
                 await setStorageItem(STORAGE_KEYS.cp_follow, stored.filter(cp => cp !== item));
                 renderCpListElement(container);
+                const checkboxList = document.getElementById('lofter-cp-checkbox-list');
+                if (checkboxList) renderCpCheckboxList(checkboxList);
             }
         });
         itemDiv.appendChild(removeBtn);
