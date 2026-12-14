@@ -1,0 +1,7 @@
+name = "siios-ollama-relay"
+main = "src/index.js"
+compatibility_date = "2024-09-01"
+
+# 只有這些網頁能用（逗號分隔多個）
+[vars]
+ALLOWED_ORIGINS = "https://siixii00.github.io"
