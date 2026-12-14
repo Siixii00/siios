@@ -23,11 +23,19 @@ const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const KIND_LABEL = {
     'tavern-card': 'SillyTavern 角色卡（JSON）',
     'tavern-card-png': 'SillyTavern 角色卡（PNG）',
-    'ai-character': '貼上的文字（AI 整理）'
+    'ai-character': '貼上的文字（AI 整理）',
+    'siios-package': 'SIIOS 資源包'
 };
 
 // 匯入當下要存的來源紀錄。draft 是解析結果；file 是檔名；format 是解析出的格式代號
-export function buildCardSource(draft, { file = '', format = '', now = Date.now() } = {}) {
+// 從 SIIOS 資源包匯入的卡：給 pkg（{ id, revision, author }）與 cardId，記下是哪個包的哪張卡（之後補匯入附帶的世界書、檢查是不是匯入過用）
+export function buildCardSource(draft, { file = '', format = '', now = Date.now(), pkg = null, cardId = '' } = {}) {
+    if (pkg) {
+        return {
+            kind: 'siios-package', package_id: pkg.id, card_id: cardId, creator: clip(draft?.creator || pkg.author, 100), version: String(pkg.revision ?? ''),
+            file: '', imported_at: now, consent: 'self-or-authorized'
+        };
+    }
     return {
         kind: draft?.origin === 'sillytavern' ? (format === 'tavern-card-png' ? 'tavern-card-png' : 'tavern-card') : 'ai-character',
         creator: clip(draft?.creator, 100),

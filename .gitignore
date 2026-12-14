@@ -10,3 +10,8 @@ discord-worker/wrangler.local.toml
 
 # 測試時產生的暫存檔
 tests/.gen-memory/
+
+# 書庫網頁的建置結果與本機 Worker 設定（含秘密值）
+books-site/dist/
+books-site/.dev.vars
+books-site/.wrangler/

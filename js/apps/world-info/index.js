@@ -2,6 +2,7 @@
 import { createElement, createIcon } from '../../components.js';
 import builtinWorldbooks from './builtin-worldbooks.js';
 import importWorldbook from './import-worldbook.js';
+import importKey from './import-key.js';
 import bookPages from './book-pages.js';
 
 
@@ -149,6 +150,11 @@ async function renderWorldInfo() {
             onClick: () => Router.navigate('/import-worldbook')
         },
         {
+            title: '用金鑰導入',
+            description: '作者給你資源包（.siiosbook）與金鑰，在這裡解開匯入',
+            onClick: () => Router.navigate('/import-worldbook-key')
+        },
+        {
             title: 'AI 撰寫世界書',
             description: '沒有現成的？描述你的世界，請 AI 代寫',
             onClick: () => Router.navigate('/ai-worldbook')
@@ -243,6 +249,7 @@ export default {
         { path: '/world-info', render: renderWorldInfo },
         ...builtinWorldbooks.routes,
         ...importWorldbook.routes,
+        ...importKey.routes,
         ...bookPages.routes
     ],
     navItem: {

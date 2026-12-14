@@ -1,0 +1,10 @@
+# 書庫網頁（Cloudflare Pages）。在這個資料夾執行 `wrangler pages deploy`。
+# API 跟網頁同一個網址：functions/api/ 把 /api/* 用服務綁定轉給 Worker，Worker 本身不開 workers.dev 網址
+# （那個網址帶帳號的子網域，可能是你信箱的一部分）。要先部署 Worker，再部署網頁。
+name = "siios-books"
+pages_build_output_dir = "../dist"
+compatibility_date = "2025-01-01"
+
+[[services]]
+binding = "API"
+service = "siios-books-api"

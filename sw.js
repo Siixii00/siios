@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v316';
+const CACHE_NAME = 'sxios-v317';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型）都已自架，安裝時就一起快取，第一次安裝完就能離線。
 // 外部網址只剩 three.js（3D 預覽）與 JSZip（MCP 市集）：用到時才下載，之後存起來。
@@ -245,6 +245,7 @@ const APP_ASSETS = [
   '/siios/js/apps/world-info/entry-editor.js',
   '/siios/js/apps/world-info/global-forbidden-list.js',
   '/siios/js/apps/world-info/global-settings-list.js',
+  '/siios/js/apps/world-info/import-key.js',
   '/siios/js/apps/world-info/import-worldbook.js',
   '/siios/js/apps/world-info/index.js',
   '/siios/js/apps/world-info/keyword-settings-list.js',
@@ -312,6 +313,8 @@ const APP_ASSETS = [
   '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
   '/siios/js/core/legal-text.js',
+  '/siios/js/core/library-client.js',
+  '/siios/js/core/library-config.js',
   '/siios/js/core/local-tools.js',
   '/siios/js/core/mcp-client.js',
   '/siios/js/core/mcp-intelligence/index.js',
@@ -346,6 +349,9 @@ const APP_ASSETS = [
   '/siios/js/core/savings.js',
   '/siios/js/core/seeded.js',
   '/siios/js/core/shopping-store.js',
+  '/siios/js/core/siiosbook-build.js',
+  '/siios/js/core/siiosbook-install.js',
+  '/siios/js/core/siiosbook.js',
   '/siios/js/core/synth-client.js',
   '/siios/js/core/thumbnail.js',
   '/siios/js/core/vision-describe.js',
