@@ -46,8 +46,8 @@ export const ENTRIES = [
     { id: 'bilibili', cat: 'life', name: 'Bilibili', path: '/bilibili', what: '影片、動畫、直播分類。', how: ['播放使用官方嵌入播放器，不需要登入。'], tips: ['影片清單會定期自動更新。'] },
     { id: 'twitch', cat: 'life', name: 'Twitch', path: '/twitch', what: '模擬直播平台：推薦、追蹤、通知。', how: ['上方可以選角色。'], tips: [] },
     { id: 'weverse', cat: 'life', name: 'Weverse', path: '/weverse', what: '模擬的粉絲社群。', how: ['可以建立社群。'], tips: [] },
-    { id: 'lofter', cat: 'life', name: 'LOFTER（18+）', path: '/lofter', what: '同人創作文章與推薦。', how: ['瀏覽、收藏文章。'], tips: ['未滿 18 歲不會開放。'] },
-    { id: 'ao3', cat: 'life', name: 'AO3（18+）', path: '/ao3', what: '創作工作室：設定作品資訊與標籤、寫作與預覽、草稿。', how: ['填作品標題、分級、標籤，用編輯器寫作。', '「我的草稿」可以回來繼續寫。'], tips: ['未滿 18 歲不會開放。'] },
+    { id: 'lofter', cat: 'life', name: 'LOFTER（18+）', path: '/lofter', what: '同人創作文章與推薦。', how: ['在「發現」把角色加入關注，到「喜歡」選一對 CP，按「生成同人文」。', '瀏覽、收藏文章。'], tips: ['同人文只寫「角色 × 我」。', '未滿 18 歲不會開放。'] },
+    { id: 'ao3', cat: 'life', name: 'AO3（18+）', path: '/ao3', what: '創作工作室：設定作品資訊與標籤、寫作與預覽、草稿。', how: ['填作品標題、分級、標籤，用編輯器寫作。', '要 AI 生成：先在「角色」分頁選一個角色。', '「我的草稿」可以回來繼續寫。'], tips: ['AI 生成只寫「角色 × 我」。', '未滿 18 歲不會開放。'] },
     { id: 'chrome', cat: 'life', name: 'Chrome', path: '/chrome', what: '模擬的瀏覽器。', how: ['有一般與無痕模式、歷史與書籤。'], tips: [] },
 
     // ───── 遊戲與娛樂 ─────

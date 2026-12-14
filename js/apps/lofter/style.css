@@ -379,7 +379,7 @@
     background: #1f2a3d;
 }
 
-:where(body[data-app="lofter"]) .cp-checkbox-item input[type="checkbox"] {
+:where(body[data-app="lofter"]) .cp-checkbox-item input[type="radio"] {
     width: 18px;
     height: 18px;
     accent-color: #6ba6ff;

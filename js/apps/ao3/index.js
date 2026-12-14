@@ -2,7 +2,8 @@
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { createElement, createIcon, createToast } from '../../components.js';
-import { SettingsDB, CharactersDB } from '../../db.js';
+import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
+import { selfUserId, selfPairRule } from '../../core/fanfic-pairing.js';
 import APIClient from '../../api.js';
 import { extractJson } from '../../core/json-extract.js';
 import { askConfirm } from '../../core/dialogs.js';
@@ -150,7 +151,7 @@ async function loadData() {
     state.selectedTropes = Array.isArray(tropes) ? tropes : [];
     
     const chars = await SettingsDB.get('ao3_selected_characters');
-    state.selectedCharacters = Array.isArray(chars) ? chars : [];
+    state.selectedCharacters = Array.isArray(chars) ? chars.slice(0, 1) : []; // 只寫「角色 × 我」，所以只選一個
 }
 
 async function saveDrafts() {
@@ -249,7 +250,7 @@ async function renderAO3(params) {
                 <div class="tag-field" data-type="relationship">
                     <div class="tag-field-header">
                         <label>Relationships</label>
-                        <span>Ex: Steve/Tony</span>
+                        <span>Ex: 角色名/我</span>
                     </div>
                     <div class="tag-input">
                         <div class="tag-chip-list" id="tags-relationship"></div>
@@ -289,7 +290,7 @@ async function renderAO3(params) {
                         <div class="tropes-list" id="ao3-tropes-list"></div>
                     </div>
                     <div class="inspiration-panel" id="characters-panel">
-                        <div class="panel-header"><span>從角色庫導入角色</span></div>
+                        <div class="panel-header"><span>選一個角色（AI 生成只寫「角色 × 我」）</span></div>
                         <div class="characters-list" id="ao3-characters-list"></div>
                     </div>
                     <div class="inspiration-panel" id="worldsettings-panel">
@@ -478,6 +479,17 @@ async function renderAO3(params) {
         }
     }
 
+    // AI 只生成「角色 × 我」：要先在「角色」分頁選一個角色
+    async function selfPair() {
+        const char = characters.find(c => c.id === state.selectedCharacters[0]?.id);
+        if (!char) {
+            createToast('請先在下方「角色」選一個角色（只寫角色 × 我）');
+            return null;
+        }
+        const context = await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
+        return { char, context, rule: selfPairRule(char.name, context.user?.name) };
+    }
+
     async function generateSnippet() {
         const bodyEl = container.querySelector('#work-body');
         const langEl = container.querySelector('#language-select');
@@ -492,10 +504,11 @@ async function renderAO3(params) {
         };
         const langName = langNames[selectedLang] || '繁體中文';
         
+        const pair = await selfPair();
+        if (!pair) return;
+        const { char, context } = pair;
         const fandom = state.tags.fandom[0] || '原創';
-        const relationship = state.tags.relationship[0] || '角色A/角色B';
-        const characters = state.tags.characters.slice(0, 3).join('、') || '主角';
-        
+
         const tropeInfo = state.selectedTropes.slice(0, 3).map(idx => {
             const trope = interactionTropes[idx];
             return trope ? `- ${trope.title}: ${trope.desc}` : '';
@@ -506,13 +519,8 @@ async function renderAO3(params) {
             return setting ? `- ${setting.title}: ${setting.desc}` : '';
         }).filter(Boolean).join('\n');
 
-        const charInfo = state.selectedCharacters.map(c => 
-            `- ${c.name}: ${c.personality || '個性待補充'}`
-        ).join('\n');
+        const charInfo = `- ${char.name}: ${char.personality || '個性待補充'}`;
 
-        const firstCharId = state.selectedCharacters[0]?.id || null;
-        const context = await buildAppContext({ characterId: firstCharId });
-        
         const appSystemPrompt = context.systemPrompt 
             ? `${context.systemPrompt}\n\n` 
             : '';
@@ -524,8 +532,8 @@ async function renderAO3(params) {
         let prompt = `請寫一段 ${mood} 類型的同人文段落（約 200-400 字）：
         
 Fandom: ${fandom}
-CP/關係: ${relationship}
-主要角色: ${characters}
+CP/關係: ${char.name} × 我
+主要角色: ${char.name}、我
 ${tropeInfo ? `\n互動梗:\n${tropeInfo}` : ''}
 ${worldSettingInfo ? `\n世界觀:\n${worldSettingInfo}` : ''}
 ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
@@ -533,7 +541,8 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
 要求：
 1. 自然融入角色個性
 2. 畫面感強、有對話
-3. 符合 ${mood} 氛圍`;
+3. 符合 ${mood} 氛圍
+4. ${pair.rule}`;
 
         setStatus(container, 'AI 生成段落中...');
         
@@ -576,16 +585,14 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
                 updatePreview();
                 setStatus(container, '已插入 AI 生成的段落');
                 
-                if (firstCharId) {
-                    await saveInteractionMemory({
-                        characterId: firstCharId,
-                        sourceApp: 'ao3',
-                        sourceType: 'fiction',
-                        sourceSubtype: 'ao3',
-                        content: snippet,
-                        importance: 0.5
-                    });
-                }
+                await saveInteractionMemory({
+                    characterId: char.id,
+                    sourceApp: 'ao3',
+                    sourceType: 'fiction',
+                    sourceSubtype: 'ao3',
+                    content: snippet,
+                    importance: 0.5
+                });
             } else {
                 setStatus(container, '生成失敗，請稍後重試');
             }
@@ -762,16 +769,12 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
 
     async function toggleCharacter(char) {
         const exists = state.selectedCharacters.find(c => c.id === char.id);
-        if (exists) {
-            state.selectedCharacters = state.selectedCharacters.filter(c => c.id !== char.id);
-        } else {
-            state.selectedCharacters.push({
-                id: char.id,
-                name: char.name,
-                personality: char.personality,
-                avatar: char.avatar
-            });
-        }
+        state.selectedCharacters = exists ? [] : [{
+            id: char.id,
+            name: char.name,
+            personality: char.personality,
+            avatar: char.avatar
+        }];
         await saveSelections();
         renderCharactersPanel();
         updateSelectedCharactersTags();
@@ -1012,9 +1015,10 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
         };
         const langName = langNames[selectedLang] || '繁體中文';
         
+        const pair = await selfPair();
+        if (!pair) return;
+        const { char, context } = pair;
         const fandom = state.tags.fandom.join(', ') || '原創';
-        const relationship = state.tags.relationship.join(', ') || '未指定';
-        const characters = state.tags.characters.join(', ') || '未指定';
         const additionalTags = state.tags.additional.join(', ') || '';
 
         const tropeInfo = state.selectedTropes.map(idx => {
@@ -1027,17 +1031,8 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
             return setting ? `- ${setting.title}: ${setting.desc}` : '';
         }).filter(Boolean).join('\n');
 
-        const charPersonalities = [];
-        for (const c of state.selectedCharacters) {
-            if (c.personality) {
-                charPersonalities.push(`【${c.name}】\n${c.personality}`);
-            }
-        }
-        const charInfo = charPersonalities.join('\n\n');
+        const charInfo = char.personality ? `【${char.name}】\n${char.personality}` : '';
 
-        const firstCharId = state.selectedCharacters[0]?.id || null;
-        const context = await buildAppContext({ characterId: firstCharId });
-        
         const appSystemPrompt = context.systemPrompt 
             ? `${context.systemPrompt}\n\n` 
             : '';
@@ -1056,13 +1051,15 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
 
 【基本資訊】
 Fandom: ${fandom}
-CP/關係: ${relationship}
-主要角色: ${characters}
+CP/關係: ${char.name} × 我
+主要角色: ${char.name}、我
 ${additionalTags ? `附加標籤: ${additionalTags}` : ''}
 
 ${tropeInfo ? `【互動梗】\n${tropeInfo}\n` : ''}
 ${worldSettingInfo ? `【世界觀設定】\n${worldSettingInfo}\n` : ''}
 ${charInfo ? `【角色詳細設定】\n${charInfo}\n` : ''}
+
+${pair.rule}
 
 請生成完整的同人文，確保角色行為符合其個性設定。`;
 
@@ -1124,16 +1121,14 @@ ${charInfo ? `【角色詳細設定】\n${charInfo}\n` : ''}
                 updatePreview();
                 setStatus(container, '已生成完整的同人文內容');
                 
-                if (firstCharId) {
-                    await saveInteractionMemory({
-                        characterId: firstCharId,
-                        sourceApp: 'ao3',
-                        sourceType: 'fiction',
-                        sourceSubtype: 'ao3',
-                        content: `${parsed.title || ''}\n${parsed.summary || ''}\n${parsed.content || ''}`,
-                        importance: 0.6
-                    });
-                }
+                await saveInteractionMemory({
+                    characterId: char.id,
+                    sourceApp: 'ao3',
+                    sourceType: 'fiction',
+                    sourceSubtype: 'ao3',
+                    content: `${parsed.title || ''}\n${parsed.summary || ''}\n${parsed.content || ''}`,
+                    importance: 0.6
+                });
             } else {
                 setStatus(container, '生成失敗，請稍後重試');
             }

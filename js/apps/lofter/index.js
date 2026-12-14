@@ -1,9 +1,10 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createToast, createEmptyState } from '../../components.js';
-import { SettingsDB, CharactersDB } from '../../db.js';
+import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { SELF, selfPairs, selfUserId, selfPairRule } from '../../core/fanfic-pairing.js';
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -204,26 +205,18 @@ function createWorldBookCard() {
 function createCpSetupCard() {
     const card = createElement('article', 'discover-card');
     card.appendChild(createElement('h3', '', { textContent: '正在關注的CP' }));
-    card.appendChild(createElement('p', '', { textContent: '設定想看的 CP 向創作。' }));
-    
+    card.appendChild(createElement('p', '', { textContent: '配對固定是「角色 × 我」，選一個角色就好。' }));
+
     const form = createElement('div', 'cp-form');
-    
-    const topSelect = createElement('select', '');
-    topSelect.id = 'lofter-cp-top';
-    topSelect.appendChild(createElement('option', '', { value: '', textContent: '選擇攻方角色' }));
+
+    const charSelect = createElement('select', '');
+    charSelect.id = 'lofter-cp-char';
+    charSelect.appendChild(createElement('option', '', { value: '', textContent: '選擇角色' }));
     characters.forEach(c => {
-        topSelect.appendChild(createElement('option', '', { value: c.name, textContent: c.name }));
+        charSelect.appendChild(createElement('option', '', { value: c.name, textContent: c.name }));
     });
-    form.appendChild(createLabel('攻方角色', topSelect));
-    
-    const bottomSelect = createElement('select', '');
-    bottomSelect.id = 'lofter-cp-bottom';
-    bottomSelect.appendChild(createElement('option', '', { value: '', textContent: '選擇受方角色' }));
-    characters.forEach(c => {
-        bottomSelect.appendChild(createElement('option', '', { value: c.name, textContent: c.name }));
-    });
-    form.appendChild(createLabel('受方角色', bottomSelect));
-    
+    form.appendChild(createLabel('角色 × 我', charSelect));
+
     const addBtn = createElement('button', 'discover-action', {
         textContent: '加入關注',
         onClick: handleAddCp
@@ -295,7 +288,7 @@ function createCpSelectSection() {
     cpList.id = 'lofter-cp-checkbox-list';
     renderCpCheckboxList(cpList);
     
-    const label = createLabel('選擇 CP（可多選）', cpList);
+    const label = createLabel('選擇 CP', cpList);
     section.appendChild(label);
     
     return section;
@@ -303,15 +296,6 @@ function createCpSelectSection() {
 
 function createContentSettings() {
     const container = createElement('div', '');
-    
-    const characterSelect = createElement('select', '');
-    characterSelect.id = 'lofter-character-select';
-    characterSelect.appendChild(createElement('option', '', { value: '', textContent: '選擇角色（可選）' }));
-    characters.forEach(c => {
-        characterSelect.appendChild(createElement('option', '', { value: c.id, textContent: c.name }));
-    });
-    const characterLabel = createLabel('生成角色', characterSelect);
-    container.appendChild(characterLabel);
     
     const ratingLabel = createElement('label', 'cp-field');
     ratingLabel.appendChild(createElement('span', '', { textContent: '內容分級' }));
@@ -535,9 +519,10 @@ function renderIdeaGrid(grid, items) {
 }
 
 async function renderCpCheckboxList(container) {
-    const cpList = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
-    
+    const cpList = selfPairs(await getStorageItem(STORAGE_KEYS.cp_follow));
+
     if (cpList.length === 0) {
+        container.innerHTML = '';
         container.appendChild(createElement('div', 'cp-empty', { textContent: '尚未設定關注 CP' }));
         return;
     }
@@ -554,7 +539,8 @@ async function renderCpCheckboxList(container) {
         itemDiv.dataset.cp = cpName;
         
         const checkbox = createElement('input', '');
-        checkbox.type = 'checkbox';
+        checkbox.type = 'radio'; // 一篇只寫一對
+        checkbox.name = 'lofter-cp';
         checkbox.id = `cp-${index}`;
         checkbox.checked = isSelected;
         checkbox.addEventListener('change', () => saveCpSelection(container));
@@ -571,7 +557,7 @@ async function renderCpCheckboxList(container) {
 
 async function saveCpSelection(container) {
     const selected = [];
-    container.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+    container.querySelectorAll('input[type="radio"]:checked').forEach(cb => {
         const item = cb.closest('.cp-checkbox-item');
         if (item?.dataset?.cp) selected.push(item.dataset.cp);
     });
@@ -598,21 +584,19 @@ async function renderFollowFeed(feed) {
 }
 
 async function handleAddCp() {
-    const topSelect = document.getElementById('lofter-cp-top');
-    const bottomSelect = document.getElementById('lofter-cp-bottom');
-    
-    if (!topSelect?.value || !bottomSelect?.value) {
-        createToast('請選擇攻方與受方角色');
+    const charSelect = document.getElementById('lofter-cp-char');
+
+    if (!charSelect?.value) {
+        createToast('請選擇角色');
         return;
     }
-    
+
     const cpList = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
-    cpList.unshift({ top: topSelect.value, bottom: bottomSelect.value });
+    cpList.unshift({ top: charSelect.value, bottom: SELF });
     await setStorageItem(STORAGE_KEYS.cp_follow, cpList);
-    
-    topSelect.value = '';
-    bottomSelect.value = '';
-    
+
+    charSelect.value = '';
+
     const cpListEl = document.getElementById('lofter-cp-list');
     if (cpListEl) renderCpListElement(cpListEl);
     
@@ -623,23 +607,23 @@ async function handleAddCp() {
 }
 
 async function renderCpListElement(container) {
-    const cpList = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
-    
+    const stored = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
+    const cpList = selfPairs(stored);
+
     container.innerHTML = '';
     if (cpList.length === 0) {
         container.appendChild(createElement('div', 'cp-item', { textContent: '尚未設定關注 CP' }));
         return;
     }
-    
-    cpList.forEach((item, index) => {
+
+    cpList.forEach(item => {
         const itemDiv = createElement('div', 'cp-item');
         itemDiv.appendChild(createElement('span', '', { textContent: `${item.top} × ${item.bottom}` }));
-        
+
         const removeBtn = createElement('button', '', {
             textContent: '移除',
             onClick: async () => {
-                cpList.splice(index, 1);
-                await setStorageItem(STORAGE_KEYS.cp_follow, cpList);
+                await setStorageItem(STORAGE_KEYS.cp_follow, stored.filter(cp => cp !== item));
                 renderCpListElement(container);
             }
         });
@@ -660,15 +644,22 @@ async function handlePublish() {
 
 async function handleGenerate() {
     const selectedCp = await getStorageItem(STORAGE_KEYS.selected_cp) || [];
-    if (selectedCp.length === 0) {
+    const cp = selfPairs(await getStorageItem(STORAGE_KEYS.cp_follow))
+        .find(item => selectedCp.includes(`${item.top} × ${item.bottom}`));
+    if (!cp) {
         createToast('請先選擇 CP');
         return;
     }
-    
+    const cpName = `${cp.top} × ${cp.bottom}`;
+    const char = characters.find(c => c.name === cp.top);
+    if (!char) {
+        createToast(`找不到角色「${cp.top}」，請重新加入關注`);
+        return;
+    }
+
     const worldGrid = document.getElementById('worldsetting-grid');
     const interactionGrid = document.getElementById('interaction-grid');
-    const characterSelect = document.getElementById('lofter-character-select');
-    
+
     const selectedWorldSettings = [];
     worldGrid?.querySelectorAll('.idea-card.selected').forEach(card => {
         const index = parseInt(card.dataset.index);
@@ -686,25 +677,6 @@ async function handleGenerate() {
     
     createToast('正在生成同人文...');
     
-    const cpList = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
-    const selectedCpData = selectedCp.map(cpName => {
-        return cpList.find(item => `${item.top} × ${item.bottom}` === cpName);
-    }).filter(Boolean);
-    
-    const characterNames = new Set();
-    selectedCpData.forEach(cp => {
-        if (cp.top) characterNames.add(cp.top);
-        if (cp.bottom) characterNames.add(cp.bottom);
-    });
-    
-    const characterData = [];
-    for (const name of characterNames) {
-        const char = characters.find(c => c.name === name);
-        if (char && char.personality) {
-            characterData.push({ name: char.name, personality: char.personality });
-        }
-    }
-    
     const settings = await APIClient.getSettings();
     
     if (!settings.api_url || !settings.api_key) {
@@ -712,24 +684,16 @@ async function handleGenerate() {
         return;
     }
     
-    const selectedCharacterId = characterSelect?.value || null;
-    const context = await buildAppContext({ characterId: selectedCharacterId });
-    
+    const context = await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
+
     let prompt = '請根據以下設定生成一篇同人文：\n\n';
-    
-    prompt += 'CP 配對：\n';
-    selectedCp.forEach(cp => {
-        prompt += `- ${cp}\n`;
-    });
-    prompt += '\n';
-    
-    if (characterData.length > 0) {
-        prompt += '角色性格設定：\n';
-        characterData.forEach(char => {
-            prompt += `${char.name}：${char.personality}\n\n`;
-        });
+
+    prompt += `CP 配對：\n- ${cpName}\n\n${selfPairRule(char.name, context.user?.name)}\n\n`;
+
+    if (char.personality) {
+        prompt += `角色性格設定：\n${char.name}：${char.personality}\n\n`;
     }
-    
+
     if (selectedWorldSettings.length > 0) {
         prompt += '世界觀設定：\n';
         selectedWorldSettings.forEach(ws => {
@@ -795,10 +759,10 @@ async function handleGenerate() {
         
         const summary = generatedContent.slice(0, 150) + '...';
         const title = selectedInteractions.length > 0 
-            ? `${selectedCp[0]} - ${selectedInteractions[0].title}`
-            : `${selectedCp[0]} - 同人文`;
-        
-        const allTags = [...selectedCp, '#同人文', '#AI生成'];
+            ? `${cpName} - ${selectedInteractions[0].title}`
+            : `${cpName} - 同人文`;
+
+        const allTags = [cpName, '#同人文', '#AI生成'];
         selectedWorldSettings.forEach(ws => allTags.push(...ws.tags));
         selectedInteractions.forEach(inter => allTags.push(...inter.tags));
         
@@ -823,16 +787,14 @@ async function handleGenerate() {
         postData.recommend.unshift(post);
         postData.follow.unshift(post);
         
-        if (selectedCharacterId) {
-            await saveInteractionMemory({
-                characterId: selectedCharacterId,
-                sourceApp: 'lofter',
-                sourceType: 'interaction',
-                sourceSubtype: 'social',
-                content: `標題：${title}\n${summary}`,
-                importance: 0.5
-            });
-        }
+        await saveInteractionMemory({
+            characterId: char.id,
+            sourceApp: 'lofter',
+            sourceType: 'interaction',
+            sourceSubtype: 'social',
+            content: `標題：${title}\n${summary}`,
+            importance: 0.5
+        });
         
         const feed = document.getElementById('lofter-feed');
         if (feed) renderFeed(feed);
