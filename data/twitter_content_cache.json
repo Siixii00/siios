@@ -1,113 +1,119 @@
 {
   "metadata": {
-    "last_updated": "2026-12-13T23:31:58.214413",
-    "total_items": 57
+    "last_updated": "2026-12-14T12:53:43.092790",
+    "total_items": 56
   },
   "content": {
     "tech": [
       {
+        "title": "GitHub Sponsors is still not paying thousands of dollars to open source devs",
+        "url": "https://tadhglewis.dev/github-sponsors-not-paid/",
+        "source": "Hacker News",
+        "score": 282
+      },
+      {
+        "title": "DeepSeek-v4.1-Flash-1214",
+        "url": "https://api-docs.deepseek.com/zh-cn/updates/",
+        "source": "Hacker News",
+        "score": 47
+      },
+      {
+        "title": "Google Antigravity CLI: 287 GB written in ~3.5h for a 25 MB background task log",
+        "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+        "source": "Hacker News",
+        "score": 96
+      },
+      {
+        "title": "Advent of NT4",
+        "url": "https://movq.de/blog/postings/2026-12-12/0/POSTING-en.html",
+        "source": "Hacker News",
+        "score": 35
+      },
+      {
+        "title": "I’m leaving Canonical and planning to support open source software in Namibia",
+        "url": "https://vurt.org/articles/leaving-canonical/",
+        "source": "Hacker News",
+        "score": 519
+      },
+      {
+        "title": "Radio ga ga replaces screens with analog dials and e-ink display for AI audio",
+        "url": "https://www.designboom.com/technology/radio-ga-ga-smartphone-screens-analog-dials-e-ink-display-ai-audio/",
+        "source": "Hacker News",
+        "score": 4
+      },
+      {
+        "title": "AI Is Not Intelligent",
+        "url": "https://firstthings.com/ai-is-not-intelligent/",
+        "source": "Hacker News",
+        "score": 6
+      },
+      {
         "title": "Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release",
         "url": "https://gravitylinux.org/blog/m4-release/",
         "source": "Hacker News",
-        "score": 264
+        "score": 607
+      },
+      {
+        "title": "Show HN: Clackety – Mechanical keyboard sounds for the web",
+        "url": "https://clackety.hunvreus.workers.dev/",
+        "source": "Hacker News",
+        "score": 4
+      },
+      {
+        "title": "Loading the Dice in SQLite",
+        "url": "https://philipotoole.com/loading-the-dice-in-sqlite/",
+        "source": "Hacker News",
+        "score": 39
+      },
+      {
+        "title": "Soddy's Hexlet",
+        "url": "https://www.futilitycloset.com/2026/11/23/soddys-hexlet/",
+        "source": "Hacker News",
+        "score": 25
+      },
+      {
+        "title": "New Written Message from Helen Keller Found in Montana",
+        "url": "https://www.ktvq.com/news/jaw-dropping-message-from-helen-keller-among-findings-at-roundup-library",
+        "source": "Hacker News",
+        "score": 30
       },
       {
         "title": "Ask HN: What are you working on? (December 2026)",
         "url": "https://news.ycombinator.com/item?id=50880426",
         "source": "Hacker News",
-        "score": 107
-      },
-      {
-        "title": "Native macOS on OnePlus Pad 2 Pro",
-        "url": "https://github.com/yzddmr6/onepluspad-2pro-macos/blob/main/README.en.md",
-        "source": "Hacker News",
-        "score": 70
+        "score": 318
       },
       {
         "title": "The SØPHIA Android app can spot undercover cop cars using WiFi and Bluetooth",
         "url": "https://www.thedrive.com/news/your-phone-can-spot-undercover-cop-cars-for-you-using-wifi-and-bluetooth",
         "source": "Hacker News",
-        "score": 183
+        "score": 392
       },
       {
-        "title": "Ancient DNA shows no sign of modern dog breeds until the Middle Ages",
-        "url": "https://arstechnica.com/science/2026/12/europes-dog-breeds-can-be-traced-back-to-the-middle-ages/",
+        "title": "Slatedb, Etcd in Rust",
+        "url": "https://github.com/slatedb/slatedb",
         "source": "Hacker News",
-        "score": 37
-      },
-      {
-        "title": "Google Fi adds Verizon as a second 5G network",
-        "url": "https://blog.google/products-and-platforms/products/google-fi-wireless/super-network/",
-        "source": "Hacker News",
-        "score": 135
-      },
-      {
-        "title": "First steps on a new server",
-        "url": "https://david.alvarezrosa.com/posts/first-steps-on-a-new-server/",
-        "source": "Hacker News",
-        "score": 354
-      },
-      {
-        "title": "AI is writing the equivalent of the public internet every 15 days",
-        "url": "https://www.sid.ai/research/llm-output-vs-human-text",
-        "source": "Hacker News",
-        "score": 292
-      },
-      {
-        "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
-        "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
-        "source": "Hacker News",
-        "score": 335
-      },
-      {
-        "title": "A guide through civil court for people who show up alone",
-        "url": "https://free.law/justice-initiatives/litigant-portal/",
-        "source": "Hacker News",
-        "score": 69
-      },
-      {
-        "title": "Bild AI (YC W25) Is a Founding Product Engineer",
-        "url": "https://jobs.ashbyhq.com/bild-ai/f147abf8-7548-46e4-bf0f-5873fdf16036",
-        "source": "Hacker News",
-        "score": 1
-      },
-      {
-        "title": "I turned my hometown into a 144 km² open world by talking to an old Echo Dot",
-        "url": "https://quesma.com/blog/i-talked-my-hometown-into-a-3d-game-with-an-old-echo-dot/",
-        "source": "Hacker News",
-        "score": 278
-      },
-      {
-        "title": "Checksums Won: Btrfs, Bcachefs, OpenZFS, XFS, NTFS and ReFS in Late 2026",
-        "url": "https://www.padoka.org/2026/09/25/checksums-won-btrfs-bcachefs-openzfs-xfs-ntfs-and-refs-in-late-2026/",
-        "source": "Hacker News",
-        "score": 50
-      },
-      {
-        "title": "Consider the Lobster (2004) [pdf]",
-        "url": "https://www.columbia.edu/~col8/lobsterarticle.pdf",
-        "source": "Hacker News",
-        "score": 96
-      },
-      {
-        "title": "Deterministic BitTorrent Infohashes for Open-Weight Models",
-        "url": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
-        "source": "Hacker News",
-        "score": 229
+        "score": 86
       }
     ],
     "ai": [
       {
-        "title": "AI is writing the equivalent of the public internet every 15 days",
-        "url": "https://www.sid.ai/research/llm-output-vs-human-text",
+        "title": "Radio ga ga replaces screens with analog dials and e-ink display for AI audio",
+        "url": "https://www.designboom.com/technology/radio-ga-ga-smartphone-screens-analog-dials-e-ink-display-ai-audio/",
         "source": "Hacker News AI",
-        "score": 292
+        "score": 4
+      },
+      {
+        "title": "AI Is Not Intelligent",
+        "url": "https://firstthings.com/ai-is-not-intelligent/",
+        "source": "Hacker News AI",
+        "score": 6
       },
       {
         "title": "AI agent cracks HDMI's HDCP 2.x encryption with keys from 303 monitors",
         "url": "https://mlq.ai/news/ai-agent-cracks-hdcp-2x-hdmi-encryption-using-private-keys-from-303-monitor-models/",
         "source": "Hacker News AI",
-        "score": 335
+        "score": 641
       },
       {
         "title": "Bild AI (YC W25) Is a Founding Product Engineer",
@@ -116,101 +122,89 @@
         "score": 1
       },
       {
-        "title": "TldrTLS: TLS in Plain English",
-        "url": "https://tldrtls.com/",
+        "title": "AI is writing the equivalent of the public internet every 15 days",
+        "url": "https://www.sid.ai/research/llm-output-vs-human-text",
         "source": "Hacker News AI",
-        "score": 14
+        "score": 419
       },
       {
-        "title": "OpenDNS Service Unavailable to Users in Belgium",
-        "url": "https://community.cisco.com/t5/security-knowledge-base/opendns-service-unavailable-to-users-in-belgium/ta-p/5590519",
+        "title": "Young viewers are losing interest in AI-made content",
+        "url": "https://kidscreen.com/2026/05/04/report-young-viewers-are-rapidly-losing-interest-in-ai-made-content/",
         "source": "Hacker News AI",
-        "score": 12
-      },
-      {
-        "title": "AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading",
-        "url": "https://www.air.security/blog-posts/ai-hulud",
-        "source": "Hacker News AI",
-        "score": 88
-      },
-      {
-        "title": "Kaiser nurses set to strike over AI",
-        "url": "https://fox40.com/news/california-connection/kaiser-permanente-nurses-strike-ai/",
-        "source": "Hacker News AI",
-        "score": 20
+        "score": 526
       }
     ],
     "news": [
       {
-        "title": "Serbia explosion death toll rises to 14 as thousands still displaced",
-        "url": "https://www.bbc.co.uk/news/articles/cm4gn5dd5w29o?at_medium=RSS&at_campaign=rss",
+        "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
+        "url": "https://www.bbc.co.uk/news/articles/c6p9d30727jro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Smoke rises from site of Serbia blast as cause remains unclear",
-        "url": "https://www.bbc.co.uk/news/videos/cq39gmk09wk7o?at_medium=RSS&at_campaign=rss",
+        "title": "Israel's new cabinet approves inquiry into 7 October 2023 attack",
+        "url": "https://www.bbc.co.uk/news/articles/cm930evq1nv1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "A year on from Bondi shooting, a divided Australia looks for hope",
-        "url": "https://www.bbc.co.uk/news/articles/c3dx1e4l99yno?at_medium=RSS&at_campaign=rss",
+        "title": "Burnham says he will call out Putin if he joins G20 via video",
+        "url": "https://www.bbc.co.uk/news/articles/cmwy0zje01glo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Republicans win last two House seats of midterms following Louisiana runoffs",
-        "url": "https://www.bbc.co.uk/news/articles/cky86e85y1p2o?at_medium=RSS&at_campaign=rss",
+        "title": "Race to find survivors as dozens feared trapped in India coal mine",
+        "url": "https://www.bbc.co.uk/news/articles/c32l5875vrpqo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "TV actor Lee Majors dies aged 87",
-        "url": "https://www.bbc.co.uk/news/articles/cqx2wzne0v47o?at_medium=RSS&at_campaign=rss",
+        "title": "Nigeria is world's second-deadliest conflict nation after Ukraine - report",
+        "url": "https://www.bbc.co.uk/news/articles/crvg2yvdxqx8o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Canada and India will cut or eliminate most bilateral tariffs, Carney says",
-        "url": "https://www.bbc.co.uk/news/articles/cqp9deerlrgdo?at_medium=RSS&at_campaign=rss",
+        "title": "Six soldiers killed and nine injured in drone attacks in Colombia, army says",
+        "url": "https://www.bbc.co.uk/news/articles/cjy5xz7y7y0do?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Family of slain chef Liang Jie Cai calls for unity as rallies honour him across US ",
-        "url": "https://www.bbc.co.uk/news/articles/c9n70n1j32m6o?at_medium=RSS&at_campaign=rss",
+        "title": "Russia likely to step up hybrid warfare against Europe, UK armed forces chief warns",
+        "url": "https://www.bbc.co.uk/news/articles/c6zxvz1k5rneo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
+        "title": " These 3D optical illusion murals have been blowing minds for over 20 years ",
+        "url": "https://www.creativebloq.com/news/these-3d-optical-illusion-murals-have-been-blowing-minds-for-over-20-years",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Brad Bird thinks big-budget animation has become too samey, and Ray Gunn is his answer ",
+        "url": "https://www.creativebloq.com/features/brad-bird-thinks-big-budget-animation-has-become-too-samey-and-ray-gunn-is-his-answer",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Quote of the day by Tim Minchin: \"Art is not just content... AI can suck my b*lls\" ",
+        "url": "https://www.creativebloq.com/news/quote-of-the-day-by-tim-minchin-art-is-not-just-content-ai-can-suck-my-b-lls",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Visa's latest refresh is a masterclass of modernisation – but is it distinctive enough? ",
+        "url": "https://www.creativebloq.com/features/visas-latest-refresh-is-a-masterclass-of-modernisation-but-is-it-distinctive-enough",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 10 retro video game remakes and remasters that got it right in 2026 ",
+        "url": "https://www.creativebloq.com/features/10-retro-video-game-remakes-and-remasters-that-got-it-right-in-2026",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " This artist created a fantasy desert world ruled by insect-like creatures ",
+        "url": "https://www.creativebloq.com/features/this-concept-artist-dreamed-up-a-fantasy-desert-world-ruled-by-insect-like-creatures",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " 9 affordable Apple-alternative Christmas gifts for Apple fans from just $20 ",
         "url": "https://www.creativebloq.com/deals/9-affordable-apple-alternative-christmas-gifts-for-apple-fans-from-just-usd20",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " What if parents spoke like AI? This unsettling campaign shows us ",
-        "url": "https://www.creativebloq.com/news/what-if-parents-spoke-like-ai-this-unsettling-campaign-shows-us",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This monster design blends inspiration from Aliens, Bloodborne and a real-life creature ",
-        "url": "https://www.creativebloq.com/features/this-monster-design-blends-inspirations-from-aliens-bloodborne-and-a-real-life-creature",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2026 was the year portable drawing tablets finally grew up ",
-        "url": "https://www.creativebloq.com/features/2026-was-the-year-portable-drawing-tablets-finally-grew-up",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " I fear for the future of Adobe and Canva, and here's why ",
-        "url": "https://www.creativebloq.com/news/i-fear-for-the-future-of-adobe-and-canva-and-heres-why",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Why was 2026 such a disappointing year for rebrands? ",
-        "url": "https://www.creativebloq.com/news/why-was-2026-such-a-disappointing-year-for-rebrands",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2027 might be the year most of us need to change careers (and I'm not exaggerating) ",
-        "url": "https://www.creativebloq.com/news/2027-might-be-the-year-most-of-us-need-to-change-careers-and-im-not-exaggerating",
         "source": "Creative Bloq"
       }
     ],
@@ -253,38 +247,38 @@
     ],
     "gaming": [
       {
-        "title": "Fortnite Officially Teams Up With Avengers: Doomsday for Exclusive Trailer",
-        "url": "https://www.polygon.com/fortnite-avengers-doomsday-trailer/",
+        "title": "Path of Exile 2 Sees Nearly a Million Players Online After 1.0 Launch",
+        "url": "https://www.polygon.com/path-of-exile-2-steam-players-launch/",
         "source": "Polygon"
       },
       {
-        "title": "28 Years Later, The X-Files’ Best Christmas Episode Is Still a Perfect Ghost Story",
-        "url": "https://www.polygon.com/x-files-how-the-ghosts-stole-christmas-special-28th-anniversary/",
+        "title": "Garry's Mod Successor Goes Free-To-Play This Week",
+        "url": "https://www.polygon.com/sbox-free-to-play-garrys-mod-sequel-garry-newman-interview/",
         "source": "Polygon"
       },
       {
-        "title": "Fire Emblem: Fortune’s Weave Fans Need to Play This Epic RPG With a Massive Cast",
-        "url": "https://www.polygon.com/fire-emblem-fortunes-weave-suikoden-2/",
+        "title": "Rocksteady's New Batman: Arkham Game Could Be Closer Than You Think",
+        "url": "https://www.polygon.com/batman-arkham-rocksteady-rumors/",
         "source": "Polygon"
       },
       {
-        "title": "27 Years Later, One of the Best Animated Sci-Fi Movies Ever Made Is Now on HBO Max",
-        "url": "https://www.polygon.com/the-iron-giant-streaming-hbo-max-december-2026/",
+        "title": "Magic Fans Complain About the Game's Biggest Tournament Becoming 'Pay to Win'",
+        "url": "https://www.polygon.com/magic-arena-pro-tour-qualifiers-best-of-one-pay-to-win/",
         "source": "Polygon"
       },
       {
-        "title": "CD Projekt Red Officially Reveals How The Witcher 4 Landed Lady Gaga",
-        "url": "https://www.polygon.com/the-witcher-4-lady-gaga-aurelia-interview-cdpr/",
+        "title": "Anya Taylor-Joy's Billion-Dollar Sci-Fi Epic Officially Dominates Netflix Streaming Charts",
+        "url": "https://www.polygon.com/anya-taylor-joy-sci-fi-netflix-super-mario-galaxy-movie-streaming-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Post Malone's Weird Card Game Announcement Actually Makes A Lot Of Sense",
-        "url": "https://www.polygon.com/post-malone-sundown-announcement-context/",
+        "title": "3 Incredible Series to Binge Watch on Netflix This Week (December 14 - 18)",
+        "url": "https://www.polygon.com/netflix-series-binge-watch-december-14-18/",
         "source": "Polygon"
       },
       {
-        "title": "Critical Role Star Explains How Many Players Make the Ideal D&D Party",
-        "url": "https://www.polygon.com/critical-role-perfect-size-table-for-dungeons-and-dragons/",
+        "title": "Magic's Leaked Nauctis Commander Deck Includes a $200 Reprint",
+        "url": "https://www.polygon.com/magic-mtg-leaked-nauctis-commander-decks-jaws-reprint-spawn-of-kalekao/",
         "source": "Polygon"
       }
     ],
