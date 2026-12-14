@@ -3,23 +3,19 @@ import { createElement, createIOSNavBar, createToast } from '../../components.js
 import { askConfirm } from '../../core/dialogs.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
-import worldbookInstaller from '../../core/worldbook-installer.js';
-import { createBook, deleteBook } from '../../core/worldbook-store.js';
-import { parseWorldbookText } from '../../core/worldbook-parser.js';
 import { parseImport, parseTranscript } from '../../core/importers/parse.js';
 import { planSend, buildChatRecipeMessages, parseChatRecipe, buildCharacterMessages, parseCharacterResponse, buildPersonaMessages, parsePersonaResponse } from '../../core/importers/ai-assist.js';
 import { applyImport } from '../../core/importers/apply.js';
 import { memorySettingsFrom } from '../../core/memory-system/index.js';
-import { CONSENT_LABEL, RULE_SHORT, buildCardSource } from '../../core/card-source.js';
+import { CONSENT_LABEL, RULE_SHORT, buildCardSource, refuseTavernCards } from '../../core/card-source.js';
 
-// 匯入其他來源：SillyTavern 角色卡／聊天、ChatGPT／Claude 匯出、純文字對話、使用者人設。
+// 匯入其他來源：SillyTavern 聊天、ChatGPT／Claude 匯出、純文字對話、使用者人設。
 // 先在本機解析；認不得的格式才可以（經你同意）把一小段樣本交給你自己設定的 AI。
-// SillyTavern 角色卡可能來自任何人，所以會偵測並強烈警告，額外的系統提示預設不匯入，要看過並勾選「我已檢查過」才能匯入。
+// SillyTavern（酒館）角色卡不收（見 card-source.js 的 refuseTavernCards）。
 const FIELD = 'width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:15px;background:#fff;';
 const BTN = 'padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #ddd;font-size:15px;';
 const PRIMARY = 'width:100%;padding:12px;font-size:16px;border-radius:8px;border:none;background:#fee500;color:#3c1e1e;font-weight:600;margin-top:12px;';
 const WARN = 'margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff4e5;border:1px solid #f5a623;color:#7a4a00;font-size:13px;line-height:1.6;';
-const DANGER = 'margin-top:8px;padding:10px 12px;border-radius:8px;background:#fdecec;border:1px solid #d33;color:#8a1111;font-size:13px;line-height:1.6;';
 const dateRange = msgs => {
     const ts = msgs.map(m => m.time).filter(t => t != null);
     if (!ts.length) return '';
@@ -28,9 +24,8 @@ const dateRange = msgs => {
     return a === b ? a : `${a} ～ ${b}`;
 };
 const hostOf = url => { try { return new URL(url).host; } catch (_) { return url || '（未設定）'; } };
-const isSt = c => c.draft.origin === 'sillytavern';
-// 能匯入的前提：勾了「自己的或已取得作者同意」；SillyTavern 角色卡還要勾「我已看過」
-const ready = c => c.consent && (!isSt(c) || c.ack);
+// 能匯入的前提：勾了「自己的或已取得作者同意」
+const ready = c => c.consent;
 
 async function renderImportSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -44,17 +39,17 @@ async function renderImportSettings() {
     let seq = 0;
 
     main.appendChild(createElement('div', 'text-sm text-ios-muted', {
-        textContent: '把原本在 SillyTavern、ChatGPT、Claude 或其他地方的角色、聊天紀錄與使用者人設搬過來。支援：Tavern 角色卡（JSON／PNG）、SillyTavern 聊天（.jsonl）與設定檔（人設）、ChatGPT／Claude 匯出的 conversations.json、純文字對話（「名字：內容」）。認得的格式完全在本機轉換，不會送到任何地方。'
+        textContent: '把原本在 SillyTavern、ChatGPT、Claude 或其他地方的聊天紀錄與使用者人設搬過來。支援：SillyTavern 聊天（.jsonl）與設定檔（人設）、ChatGPT／Claude 匯出的 conversations.json、純文字對話（「名字：內容」）。認得的格式完全在本機轉換，不會送到任何地方。'
     }));
     const ruleNote = createElement('div', '', { textContent: '📌 ' + RULE_SHORT + '每張角色卡都要勾選「' + CONSENT_LABEL + '」才能匯入。匯入進來的卡，列表上會標示來源與原作者（卡片有註明的話），並且只能在這個 App 裡使用，不能匯出或分享；你自己在 App 裡建立的角色不受影響。' });
     ruleNote.style.cssText = WARN;
     main.appendChild(ruleNote);
-    const stNote = createElement('div', '', { textContent: '⚠ SillyTavern 角色卡不能直接當作這個 App 的角色使用：它是別的軟體的格式，而且可能來自任何人，可能夾帶要求 AI 無視規則、解除限制的提示詞。匯入時會自動偵測並標示風險，額外的系統提示預設不匯入，你要先看過內容、勾選確認才能匯入。唯一會被直接擋下、不提供匯入的是「涉及未成年角色的性內容」（自動判斷，可能誤判，被擋下時會告訴你是哪一句）。' });
+    const stNote = createElement('div', '', { textContent: '⚠ 不匯入 SillyTavern（酒館）角色卡（PNG、JSON 都不收）。聊天紀錄與你自己的使用者人設照樣可以匯入。' });
     stNote.style.cssText = WARN;
     main.appendChild(stNote);
 
     const fileInput = createElement('input', '', { type: 'file' });
-    fileInput.accept = '.json,.jsonl,.txt,.md,.png,text/plain,application/json,image/png';
+    fileInput.accept = '.json,.jsonl,.txt,.md,text/plain,application/json';
     fileInput.multiple = true;
     fileInput.style.display = 'none';
     const pick = createElement('button', 'ios-btn', { textContent: '選擇檔案（可多選）' });
@@ -71,7 +66,7 @@ async function renderImportSettings() {
     main.appendChild(out);
 
     async function addSource(src) {
-        const parsed = parseImport(src);
+        const parsed = refuseTavernCards(parseImport(src));
         const id = ++seq;
         state.sources.push({ id, name: src.name || '貼上的文字', text: src.text || '', parsed });
         ingest(id, parsed);
@@ -80,9 +75,8 @@ async function renderImportSettings() {
     function ingest(sourceId, parsed) {
         parsed.characters.forEach(c => state.cards.push({
             key: `c${sourceId}_${state.cards.length}`, sourceId, draft: c,
-            // 每張角色卡一開始都不勾選：要先勾「自己的或已取得作者同意」（SillyTavern 卡還要「我已看過」）才會勾
-            checked: false, ack: false, consent: false, importBook: false,
-            extraChoice: { system: false, postHistory: false, depth: false }
+            // 每張角色卡一開始都不勾選：要先勾「自己的或已取得作者同意」才會勾
+            checked: false, consent: false
         }));
         (parsed.personas || []).forEach(p => state.personas.push({ key: `p${sourceId}_${state.personas.length}`, persona: p, checked: true }));
         parsed.chats.forEach((ch, i) => {
@@ -175,9 +169,8 @@ async function renderImportSettings() {
         const top = createElement('label');
         top.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
         const cb = createElement('input', '', { type: 'checkbox' });
-        const blocked = !!c.draft.risk?.blocked;
-        cb.checked = c.checked && !blocked;
-        cb.disabled = blocked || !ready(c);
+        cb.checked = c.checked;
+        cb.disabled = !ready(c);
         cb.onchange = () => { c.checked = cb.checked; };
         const body = createElement('div', 'flex-1');
         body.style.minWidth = '0';
@@ -186,92 +179,14 @@ async function renderImportSettings() {
         top.append(cb, body);
         cell.appendChild(top);
 
-        if (isSt(c)) {
-            const risk = c.draft.risk || { flags: [], blocked: false };
-            const box = createElement('div');
-            box.style.cssText = blocked ? DANGER : WARN;
-            box.appendChild(createElement('b', '', { textContent: blocked ? '⛔ 無法匯入這張角色卡' : '⚠ 這是 SillyTavern 角色卡（別的軟體的格式）' }));
-            if (blocked) {
-                const f = risk.flags.find(x => x.id === 'minor-sexual');
-                box.appendChild(createElement('div', '', { textContent: '偵測到疑似涉及未成年角色的性內容，這類內容不提供匯入。' }));
-                if (f?.excerpt) box.appendChild(createElement('div', 'text-xs', { textContent: `觸發的那一句：「${f.excerpt}」` })).style.cssText = 'margin-top:6px;white-space:pre-wrap;word-break:break-word;';
-                box.appendChild(createElement('div', 'text-xs', { textContent: '這是自動判斷，可能誤判。如果內容沒有問題，請改掉那一句（例如改掉被誤判的字眼）再重新匯入。' })).style.marginTop = '6px';
-            }
-            else box.appendChild(createElement('div', '', { textContent: '來源不明的角色卡可能夾帶要求 AI 無視規則的提示詞，或你不想要的內容。請先看過內容再決定。' }));
-            if (risk.flags.length) {
-                const ul = createElement('ul', 'text-xs');
-                ul.style.cssText = 'margin:6px 0 0 18px;list-style:disc;';
-                risk.flags.forEach(f => ul.appendChild(createElement('li', '', { textContent: f.label })));
-                box.appendChild(ul);
-            } else {
-                box.appendChild(createElement('div', 'text-xs', { textContent: '沒有偵測到明顯的風險關鍵字，但自動偵測不可能抓到所有情況。' })).style.marginTop = '6px';
-            }
-            cell.appendChild(box);
-
-            const det = createElement('details');
-            det.style.marginTop = '8px';
-            det.appendChild(createElement('summary', 'text-sm', { textContent: '查看卡片內容（建議先看過）' }));
-            [['說明', c.draft.description], ['個性', c.draft.personality], ['情境', c.draft.scenario], ['開場白', c.draft.first_message], ['作者備註', c.draft.creator_notes]]
-                .map(([l, t]) => previewBlock(l, t)).filter(Boolean).forEach(el => det.appendChild(el));
-            cell.appendChild(det);
-
-            const extras = [['system', '系統提示', c.draft.extra?.system_prompt], ['postHistory', '後置指令', c.draft.extra?.post_history], ['depth', '深度提示', c.draft.extra?.depth_prompt]].filter(e => e[2]);
-            if (extras.length && !blocked) {
-                const ex = createElement('div', 'text-xs');
-                ex.style.cssText = 'margin-top:8px;padding:8px;border:1px dashed #f5a623;border-radius:8px;';
-                ex.appendChild(createElement('div', '', { textContent: '這張卡還附帶會影響整個對話的額外指令。預設「不匯入」，要的話請看過內容再勾選：' }));
-                extras.forEach(([key, label, text]) => {
-                    const l = createElement('label');
-                    l.style.cssText = 'display:block;margin-top:6px;';
-                    const x = createElement('input', '', { type: 'checkbox' });
-                    x.checked = c.extraChoice[key];
-                    x.onchange = () => { c.extraChoice[key] = x.checked; };
-                    l.append(x, createElement('b', '', { textContent: ` 匯入${label}` }));
-                    l.appendChild(createElement('div', '', { textContent: text.length > 500 ? text.slice(0, 500) + '…' : text })).style.cssText = 'white-space:pre-wrap;word-break:break-word;color:#555;margin-left:20px;';
-                    ex.appendChild(l);
-                });
-                cell.appendChild(ex);
-            }
-
-            if (c.draft.book && !blocked) {
-                const bl = createElement('label', 'text-xs');
-                bl.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:8px;';
-                const bcb = createElement('input', '', { type: 'checkbox' });
-                bcb.checked = c.importBook;
-                bcb.onchange = () => { c.importBook = bcb.checked; };
-                bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條，內容同樣請先檢查；會建成一本只給這個角色用的書）` }));
-                cell.appendChild(bl);
-            }
-
-            if (!blocked) {
-                const al = createElement('label', 'text-sm');
-                al.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px;font-weight:600;';
-                const acb = createElement('input', '', { type: 'checkbox' });
-                acb.checked = c.ack;
-                acb.onchange = () => { c.ack = acb.checked; c.checked = ready(c); render(); };
-                al.append(acb, createElement('span', '', { textContent: '我已看過這張角色卡的內容，確定要匯入' }));
-                cell.appendChild(al);
-            }
-        } else if (c.draft.book) {
-            const bl = createElement('label', 'text-xs');
-            bl.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:6px;';
-            const bcb = createElement('input', '', { type: 'checkbox' });
-            bcb.checked = c.importBook;
-            bcb.onchange = () => { c.importBook = bcb.checked; };
-            bl.append(bcb, createElement('span', '', { textContent: `一併匯入附帶的世界書（${c.draft.book.entries.length} 條；會建成一本只給這個角色用的書）` }));
-            cell.appendChild(bl);
-        }
-
         // 每張角色卡都要自己聲明：這張卡是自己的，或已取得作者同意（App 無法驗證，只留下紀錄）。匯入後會標示來源並鎖定，不能匯出或分享
-        if (!blocked) {
-            const cl = createElement('label', 'text-sm');
-            cl.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px;font-weight:600;';
-            const ccb = createElement('input', '', { type: 'checkbox' });
-            ccb.checked = c.consent;
-            ccb.onchange = () => { c.consent = ccb.checked; c.checked = ready(c); render(); };
-            cl.append(ccb, createElement('span', '', { textContent: CONSENT_LABEL }));
-            cell.appendChild(cl);
-        }
+        const cl = createElement('label', 'text-sm');
+        cl.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:10px;font-weight:600;';
+        const ccb = createElement('input', '', { type: 'checkbox' });
+        ccb.checked = c.consent;
+        ccb.onchange = () => { c.consent = ccb.checked; c.checked = ready(c); render(); };
+        cl.append(ccb, createElement('span', '', { textContent: CONSENT_LABEL }));
+        cell.appendChild(cl);
 
         // 其實是人設：很多「人設」檔案長得跟角色卡一樣，只有名字和描述
         const asP = createElement('button', 'ios-btn', { textContent: '這其實是我的使用者人設，不是角色' });
@@ -340,7 +255,7 @@ async function renderImportSettings() {
                 const sel = createElement('select', 'ios-input');
                 sel.style.cssText = FIELD + 'margin-top:8px;';
                 const opts = [['new', `新建角色「${it.chat.characterName}」`]];
-                state.cards.filter(c => !(c.draft.risk?.blocked)).forEach(c => opts.push(['card:' + c.key, `使用匯入的角色卡「${c.draft.name}」`]));
+                state.cards.forEach(c => opts.push(['card:' + c.key, `使用匯入的角色卡「${c.draft.name}」`]));
                 state.existing.forEach(c => opts.push(['ex:' + c.id, `放進現有角色「${c.name}」`]));
                 opts.forEach(([v, l]) => sel.appendChild(createElement('option', '', { value: v, textContent: l })));
                 sel.value = opts.some(o => o[0] === it.target) ? it.target : 'new';
@@ -378,12 +293,12 @@ async function renderImportSettings() {
         }
     }
 
-    // 可以匯入的角色卡：被擋下的不行；一定要勾「自己的或已取得作者同意」，SillyTavern 角色卡還要勾「我已檢查過」
-    const importable = c => c.checked && !c.draft.risk?.blocked && ready(c);
+    // 可以匯入的角色卡：一定要勾「自己的或已取得作者同意」
+    const importable = c => c.checked && ready(c);
 
     async function doImport(btn) {
-        const pendingAck = state.cards.filter(c => c.checked && !c.draft.risk?.blocked && !ready(c));
-        if (pendingAck.length) { createToast(`請先勾選「${CONSENT_LABEL}」（SillyTavern 角色卡還要勾「我已看過」）`, 'error'); return; }
+        const pendingAck = state.cards.filter(c => c.checked && !ready(c));
+        if (pendingAck.length) { createToast(`請先勾選「${CONSENT_LABEL}」`, 'error'); return; }
         if (!state.cards.some(importable) && !state.chats.some(c => c.checked) && !state.personas.some(p => p.checked)) { createToast(`沒有勾選任何可以匯入的項目（角色卡要先勾選「${CONSENT_LABEL}」）`, 'error'); return; }
         btn.disabled = true; btn.textContent = '匯入中…';
         try {
@@ -391,8 +306,8 @@ async function renderImportSettings() {
             const items = [];
             const drafts = new Map(); // 為「新建」的聊天角色，同名只建一次
             const sourceOf = c => state.sources.find(s => s.id === c.sourceId);
-            const withChoice = c => ({ ...c.draft, extraChoice: c.extraChoice, card_source: buildCardSource(c.draft, { file: sourceOf(c)?.name, format: sourceOf(c)?.parsed?.format }) });
-            const draftOf = new Map(cardsChosen.map(c => [c.key, withChoice(c)]));
+            const withSource = c => ({ ...c.draft, card_source: buildCardSource(c.draft, { file: sourceOf(c)?.name, format: sourceOf(c)?.parsed?.format }) });
+            const draftOf = new Map(cardsChosen.map(c => [c.key, withSource(c)]));
             for (const c of cardsChosen) items.push({ character: { draft: draftOf.get(c.key) }, parsedChat: null });
             for (const it of state.chats.filter(x => x.checked)) {
                 let character;
@@ -413,38 +328,20 @@ async function renderImportSettings() {
                 items, createUserMask: !!mask?.checked, userName: state.chats[0]?.chat.userName,
                 personas: state.personas.filter(p => p.checked).map(p => p.persona)
             }, {});
-            let books = 0;
-            const bookFailed = [];
-            for (const c of cardsChosen.filter(x => x.importBook && x.draft.book)) {
-                let book = null;
-                try {
-                    const wb = parseWorldbookText(JSON.stringify(c.draft.book), { fileName: c.draft.name });
-                    if (!wb.entries.length) continue;
-                    // 卡附帶的世界書建成一本，只綁給這張卡建出來的角色；全部同名被略過就不留空書
-                    book = await createBook({ name: `${c.draft.name}的世界書`, character_ids: [result.byDraft.get(draftOf.get(c.key)).id] });
-                    const r = await worldbookInstaller.importEntries(wb.entries, 'skip', { bookId: book.id });
-                    if (r.created) books += r.created; else await deleteBook(book.id);
-                } catch (e) {
-                    // 角色已經建好了，不能整個當成匯入失敗（重按一次會重複建角色）。這本書連同寫到一半的條目一起收掉（「跳過」只會新增，全是這次寫的）
-                    bookFailed.push(c.draft.name);
-                    if (book) await deleteBook(book.id, { withEntries: true }).catch(() => {});
-                }
-            }
-            showDone(result, books, cardsChosen.length);
-            if (bookFailed.length) createToast(`「${bookFailed.join('、')}」的世界書沒有匯入成功（角色已建好）`, 'error');
+            showDone(result, cardsChosen.length);
         } catch (e) {
             createToast('匯入失敗：' + (e?.message || e), 'error');
             btn.disabled = false; btn.textContent = '開始匯入';
         }
     }
 
-    function showDone(r, books, cards = 0) {
+    function showDone(r, cards = 0) {
         out.innerHTML = '';
         const box = createElement('div', 'ios-grouped-list');
         box.style.cssText = 'margin-top:16px;padding:14px;';
         box.appendChild(createElement('div', 'text-base font-semibold', { textContent: '匯入完成' }));
         box.appendChild(createElement('div', 'text-sm', {
-            textContent: `新增 ${r.characters} 個角色、${r.chats} 個聊天室（${r.messages} 則訊息）${r.memories ? `、${r.memories} 筆待整理的記憶` : ''}${books ? `、${books} 條世界書` : ''}${r.personas ? `、${r.personas} 個使用者人設` : ''}${r.userMask ? `、使用者面具「${r.userMask}」` : ''}。`
+            textContent: `新增 ${r.characters} 個角色、${r.chats} 個聊天室（${r.messages} 則訊息）${r.memories ? `、${r.memories} 筆待整理的記憶` : ''}${r.personas ? `、${r.personas} 個使用者人設` : ''}${r.userMask ? `、使用者面具「${r.userMask}」` : ''}。`
         }));
         if (cards) box.appendChild(createElement('div', 'text-xs text-ios-muted', { textContent: `這 ${cards} 張角色卡已標示來源與原作者（在「設定 → Char 設定」看得到），依規則不能匯出或分享。` })).style.marginTop = '6px';
         if (r.memories) {

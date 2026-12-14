@@ -7,6 +7,7 @@ import { CharactersDB } from '../../db.js';
 import { listBooks, createBook, deleteBook } from '../../core/worldbook-store.js';
 import { scopeLabel } from '../../core/worldbooks.js';
 import { createCharacterPicker } from './character-picker.js';
+import { isTavernCardText } from '../../core/card-source.js';
 
 const TARGET_LABEL = { global: '全域', keyword: '關鍵字', theater: '劇場' };
 const PRIORITY_LABEL = { front: '前置', middle: '中置', back: '後置' };
@@ -90,6 +91,7 @@ async function renderImportWorldbook({ ai = false } = {}) {
     if (ai) main.append(preview, otherLink); else main.append(otherLink, preview); // 匯入頁：連結在輸入區下面；AI 頁：連結在整頁最底
 
     function addParsed(text, fileName) {
+        if (isTavernCardText(text)) return { entries: [], format: '', warnings: ['這是 SillyTavern（酒館）角色卡，這裡不匯入'] };
         const r = parseWorldbookText(text, { fileName });
         r.entries.forEach(e => entries.push({ ...e, checked: true, source: fileName || '貼上' }));
         return r;

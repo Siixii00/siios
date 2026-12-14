@@ -126,7 +126,7 @@ async function renderSettings() {
             icon: 'move_to_inbox',
             iconBg: 'bg-amber-500',
             title: '匯入其他來源',
-            desc: '從 SillyTavern、ChatGPT、Claude 等搬來角色與聊天紀錄',
+            desc: '從 SillyTavern、ChatGPT、Claude 等搬來聊天紀錄與人設',
             path: '/settings/import'
         },
         ...(RESEARCH_ENDPOINT ? [{

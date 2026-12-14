@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CONSENT_LABEL, RULE_SHORT, LOCK_NOTE, buildCardSource, isImportedCard, canExportCharacter, sourceLines, sourceBadge } from '../../js/core/card-source.js';
+import { CONSENT_LABEL, RULE_SHORT, LOCK_NOTE, NO_ST_CARD, refuseTavernCards, isTavernCardText, buildCardSource, isImportedCard, canExportCharacter, sourceLines, sourceBadge } from '../../js/core/card-source.js';
 import { parseImport } from '../../js/core/importers/parse.js';
 import { TERMS } from '../../js/core/legal-text.js';
 
@@ -79,10 +79,12 @@ test('規則文字：使用條款、README、說明、匯入畫面、Char 設定
 
 test('匯入畫面接線：每張卡都要勾同意才能匯入、一開始都沒勾、匯入時把來源寫進角色', () => {
     const src = read('js/apps/settings/import-settings.js');
-    assert.match(src, /const ready = c => c\.consent && \(!isSt\(c\) \|\| c\.ack\);/);
-    assert.match(src, /checked: false, ack: false, consent: false/, '所有角色卡一開始都不勾選');
-    assert.match(src, /const importable = c => c\.checked && !c\.draft\.risk\?\.blocked && ready\(c\);/);
-    assert.match(src, /cb\.disabled = blocked \|\| !ready\(c\);/, '同意前不能勾選要匯入');
+    assert.match(src, /const ready = c => c\.consent;/);
+    assert.match(src, /checked: false, consent: false/, '所有角色卡一開始都不勾選');
+    assert.match(src, /const importable = c => c\.checked && ready\(c\);/);
+    assert.match(src, /cb\.disabled = !ready\(c\);/, '同意前不能勾選要匯入');
+    assert.match(src, /const parsed = refuseTavernCards\(parseImport\(src\)\);/, '解析完一定先過濾酒館卡');
+    assert.ok(!/image\/png|\.png/.test(src.match(/fileInput\.accept = '[^']*'/)[0]), '選檔不再列 PNG');
     assert.match(src, /textContent: CONSENT_LABEL/, '同意的那個勾選框顯示固定的那句話');
     assert.match(src, /card_source: buildCardSource\(/);
     const apply = read('js/core/importers/apply.js');
@@ -96,4 +98,37 @@ test('不能匯出的接線：聊天室 HTML 匯出對匯入的卡不帶頭像�
     // importMany 與備份還原都是整筆保留欄位（card_source 才不會在還原時掉掉）
     assert.match(read('js/db.js'), /created_at: c\.created_at \|\| Date\.now\(\),\s+\.\.\.c\s/);
     assert.match(read('js/core/backup-manager.js'), /const merged = \{ \.\.\.existing, \.\.\.char, updated_at: Date\.now\(\) \};/);
+});
+
+test('酒館角色卡不匯入：JSON（v1／v2）認出來後沒有任何角色，只留說明', () => {
+    const v2 = parseImport({ text: card({ name: 'A', description: '說明' }) });
+    const v1 = parseImport({ text: JSON.stringify({ name: 'B', description: 'x', first_mes: 'hi' }) });
+    for (const parsed of [v2, v1, { ...v2, format: 'tavern-card-png' }]) {
+        assert.equal(parsed.characters.length, 1, '前提：解析器仍然認得（書庫後台要用）');
+        const out = refuseTavernCards(parsed);
+        assert.deepEqual(out.characters, []);
+        assert.deepEqual(out.warnings, [NO_ST_CARD]);
+        assert.equal(out.formatLabel, parsed.formatLabel);
+    }
+});
+
+test('酒館角色卡不匯入：聊天紀錄、人設設定檔、AI 整理的角色不受影響', () => {
+    const chat = parseImport({ text: '{"user_name":"我","character_name":"A"}\n{"is_user":false,"mes":"hi","name":"A"}' });
+    assert.equal(chat.format, 'st-chat');
+    assert.equal(refuseTavernCards(chat), chat);
+    const persona = parseImport({ text: JSON.stringify({ power_user: { personas: { 'a.png': '小明' } } }) });
+    assert.equal(refuseTavernCards(persona), persona);
+    const ai = { format: 'ai-character', characters: [{ name: 'C' }], warnings: [] };
+    assert.equal(refuseTavernCards(ai), ai);
+});
+
+test('世界書匯入：整張酒館卡的 JSON 不收，Lorebook 與一般條目照收', () => {
+    assert.equal(isTavernCardText(card({ name: 'A', description: '說明', character_book: { entries: [{ keys: ['x'], content: 'y' }] } })), true);
+    assert.equal(isTavernCardText('\uFEFF' + JSON.stringify({ name: 'B', description: 'x', first_mes: 'hi' })), true);
+    assert.equal(isTavernCardText(JSON.stringify({ name: '我的世界', description: '說明', entries: { 0: { key: ['x'], content: 'y' } } })), false, 'Lorebook');
+    assert.equal(isTavernCardText(JSON.stringify([{ name: '王都', content: '很大' }])), false);
+    assert.equal(isTavernCardText(JSON.stringify({ name: '王都', content: '很大' })), false);
+    assert.equal(isTavernCardText('# 王都\n很大的城市'), false);
+    assert.equal(isTavernCardText('null'), false);
+    assert.match(read('js/apps/world-info/import-worldbook.js'), /if \(isTavernCardText\(text\)\) return/);
 });

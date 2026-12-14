@@ -2,9 +2,21 @@
 // 鎖和來源是同一件事：角色身上有 card_source 就是「匯入的卡」。沒有這個欄位的（使用者自己建的、只用名字建出來的聊天角色）完全不受影響。
 // 規則文字在這裡集中，匯入畫面、Char 設定頁、說明與使用條款都用同一份用語。
 
+import { isTavernCard } from './importers/parse.js';
+
 export const CONSENT_LABEL = '這張卡是我自己的，或已取得作者同意';
 export const RULE_SHORT = '請不要照搬別人的角色卡：匯入前要取得作者同意。匯入進來的角色卡會標示來源與原作者，而且不能匯出或分享。';
 export const LOCK_NOTE = '依規則，匯入的角色卡不能匯出或分享。';
+export const NO_ST_CARD = '這裡不匯入 SillyTavern（酒館）角色卡。如果這其實是你自己的人設，把文字貼上來可以當使用者人設匯入。';
+
+// 匯入畫面用：解析器仍然認得酒館卡（才講得出原因；書庫後台另外用同一個解析器），但 App 不收
+export const refuseTavernCards = parsed => /^tavern-card/.test(parsed?.format) ? { ...parsed, characters: [], warnings: [NO_ST_CARD] } : parsed;
+// 世界書匯入用：拿整張酒館卡的 JSON 當世界書匯入也不收（Lorebook 最外層有 entries，不算角色卡）
+export function isTavernCardText(text) {
+    let json;
+    try { json = JSON.parse(String(text || '').replace(/^\uFEFF/, '')); } catch (_) { return false; }
+    return !!json && typeof json === 'object' && !json.entries && isTavernCard(json);
+}
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
