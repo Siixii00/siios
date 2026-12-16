@@ -1,183 +1,185 @@
 {
   "metadata": {
-    "last_updated": "2026-12-16T15:53:15.355191",
-    "total_items": 61
+    "last_updated": "2026-12-16T22:55:43.181193",
+    "total_items": 63
   },
   "content": {
     "tech": [
       {
+        "title": "The end of Anna's Archive",
+        "url": "https://annas-archive.gl/",
+        "source": "Hacker News",
+        "score": 1778
+      },
+      {
+        "title": "Own Your Phone Initiative",
+        "url": "https://www.ownyourphone.org/",
+        "source": "Hacker News",
+        "score": 433
+      },
+      {
+        "title": "Gemini Live 1 and Gemini Live Duplex 1",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+        "source": "Hacker News",
+        "score": 172
+      },
+      {
+        "title": "Tapping Don't Allow did not stop an app from accessing camera in iOS",
+        "url": "https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/",
+        "source": "Hacker News",
+        "score": 245
+      },
+      {
+        "title": "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken",
+        "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+        "source": "Hacker News",
+        "score": 192
+      },
+      {
+        "title": "Xorg-Server 26.1.0",
+        "url": "https://lists.x.org/archives/xorg-announce/2026-December/003775.html",
+        "source": "Hacker News",
+        "score": 100
+      },
+      {
+        "title": "AI undermines decades of research on effective problem solving",
+        "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
+        "source": "Hacker News",
+        "score": 310
+      },
+      {
+        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+        "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+        "source": "Hacker News",
+        "score": 112
+      },
+      {
         "title": "Micron and Apple expand partnership with American-made memory",
         "url": "https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/",
         "source": "Hacker News",
-        "score": 87
+        "score": 389
       },
       {
-        "title": "Decoupling the Unix Dynamic Linker from the C Library",
-        "url": "https://arxiv.org/abs/2612.23815",
+        "title": "Muse Ember 1.1",
+        "url": "https://dev.meta.ai/models/muse-ember",
         "source": "Hacker News",
-        "score": 87
+        "score": 71
       },
       {
-        "title": "Opensky – The best open-source alternative to OpenAI Skydive",
+        "title": "Opensky – Open-source alternative to OpenAI Skydive",
         "url": "https://github.com/saadkamal/opensky",
-        "source": "Hacker News",
-        "score": 31
-      },
-      {
-        "title": "Ubiquiti Introduces UniFi Remote and Hardware KVM",
-        "url": "https://blog.ui.com/article/introducing-unifi-remote",
-        "source": "Hacker News",
-        "score": 139
-      },
-      {
-        "title": "Volumetric clouds in WebGL 2, rendered in real time in the browser",
-        "url": "https://cloud-lab-lovis.vercel.app",
-        "source": "Hacker News",
-        "score": 313
-      },
-      {
-        "title": "Rtings discovers TV firmware mentioning their name, used to cheat during testing [video]",
-        "url": "https://www.youtube.com/watch?v=1Lka-hNXP74",
-        "source": "Hacker News",
-        "score": 895
-      },
-      {
-        "title": "Researcher releases iOS zero-day after no response from Apple",
-        "url": "https://github.com/lostfnm/hotd0g",
-        "source": "Hacker News",
-        "score": 2399
-      },
-      {
-        "title": "AI attack tools are making margin calls on tech debt",
-        "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
         "source": "Hacker News",
         "score": 378
       },
       {
-        "title": "WD TrackFlex switches between conventional and shingled capacity levels",
-        "url": "https://www.blocksandfiles.com/disk/2026/12/08/wd-trackflex-switches-between-conventional-and-shingled-capacity-levels/5315256",
+        "title": "Gemini Titanium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
         "source": "Hacker News",
-        "score": 20
+        "score": 598
       },
       {
-        "title": "Myths of Maths: The Golden Ratio",
-        "url": "https://plus.maths.org/myths-maths-golden-ratio",
+        "title": "Finding Shakespeare in a Haystack",
+        "url": "https://resobscura.substack.com/p/finding-shakespeare-in-a-haystack",
         "source": "Hacker News",
-        "score": 144
+        "score": 13
       },
       {
-        "title": "OpenPilot 1.0",
-        "url": "https://blog.comma.ai/openpilot1.0/",
+        "title": "ClickHouse: Add the `KDB` table engine and the `kdb` table function",
+        "url": "https://github.com/ClickHouse/ClickHouse/pull/140426",
         "source": "Hacker News",
-        "score": 1023
+        "score": 27
       },
       {
-        "title": "OpenAI: Dynamic Weird Machine Programming",
-        "url": "https://openai.com/index/dynamic-weird-machine-programming/",
+        "title": "Allstate has been attacked almost continuously by AI tools",
+        "url": "https://www.allstate.com/serviceupdate",
         "source": "Hacker News",
-        "score": 11
-      },
-      {
-        "title": "Pwned Rewind: Your Data Breach History in Review",
-        "url": "https://www.troyhunt.com/introducing-pwned-rewind-your-data-breach-history-in-review/",
-        "source": "Hacker News",
-        "score": 75
-      },
-      {
-        "title": "TrueVault (YC W14) Is Hiring an AE and a Customer Success Engineer",
-        "url": "https://www.ycombinator.com/companies/truevault",
-        "source": "Hacker News",
-        "score": 1
-      },
-      {
-        "title": "Path to Flying FPV Quads",
-        "url": "https://spaq.in/blog/pov-fpv-path",
-        "source": "Hacker News",
-        "score": 10
+        "score": 371
       }
     ],
     "ai": [
       {
-        "title": "Opensky – The best open-source alternative to OpenAI Skydive",
+        "title": "Gemini Live 1 and Gemini Live Duplex 1",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+        "source": "Hacker News AI",
+        "score": 172
+      },
+      {
+        "title": "AI undermines decades of research on effective problem solving",
+        "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
+        "source": "Hacker News AI",
+        "score": 310
+      },
+      {
+        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+        "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+        "source": "Hacker News AI",
+        "score": 112
+      },
+      {
+        "title": "Opensky – Open-source alternative to OpenAI Skydive",
         "url": "https://github.com/saadkamal/opensky",
         "source": "Hacker News AI",
-        "score": 31
+        "score": 379
       },
       {
-        "title": "AI attack tools are making margin calls on tech debt",
-        "url": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
+        "title": "Gemini Titanium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
         "source": "Hacker News AI",
-        "score": 378
+        "score": 599
       },
       {
-        "title": "OpenAI: Dynamic Weird Machine Programming",
-        "url": "https://openai.com/index/dynamic-weird-machine-programming/",
+        "title": "Allstate has been attacked almost continuously by AI tools",
+        "url": "https://www.allstate.com/serviceupdate",
         "source": "Hacker News AI",
-        "score": 11
+        "score": 373
       },
       {
-        "title": "Gemini Decision 2",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+        "title": "Neither snow nor rain nor heat nor gloom of night: becoming a mail carrier",
+        "url": "https://a.wholelottanothing.org/neither-snow-nor-rain-nor-heat-nor-gloom-of-night-becoming-a-mail-carrier/",
         "source": "Hacker News AI",
-        "score": 538
+        "score": 102
       },
       {
-        "title": "Way faster lossless compression with LLMs",
-        "url": "https://blog.voyageai.com/2026/12/15/way-faster-lossless-compression-with-llms/",
+        "title": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
+        "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
         "source": "Hacker News AI",
-        "score": 177
+        "score": 523
       },
       {
-        "title": "Go Contributions in the LLM Era",
-        "url": "https://go.dev/blog/llm-era",
+        "title": "LoomNano: Three tiny transformers you can train from scratch",
+        "url": "https://github.com/kaicianflone/LoomNano",
         "source": "Hacker News AI",
-        "score": 491
+        "score": 73
       },
       {
-        "title": "AI was cheap until we couldn't work without it",
-        "url": "https://www.thepricer.org/ai-was-cheap-until-we-couldnt-work-without-it/",
+        "title": "Zap Maintaining stable context size through forgetting",
+        "url": "https://timkellogg.me/blog/2026/12/10/zap",
         "source": "Hacker News AI",
-        "score": 345
+        "score": 10
       },
       {
-        "title": "The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB",
-        "url": "https://jo3-l.dev/posts/chonky-sdk/",
+        "title": "New DeepSeek Flash beats Sonnet 5.5 and GPT-6 Astra on our coding benchmark",
+        "url": "https://www.requesty.ai/blog/deepseek-v4-1-flash-1214-coding-benchmark",
         "source": "Hacker News AI",
-        "score": 239
+        "score": 197
       },
       {
-        "title": "New DeepSeek Flash gains 12 points on the Artificial Analysis Coding Agent Index",
-        "url": "https://twitter.com/ArtificialAnlys/status/2133008110524805444",
+        "title": "$799-a-month water heater uses two RTX 4090s to heat your shower and run AI",
+        "url": "https://www.techspot.com/news/114988-799-month-water-heater-uses-two-rtx-4090s.html",
         "source": "Hacker News AI",
-        "score": 101
+        "score": 183
       },
       {
-        "title": "Show HN: LocalGPT – a ChatGPT-style iOS/Android app for your own LLM server",
-        "url": "https://github.com/yazinsai/localgpt",
+        "title": "You have to be disagreeable to use AI well",
+        "url": "https://www.seangoedecke.com/you-have-to-be-disagreeable-to-use-ai-well/",
         "source": "Hacker News AI",
-        "score": 33
-      },
-      {
-        "title": "Can AI models think creatively? Scientists fed them fake universes to find out",
-        "url": "https://www.simonsfoundation.org/news/can-ai-models-think-creatively-scientists-fed-them-fake-universes-to-find-out/",
-        "source": "Hacker News AI",
-        "score": 84
+        "score": 24
       }
     ],
     "news": [
       {
-        "title": "Trump closes G20 summit saying Putin wants a deal, but Zelensky does not",
-        "url": "https://www.bbc.co.uk/news/articles/cqkgr5yeze9po?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "G20 exposes rifts between Trump and allies on Russia",
-        "url": "https://www.bbc.co.uk/news/videos/c6pv9gd1gg8ko?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Supreme Court agrees to hear Trump's appeal in E Jean Carroll case",
-        "url": "https://www.bbc.co.uk/news/articles/c52e8997z3zwo?at_medium=RSS&at_campaign=rss",
+        "title": "Four UN peacekeepers killed by Israeli artillery in southern Syria, agency says",
+        "url": "https://www.bbc.co.uk/news/articles/c6j9mkke711no?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -186,22 +188,42 @@
         "source": "BBC World"
       },
       {
-        "title": "Kagame hits back at EU over sanctions on Rwanda's new mining minister",
-        "url": "https://www.bbc.co.uk/news/articles/cqvg2jeklk7do?at_medium=RSS&at_campaign=rss",
+        "title": "US Supreme Court to review E Jean Carroll judgement against Trump",
+        "url": "https://www.bbc.co.uk/news/articles/c52e8997z3zwo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Former Ohio missionary jailed for 33 years for child sexual abuse in Haiti",
-        "url": "https://www.bbc.co.uk/news/articles/cj62pyx0zvlro?at_medium=RSS&at_campaign=rss",
+        "title": "France's National Rally criticised over plan to attend tribute to Auschwitz survivor",
+        "url": "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Five dead after eating anthrax-infected hippo meat in Kenya",
-        "url": "https://www.bbc.co.uk/news/articles/c6205rz9np0ro?at_medium=RSS&at_campaign=rss",
+        "title": "Minnesota seeks arrest of immigration agent charged over Alex Pretti's death",
+        "url": "https://www.bbc.co.uk/news/articles/c8wy599yl94no?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Cuba says it is releasing more than 700 prisoners ahead of Christmas",
+        "url": "https://www.bbc.co.uk/news/articles/cqvg200n0877o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Florida couple charged after pet raccoon kills baby at nursery",
+        "url": "https://www.bbc.co.uk/news/articles/cxlyl4ey63lqo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " 18 affordable gift ideas for designers that can still arrive for Christmas ",
+        "url": "https://www.creativebloq.com/deals/18-affordable-gift-ideas-for-designers-that-can-still-arrive-for-christmas",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Why Ubisoft put one game engine inside another to make Rayman Legends Retold ",
+        "url": "https://www.creativebloq.com/news/why-ubisoft-put-one-game-engine-inside-another-to-make-rayman-legends-retold",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Adobe’s new 'AI off' button is a welcome response to frustrated users ",
         "url": "https://www.creativebloq.com/news/adobes-new-ai-off-button-is-a-welcome-response-to-frustrated-users",
@@ -225,16 +247,6 @@
       {
         "title": " Learn to control your animation rig ",
         "url": "https://www.creativebloq.com/how-to/learn-to-control-your-animation-rig",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Junior designers: what on earth should they do in 2027? We asked seniors for their advice ",
-        "url": "https://www.creativebloq.com/features/junior-designers-what-on-earth-should-they-do-in-2027-we-asked-seniors-for-their-advice",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The new euro banknote designs are more clever than you might think ",
-        "url": "https://www.creativebloq.com/news/the-new-euro-banknote-designs-are-more-clever-than-you-might-think",
         "source": "Creative Bloq"
       }
     ],
@@ -277,43 +289,48 @@
     ],
     "gaming": [
       {
-        "title": "Crimson Desert Devs Officially Show Off Pokémon Rival in Gameplay Deep Dive",
-        "url": "https://www.polygon.com/pokemon-competitor-dokev-pearl-abyss-gameplay-trailer/",
+        "title": "Tattoo parlor locations and options in GTA 6",
+        "url": "https://www.polygon.com/gta-6-tattoo-parlor-locations-options/",
         "source": "Polygon"
       },
       {
-        "title": "Steam Replay 2026 Is Officially Live, and Here’s How to See Your Year in Games",
-        "url": "https://www.polygon.com/steam-replay-2026-games-summary-spotify-wrapped/",
+        "title": "Exclusive: Critical Role Campaign 4 Reveals Unseen Concept Art",
+        "url": "https://www.polygon.com/critical-role-campaign-4-exclusive-concept-art-spoilers/",
         "source": "Polygon"
       },
       {
-        "title": "Brandon Sanderson Officially Teases Mistborn Movie Will Change the Book’s Most Controversial Moments",
-        "url": "https://www.polygon.com/mistborn-movie-news-brandon-sanderson-changing-controversial-scenes-apple/",
+        "title": "Does 'Avengers: Doomsday' Have a Post-Credits Scene? Here’s Your Spoiler Free Answer",
+        "url": "https://www.polygon.com/does-avengers-doomsday-have-a-post-credits-scene-no-spoilers/",
         "source": "Polygon"
       },
       {
-        "title": "Avengers: Doomsday's Post-credits Scene Is Officially Exclusive to Specific Theaters",
-        "url": "https://www.polygon.com/avengers-doomsday-post-credits-scene-infinity-vision-theaters/",
+        "title": "Dropout Quietly Cancels One of Its Longest-running Shows",
+        "url": "https://www.polygon.com/dropout-cancels-um-actually-nerdy-trivia-show/",
         "source": "Polygon"
       },
       {
-        "title": "All Waning Sands standout vehicles in GTA 6",
-        "url": "https://www.polygon.com/gta-6-standout-vehicles-waning-sands-locations-list-grand-theft-auto/",
+        "title": "How to complete 'Bubbling Respite' in Path of Exile 2",
+        "url": "https://www.polygon.com/path-of-exile-2-poe-bubbling-respite-cauldron-keeper-act-3/",
         "source": "Polygon"
       },
       {
-        "title": "All Ambrosia and Belville standout vehicles in GTA 6",
-        "url": "https://www.polygon.com/gta-6-standout-vehicles-ambrosia-locations-list-grand-theft-auto/",
+        "title": "10 'Calvin and Hobbes' Snowman Comics That Turn a Snow Day Into a Horror Movie",
+        "url": "https://www.polygon.com/calvin-and-hobbes-best-winter-snowman-comics/",
         "source": "Polygon"
       },
       {
-        "title": "Palworld’s Side By Side Update Officially Arrives With Big Changes",
-        "url": "https://www.polygon.com/palworld-v1-1-side-by-side-update-patch-notes/",
+        "title": "The truth behind The Odyssey's stunts",
+        "url": "https://www.polygon.com/video/the-truth-behind-the-odyssey-s-stunts/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "How to use evals to make GitHub Copilot more effective",
+        "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "How GitHub Copilot Fusion can save energy on coding agent tasks",
         "url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
@@ -342,11 +359,6 @@
       {
         "title": "Secure your repository in two minutes with gh secure",
         "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "Copilot Fusion: #1 among coding agents, at one-third the cost",
-        "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
         "source": "GitHub Blog"
       }
     ]
