@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "last_updated": "2026-12-17T03:04:20.741374",
-    "total_items": 64
+    "last_updated": "2026-12-17T10:49:05.636757",
+    "total_items": 62
   },
   "content": {
     "tech": [
@@ -9,217 +9,215 @@
         "title": "Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving",
         "url": "https://news.ycombinator.com/item?id=50927980",
         "source": "Hacker News",
-        "score": 481
+        "score": 1637
       },
       {
         "title": "The end of Anna's Archive",
         "url": "https://annas-archive.gl/",
         "source": "Hacker News",
-        "score": 2478
+        "score": 3279
       },
       {
         "title": "Own Your Phone",
         "url": "https://www.ownyourphone.org/",
         "source": "Hacker News",
-        "score": 756
+        "score": 1285
+      },
+      {
+        "title": "Our buildings have grown uglier",
+        "url": "https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture",
+        "source": "Hacker News",
+        "score": 67
+      },
+      {
+        "title": "2027 is prime year",
+        "url": "https://community.wolfram.com/t/2027-is-prime-year/28811",
+        "source": "Hacker News",
+        "score": 107
+      },
+      {
+        "title": "Opus5.5 safeguards trigger when asking about Huawei GPU and local models",
+        "url": "https://news.ycombinator.com/item?id=50933107",
+        "source": "Hacker News",
+        "score": 52
       },
       {
         "title": "Linux privilege escalation on every kernel from v4.20",
         "url": "https://seclists.org/oss-sec/2026/q4/1214",
         "source": "Hacker News",
-        "score": 138
+        "score": 444
       },
       {
-        "title": "Tapping Don't Allow did not stop an app from accessing camera in iOS",
-        "url": "https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/",
+        "title": "Windscribe Is Leaving Canada",
+        "url": "https://windscribe.com/blog/windscribe-is-leaving-canada/",
         "source": "Hacker News",
-        "score": 352
+        "score": 465
+      },
+      {
+        "title": "Typography of Neon Genesis Evangelion (2019)",
+        "url": "https://fontsinuse.com/uses/28760/neon-genesis-evangelion",
+        "source": "Hacker News",
+        "score": 84
+      },
+      {
+        "title": "FreeBSD 15.2",
+        "url": "https://www.freebsd.org/releases/15.2R/relnotes/",
+        "source": "Hacker News",
+        "score": 113
+      },
+      {
+        "title": "Ask HN: Anyone nervous we'll see an explosion in cyber attacks over Christmas?",
+        "url": "https://news.ycombinator.com/item?id=50933620",
+        "source": "Hacker News",
+        "score": 13
       },
       {
         "title": "PgBouncer 1.26.2 fixes 10 CVEs, including login with the password 'MD5'",
         "url": "https://www.pgbouncer.org/changelog.html#pgbouncer-126x",
         "source": "Hacker News",
-        "score": 39
+        "score": 195
+      },
+      {
+        "title": "Tapping Don't Allow did not stop an app from accessing camera in iOS",
+        "url": "https://dbg.re/posts/cve-2026-86990-cmcapture-camera-permission-bypass/",
+        "source": "Hacker News",
+        "score": 483
       },
       {
         "title": "Upcoming Critical PHP Security Release",
         "url": "https://www.php.net/archive/2026.php",
         "source": "Hacker News",
-        "score": 143
-      },
-      {
-        "title": "Gemini Live 1 and Gemini Live Duplex 1",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
-        "source": "Hacker News",
-        "score": 240
+        "score": 289
       },
       {
         "title": "Show HN: I'm 80 and built a wisdom playground with AI",
         "url": "https://wisdomtable.ai/",
         "source": "Hacker News",
-        "score": 138
-      },
-      {
-        "title": "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken",
-        "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
-        "source": "Hacker News",
-        "score": 283
-      },
-      {
-        "title": "AI undermines decades of research on effective problem solving",
-        "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
-        "source": "Hacker News",
-        "score": 387
-      },
-      {
-        "title": "Micron and Apple expand partnership with American-made memory",
-        "url": "https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/",
-        "source": "Hacker News",
-        "score": 439
-      },
-      {
-        "title": "CU scientists discover first new land mammal from the US in 8 decades",
-        "url": "https://www.colorado.edu/today/2026/12/15/cu-scientists-discover-first-new-land-mammal-us-8-decades",
-        "source": "Hacker News",
-        "score": 44
-      },
-      {
-        "title": "Opensky – Open-source alternative to OpenAI Skydive",
-        "url": "https://github.com/saadkamal/opensky",
-        "source": "Hacker News",
-        "score": 444
-      },
-      {
-        "title": "Xorg-Server 26.1.0",
-        "url": "https://lists.x.org/archives/xorg-announce/2026-December/003775.html",
-        "source": "Hacker News",
-        "score": 143
+        "score": 313
       }
     ],
     "ai": [
       {
-        "title": "Gemini Live 1 and Gemini Live Duplex 1",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
-        "source": "Hacker News AI",
-        "score": 240
-      },
-      {
         "title": "Show HN: I'm 80 and built a wisdom playground with AI",
         "url": "https://wisdomtable.ai/",
         "source": "Hacker News AI",
-        "score": 138
+        "score": 313
       },
       {
         "title": "AI undermines decades of research on effective problem solving",
         "url": "https://www.fast.ai/posts/2026-12-09-problem-finding/",
         "source": "Hacker News AI",
-        "score": 387
+        "score": 524
+      },
+      {
+        "title": "Gemini Live 1 and Gemini Live Duplex 1",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+        "source": "Hacker News AI",
+        "score": 322
       },
       {
         "title": "Opensky – Open-source alternative to OpenAI Skydive",
         "url": "https://github.com/saadkamal/opensky",
         "source": "Hacker News AI",
-        "score": 444
-      },
-      {
-        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
-        "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
-        "source": "Hacker News AI",
-        "score": 135
-      },
-      {
-        "title": "Rilke in Spain and the Spirit World",
-        "url": "https://publicdomainreview.org/essay/rilke-in-spain-and-the-spirit-world/",
-        "source": "Hacker News AI",
-        "score": 13
-      },
-      {
-        "title": "I don't want your goddamn Claude output",
-        "url": "https://news.ycombinator.com/item?id=50927814",
-        "source": "Hacker News AI",
-        "score": 1042
-      },
-      {
-        "title": "Gemini Titanium",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
-        "source": "Hacker News AI",
-        "score": 648
+        "score": 526
       },
       {
         "title": "Allstate has been attacked almost continuously by AI tools",
         "url": "https://www.allstate.com/serviceupdate",
         "source": "Hacker News AI",
-        "score": 435
+        "score": 504
+      },
+      {
+        "title": "Gemini Titanium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+        "source": "Hacker News AI",
+        "score": 710
+      },
+      {
+        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+        "url": "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html",
+        "source": "Hacker News AI",
+        "score": 167
+      },
+      {
+        "title": "Rilke in Spain and the Spirit World",
+        "url": "https://publicdomainreview.org/essay/rilke-in-spain-and-the-spirit-world/",
+        "source": "Hacker News AI",
+        "score": 40
       },
       {
         "title": "Neither snow nor rain nor heat nor gloom of night: becoming a mail carrier",
         "url": "https://a.wholelottanothing.org/neither-snow-nor-rain-nor-heat-nor-gloom-of-night-becoming-a-mail-carrier/",
         "source": "Hacker News AI",
-        "score": 142
+        "score": 174
+      },
+      {
+        "title": "I don't want your goddamn Claude output",
+        "url": "https://news.ycombinator.com/item?id=50927814",
+        "source": "Hacker News AI",
+        "score": 1568
       },
       {
         "title": "Google to pay $1B, let schools opt out of AI mode in FTC settlement",
         "url": "https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/",
         "source": "Hacker News AI",
-        "score": 565
+        "score": 599
       },
       {
         "title": "LoomNano: Three tiny transformers you can train from scratch",
         "url": "https://github.com/kaicianflone/LoomNano",
         "source": "Hacker News AI",
-        "score": 89
-      },
-      {
-        "title": "Evaluating AI agents on open-ended computer architecture design",
-        "url": "https://arxiv.org/abs/2612.21142",
-        "source": "Hacker News AI",
-        "score": 16
-      },
-      {
-        "title": "Zap Maintaining stable context size through forgetting",
-        "url": "https://timkellogg.me/blog/2026/12/10/zap",
-        "source": "Hacker News AI",
-        "score": 22
+        "score": 96
       }
     ],
     "news": [
+      {
+        "title": "Trump vetoes Epstein files bill minutes before deadline",
+        "url": "https://www.bbc.co.uk/news/articles/c6x2wvzz2ez1o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Trump remark that Ukraine doesn't want peace deal 'nonsense', Zelensky says",
+        "url": "https://www.bbc.co.uk/news/articles/ckj0552m0816o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "India and EU sign 'mother of all deals' as Trump reshapes global trade",
+        "url": "https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
       {
         "title": "Four UN peacekeepers killed by Israeli artillery in southern Syria, agency says",
         "url": "https://www.bbc.co.uk/news/articles/c6j9mkke711no?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "US envoys Kushner and Witkoff attend largest Ukraine-Russia prisoner swap",
-        "url": "https://www.bbc.co.uk/news/articles/cwdr18prkzj2o?at_medium=RSS&at_campaign=rss",
+        "title": "Nvidia boss Huang admitted more sexual encounters with foreigners to members of US Congress",
+        "url": "https://www.bbc.co.uk/news/articles/crly5ke0gx7eo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Blair was keen to build relationship with Putin, new files containing 1999 phone call reveal",
-        "url": "https://www.bbc.co.uk/news/articles/cq98xz602kepo?at_medium=RSS&at_campaign=rss",
+        "title": "Nigeria hit by nationwide blackout after power grid collapse",
+        "url": "https://www.bbc.co.uk/news/articles/cqx2eegnde7zo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "US Supreme Court to review E Jean Carroll judgement against Trump",
-        "url": "https://www.bbc.co.uk/news/articles/c52e8997z3zwo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "France's National Rally criticised over plan to attend tribute to Auschwitz survivor",
-        "url": "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "US immigration agent charged in Alex Pretti's death continues to avoid arrest",
-        "url": "https://www.bbc.co.uk/news/articles/c8wy599yl94no?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Cuba says it is releasing more than 700 prisoners ahead of Christmas",
-        "url": "https://www.bbc.co.uk/news/articles/cqvg200n0877o?at_medium=RSS&at_campaign=rss",
+        "title": "Former fighter pilot extradited from Australia to face charges in US",
+        "url": "https://www.bbc.co.uk/news/articles/cqlykk99401eo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " This indie game wants to be Elden Ring meets Breath of the Wild, but with a gentler touch ",
+        "url": "https://www.creativebloq.com/features/this-indie-game-wants-to-be-elden-ring-meets-breath-of-the-wild-but-with-a-gentler-touch",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " How to create engaging fantasy artwork: 10 tips from a pro ",
+        "url": "https://www.creativebloq.com/how-to/how-to-create-engaging-fantasy-artwork-10-tips-from-a-pro",
+        "source": "Creative Bloq"
+      },
       {
         "title": " 18 affordable gift ideas for designers that can still arrive for Christmas ",
         "url": "https://www.creativebloq.com/deals/18-affordable-gift-ideas-for-designers-that-can-still-arrive-for-christmas",
@@ -243,16 +241,6 @@
       {
         "title": " Bill Sienkiewicz's Hawaiian Islands Comic Art Festival is a tribute to lettering and geography ",
         "url": "https://www.creativebloq.com/news/bill-sienkiewiczs-hawaiian-islands-comic-art-festival-is-a-tribute-to-lettering-and-geography",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The Dune logo evolved from design disaster to genius ",
-        "url": "https://www.creativebloq.com/news/the-dune-logo-evolved-from-design-disaster-to-genius",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Learn to control your animation rig ",
-        "url": "https://www.creativebloq.com/how-to/learn-to-control-your-animation-rig",
         "source": "Creative Bloq"
       }
     ],
@@ -295,6 +283,26 @@
     ],
     "gaming": [
       {
+        "title": "Your Name and Suzume Director's New Movie Is His Most Ambitious Ever",
+        "url": "https://www.polygon.com/makoto-shinkai-mado-the-window-new-movie/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Severance star officially joins Star Wars: Starfighter",
+        "url": "https://www.polygon.com/star-wars-starfighter-adam-scott-severance-ratchet/",
+        "source": "Polygon"
+      },
+      {
+        "title": "3 ‘Peanuts’ Comics That Made History",
+        "url": "https://www.polygon.com/3-peanuts-comics-that-made-history/",
+        "source": "Polygon"
+      },
+      {
+        "title": "'Avengers: Doomsday' Post-Credits Scene Officially Sets Up 'Avengers: Secret Wars'",
+        "url": "https://www.polygon.com/avengers-doomsday-post-credits-scene-avengers-secret-wars/",
+        "source": "Polygon"
+      },
+      {
         "title": "'Avengers: Doomsday' May Not Have Been Patrick Stewart’s Final Role After All",
         "url": "https://www.polygon.com/avengers-doomsday-may-not-have-been-patrick-stewarts-final-role-after-all/",
         "source": "Polygon"
@@ -307,26 +315,6 @@
       {
         "title": "Bungie Veteran Officially Joins New Halo Studio",
         "url": "https://www.polygon.com/new-halo-game-studio-methodical-games/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Tattoo parlor locations and options in GTA 6",
-        "url": "https://www.polygon.com/gta-6-tattoo-parlor-locations-options/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Exclusive: Critical Role Campaign 4 Reveals Unseen Concept Art",
-        "url": "https://www.polygon.com/critical-role-campaign-4-exclusive-concept-art-spoilers/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Does 'Avengers: Doomsday' Have a Post-Credits Scene? Here’s Your Spoiler Free Answer",
-        "url": "https://www.polygon.com/does-avengers-doomsday-have-a-post-credits-scene-no-spoilers/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Dropout Quietly Cancels One of Its Longest-running Shows",
-        "url": "https://www.polygon.com/dropout-cancels-um-actually-nerdy-trivia-show/",
         "source": "Polygon"
       }
     ],
