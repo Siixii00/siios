@@ -56,7 +56,7 @@ export function summaryLines({ persona = null, lookSaved = false, bound = 0, api
 // 完成畫面：還沒做、之後可以補的事
 export function hintLines({ hasCharacters = false, hasApi = false } = {}) {
     const out = [];
-    if (!hasApi) out.push('還沒有 AI 服務：到「設定 → 聊天 API 串接」填網址、金鑰和模型，角色才會回覆。');
+    if (!hasApi) out.push('還沒有 AI 服務：到「設定 → 聊天 API 串接設定」，第一次用可以從「免費聊天服務捷徑」選一個免費的開始；有自己的服務就直接填網址、金鑰和模型，角色才會回覆。');
     if (!hasCharacters) out.push('還沒有角色：到「設定 → Char 設定」新增一個；想讓他用你的面具認識你，在角色頁的「綁定 User 面具」選它。');
     out.push('想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。');
     out.push('這些都能隨時到「設定 → 新手引導」重新來過。');

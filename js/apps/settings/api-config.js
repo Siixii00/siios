@@ -7,6 +7,7 @@ import { EMBEDDING_PRESETS, findPreset } from '../../core/embedding/presets.js';
 import { getSynthConfig } from '../../core/synth-client.js';
 import { memorySettingsFrom } from '../../core/memory-system/index.js';
 import { normalizeApiBase } from '../../core/api-url.js';
+import { CHAT_PRESETS, findChatPreset } from '../../core/chat-presets.js';
 
 let settings = {};
 
@@ -141,6 +142,25 @@ async function renderApiConfig() {
     testCell.appendChild(testBtn);
     connectionGroup.appendChild(testCell);
     
+    // 新手用的免費聊天服務捷徑：選了就把網址、模型填好（API Key 要自己申請）
+    const chatPresetCell = createElement('div', 'p-4');
+    chatPresetCell.appendChild(createElement('label', 'text-sm text-ios-muted mb-2 block', { textContent: '免費聊天服務捷徑（新手）' }));
+    const chatPresetSelect = createElement('select', 'ios-input');
+    chatPresetSelect.appendChild(createElement('option', '', { value: '', textContent: '— 第一次用？選一個服務，自動填入網址與模型 —' }));
+    CHAT_PRESETS.forEach(p => chatPresetSelect.appendChild(createElement('option', '', { value: p.id, textContent: p.name })));
+    const chatPresetNote = createElement('div', 'text-xs text-ios-muted mt-2');
+    chatPresetSelect.onchange = () => {
+        const p = findChatPreset(chatPresetSelect.value);
+        chatPresetNote.textContent = '';
+        if (!p) return;
+        if (p.url) { urlInput.value = p.url; settings.api_url = p.url; }
+        if (p.model) { modelInput.value = p.model; settings.model = p.model; }
+        chatPresetNote.append(p.note + ' ', p.keyHint + '。 ');
+        chatPresetNote.appendChild(createElement('a', 'text-blue-500 underline', { href: p.link, target: '_blank', rel: 'noopener', textContent: '前往說明／官網' }));
+    };
+    chatPresetCell.append(chatPresetSelect, chatPresetNote);
+    connectionGroup.prepend(chatPresetCell);
+
     main.appendChild(connectionSection);
     main.appendChild(connectionGroup);
 
