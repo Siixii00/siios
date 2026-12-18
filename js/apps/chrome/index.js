@@ -1,5 +1,5 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createToast } from '../../components.js';
+import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -18,6 +18,8 @@ let chromeWorldbookMounts = [];
 let bookmarks = [];
 let currentMode = 'normal';
 let currentView = 'home';
+let viewStack = ['home'];   // 底部「上一頁／下一頁」：依序走過的畫面
+let viewPos = 0;
 let currentCharIndex = 0;
 
 const INCOGNITO_SITES = [
@@ -665,8 +667,29 @@ async function openIncognitoSite(site, container) {
 }
 
 
-function switchView(view, container) {
+function updateNavButtons(container) {
+    const back = container.querySelector('#nav-back');
+    const forward = container.querySelector('#nav-forward');
+    if (back) back.disabled = viewPos <= 0;
+    if (forward) forward.disabled = viewPos >= viewStack.length - 1;
+}
+
+// delta：-1 上一頁、+1 下一頁（只在走過的畫面之間移動，不會增加紀錄）
+function stepView(delta, container) {
+    const next = viewPos + delta;
+    if (next < 0 || next >= viewStack.length) return;
+    viewPos = next;
+    switchView(viewStack[viewPos], container, false);
+}
+
+function switchView(view, container, record = true) {
     currentView = view;
+    if (record && viewStack[viewPos] !== view) {
+        viewStack = viewStack.slice(0, viewPos + 1);
+        viewStack.push(view);
+        viewPos = viewStack.length - 1;
+    }
+    updateNavButtons(container);
     const panels = container.querySelectorAll('.panel');
     panels.forEach(panel => {
         const match = panel.dataset.panel === view;
@@ -680,6 +703,74 @@ function switchView(view, container) {
             btn.classList.toggle('active', btn.dataset.view === view);
         });
     }
+}
+
+// 搜尋框：和「新增分頁」手動輸入的搜尋一樣，建一筆歷史再打開模擬頁面（只有使用者按 Enter／講完話才會呼叫 API）
+async function runSearch(rawQuery, container) {
+    const query = String(rawQuery || '').trim();
+    if (!query) return;
+    if (isIncognito()) { createToast('無痕模式請從下方的網站捷徑進入', 'info'); return; }
+    const entry = {
+        id: `history_${Date.now()}_${historyEntries.length}`,
+        title: `${query} 是什麼？`,
+        query,
+        time: '剛剛',
+        summary: `搜尋了「${query}」相關資訊。`,
+        incognito: false,
+        adultLevel: 'none'
+    };
+    historyEntries.unshift(entry);
+    renderHistoryList(container);
+    const input = container.querySelector('#search-input');
+    if (input) input.value = '';
+    openHistoryDetail(entry, container);
+    await saveChromeData();
+}
+
+function startVoiceSearch(container) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = container.querySelector('#voice-search-btn');
+    if (!SR || !btn || btn.classList.contains('listening')) return;
+    let heard = '';
+    const rec = new SR();
+    rec.lang = 'zh-TW';
+    rec.interimResults = false;
+    rec.onresult = ev => { heard = ev.results[0]?.[0]?.transcript || ''; };
+    rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') createToast('沒有麥克風權限，請在瀏覽器允許後再試', 'info'); };
+    rec.onend = () => {
+        btn.classList.remove('listening');
+        if (!heard) return;
+        const input = container.querySelector('#search-input');
+        if (input) input.value = heard;
+        runSearch(heard, container);
+    };
+    try {
+        rec.start();
+        btn.classList.add('listening');
+        createToast('請說話…', 'info');
+    } catch {
+        createToast('語音搜尋啟動失敗', 'info');
+    }
+}
+
+// 這個瀏覽器沒有真的分頁：「分頁總覽」列出可以跳去的畫面和最近搜尋過的頁面
+function showTabOverview(container) {
+    const items = [
+        { icon: 'home', label: '首頁', onSelect: () => switchView('home', container) },
+        { icon: 'bookmark', label: '書籤', onSelect: () => switchView('bookmarks', container) },
+        { icon: 'history', label: '歷史', onSelect: () => switchView('history', container) },
+        ...historyEntries.slice(0, 5).map(entry => ({ icon: 'search', label: entry.title, onSelect: () => openHistoryDetail(entry, container) }))
+    ];
+    createKakaoBottomSheet(items, { title: '最近的頁面' }).open();
+}
+
+function showMoreOptions(container) {
+    const incognito = isIncognito();
+    createKakaoBottomSheet([
+        { icon: 'person', label: '個人設定', onSelect: () => container.querySelector('#profile-trigger')?.click() },
+        { icon: 'bookmark_add', label: '新增書籤', onSelect: () => openBookmarkModal(container) },
+        { icon: incognito ? 'public' : 'visibility_off', label: incognito ? '切換為一般模式' : '切換為無痕模式', onSelect: () => toggleMode(container) }
+    ], { title: '更多選項' }).open();
 }
 
 function toggleMode(container) {
@@ -761,9 +852,13 @@ function bindEvents(container) {
         }
     });
 
-    container.addEventListener('click', e => {
-        const soon = e.target.closest('[data-soon]');
-        if (soon) createToast(`${soon.dataset.soon}尚未開放`, 'info');
+    container.querySelector('#nav-back')?.addEventListener('click', () => stepView(-1, container));
+    container.querySelector('#nav-forward')?.addEventListener('click', () => stepView(1, container));
+    container.querySelector('#tab-overview-btn')?.addEventListener('click', () => showTabOverview(container));
+    container.querySelector('#more-options-btn')?.addEventListener('click', () => showMoreOptions(container));
+    container.querySelector('#voice-search-btn')?.addEventListener('click', () => startVoiceSearch(container));
+    container.querySelector('#search-input')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSearch(e.target.value, container);
     });
 
     const newTabBtn = container.querySelector('#new-tab-btn');
@@ -925,7 +1020,7 @@ async function renderChrome(params) {
             <div class="search-card">
                 <i class="fas fa-search"></i>
                 <input type="text" placeholder="搜尋網址或關鍵字" id="search-input">
-                <button class="icon-btn" data-soon="語音搜尋"><i class="fas fa-microphone"></i></button>
+                <button class="icon-btn" id="voice-search-btn" title="語音搜尋"${window.SpeechRecognition || window.webkitSpeechRecognition ? '' : ' hidden'}><i class="fas fa-microphone"></i></button>
             </div>
 
             <div class="quick-grid" id="normal-quick-grid">
@@ -999,13 +1094,13 @@ async function renderChrome(params) {
         </div>
 
         <nav class="bottombar">
-            <button class="icon-btn" data-soon="上一頁"><i class="fas fa-arrow-left"></i></button>
-            <button class="icon-btn" data-soon="下一頁"><i class="fas fa-arrow-right"></i></button>
+            <button class="icon-btn" id="nav-back" title="上一頁"><i class="fas fa-arrow-left"></i></button>
+            <button class="icon-btn" id="nav-forward" title="下一頁"><i class="fas fa-arrow-right"></i></button>
             <button class="icon-btn primary" id="new-tab-btn">
                 <i class="fas fa-plus"></i>
             </button>
-            <button class="icon-btn" data-soon="分頁總覽"><i class="fas fa-layer-group"></i></button>
-            <button class="icon-btn" data-soon="更多選項"><i class="fas fa-ellipsis-h"></i></button>
+            <button class="icon-btn" id="tab-overview-btn" title="分頁總覽"><i class="fas fa-layer-group"></i></button>
+            <button class="icon-btn" id="more-options-btn" title="更多選項"><i class="fas fa-ellipsis-h"></i></button>
         </nav>
 
         <div class="history-modal" id="history-modal" hidden>
@@ -1090,6 +1185,7 @@ async function renderChrome(params) {
     `;
 
     bindEvents(container);
+    updateNavButtons(container);
     renderBookmarks(container);
 
     if (historyEntries.length > 0) {

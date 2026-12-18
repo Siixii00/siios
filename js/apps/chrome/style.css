@@ -934,3 +934,6 @@ body.desktop-mode[data-app="chrome"] .chrome-mobile .history-item,
 body.desktop-mode .chrome-mobile .bookmark-item { min-height: 60px; padding: 16px 12px; }
 body.desktop-mode .chrome-mobile .panel-title { font-size: 18px; }
 body.desktop-mode .chrome-mobile .google-mark { font-size: 26px; }
+
+:where(body[data-app="chrome"]) .chrome-mobile .bottombar .icon-btn:disabled { opacity: 0.35; cursor: default; }
+:where(body[data-app="chrome"]) .chrome-mobile .icon-btn.listening { color: #d93025; }
