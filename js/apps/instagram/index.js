@@ -1,5 +1,5 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createToast } from '../../components.js';
+import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -8,6 +8,7 @@ import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.
 import { addOrder, newOrderId } from '../../core/orders.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { burst } from '../../core/motion.js';
+import { compressImage } from '../../utils/image.js';
 
 const STORAGE_KEYS = {
     stories: 'instagram_stories',
@@ -132,6 +133,23 @@ async function saveIgStory(story) {
     stories.unshift({ ...story, id: `ig-story-${Date.now()}`, createdAt: Date.now() });
     const trimmed = stories.slice(0, 20);
     await setToSettings(STORAGE_KEYS.stories, JSON.stringify(trimmed));
+}
+
+// 「你的限動」：從手機選一張照片，縮小後存成一則限動（圓圈裡顯示這張照片）
+async function addOwnStory(container) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const avatar = await compressImage(file, 300);
+        if (!avatar) { createToast('讀不到這張圖片', 'error'); return; }
+        await saveIgStory({ name: 'User', content: '', avatar });
+        await renderStories(container);
+        createToast('已新增限動');
+    };
+    input.click();
 }
 
 async function addIgStory(authorName, content) {
@@ -286,6 +304,34 @@ async function renderStories(container) {
     });
 }
 
+async function removePost(postId) {
+    await saveUserPosts((await getUserPosts()).filter(p => p.id !== postId));
+    await setToSettings(STORAGE_KEYS.posts, JSON.stringify((await getStoredPosts()).filter(p => p.id !== postId)));
+    await saveSavedPosts((await getSavedPosts()).filter(id => id !== postId));
+}
+
+function showPostMenu(article, post) {
+    createKakaoBottomSheet([
+        {
+            icon: 'content_copy',
+            label: '複製貼文文字',
+            onSelect: async () => {
+                try { await navigator.clipboard.writeText(post.caption || ''); createToast('已複製'); }
+                catch { createToast('無法複製，請手動選取文字', 'error'); }
+            }
+        },
+        {
+            icon: 'delete',
+            label: '刪除這則貼文',
+            onSelect: async () => {
+                if (!await askConfirm('刪除這則貼文？', { confirmLabel: '刪除' })) return;
+                await removePost(post.id);
+                article.remove();
+            }
+        }
+    ], { title: '更多選項' }).open();
+}
+
 function createPostElement(post) {
     const article = createElement('article', 'post');
     article.dataset.postId = post.id;
@@ -298,7 +344,7 @@ function createPostElement(post) {
                     <div class="post-meta">${post.location}</div>
                 </div>
             </div>
-            <button class="icon-btn" data-soon="更多選項"><i class="fa-solid fa-ellipsis"></i></button>
+            <button class="icon-btn post-more-btn" aria-label="更多選項"><i class="fa-solid fa-ellipsis"></i></button>
         </div>
         <div class="post-image">
             <img src="${post.image}" alt="${post.user} post">
@@ -327,6 +373,7 @@ async function bindPostInteractions(article, post) {
     const heartOverlay = article.querySelector('.like-heart');
     const image = article.querySelector('.post-image');
     const bookmarkBtn = article.querySelector('.bookmark-btn');
+    article.querySelector('.post-more-btn').addEventListener('click', () => showPostMenu(article, post));
     const updateIcon = () => {
         likeBtn.innerHTML = `<i class="fa${post.liked ? '-solid' : '-regular'} fa-heart"></i>`;
         likeBtn.classList.toggle('active', post.liked);
@@ -629,7 +676,7 @@ async function renderInstagram(params) {
             </div>
         </header>
         <section class="stories" aria-label="Stories">
-            <button class="story camera" aria-label="Add Story" data-soon="新增限動（限動由右上角 ✨ 自動生成）">
+            <button class="story camera" id="add-story-btn" aria-label="Add Story">
                 <div class="avatar">
                     <i class="fa-solid fa-plus"></i>
                 </div>
@@ -662,12 +709,9 @@ async function renderInstagram(params) {
         });
     });
 
+    container.querySelector('#add-story-btn').onclick = () => addOwnStory(container);
     await renderStories(container);
     await renderFeed(container);
-    container.addEventListener('click', e => {
-        const soon = e.target.closest('[data-soon]');
-        if (soon) createToast(`${soon.dataset.soon}尚未開放`, 'info');
-    });
 
     return { element: container, cleanup: null };
 }

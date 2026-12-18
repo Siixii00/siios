@@ -4,7 +4,7 @@ import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
-import { askConfirm } from '../../core/dialogs.js';
+import { askConfirm, askForm } from '../../core/dialogs.js';
 
 const aiPostStarters = ['今天練習結束了', '剛剛彩排回來', '想來打個招呼', '晚安前留個訊息'];
 const aiPostClosers = ['你們今天也辛苦了', '等等見', '記得吃飯', '我會再來'];
@@ -159,6 +159,49 @@ function getActiveGroup() {
 function ensureArtistProfile(group) {
     if (!group.artistProfile) group.artistProfile = { name: group.name + ' Official', bio: '', members: [] };
     if (!Array.isArray(group.artistProfile.members)) group.artistProfile.members = [];
+}
+
+const POST_MODE_OPTIONS = [
+    { value: 'all', label: 'AI 生成（每次發文會呼叫一次 API）' },
+    { value: 'manual', label: '照我寫的（不呼叫 API）' }
+];
+
+// 回傳 true 代表有儲存（呼叫端要重畫畫面）
+async function editFanSettings() {
+    const form = await askForm({
+        title: '粉絲設定',
+        fields: [
+            { key: 'nickname', label: '暱稱（留空就顯示「你」）', placeholder: '你', value: viewerSettings.nickname || '' },
+            { key: 'mode', label: '發文方式', type: 'select', options: POST_MODE_OPTIONS, value: viewerSettings.aiSourceType === 'manual' ? 'manual' : 'all' }
+        ],
+        hint: '發文方式粉絲和藝人共用。',
+        submitLabel: '儲存'
+    });
+    if (!form) return false;
+    viewerSettings.nickname = form.nickname;
+    viewerSettings.aiSourceType = form.mode;
+    scheduleSettingsSave();
+    return true;
+}
+
+async function editArtistSettings() {
+    const group = getActiveGroup();
+    if (!group) { createToast('請先選一個團體', 'info'); return false; }
+    ensureArtistProfile(group);
+    const form = await askForm({
+        title: '藝人設定',
+        fields: [
+            { key: 'name', label: '藝人名稱', value: group.artistProfile.name || group.name + ' Official', required: true },
+            { key: 'mode', label: '發文方式', type: 'select', options: POST_MODE_OPTIONS, value: viewerSettings.aiSourceType === 'manual' ? 'manual' : 'all' }
+        ],
+        hint: '發文方式粉絲和藝人共用。',
+        submitLabel: '儲存'
+    });
+    if (!form) return false;
+    group.artistProfile.name = form.name;
+    viewerSettings.aiSourceType = form.mode;
+    scheduleSettingsSave();
+    return true;
 }
 
 function joinGroup(groupId) {
@@ -350,7 +393,7 @@ async function renderWeverse(params) {
     const container = createElement('div', 'weverse-app');
     if (isArtistMode) container.classList.add('artist-mode');
     const header = createElement('header', 'wv-header');
-    header.innerHTML = '<div class="brand"><button class="icon-btn" id="wv-back-btn" title="返回" aria-label="返回"><i class="fas fa-chevron-left"></i></button><span class="brand-dot"></span></div><h1>Weverse</h1><div class="header-actions"><button class="icon-btn" id="user-settings-btn" data-soon="粉絲設定" title="粉絲設定"><i class="fas fa-user-cog"></i></button><button class="icon-btn hidden" id="artist-settings-btn" data-soon="藝人設定" title="藝人設定"><i class="fas fa-cog"></i></button><button class="icon-btn" id="role-toggle" title="切換角色"><i class="fas fa-exchange-alt"></i></button></div>';
+    header.innerHTML = '<div class="brand"><button class="icon-btn" id="wv-back-btn" title="返回" aria-label="返回"><i class="fas fa-chevron-left"></i></button><span class="brand-dot"></span></div><h1>Weverse</h1><div class="header-actions"><button class="icon-btn" id="user-settings-btn" title="粉絲設定"><i class="fas fa-user-cog"></i></button><button class="icon-btn hidden" id="artist-settings-btn" title="藝人設定"><i class="fas fa-cog"></i></button><button class="icon-btn" id="role-toggle" title="切換角色"><i class="fas fa-exchange-alt"></i></button></div>';
     if (isArtistMode) { header.querySelector('#user-settings-btn').classList.add('hidden'); header.querySelector('#artist-settings-btn').classList.remove('hidden'); }
     header.querySelector('#wv-back-btn').onclick = () => Router.back(); // 主畫面 App 模式沒有瀏覽器返回鍵，頁首要有回主畫面的方法
     container.appendChild(header);
@@ -402,8 +445,8 @@ async function renderWeverse(params) {
     };
     container.onkeydown = (e) => { if (e.key === 'Enter' && e.target.id === 'post-input') { e.preventDefault(); addPost(); } };
     container.onclick = async (e) => {
-        const soon = e.target.closest('[data-soon]');
-        if (soon) { createToast(`${soon.dataset.soon}尚未開放`, 'info'); return; }
+        if (e.target.closest('#user-settings-btn')) { if (await editFanSettings()) renderUI(); return; }
+        if (e.target.closest('#artist-settings-btn')) { if (await editArtistSettings()) renderUI(); return; }
         const exploreBtn = e.target.closest('[data-action="explore"]');
         if (exploreBtn) { const explorePage = renderExploreGroupsPage(() => { container.classList.remove('show-explore'); explorePage.remove(); }); container.appendChild(explorePage); container.classList.add('show-explore'); return; }
         const backBtn = e.target.closest('[data-action="back-to-cards"]');
@@ -432,7 +475,7 @@ async function renderWeverse(params) {
         currentGroup.posts = currentGroup.posts || [];
 
         let finalText = text;
-        let finalAuthor = isArtistMode ? (currentGroup.artistProfile.name || currentGroup.name + ' Official') : '你';
+        let finalAuthor = isArtistMode ? (currentGroup.artistProfile.name || currentGroup.name + ' Official') : (viewerSettings.nickname || '你');
 
         if (isArtistMode && aiMode) {
             const aiGenerated = await generateArtistPost(currentGroup, text);
