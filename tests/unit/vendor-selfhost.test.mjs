@@ -13,7 +13,8 @@ const JSZIP = 'js/vendor/jszip.min.js';
 
 test('自架的 three.js 0.160.0 與 JSZip 3.10.2 都在，檔頭有版本與授權', () => {
     const three = read(THREE);
-    assert.ok(three.startsWith('/**\n * @license\n * Copyright 2010-2023 Three.js Authors\n * SPDX-License-Identifier: MIT'));
+    // Windows 取出時 Git 會把換行轉成 CRLF（網站上與 npm 原檔都是 LF），所以先統一再比
+    assert.ok(three.replace(/\r\n/g, '\n').startsWith('/**\n * @license\n * Copyright 2010-2023 Three.js Authors\n * SPDX-License-Identifier: MIT'));
     assert.ok(/const t="160",/.test(three), 'three.js 的 REVISION 應該是 160');
     assert.ok(!/^\s*import[\s{]/m.test(three) && !/import\(/.test(three), 'three.js 應該是自給自足的單一檔案，不再去載入別的模組');
     const jszip = read(JSZIP);
