@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v322';
+const CACHE_NAME = 'sxios-v323';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -39,6 +39,7 @@ const APP_ASSETS = [
   '/siios/js/apps/arcade/index.js',
   '/siios/js/apps/arcade/style.css',
   '/siios/js/apps/bilibili/index.js',
+  '/siios/js/apps/bilibili/library.js',
   '/siios/js/apps/bilibili/style.css',
   '/siios/js/apps/bubbles/index.js',
   '/siios/js/apps/bubbles/style.css',
@@ -347,6 +348,7 @@ const APP_ASSETS = [
   '/siios/js/core/savings-store.js',
   '/siios/js/core/savings.js',
   '/siios/js/core/seeded.js',
+  '/siios/js/core/share-link.js',
   '/siios/js/core/shopping-store.js',
   '/siios/js/core/siiosbook-build.js',
   '/siios/js/core/siiosbook-install.js',

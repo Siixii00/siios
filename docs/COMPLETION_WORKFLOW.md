@@ -452,7 +452,14 @@ Code review（`340bf4c~1..HEAD`）找到並修正：
 - **mcp-market 的「尚未實作」**：目錄 43 個工具，Worker 11、App 內建 5、不支援 27（畫面標「尚未支援」、勾不起來）。43 個全勾呼叫 `generateWorkerCode`，產生的 Worker 33,269 字元，「尚未實作」出現 0 次。`code-templates.js` 裡還留著購物、智慧燈光、智慧空調的 switch case 和通用的「未實作於 Worker 環境」，因為只放 `mode === 'worker'` 的工具而永遠跑不到，是死碼，依規則只記錄不刪。
 - **記憶可於 Character Context 檢索**：有。`memory_enabled` 開著時，聊天（`api.js` 第 340 行）和各 App（`core/app-context-builder.js` 第 79 行）都會帶入記憶。
 - **GitHub Actions**：這台沒有 `gh`，看不到失敗的執行紀錄。但兩個 workflow（整點 cron）都持續有機器人 commit：Bilibili 最新一筆 2026-12-18 09:13、Twitter 07:50，之前每隔數小時一筆、沒有斷掉的跡象。只在資料有變時才有 commit，所以「沒有失敗的執行」沒驗到，只確定持續成功寫入。
-- **程式裡的 TODO／FIXME**：`js/` 底下（不含 vendor）一個都沒有。點了只跳「尚未開放」提示、什麼都不做的按鈕在這幾處：`bilibili/index.js` 1333（投稿）、1358（更多選項）、1484–1486（讚、收藏、分享）、1743、1775（格子按鈕）；`chrome/index.js` 928、1002、1003、1007、1008（語音搜尋、上一頁、下一頁、分頁總覽、更多選項）；`instagram/index.js` 301、632；`weverse/index.js` 353；`twitch/index.js` 429（更多選項）、684（編輯個人檔案）；`youtube/index.js` 1600（分享）、1603（下載）。這些是仿造外部網站的介面，每一個要做、要隱藏還是留著，是產品決定，沒有動。
+- **程式裡的 TODO／FIXME**：`js/` 底下（不含 vendor）一個都沒有。原本點了只跳「尚未開放」的按鈕，使用者 2026-12-19 說「剩下都要做」，已全部處理，`js/` 現在沒有任何 `data-soon`／「尚未開放」提示。做法（資料都存在裝置的設定庫，沒有新增會花 token 的功能）：
+  - **Bilibili**：讚、收藏、分享、更多選項（稍後再看／複製連結／在 B 站開啟）做了；「我的」頁的歷史紀錄、我的收藏、我的讚、稍後再看接到清單頁（`bilibili/library.js`）；底部「+」由「投稿」改成「貼上影片連結」。**移除**：「離線快取」，以及整個「創作中心」卡（投稿、直播中心、草稿箱、收益）——影片是外站嵌入，App 沒有投稿或直播能力。
+  - **YouTube**：分享（交給系統分享，沒有就複製連結）、下載（只有直接的影片檔連結能下載；嵌入的 YouTube 影片會說明為什麼不能）。共用工具 `core/share-link.js`。
+  - **Twitch**：直播間「更多選項」（暫停／恢復觀眾聊天——暫停時不呼叫 API、清空聊天室）；「我的」頁「編輯」（顯示名稱、帳號）。
+  - **Chrome**：上一頁／下一頁（在首頁、書籤、歷史之間走）、分頁總覽（列畫面與最近搜尋）、更多選項（個人設定、新增書籤、切換無痕）；搜尋框原本沒接任何功能，現在按 Enter 會搜尋（呼叫 API 只在使用者按 Enter 時，無痕模式會提示改用下方網站捷徑）；語音搜尋只在瀏覽器有 SpeechRecognition 時才顯示。
+  - **Instagram**：貼文「更多選項」（複製文字、刪除）、「你的限動」改成選照片新增。
+  - **Weverse**：粉絲設定（暱稱、發文方式）、藝人設定（藝人名稱、發文方式）。發文方式預設仍是「AI 生成」（每次發文會呼叫 API），這次沒改預設，只加了切換。
+  - 驗證：瀏覽器（Playwright WebKit，iPhone 15 Pro 模擬，外部網站斷線）逐項檢查 Bilibili 27、YouTube 6、Twitch 13、Chrome 23、Instagram＋Weverse 19 項全過；單元測試 1246 項 0 失敗。**iPhone 實機沒測**（系統分享面板、語音辨識、選照片都是實機行為）。service worker 版本 sxios-v323。
 - **健康敏感資料「僅在使用者同意時寫入記憶」**（階段 6 最後一條）：
   - 健康 App 自己只在按「儲存健康記憶」時才存，不寫進共用記憶（`core/activity-memory.js` 沒有健康）。
   - 但聊天室的 App 內建工具 `log_period_symptom`（經期症狀）和 `track_mood`（心情）（`core/local-tools.js` 97–148 行）會在 AI 呼叫時，用 `saveInteractionMemory` 把內容存成角色記憶（來源標 `health`）。AI 在聊天室呼叫工具時（`api.js` 的 `handleToolCalls`）是直接執行，沒有確認步驟。
