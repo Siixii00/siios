@@ -141,7 +141,7 @@
 
 ## 階段 1：確定未實作的功能 🔴
 > 🔒 開工前：先通過〈開工關卡〉（讀 karpathy-guidelines、宣告假設與驗證方式）。
-- [ ] `js/apps/touch/index.js:57` 截圖功能（toast「尚未實作」）
+- [x] 截圖功能：已做，在 `js/core/assistive-touch.js`（這裡原本寫的 `js/apps/touch/index.js:57` 是舊路徑，檔案不存在；見文末 2026-12-18 再核對）
 - [ ] `js/apps/mcp-market/code-templates.js` 的 4 個模板：提醒(137)、購物(168)、智慧燈光(189)、智慧空調(199)，另有 line 422 通用「未實作於 Worker」
   → 決策點：真的接服務，還是從市集移除這些項目？
 - [ ] 聊天主題客製化（`1785460075395-chat-theme-customization.md`）：`js` 中找不到 chatTheme 相關程式，疑似完全未做；同計畫要求移除聊天室內的 API/系統提示詞/記憶設定，需確認
@@ -445,3 +445,17 @@ Code review（`340bf4c~1..HEAD`）找到並修正：
 - **測試**：`arcade-games.test.mjs` 增加每日挑戰（同一天同一題、難度範圍、連續天數、獎勵）、猜數字重複數字的計分、各遊戲新關卡的結構；`arcade-difficulty.test.mjs` 增加高手挑戰的曲線（翻牌、猜數字重複／6 位、關燈 8×8、踩地雷第 25 關、2048 的 2048 關卡）。全部 249 個、約 47 秒。
 - **瀏覽器驗證**：8 個遊戲的關卡數、每日挑戰按鈕、關燈每日挑戰解完拿到 40（再玩同一題不再給、連續 1 天顯示在上方）、數獨第 24 關 0.3 秒出題、翻牌 27 關 40 張、踩地雷 25 關第一下 26 毫秒。
 - **沒做／要知道**：機器人只能證明「做得到」與「曲線上升」，高手挑戰關卡的實際難度要請你玩過後回報；每日挑戰不給星星（避免靠重複拿星），只給抽卡貨幣；已存的進度不受影響（關卡是接在後面）。
+
+### 2026-12-18 階段 1～6 還沒勾的項目再核對
+只讀程式與 git 紀錄，沒有改任何程式。
+- **階段 1「截圖」**：已做，不用再改。清單寫的 `js/apps/touch/index.js:57` 不存在，實際在 `js/core/assistive-touch.js`；瀏覽器沒有 `getDisplayMedia` 時選單不列「截圖」（見上面程式面第 24 行）。
+- **mcp-market 的「尚未實作」**：目錄 43 個工具，Worker 11、App 內建 5、不支援 27（畫面標「尚未支援」、勾不起來）。43 個全勾呼叫 `generateWorkerCode`，產生的 Worker 33,269 字元，「尚未實作」出現 0 次。`code-templates.js` 裡還留著購物、智慧燈光、智慧空調的 switch case 和通用的「未實作於 Worker 環境」，因為只放 `mode === 'worker'` 的工具而永遠跑不到，是死碼，依規則只記錄不刪。
+- **記憶可於 Character Context 檢索**：有。`memory_enabled` 開著時，聊天（`api.js` 第 340 行）和各 App（`core/app-context-builder.js` 第 79 行）都會帶入記憶。
+- **GitHub Actions**：這台沒有 `gh`，看不到失敗的執行紀錄。但兩個 workflow（整點 cron）都持續有機器人 commit：Bilibili 最新一筆 2026-12-18 09:13、Twitter 07:50，之前每隔數小時一筆、沒有斷掉的跡象。只在資料有變時才有 commit，所以「沒有失敗的執行」沒驗到，只確定持續成功寫入。
+- **程式裡的 TODO／FIXME**：`js/` 底下（不含 vendor）一個都沒有。點了只跳「尚未開放」提示、什麼都不做的按鈕在這幾處：`bilibili/index.js` 1333（投稿）、1358（更多選項）、1484–1486（讚、收藏、分享）、1743、1775（格子按鈕）；`chrome/index.js` 928、1002、1003、1007、1008（語音搜尋、上一頁、下一頁、分頁總覽、更多選項）；`instagram/index.js` 301、632；`weverse/index.js` 353；`twitch/index.js` 429（更多選項）、684（編輯個人檔案）；`youtube/index.js` 1600（分享）、1603（下載）。這些是仿造外部網站的介面，每一個要做、要隱藏還是留著，是產品決定，沒有動。
+- **健康敏感資料「僅在使用者同意時寫入記憶」**（階段 6 最後一條）：
+  - 健康 App 自己只在按「儲存健康記憶」時才存，不寫進共用記憶（`core/activity-memory.js` 沒有健康）。
+  - 但聊天室的 App 內建工具 `log_period_symptom`（經期症狀）和 `track_mood`（心情）（`core/local-tools.js` 97–148 行）會在 AI 呼叫時，用 `saveInteractionMemory` 把內容存成角色記憶（來源標 `health`）。AI 在聊天室呼叫工具時（`api.js` 的 `handleToolCalls`）是直接執行，沒有確認步驟。
+  - 開關只有總開關「App 內建工具」，預設開（`isLocalToolsEnabled` 只有被明確關掉才算關）；設定頁有列出這兩個工具和一句說明，沒有逐項開關。
+  - 這樣算不算「使用者同意」要由使用者決定，**程式沒動**。
+- **需要外部帳號或服務、這輪沒動**：Notion 同步 429 實測、Bilibili 後端登入與 Cookie、紫微 MCP 部署、Discord migration 002／003 是否已套用、記憶 3c Turso 同步。
