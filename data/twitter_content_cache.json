@@ -1,182 +1,206 @@
 {
   "metadata": {
-    "last_updated": "2026-12-18T14:45:05.580999",
-    "total_items": 61
+    "last_updated": "2026-12-18T19:32:30.980520",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
-        "title": "Show HN: Everything Is Shit Now",
-        "url": "https://enshittification.peng.ly/",
+        "title": "Anna's Archive Torrent Swarm Triage",
+        "url": "https://project-elyx.github.io/ATor/",
         "source": "Hacker News",
-        "score": 558
+        "score": 313
       },
       {
-        "title": "Long Live Anna's Archive",
-        "url": "https://murugappan.com/long-live-annas-archive/",
+        "title": "M 7.1 – East of Hokkaido, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/executive",
         "source": "Hacker News",
-        "score": 128
+        "score": 56
+      },
+      {
+        "title": "GPT‑Live‑1.2 with full-duplex video",
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "source": "Hacker News",
+        "score": 272
+      },
+      {
+        "title": "Contabo got pwned. How bad is it? They'd like to know too",
+        "url": "https://chalmovsky.com/posts/contabo",
+        "source": "Hacker News",
+        "score": 251
+      },
+      {
+        "title": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "source": "Hacker News",
+        "score": 367
+      },
+      {
+        "title": "Anthropic's Rattle Language",
+        "url": "https://github.com/anthropics/rattle",
+        "source": "Hacker News",
+        "score": 340
+      },
+      {
+        "title": "Run Gemma 4 faster on desktop with new LiteRT accelerators",
+        "url": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
+        "source": "Hacker News",
+        "score": 84
+      },
+      {
+        "title": "The Future of Libjpeg-Turbo",
+        "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959",
+        "source": "Hacker News",
+        "score": 142
       },
       {
         "title": "Lies, Damned Lies, and AI Benchmarks",
         "url": "https://hamel.dev/blog/posts/benchmarks/",
         "source": "Hacker News",
-        "score": 240
-      },
-      {
-        "title": "IP address retention by ISPs approved in Germany",
-        "url": "https://www.bundestag.de/dokumente/textarchiv/2026/kw51-de-ip-adressspeicherung-1245328",
-        "source": "Hacker News",
-        "score": 279
+        "score": 393
       },
       {
         "title": "The Hacker News community in your city",
         "url": "https://meet.hn",
         "source": "Hacker News",
-        "score": 599
+        "score": 754
+      },
+      {
+        "title": "Long Live Anna's Archive",
+        "url": "https://murugappan.com/long-live-annas-archive/",
+        "source": "Hacker News",
+        "score": 963
       },
       {
         "title": "NoModem – LTE on a $5 ESP32-S3: no modem chip, no SIM card",
         "url": "https://github.com/jonathanmuller/NoModem",
         "source": "Hacker News",
-        "score": 417
+        "score": 586
       },
       {
-        "title": "Using Apple's foundation models in Wolfram Language sessions",
-        "url": "https://community.wolfram.com/t/using-apples-foundation-models-in-wolfram-language-sessions/28659",
+        "title": "British tax agency was hacked and never told 8.5M people their data was stolen",
+        "url": "https://therecord.media/british-tax-agency-hacked-and-never-told-victims",
         "source": "Hacker News",
-        "score": 12
+        "score": 64
       },
       {
-        "title": "Ask HN: Should HN have its own /meet page?",
-        "url": "https://news.ycombinator.com/item?id=50950472",
+        "title": "Swarmholler: Search Anna's Archive and other book and paper catalogs offline",
+        "url": "https://github.com/emberian/swarmholler",
         "source": "Hacker News",
-        "score": 99
+        "score": 15
       },
       {
-        "title": "Mistral 5 Nano and Flash",
-        "url": "https://mistral.ai/news/mistral-5/",
+        "title": "Personal data of 600k Belgians stolen in cyberattack on tax authority",
+        "url": "https://www.vrt.be/vrtnws/nl/2026/12/18/cyberaanval-fod-financien/",
         "source": "Hacker News",
-        "score": 1518
-      },
-      {
-        "title": "Bill C-22's passage is a generational mistake",
-        "url": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
-        "source": "Hacker News",
-        "score": 1570
-      },
-      {
-        "title": "Glasskube (YC S24) Is Hiring a Founding GTM in Chicago",
-        "url": "https://www.ycombinator.com/companies/glasskube/jobs/RUjNOvW-founding-gtm",
-        "source": "Hacker News",
-        "score": 1
-      },
-      {
-        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
-        "url": "https://github.com/web-casa/divemakeup",
-        "source": "Hacker News",
-        "score": 186
-      },
-      {
-        "title": "Gmail \"Send as\" for third-party accounts is staying",
-        "url": "https://support.google.com/mail/answer/17101213?hl=en",
-        "source": "Hacker News",
-        "score": 385
-      },
-      {
-        "title": "Goodbye Electron: Native desktop and web on Rune",
-        "url": "https://opencode.ai/changelog/v2.6.0",
-        "source": "Hacker News",
-        "score": 981
-      },
-      {
-        "title": "Surprise find of pristine galaxy promises insights into first star formation",
-        "url": "https://www.mpia.de/news/science/2026-12-pristine-galaxy",
-        "source": "Hacker News",
-        "score": 9
+        "score": 3
       }
     ],
     "ai": [
       {
+        "title": "M 7.1 – East of Hokkaido, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/executive",
+        "source": "Hacker News AI",
+        "score": 56
+      },
+      {
+        "title": "GPT‑Live‑1.2 with full-duplex video",
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "source": "Hacker News AI",
+        "score": 272
+      },
+      {
+        "title": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "source": "Hacker News AI",
+        "score": 367
+      },
+      {
+        "title": "Anthropic's Rattle Language",
+        "url": "https://github.com/anthropics/rattle",
+        "source": "Hacker News AI",
+        "score": 340
+      },
+      {
         "title": "Lies, Damned Lies, and AI Benchmarks",
         "url": "https://hamel.dev/blog/posts/benchmarks/",
         "source": "Hacker News AI",
-        "score": 240
-      },
-      {
-        "title": "Mistral 5 Nano and Flash",
-        "url": "https://mistral.ai/news/mistral-5/",
-        "source": "Hacker News AI",
-        "score": 1518
-      },
-      {
-        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
-        "url": "https://github.com/web-casa/divemakeup",
-        "source": "Hacker News AI",
-        "score": 186
+        "score": 393
       },
       {
         "title": "Gmail \"Send as\" for third-party accounts is staying",
         "url": "https://support.google.com/mail/answer/17101213?hl=en",
         "source": "Hacker News AI",
-        "score": 385
+        "score": 461
+      },
+      {
+        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
+        "url": "https://github.com/web-casa/divemakeup",
+        "source": "Hacker News AI",
+        "score": 241
+      },
+      {
+        "title": "Ask HN: What is the point of LICENCE in AI age?",
+        "url": "https://news.ycombinator.com/item?id=50954030",
+        "source": "Hacker News AI",
+        "score": 74
+      },
+      {
+        "title": "Major US retailers pull AI chatbot toys after troubling consumer tests",
+        "url": "https://apnews.com/article/toys-artificial-intelligence-chatbots-amazon-walmart-136f07eec327f3bedce3e30873ad2bfc",
+        "source": "Hacker News AI",
+        "score": 29
+      },
+      {
+        "title": "Gemini Helium",
+        "url": "https://docs.cloud.google.com/gemini/platform/models/gemini/helium",
+        "source": "Hacker News AI",
+        "score": 64
+      },
+      {
+        "title": "Mistral 5 Nano and Flash",
+        "url": "https://mistral.ai/news/mistral-5/",
+        "source": "Hacker News AI",
+        "score": 1617
       },
       {
         "title": "1Password autofill leaked name, email and partial card numbers",
         "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
         "source": "Hacker News AI",
-        "score": 520
+        "score": 556
       },
       {
         "title": "Relic-Y2K is a new model trained with a knowledge cutoff of 31st December 1999",
         "url": "https://www.gr.inc/releases/relic",
         "source": "Hacker News AI",
-        "score": 97
+        "score": 130
       },
       {
         "title": "Pangram Bounty Claimed",
         "url": "https://www.pangram.com/blog/false-positive-bounty-update-2026",
         "source": "Hacker News AI",
-        "score": 271
+        "score": 300
       },
       {
         "title": "Claude Conjectures",
         "url": "https://www.anthropic.com/conjectures",
         "source": "Hacker News AI",
-        "score": 635
-      },
-      {
-        "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-        "url": "https://news.ycombinator.com/item?id=50936177",
-        "source": "Hacker News AI",
-        "score": 744
-      },
-      {
-        "title": "When the U.S. Military Implemented AI, Civilian Deaths Rose",
-        "url": "https://theintercept.com/2026/11/18/ai-strikes-project-maven-civilian-deaths/",
-        "source": "Hacker News AI",
-        "score": 39
-      },
-      {
-        "title": "macOS securityd hands the System keychain master key to any process",
-        "url": "https://seriot.ch/security/macos_securityd_system.html",
-        "source": "Hacker News AI",
-        "score": 92
+        "score": 658
       }
     ],
     "news": [
       {
-        "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
-        "url": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Ukraine strikes Russian bridge to Crimea, Moscow-installed official says",
+        "title": "Ukraine strikes Russian bridge to Crimea, Russia says",
         "url": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "German states back commission to assess possible AfD ban",
+        "title": "Justin Timberlake tells documentary he was abused as a toddler",
+        "url": "https://www.bbc.co.uk/news/articles/cw05334vvlv8o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "German states back commission to assess possible ban on far-right AfD",
         "url": "https://www.bbc.co.uk/news/articles/cm7022219kl4o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -186,22 +210,27 @@
         "source": "BBC World"
       },
       {
-        "title": "Luigi Mangione faces up to life in prison at Friday sentencing",
-        "url": "https://www.bbc.co.uk/news/articles/cm3eglnlvn8po?at_medium=RSS&at_campaign=rss",
+        "title": "At least 15 migrants dead as dinghy hits rocks off Italian island",
+        "url": "https://www.bbc.co.uk/news/articles/c9gklllyxd5xo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Black man stopped by police nearly a dozen times wins landmark Canada court case",
+        "url": "https://www.bbc.co.uk/news/articles/c64gnge034p7o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Elizabeth Holmes seeks to overturn fraud conviction saying evidence was concealed",
         "url": "https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
-      },
-      {
-        "title": "At least 14 migrants dead as dinghy hits rocks off Italian island",
-        "url": "https://www.bbc.co.uk/news/articles/c9gklllyxd5xo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Disconnect this Christmas with these inspirational analogue gift ideas ",
+        "url": "https://www.creativebloq.com/deals/disconnect-this-christmas-with-these-inspirational-analogue-gift-ideas",
+        "source": "Creative Bloq"
+      },
       {
         "title": " The Tesla Cybercab is causing chaos already ",
         "url": "https://www.creativebloq.com/news/the-tesla-cybercab-is-causing-chaos-already",
@@ -230,11 +259,6 @@
       {
         "title": " Inside the artist's sketchbook: Matteo Piana reveals his black-and-white drawings ",
         "url": "https://www.creativebloq.com/features/inside-the-artists-sketchbook-matteo-piana-reveals-his-black-and-white-drawings",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Designers should stop being snobby about Cricut, and start having fun! ",
-        "url": "https://www.creativebloq.com/news/designers-should-stop-being-snobby-about-cricut-and-start-having-fun",
         "source": "Creative Bloq"
       }
     ],
@@ -277,43 +301,48 @@
     ],
     "gaming": [
       {
-        "title": "The Legend of Zelda Movie's Official Reveal Coming in New Nintendo Direct",
-        "url": "https://www.polygon.com/the-legend-of-zelda-movie-nintendo-direct-date-time-2027-release/",
+        "title": "Dune 3’s Guild Navigator Explained: How Prescience Works and Why It Looks So Weird",
+        "url": "https://www.polygon.com/dune-3-prescience-guild-navigator-explainer/",
         "source": "Polygon"
       },
       {
-        "title": "Sony Boss Officially Confirms the PS6 Is Not a Priority",
-        "url": "https://www.polygon.com/sony-playstation-6-not-priority-ceo/",
+        "title": "Mario Party Meets Vampire Survivors in a Surprise Free Party Game",
+        "url": "https://www.polygon.com/vampire-party-survivors-dev-poncle-free-game-steam/",
         "source": "Polygon"
       },
       {
-        "title": "Resident Evil Producer Is Bringing Another Great Horror Game to the Big Screen",
-        "url": "https://www.polygon.com/outlast-film-adaptation-rights-neon-roy-lee/",
+        "title": "The 3DS helped Amber Glenn chase her dreams",
+        "url": "https://www.polygon.com/video/the-3ds-helped-amber-glenn-chase-her-dreams/",
         "source": "Polygon"
       },
       {
-        "title": "6 Years Later, Joe Manganiello’s Dark Superhero Movie Still Feels Ahead of Its Time",
-        "url": "https://www.polygon.com/archenemy-movie-6-year-anniversary-joe-manganiello-adam-egypt-mortimer/",
+        "title": "Lord of the Rings Officially Gets New Collection for 25th Anniversary",
+        "url": "https://www.polygon.com/lord-of-the-rings-clothing-collection-25th-anniversary-kith/",
         "source": "Polygon"
       },
       {
-        "title": "Crusader Kings Studio Reportedly Makes AI Use Mandatory for Employees",
-        "url": "https://www.polygon.com/paradox-interactive-ai-use-mandatory/",
+        "title": "Everything We Know About the PS6, Sony’s Next-Gen Console",
+        "url": "https://www.polygon.com/ps6-playstation-6-release-date-price/",
         "source": "Polygon"
       },
       {
-        "title": "Anthony Mackie Remembers Patrick Stewart",
-        "url": "https://www.polygon.com/video/anthony-mackie-remembers-patrick-stewart/",
+        "title": "Avengers: Doomsday Officially Breaks an All-Time Box Office Record",
+        "url": "https://www.polygon.com/avengers-doomsday-all-time-box-office-preview-record-marvel/",
         "source": "Polygon"
       },
       {
-        "title": "Clair Obscur Fans Swear They’ve Figured Out the Expedition 33 Sequel",
-        "url": "https://www.polygon.com/clair-obscur-expedition-33-sequel-fan-theories-everything-we-know-sandfall-next-game/",
+        "title": "Sonic the Hedgehog was the secret ingredient behind 2026’s wildest arcade game",
+        "url": "https://www.polygon.com/denshattack-concept-art/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "Adding custom CodeQL queries to Code Scanning",
+        "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
         "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
@@ -342,11 +371,6 @@
       {
         "title": "Creative coding from algoraves to quantum computing",
         "url": "https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "12 years of the GitHub Security Bug Bounty program",
-        "url": "https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/",
         "source": "GitHub Blog"
       }
     ]
