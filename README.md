@@ -478,7 +478,7 @@ node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更
 ```
 
 - 純 JavaScript（ES modules），程式本身沒有建置步驟；**只有 Tailwind 的樣式要建置**：第一次先 `npm install`，之後新增或改了 Tailwind 的 class，就執行 `npm run build:css`，產生 `css/tailwind.css`（要一起 commit；有裝 `node_modules` 時 `npm test` 會檢查它是最新的；設定在 `tailwind.config.js`）。
-- 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。仍從 jsDelivr 載入的只剩 three.js（3D 預覽）與 JSZip（MCP 市集），用到才下載。
+- 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。three.js（3D 預覽）與 JSZip（MCP 市集）也自架在 `js/vendor/`，App 不再從任何外部網站載入程式碼。
 - 隱私權政策、使用條款、免責聲明與致謝的文字在 `js/core/legal-text.js`（第一次開啟的畫面、App 裡的頁面與網站上的 `privacy.html`、`terms.html`、`credits.html` 共用），改了之後執行 `node scripts/build-legal-pages.mjs`。
 - 商店用的圖示、截圖與特色圖在 `assets/icons/` 與 `docs/store/`，商店文字草稿在 [docs/STORE_LISTING.md](docs/STORE_LISTING.md)；用 `node scripts/store/capture-store-assets.mjs` 重新產生（需要 Playwright，說明在檔案開頭）。
 - **安全更新**：在自己電腦跑測試／wrangler 的 Node.js 請用已修補的版本（2026-10-21 的安全更新：22.23.4、24.22.1、26.12.1 以上）。PWA 本身跑在瀏覽器、Worker 跑在 Cloudflare，不受本機 Node 版本影響；專案沒有用到 PHP 或 Go。

@@ -71,7 +71,6 @@ export const PRIVACY = {
                     '天氣與「真實世界背景」：會用你輸入的城市名稱（或你允許的位置）向 Open-Meteo 查天氣與地理編碼。',
                     '你按下「上傳」把頭像傳到圖床時，圖片會送到 catbox.moe（第三方免費圖床，網址是公開的）。',
                     '社群、影音與資訊類的 App：Twitter 與 Bilibili 的內容來自本專案 GitHub 倉庫裡定期更新的公開快取，另有 Hacker News 的公開 API；Instagram App 的示範圖片來自 Unsplash；YouTube、Bilibili 的影片用它們自己的嵌入播放器，這些網站可能放 Cookie 或記錄你的觀看。',
-                    '3D 預覽與 MCP 工具：第一次用到時，會從 jsDelivr（公開的 JavaScript 載入服務）下載 three.js 與 JSZip 程式庫。',
                     'SIIOS 書庫（選填，開發者放在 Cloudflare 上的服務）：你在「World Info → 用金鑰導入」按「從書庫取用」時，App 會把你輸入的金鑰單向算成「查詢碼」，用查詢碼向書庫要加密的資源包；金鑰本身不會送出，書庫看不到內容，也不記錄誰讀了什麼、不存你的 IP。匯入時 App 會下載公開的「撤下名單」（內容指紋的清單），在你的手機上比對，所以書庫不知道你匯入了什麼。作者上傳、原作者提出主張、送聯絡表單時會用 Cloudflare Turnstile 確認你不是機器人，並用「每天換鹽的 IP 雜湊」計算每天的次數（兩天內清除，無法還原成 IP）。聯絡表單的訊息與你留下的回信信箱，會用電子郵件寄給開發者。作者在書庫網頁編輯的草稿、金鑰與管理碼只存在作者那個瀏覽器裡。'
                 ],
                 '上面這些連線，對方都會看到你的 IP 位址與瀏覽器資訊；各服務如何處理，依它們自己的隱私政策。此外，網站本身放在 GitHub Pages，GitHub 會依它的政策記錄一般的連線資訊。'
@@ -213,8 +212,8 @@ export const CREDITS = {
                 'idb 8.0.4（Jake Archibald）：ISC，IndexedDB 的小包裝。',
                 'qrcode-generator（Kazuhiko Arase）：MIT，產生付款碼的 QR Code。「QR Code」是 DENSO WAVE INCORPORATED 的註冊商標。',
                 'Tailwind CSS 3.4.17（含 forms、container-queries 外掛）：MIT，用來建置樣式，產生的 CSS 檔開頭保留了它的授權標示。',
-                'three.js：MIT，3D 預覽與約會的 3D 場景用到時才從 jsDelivr 下載。',
-                'JSZip：MIT 或 GPLv3（擇一），MCP 市集打包下載用到時才從 jsDelivr 下載。',
+                'three.js 0.160.0：MIT，3D 預覽與約會的 3D 場景用到，自架在 App 裡。',
+                'JSZip 3.10.2：MIT 或 GPLv3（擇一），MCP 市集打包下載用到，自架在 App 裡。',
                 '紫微斗數 MCP 的 Worker 範本，會請你自己安裝 Hono（MIT）與 lunar-javascript（MIT）。'
             ]]
         },
@@ -225,7 +224,7 @@ export const CREDITS = {
                 '地圖搜尋：OpenStreetMap 的 Nominatim，資料 © OpenStreetMap 貢獻者，ODbL，見 https://www.openstreetmap.org/copyright。',
                 'Instagram App 的示範照片：Unsplash 的攝影師們，Unsplash License，見 https://unsplash.com/license。',
                 'Hacker News 的公開 API（https://github.com/HackerNews/API）。',
-                'jsDelivr（公開的程式庫載入服務）與 GitHub Pages（網站與備份）。'
+                'GitHub Pages（網站與備份）。'
             ]]
         },
         {

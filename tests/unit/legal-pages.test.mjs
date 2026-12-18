@@ -14,7 +14,7 @@ test('privacy.html、terms.html 是最新的（改了 js/core/legal-text.js 後�
 
 test('隱私權政策：講到資料存在哪、每一個會連到外部的服務、怎麼刪除', () => {
     const t = text(PRIVACY);
-    for (const must of ['IndexedDB', 'API 金鑰', '出生日期', 'GitHub', 'Google Drive', 'Notion', 'Discord', 'Cloudflare', 'Open-Meteo', 'OpenStreetMap', 'catbox.moe', 'jsDelivr', 'Unsplash', 'Hacker News', '研究參與', '清除所有資料', '13 歲', ISSUES_URL])
+    for (const must of ['IndexedDB', 'API 金鑰', '出生日期', 'GitHub', 'Google Drive', 'Notion', 'Discord', 'Cloudflare', 'Open-Meteo', 'OpenStreetMap', 'catbox.moe', 'Unsplash', 'Hacker News', '研究參與', '清除所有資料', '13 歲', ISSUES_URL])
         assert.ok(t.includes(must), `隱私權政策應該提到「${must}」`);
     assert.ok(!/analytics|Google Analytics|廣告商/.test(t) || /沒有廣告/.test(t), '不該憑空提到分析工具');
     assert.ok(/沒有廣告或分析追蹤程式/.test(t), '要明講沒有廣告與分析追蹤');
@@ -93,8 +93,9 @@ test('致謝與開源授權：列了專案裡實際用到的東西，而且授�
     assert.ok(read('assets/vendor/README.md').includes('idb 8.0.4') && t.includes('idb 8.0.4'));
     const pkg = JSON.parse(read('package.json')), tw = pkg.devDependencies.tailwindcss;
     assert.ok(t.includes(`Tailwind CSS ${tw}`) && read('css/tailwind.css').includes(`tailwindcss v${tw} | MIT License`));
-    // 執行時用到的外部程式庫／服務，程式裡真的有
-    assert.ok(read('js/apps/dating/three-stage.js').includes('three@') && read('js/apps/mcp-market/index.js').includes('jszip'));
+    // 執行時用到的程式庫（自架）：版本與致謝頁一致
+    assert.ok(read('js/vendor/three.module.min.js').includes('const t="160"') && t.includes('three.js 0.160.0'));
+    assert.ok(read('js/vendor/jszip.min.js').includes('JSZip v3.10.2') && t.includes('JSZip 3.10.2'));
     assert.ok(read('js/core/real-world-context.js').includes('open-meteo.com') && read('js/apps/chats/chat-extras.js').includes('nominatim.openstreetmap.org'));
 });
 

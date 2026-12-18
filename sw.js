@@ -1,8 +1,6 @@
-const CACHE_NAME = 'sxios-v321';
+const CACHE_NAME = 'sxios-v322';
 
-// 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型）都已自架，安裝時就一起快取，第一次安裝完就能離線。
-// 外部網址只剩 three.js（3D 預覽）與 JSZip（MCP 市集）：用到時才下載，之後存起來。
-const CDN_HOSTS = ['cdn.jsdelivr.net'];
+// 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
 // <<app-assets（由 scripts/update-sw-assets.mjs 產生，請勿手改）
 const APP_ASSETS = [
@@ -381,7 +379,9 @@ const APP_ASSETS = [
   '/siios/js/utils/html.js',
   '/siios/js/utils/image.js',
   '/siios/js/vendor/idb.js',
+  '/siios/js/vendor/jszip.min.js',
   '/siios/js/vendor/qrcode-generator.js',
+  '/siios/js/vendor/three.module.min.js',
   '/siios/css/android.css',
   '/siios/css/claude-tokens.css',
   '/siios/css/fonts.css',
@@ -514,20 +514,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   
   if (request.method !== 'GET') {
-    return;
-  }
-
-  // 外部 CDN：快取優先（字型檔、函式庫版本固定），沒有才上網並存起來
-  if (CDN_HOSTS.includes(url.hostname)) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response && (response.ok || response.type === 'opaque')) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
     return;
   }
 

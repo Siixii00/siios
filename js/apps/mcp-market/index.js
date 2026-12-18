@@ -533,9 +533,19 @@ async function showGenerateDialog(container) {
     });
 }
 
+// JSZip 3.10.2 自架在 js/vendor/（npm 的原檔、沒改過；它是傳統 script，載入後在 window.JSZip）
+let jszipLoading = null;
+const loadJSZip = () => window.JSZip ? Promise.resolve(window.JSZip) : (jszipLoading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = new URL('../../vendor/jszip.min.js', import.meta.url).href;
+    s.onload = () => resolve(window.JSZip);
+    s.onerror = () => { jszipLoading = null; reject(new Error('JSZip 載入失敗')); };
+    document.head.appendChild(s);
+}));
+
 function downloadAllFiles(files) {
-    import('https://cdn.jsdelivr.net/npm/jszip@3/+esm').then(async (JSZip) => {
-        const zip = new JSZip.default();
+    loadJSZip().then(async (JSZip) => {
+        const zip = new JSZip();
 
         for (const [filename, content] of Object.entries(files)) {
             zip.file(filename, content);

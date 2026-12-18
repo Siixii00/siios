@@ -1,9 +1,8 @@
-// 3D 預覽：Three.js 用到才從 CDN 載入（鎖定版本；service worker 會快取 jsdelivr，第一次載入後離線也能用）。
+// 3D 預覽：Three.js 0.160.0 自架在 js/vendor/（用到才載入；跟 App 一起存進離線快取，離線也能用）。
 // 提供舞台（光、相機、拖曳旋轉）和幾種模型的做法。載入或 WebGL 失敗時，呼叫端要退回平面預覽。
 
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 let loading = null;
-export const loadThree = () => (loading ||= import(THREE_URL).catch(e => { loading = null; throw e; }));
+export const loadThree = () => (loading ||= import('../../vendor/three.module.min.js').catch(e => { loading = null; throw e; }));
 
 export function webglOk() {
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }

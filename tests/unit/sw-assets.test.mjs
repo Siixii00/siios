@@ -16,9 +16,9 @@ test('sw.js 的離線快取清單包含所有 js/、css/ 檔案（新增檔案�
     assert.deepEqual(missing, []);
 });
 
-test('sw.js：啟動所需的東西都已自架，外部網址只剩 three.js 與 JSZip 用的 jsdelivr', () => {
-    assert.match(sw, /const CDN_HOSTS = \['cdn\.jsdelivr\.net'\];/);
-    for (const gone of ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.tailwindcss.com', 'idb@8']) assert.ok(!sw.includes(gone), `sw.js 不該再提到 ${gone}`);
+test('sw.js：所有第三方程式庫、字型、圖示都已自架，不再提到任何外部網站，也沒有 CDN 攔截', () => {
+    assert.ok(!sw.includes('CDN_HOSTS'));
+    for (const gone of ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.tailwindcss.com', 'idb@8', 'jsdelivr']) assert.ok(!sw.includes(gone), `sw.js 不該再提到 ${gone}`);
 });
 
 // ───── 模擬 Service Worker 執行環境，確認安裝與 CDN 快取行為 ─────
@@ -53,31 +53,24 @@ test('安裝時快取：核心檔案、自架的 idb／Tailwind／字型與全�
     let done; handlers.install({ waitUntil: p => { done = p; } });
     await done;
     assert.ok(added.includes('/siios/index.html'));
-    for (const f of ['/siios/js/vendor/idb.js', '/siios/css/tailwind.css', '/siios/css/fonts.css', '/siios/assets/vendor/fonts/material-symbols-outlined.woff2', '/siios/assets/vendor/fontawesome/css/all.min.css', '/siios/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2'])
+    for (const f of ['/siios/js/vendor/idb.js', '/siios/js/vendor/three.module.min.js', '/siios/js/vendor/jszip.min.js', '/siios/css/tailwind.css', '/siios/css/fonts.css', '/siios/assets/vendor/fonts/material-symbols-outlined.woff2', '/siios/assets/vendor/fontawesome/css/all.min.css', '/siios/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2'])
         assert.ok(added.includes(f), `安裝時要快取 ${f}`);
     assert.ok(added.includes('/siios/js/apps/farm/index.js'));
     assert.ok(added.includes('/siios/js/core/discord-memory-sync.js'));
     assert.deepEqual(added.filter(u => /^https?:/.test(u)), [], '安裝時不該去抓任何外部網址（第一次安裝完就要能離線）');
 });
 
-test('外部 CDN 請求（three.js、JSZip）：快取優先，沒有才上網並存起來；其他網站不攔截', async () => {
-    const { handlers, store, fetched } = loadSw();
+test('外部網站的請求一律不攔截（three.js、JSZip、字型都已自架，不再有 CDN 快取）', () => {
+    const { handlers, fetched } = loadSw();
     const run = url => {
         let p = null;
         handlers.fetch({ request: { url, method: 'GET', mode: 'cors' }, respondWith: x => { p = x; } });
         return p;
     };
-    const three = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-    const first = run(three);
-    assert.ok(first, '應該攔截 CDN 請求');
-    await first;
-    assert.equal(fetched.length, 1);
-    await new Promise(r => setTimeout(r, 0));
-    assert.ok(store.has(three));
-    await run(three); // 第二次走快取
-    assert.equal(fetched.length, 1);
-    assert.equal(run('https://example.com/x.js'), null, '非白名單的外部網站不攔截');
-    assert.equal(run('https://fonts.gstatic.com/s/x.woff2'), null, '字型已經自架，不再攔截 Google 字型網址');
+    assert.equal(run('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'), null);
+    assert.equal(run('https://example.com/x.js'), null);
+    assert.equal(run('https://fonts.gstatic.com/s/x.woff2'), null);
+    assert.equal(fetched.length, 0);
 });
 
 // ───── 離線啟動（iPhone 主畫面 App 沒網路時要打得開）─────
