@@ -384,6 +384,7 @@ async function renderApiConfig() {
     saveBtn.onclick = async () => {
         // 網址存成乾淨的「主機」那一段（去掉空白、結尾的斜線與 /v1），畫面上的欄位也跟著更新
         if (settings.api_url) { settings.api_url = normalizeApiBase(settings.api_url); urlInput.value = settings.api_url; }
+        if (settings.memory_api_url) { settings.memory_api_url = normalizeApiBase(settings.memory_api_url); digestUrl.value = settings.memory_api_url; }
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',

@@ -6,10 +6,14 @@ import { SleepEngine } from './sleep-engine.js';
 import { MemoryClassifier } from './memory-classifier.js';
 import { MemoryDB, hashContent, cosineSimilarity, initDB } from '../../db.js';
 import { createEmbeddingClient } from '../embedding/index.js';
+import { normalizeApiBase } from '../api-url.js';
 import { pickPending, buildDigestMessages, parseDigestResponse, digestUpdate, DIGEST_BATCH_SIZE } from './digest.js';
 
 // 由「設定」的原始值組出記憶系統需要的設定（App 啟動與設定頁儲存後都用這個）
 export function memorySettingsFrom(s = {}) {
+    // 網址只要「主機」那一段（程式自己接 /v1/chat/completions）；使用者貼成帶 /v1 或多打斜線的寫法也能用
+    const memoryUrl = normalizeApiBase(s.memory_api_url);
+    const apiUrl = memoryUrl || normalizeApiBase(s.api_url);
     return {
         decayRate: s.memory_decay_rate,
         forgetThreshold: s.memory_threshold,
@@ -23,14 +27,14 @@ export function memorySettingsFrom(s = {}) {
         },
         // 記憶消化專用 API（選填，OpenAI 相容）：整理摘要、分類、學到了什麼都用它，可以選便宜的模型。留空就用主要的 API
         digest: {
-            api_url: s.memory_api_url || s.api_url,
+            api_url: apiUrl,
             api_key: s.memory_api_key || s.api_key,
             model: s.memory_model || s.model,
-            dedicated: !!(s.memory_api_url && s.memory_api_key),
+            dedicated: !!(memoryUrl && s.memory_api_key),
             prompt: s.memory_digest_prompt || ''
         },
         classifier: {
-            api_url: s.memory_api_url || s.api_url,
+            api_url: apiUrl,
             api_key: s.memory_api_key || s.api_key,
             model: s.memory_model || s.model
         }

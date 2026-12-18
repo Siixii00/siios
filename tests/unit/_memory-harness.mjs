@@ -29,6 +29,7 @@ export async function loadMemorySystem(name = 'index') {
     src = src
         .replace(/from '\.\/([\w-]+\.js)'/g, (_, f) => `from ${toUrl(join(srcDir, f))}`)
         .replace("from '../embedding/index.js'", `from ${toUrl(join(root, 'js/core/embedding/index.js'))}`)
+        .replace("from '../api-url.js'", `from ${toUrl(join(root, 'js/core/api-url.js'))}`)
         .replace(/import \{ MemoryDB, hashContent, cosineSimilarity, initDB \} from '\.\.\/\.\.\/db\.js';/,
             `const { MemoryDB, initDB } = globalThis.__fakeMemoryDb;
 const hashContent = s => String(s).length + ':' + String(s).slice(0, 8);

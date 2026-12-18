@@ -60,7 +60,7 @@ async function renderMCPSettings() {
     localSection.appendChild(localCard);
     main.appendChild(localSection);
 
-    // 紫微斗數服務網址：預設用公用服務，想自己部署的人可以改成自己的 Worker
+    // 紫微斗數服務網址：沒有預設的公用服務，要自己部署（見下面說明）
     const ziweiSection = createElement('div', 'ios-grouped-list mx-4 mt-4');
     const ziweiCard = createElement('div', 'p-4 bg-white rounded-xl');
     ziweiCard.appendChild(createElement('div', 'font-semibold text-sm mb-1', { textContent: '紫微斗數服務網址' }));
