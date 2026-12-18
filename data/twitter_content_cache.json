@@ -1,173 +1,167 @@
 {
   "metadata": {
-    "last_updated": "2026-12-18T07:50:52.275142",
-    "total_items": 62
+    "last_updated": "2026-12-18T14:45:05.580999",
+    "total_items": 61
   },
   "content": {
     "tech": [
       {
+        "title": "Show HN: Everything Is Shit Now",
+        "url": "https://enshittification.peng.ly/",
+        "source": "Hacker News",
+        "score": 558
+      },
+      {
+        "title": "Long Live Anna's Archive",
+        "url": "https://murugappan.com/long-live-annas-archive/",
+        "source": "Hacker News",
+        "score": 128
+      },
+      {
+        "title": "Lies, Damned Lies, and AI Benchmarks",
+        "url": "https://hamel.dev/blog/posts/benchmarks/",
+        "source": "Hacker News",
+        "score": 240
+      },
+      {
+        "title": "IP address retention by ISPs approved in Germany",
+        "url": "https://www.bundestag.de/dokumente/textarchiv/2026/kw51-de-ip-adressspeicherung-1245328",
+        "source": "Hacker News",
+        "score": 279
+      },
+      {
         "title": "The Hacker News community in your city",
         "url": "https://meet.hn",
         "source": "Hacker News",
-        "score": 220
+        "score": 599
       },
       {
         "title": "NoModem – LTE on a $5 ESP32-S3: no modem chip, no SIM card",
         "url": "https://github.com/jonathanmuller/NoModem",
         "source": "Hacker News",
-        "score": 79
+        "score": 417
+      },
+      {
+        "title": "Using Apple's foundation models in Wolfram Language sessions",
+        "url": "https://community.wolfram.com/t/using-apples-foundation-models-in-wolfram-language-sessions/28659",
+        "source": "Hacker News",
+        "score": 12
+      },
+      {
+        "title": "Ask HN: Should HN have its own /meet page?",
+        "url": "https://news.ycombinator.com/item?id=50950472",
+        "source": "Hacker News",
+        "score": 99
       },
       {
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News",
-        "score": 1258
+        "score": 1518
       },
       {
         "title": "Bill C-22's passage is a generational mistake",
         "url": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
         "source": "Hacker News",
-        "score": 1451
+        "score": 1570
+      },
+      {
+        "title": "Glasskube (YC S24) Is Hiring a Founding GTM in Chicago",
+        "url": "https://www.ycombinator.com/companies/glasskube/jobs/RUjNOvW-founding-gtm",
+        "source": "Hacker News",
+        "score": 1
       },
       {
         "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
         "url": "https://github.com/web-casa/divemakeup",
         "source": "Hacker News",
-        "score": 52
+        "score": 186
       },
       {
         "title": "Gmail \"Send as\" for third-party accounts is staying",
         "url": "https://support.google.com/mail/answer/17101213?hl=en",
         "source": "Hacker News",
-        "score": 252
+        "score": 385
       },
       {
         "title": "Goodbye Electron: Native desktop and web on Rune",
         "url": "https://opencode.ai/changelog/v2.6.0",
         "source": "Hacker News",
-        "score": 905
+        "score": 981
       },
       {
-        "title": "Internet Friends",
-        "url": "https://xkcd.com/3338/",
+        "title": "Surprise find of pristine galaxy promises insights into first star formation",
+        "url": "https://www.mpia.de/news/science/2026-12-pristine-galaxy",
         "source": "Hacker News",
-        "score": 2581
-      },
-      {
-        "title": "Keycloak authentication bypass/account takeover vulnerability",
-        "url": "https://nvd.nist.gov/vuln/detail/cve-2026-127227",
-        "source": "Hacker News",
-        "score": 348
-      },
-      {
-        "title": "Formally Verifying Signal's Security at the Machine-Code Level",
-        "url": "https://arxiv.org/abs/2612.26424",
-        "source": "Hacker News",
-        "score": 65
-      },
-      {
-        "title": "Mathocalypse Tracker",
-        "url": "https://defensesindepth.bio/mathocalypse-tracker/",
-        "source": "Hacker News",
-        "score": 132
-      },
-      {
-        "title": "1Password autofill leaked name, email and partial card numbers",
-        "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
-        "source": "Hacker News",
-        "score": 442
-      },
-      {
-        "title": "Magnolia, a free post-quantum CA operated in Europe",
-        "url": "https://blog.magnolia-ca.eu/hello/",
-        "source": "Hacker News",
-        "score": 274
-      },
-      {
-        "title": "Unshredding the Epstein Files",
-        "url": "https://thijs.net/posts/epstein-files-unshredded",
-        "source": "Hacker News",
-        "score": 607
-      },
-      {
-        "title": "Claude Conjectures",
-        "url": "https://www.anthropic.com/conjectures",
-        "source": "Hacker News",
-        "score": 565
+        "score": 9
       }
     ],
     "ai": [
       {
+        "title": "Lies, Damned Lies, and AI Benchmarks",
+        "url": "https://hamel.dev/blog/posts/benchmarks/",
+        "source": "Hacker News AI",
+        "score": 240
+      },
+      {
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News AI",
-        "score": 1258
+        "score": 1518
       },
       {
         "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
         "url": "https://github.com/web-casa/divemakeup",
         "source": "Hacker News AI",
-        "score": 52
+        "score": 186
       },
       {
         "title": "Gmail \"Send as\" for third-party accounts is staying",
         "url": "https://support.google.com/mail/answer/17101213?hl=en",
         "source": "Hacker News AI",
-        "score": 252
+        "score": 385
       },
       {
         "title": "1Password autofill leaked name, email and partial card numbers",
         "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
         "source": "Hacker News AI",
-        "score": 442
-      },
-      {
-        "title": "Claude Conjectures",
-        "url": "https://www.anthropic.com/conjectures",
-        "source": "Hacker News AI",
-        "score": 565
+        "score": 520
       },
       {
         "title": "Relic-Y2K is a new model trained with a knowledge cutoff of 31st December 1999",
         "url": "https://www.gr.inc/releases/relic",
         "source": "Hacker News AI",
-        "score": 27
-      },
-      {
-        "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-        "url": "https://news.ycombinator.com/item?id=50936177",
-        "source": "Hacker News AI",
-        "score": 691
-      },
-      {
-        "title": "Sprites (YC W22) is hiring an AI harness engineer in San Francisco",
-        "url": "https://www.workatastartup.com/jobs/131519",
-        "source": "Hacker News AI",
-        "score": 1
-      },
-      {
-        "title": "macOS securityd hands the System keychain master key to any process",
-        "url": "https://seriot.ch/security/macos_securityd_system.html",
-        "source": "Hacker News AI",
-        "score": 59
-      },
-      {
-        "title": "Recursive Self-Editing: LLMs Program Their Own Weight Edits for Self-Improvement",
-        "url": "https://arxiv.org/abs/2611.29513",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "If AI takes all the jobs, what will people do all day?",
-        "url": "https://www.economist.com/interactive/christmas-specials/2026/12/17/if-ai-takes-all-the-jobs-what-will-people-do-all-day",
-        "source": "Hacker News AI",
-        "score": 132
+        "score": 97
       },
       {
         "title": "Pangram Bounty Claimed",
         "url": "https://www.pangram.com/blog/false-positive-bounty-update-2026",
         "source": "Hacker News AI",
-        "score": 191
+        "score": 271
+      },
+      {
+        "title": "Claude Conjectures",
+        "url": "https://www.anthropic.com/conjectures",
+        "source": "Hacker News AI",
+        "score": 635
+      },
+      {
+        "title": "Ask HN: Google disabled my company's billing mail out of the blue",
+        "url": "https://news.ycombinator.com/item?id=50936177",
+        "source": "Hacker News AI",
+        "score": 744
+      },
+      {
+        "title": "When the U.S. Military Implemented AI, Civilian Deaths Rose",
+        "url": "https://theintercept.com/2026/11/18/ai-strikes-project-maven-civilian-deaths/",
+        "source": "Hacker News AI",
+        "score": 39
+      },
+      {
+        "title": "macOS securityd hands the System keychain master key to any process",
+        "url": "https://seriot.ch/security/macos_securityd_system.html",
+        "source": "Hacker News AI",
+        "score": 92
       }
     ],
     "news": [
@@ -177,74 +171,79 @@
         "source": "BBC World"
       },
       {
+        "title": "Ukraine strikes Russian bridge to Crimea, Moscow-installed official says",
+        "url": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "German states back commission to assess possible AfD ban",
+        "url": "https://www.bbc.co.uk/news/articles/cm7022219kl4o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "Extra counter-terror resources could not have prevented Bondi attack, antisemitism inquiry says",
         "url": "https://www.bbc.co.uk/news/articles/cqdj11emnmpno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "'Chaos phase of cyber-security is here' - how one AI tool is supercharging hacking",
-        "url": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
+        "title": "Luigi Mangione faces up to life in prison at Friday sentencing",
+        "url": "https://www.bbc.co.uk/news/articles/cm3eglnlvn8po?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Anthropic unveils hundreds of potential biological AI discoveries",
-        "url": "https://www.bbc.co.uk/news/articles/cq8e00j065nro?at_medium=RSS&at_campaign=rss",
+        "title": "Elizabeth Holmes seeks to overturn fraud conviction saying evidence was concealed",
+        "url": "https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Board of Peace and Cairo sign deal to train new Gaza police force in Egypt",
-        "url": "https://www.bbc.co.uk/news/articles/ckg5rrpvl33go?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
-        "url": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Police sent to HQ of Spain's far-right Vox party in EU fraud inquiry",
-        "url": "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss",
+        "title": "At least 14 migrants dead as dinghy hits rocks off Italian island",
+        "url": "https://www.bbc.co.uk/news/articles/c9gklllyxd5xo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
+        "title": " The Tesla Cybercab is causing chaos already ",
+        "url": "https://www.creativebloq.com/news/the-tesla-cybercab-is-causing-chaos-already",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " An unprecedented year in audio – here's my list of the best headphones and IEMs of 2026 ",
+        "url": "https://www.creativebloq.com/features/an-unprecedented-year-in-audio-heres-my-list-of-the-best-headphones-and-iems-of-2026",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 5 games from The Game Awards 2026 that I want to play more of ",
+        "url": "https://www.creativebloq.com/news/5-games-from-the-game-awards-2026-that-i-want-to-play-more-of",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Huion’s Christmas sale cuts up to £600 off its best drawing tablets ",
+        "url": "https://www.creativebloq.com/deals/huions-christmas-sale-cuts-up-to-gbp600-off-its-best-drawing-tablets",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " What agentic AI actually means for creatives ",
+        "url": "https://www.creativebloq.com/features/what-agentic-ai-actually-means-for-creatives",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Inside the artist's sketchbook: Matteo Piana reveals his black-and-white drawings ",
+        "url": "https://www.creativebloq.com/features/inside-the-artists-sketchbook-matteo-piana-reveals-his-black-and-white-drawings",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " Designers should stop being snobby about Cricut, and start having fun! ",
         "url": "https://www.creativebloq.com/news/designers-should-stop-being-snobby-about-cricut-and-start-having-fun",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 18 super affordable gifts for gaming fans that can still arrive for Christmas ",
-        "url": "https://www.creativebloq.com/news/18-super-affordable-gifts-for-gaming-fans-that-can-still-arrive-for-christmas",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Former Forza Horizon developers are using Unreal Engine 5 to make the racing game with \"nostalgic realism\" ",
-        "url": "https://www.creativebloq.com/features/former-forza-horizon-developers-are-using-unreal-engine-5-to-make-the-racing-game-with-nostalgic-realism",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Everyone's hating on the new OREO logo – but I kind of love it ",
-        "url": "https://www.creativebloq.com/news/everyones-hating-on-the-new-oreo-logo-but-i-kind-of-love-it",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This indie game wants to be Elden Ring meets Breath of the Wild, but with a gentler touch ",
-        "url": "https://www.creativebloq.com/features/this-indie-game-wants-to-be-elden-ring-meets-breath-of-the-wild-but-with-a-gentler-touch",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " How to create engaging fantasy artwork: 10 tips from a pro ",
-        "url": "https://www.creativebloq.com/how-to/how-to-create-engaging-fantasy-artwork-10-tips-from-a-pro",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 18 affordable gift ideas for designers that can still arrive for Christmas ",
-        "url": "https://www.creativebloq.com/deals/18-affordable-gift-ideas-for-designers-that-can-still-arrive-for-christmas",
         "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "Engineers create revolutionary new sound technology that could transform music",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261217005658.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Ancient “penis worms” hold genetic secrets from the dawn of animal life",
         "url": "https://www.sciencedaily.com/releases/2026/12/261217005629.htm",
@@ -261,6 +260,11 @@
         "source": "Science Daily"
       },
       {
+        "title": "Scientists reveal the hidden cost of losing weight too quickly",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261216074037.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Goodbye plastic? Scientists grow a supermaterial that rivals metal in strength",
         "url": "https://www.sciencedaily.com/releases/2026/12/261216061907.htm",
         "source": "Science Daily"
@@ -269,52 +273,42 @@
         "title": "146,000-year-old discovery reveals the hidden genius of ancient humans",
         "url": "https://www.sciencedaily.com/releases/2026/12/261216061748.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Your pet may not be the stress reliever you think it is",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261215225742.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Henry VIII’s trusted enforcer may have secretly saved a book he was meant to destroy",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261215075924.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Jurassic World Director Officially Tackles Attack on Titan Movie",
-        "url": "https://www.polygon.com/attack-on-titan-movie-news-jurassic-world-director/",
+        "title": "The Legend of Zelda Movie's Official Reveal Coming in New Nintendo Direct",
+        "url": "https://www.polygon.com/the-legend-of-zelda-movie-nintendo-direct-date-time-2027-release/",
         "source": "Polygon"
       },
       {
-        "title": "Marvel's Baldur's Gate 3 Alternative Is Basically Free on Steam Right Now",
-        "url": "https://www.polygon.com/marvels-midnight-suns-discount-steam-xbox/",
+        "title": "Sony Boss Officially Confirms the PS6 Is Not a Priority",
+        "url": "https://www.polygon.com/sony-playstation-6-not-priority-ceo/",
         "source": "Polygon"
       },
       {
-        "title": "A Near-Perfect Zombie Classic Is About to Leave Streaming",
-        "url": "https://www.polygon.com/train-to-busan-leaving-peacock-december-2026/",
+        "title": "Resident Evil Producer Is Bringing Another Great Horror Game to the Big Screen",
+        "url": "https://www.polygon.com/outlast-film-adaptation-rights-neon-roy-lee/",
         "source": "Polygon"
       },
       {
-        "title": "5 Funniest ‘Far Side’ Comics About the Meaning of Life",
-        "url": "https://www.polygon.com/best-far-side-comics-about-the-meaning-of-life/",
+        "title": "6 Years Later, Joe Manganiello’s Dark Superhero Movie Still Feels Ahead of Its Time",
+        "url": "https://www.polygon.com/archenemy-movie-6-year-anniversary-joe-manganiello-adam-egypt-mortimer/",
         "source": "Polygon"
       },
       {
-        "title": "Steam's Winter Sale Is Live With the Last Good PC Gaming Sale of 2026",
-        "url": "https://www.polygon.com/steam-winter-sale-best-discounts-price-cut-goty-game-picks/",
+        "title": "Crusader Kings Studio Reportedly Makes AI Use Mandatory for Employees",
+        "url": "https://www.polygon.com/paradox-interactive-ai-use-mandatory/",
         "source": "Polygon"
       },
       {
-        "title": "‘Avengers: Doomsday’ Couldn’t Break Doctor Doom’s 30-Year Movie Curse",
-        "url": "https://www.polygon.com/avengers-doomsday-doctor-doom-fantastic-four-live-action-movie-curse/",
+        "title": "Anthony Mackie Remembers Patrick Stewart",
+        "url": "https://www.polygon.com/video/anthony-mackie-remembers-patrick-stewart/",
         "source": "Polygon"
       },
       {
-        "title": "What Is Battleworld? Avengers: Doomsday’s Patchwork Planet Explained",
-        "url": "https://www.polygon.com/avengers-doomsdaywhat-is-battleworld-secret-wars-comics/",
+        "title": "Clair Obscur Fans Swear They’ve Figured Out the Expedition 33 Sequel",
+        "url": "https://www.polygon.com/clair-obscur-expedition-33-sequel-fan-theories-everything-we-know-sandfall-next-game/",
         "source": "Polygon"
       }
     ],
