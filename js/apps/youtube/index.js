@@ -6,6 +6,7 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { synthesize, getSynthConfig } from '../../core/synth-client.js';
 import { mountCoWatchPanel, parseVideoUrl, fetchYouTubeMeta, trackYouTubePlayer } from '../../core/co-watch.js';
+import { shareLink, shareMessage, isDirectVideoFile } from '../../core/share-link.js';
 
 const thumbnailColors = [
     ['#ff6b6b', '#feca57'],
@@ -692,6 +693,22 @@ async function openPlayerPage(container, video) {
         const char = chars.length > 0 ? chars[0] : null;
         showAd(container, char);
     }
+}
+
+// 影片是嵌入的 YouTube／Bilibili 播放器時，網頁拿不到影片檔，沒辦法下載；只有直接指到影片檔的網址才下載得了
+function downloadVideoFile(video) {
+    if (!video || !isDirectVideoFile(video.url)) {
+        createToast('這支是嵌入的外部影片，網頁沒辦法下載。想留著可以按「儲存」，想給別人看可以按「分享」。', 'info');
+        return;
+    }
+    const a = document.createElement('a');
+    a.href = video.url;
+    a.download = '';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
 }
 
 function closePlayerPage(container) {
@@ -1597,10 +1614,13 @@ async function renderYouTube(params) {
                 if (pendingVideoData) openSaveModal(container, pendingVideoData.id);
                 break;
             case 'share-video':
-                createToast('分享尚未開放', 'info');
+                if (pendingVideoData) {
+                    const result = await shareLink({ title: pendingVideoData.title, url: parseVideoUrl(pendingVideoData.url)?.watchUrl || pendingVideoData.url });
+                    if (shareMessage(result)) createToast(shareMessage(result), result === 'failed' ? 'error' : 'success');
+                }
                 break;
             case 'player-download':
-                createToast('下載尚未開放', 'info');
+                downloadVideoFile(pendingVideoData);
                 break;
             case 'char-react':
                 if (currentWatchingChar && pendingVideoData) {
