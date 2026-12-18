@@ -457,5 +457,5 @@ Code review（`340bf4c~1..HEAD`）找到並修正：
   - 健康 App 自己只在按「儲存健康記憶」時才存，不寫進共用記憶（`core/activity-memory.js` 沒有健康）。
   - 但聊天室的 App 內建工具 `log_period_symptom`（經期症狀）和 `track_mood`（心情）（`core/local-tools.js` 97–148 行）會在 AI 呼叫時，用 `saveInteractionMemory` 把內容存成角色記憶（來源標 `health`）。AI 在聊天室呼叫工具時（`api.js` 的 `handleToolCalls`）是直接執行，沒有確認步驟。
   - 開關只有總開關「App 內建工具」，預設開（`isLocalToolsEnabled` 只有被明確關掉才算關）；設定頁有列出這兩個工具和一句說明，沒有逐項開關。
-  - 這樣算不算「使用者同意」要由使用者決定，**程式沒動**。
+  - 這樣算不算「使用者同意」：**使用者 2026-12-18 決定維持現狀**（兩個工具照舊、預設開、不加逐項開關也不加確認），程式沒動。階段 6 這一條就此結案，不用再提。
 - **需要外部帳號或服務、這輪沒動**：Notion 同步 429 實測、Bilibili 後端登入與 Cookie、紫微 MCP 部署、Discord migration 002／003 是否已套用、記憶 3c Turso 同步。
