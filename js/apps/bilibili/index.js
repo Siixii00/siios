@@ -1,11 +1,14 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
+import { createElement, createIcon, createIOSNavBar, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { extractArray } from '../../core/json-extract.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { mountCoWatchPanel } from '../../core/co-watch.js';
+import { askForm, askConfirm } from '../../core/dialogs.js';
+import { shareLink, shareMessage } from '../../core/share-link.js';
+import { LIBRARY, makeEntry, hasEntry, toggleEntry, removeEntry, pushHistory, parsePastedVideo } from './library.js';
 
 const thumbnailColors = [
     ['#ffd5e5', '#ff8fb1'],
@@ -158,6 +161,65 @@ function openInBilibili(url) {
 let BILI_API = '';
 let biliCoWatch = null; // 播放頁的「一起看」浮動聊天窗（掛在 App 區域上，離開播放頁要自己收掉）
 SettingsDB.get('bilibili_worker_url').then(v => { BILI_API = String(v || '').replace(/\/+$/, ''); }).catch(() => {});
+
+// 讚、收藏、稍後再看、歷史紀錄：存在這台裝置的設定庫（見 library.js），不會送到 Bilibili
+async function readLibrary(kind) {
+    const list = await SettingsDB.get(LIBRARY[kind].key);
+    return Array.isArray(list) ? list : [];
+}
+const writeLibrary = (kind, list) => SettingsDB.set(LIBRARY[kind].key, list);
+
+async function recordHistory(entry) {
+    await writeLibrary('history', pushHistory(await readLibrary('history'), entry));
+}
+
+const LIBRARY_TOASTS = {
+    likes: ['已按讚', '已取消讚'],
+    favorites: ['已加入收藏', '已取消收藏'],
+    later: ['已加入稍後再看', '已移出稍後再看']
+};
+
+// 在清單裡就拿掉、不在就加進去；回傳加進去了沒有
+async function toggleLibrary(kind, entry) {
+    const { list, on } = toggleEntry(await readLibrary(kind), entry);
+    await writeLibrary(kind, list);
+    return on;
+}
+
+async function shareVideo(entry) {
+    const result = await shareLink({ title: entry.title, url: entry.url });
+    if (shareMessage(result)) createToast(shareMessage(result), result === 'failed' ? 'error' : 'success');
+}
+
+// 播放頁右上角「⋯」
+async function showVideoMenu({ bvid, title }) {
+    if (!bvid) { createToast('這個連結認不得，沒辦法操作', 'info'); return; }
+    const entry = makeEntry({ bvid, title });
+    const later = hasEntry(await readLibrary('later'), bvid);
+    createKakaoBottomSheet([
+        { icon: 'schedule', label: later ? '移出稍後再看' : '稍後再看', onSelect: async () => { const on = await toggleLibrary('later', entry); createToast(LIBRARY_TOASTS.later[on ? 0 : 1]); } },
+        { icon: 'link', label: '複製連結', onSelect: async () => { const r = await shareLink({ url: entry.url }, { clipboard: navigator.clipboard }); createToast(shareMessage(r) || '已複製連結', r === 'failed' ? 'error' : 'success'); } },
+        { icon: 'open_in_new', label: '在 B 站開啟', onSelect: () => openInBilibili(entry.url) }
+    ], { title: '更多選項' }).open();
+}
+
+// 底部「＋」：貼上 B 站影片連結或 BV 號，直接開播放頁
+async function pasteVideoLink() {
+    let text = '';
+    for (;;) {
+        const form = await askForm({
+            title: '貼上影片連結',
+            hint: '貼上 B 站的影片連結，或直接輸入 BV 號。',
+            fields: [{ key: 'text', label: '影片連結或 BV 號', placeholder: 'https://www.bilibili.com/video/BV…', required: true, value: text }],
+            submitLabel: '開啟'
+        });
+        if (!form) return;
+        const video = parsePastedVideo(form.text);
+        if (video) { Router.navigate(`/bilibili/player/${encodeURIComponent(video.bvid)}/${encodeURIComponent(video.url)}`); return; }
+        createToast('認不得這個連結，請貼完整的 B 站影片連結或 BV 號', 'error');
+        text = form.text;   // 打錯了就把原來的字帶回去讓使用者改，不用重打
+    }
+}
 
 async function checkBilibiliLogin() {
     const isLoggedIn = await SettingsDB.get('bilibili_logged_in');
@@ -1330,7 +1392,7 @@ function createBiliBottomNav() {
         }
         
         btn.onclick = () => {
-            if (item.isPost) return createToast('投稿功能尚未開放', 'info');
+            if (item.isPost) return pasteVideoLink();
             Router.navigate(item.path);
         };
         nav.appendChild(btn);
@@ -1355,12 +1417,12 @@ async function renderPlayer(params) {
         title: title,
         backPath: '/bilibili',
         rightActions: [
-            { icon: 'more_horiz', onClick: () => createToast('更多選項尚未開放', 'info') }
+            { icon: 'more_horiz', onClick: () => showVideoMenu({ bvid, title }) }
         ]
     });
     header.classList.add('bili-header');
     container.appendChild(header);
-    
+
     const previewCard = createElement('div', 'bili-video-preview');
     previewCard.style.background = generateThumbnail();
     previewCard.style.marginTop = '60px';
@@ -1445,6 +1507,7 @@ async function playEmbed(title, url, container, characterId) {
         console.warn('[Bilibili] 取得影片資訊失敗，直接播放：', error);
     }
 
+    recordHistory(makeEntry({ bvid, title: info.title || title })).catch(() => {});
     showNativePlayer(container, info, null, characterId, bvid, title);
 }
 
@@ -1480,10 +1543,18 @@ async function showNativePlayer(container, info, playData, characterId, bvid, ti
     const titleEl = createElement('div', 'font-bold', { textContent: info.title || title });
     playerInfo.appendChild(titleEl);
     
+    const entry = makeEntry({ bvid, title: info.title || title });
     const actions = createElement('div', 'bili-player-actions');
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '👍 讚', onClick: () => createToast('按讚尚未開放', 'info') }));
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '⭐ 收藏', onClick: () => createToast('收藏尚未開放', 'info') }));
-    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '📤 分享', onClick: () => createToast('分享尚未開放', 'info') }));
+    const toggleBtn = (kind, offLabel, onLabel) => {
+        const btn = createElement('button', 'bili-ghost-btn', { textContent: offLabel });
+        const paint = on => { btn.classList.toggle('active', on); btn.textContent = on ? onLabel : offLabel; };
+        readLibrary(kind).then(list => paint(hasEntry(list, bvid)));
+        btn.onclick = async () => { const on = await toggleLibrary(kind, entry); paint(on); createToast(LIBRARY_TOASTS[kind][on ? 0 : 1]); };
+        return btn;
+    };
+    actions.appendChild(toggleBtn('likes', '👍 讚', '👍 已讚'));
+    actions.appendChild(toggleBtn('favorites', '⭐ 收藏', '⭐ 已收藏'));
+    actions.appendChild(createElement('button', 'bili-ghost-btn', { textContent: '📤 分享', onClick: () => shareVideo(entry) }));
     playerInfo.appendChild(actions);
     
     container.appendChild(playerInfo);
@@ -1691,6 +1762,54 @@ async function renderChat(params) {
     return { element: container, cleanup: () => {} };
 }
 
+// 「我的」裡的歷史紀錄、我的收藏、我的讚、稍後再看：同一個清單頁
+async function renderLibrary(params) {
+    const kind = LIBRARY[params.kind] ? params.kind : 'history';
+    const meta = LIBRARY[kind];
+    const container = createElement('div', 'bili-app');
+    const header = createIOSNavBar({
+        title: meta.title,
+        backPath: '/bilibili/profile',
+        rightActions: kind === 'history' ? [{ icon: 'delete', onClick: async () => {
+            if (!(await askConfirm('清除全部歷史紀錄？', { confirmLabel: '清除' }))) return;
+            await writeLibrary('history', []);
+            paint([]);
+        } }] : []
+    });
+    header.classList.add('bili-header');
+    container.appendChild(header);
+
+    const body = createElement('div', 'bili-profile');
+    container.appendChild(body);
+
+    const paint = list => {
+        body.innerHTML = '';
+        if (list.length === 0) { body.appendChild(createElement('div', 'bili-empty-feed', { textContent: meta.empty })); return; }
+        list.forEach(e => {
+            const row = createElement('div', 'bili-card bili-lib-item');
+            const text = createElement('div', 'bili-lib-text');
+            text.appendChild(createElement('div', 'bili-lib-title', { textContent: e.title }));
+            text.appendChild(createElement('small', 'bili-lib-time', { textContent: new Date(e.at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) }));
+            row.appendChild(text);
+            const remove = createElement('button', 'bili-lib-remove', { 'aria-label': '移除' });
+            remove.appendChild(createIcon('close'));
+            remove.onclick = async ev => {
+                ev.stopPropagation();
+                const next = removeEntry(await readLibrary(kind), e.bvid);
+                await writeLibrary(kind, next);
+                paint(next);
+            };
+            row.appendChild(remove);
+            row.onclick = () => Router.navigate(`/bilibili/player/${encodeURIComponent(e.title)}/${encodeURIComponent(e.url)}`);
+            body.appendChild(row);
+        });
+    };
+    paint(await readLibrary(kind));
+
+    container.appendChild(createBiliBottomNav());
+    return { element: container, cleanup: () => {} };
+}
+
 async function renderProfile() {
     const container = createElement('div', 'bili-app');
     
@@ -1738,9 +1857,9 @@ async function renderProfile() {
     const card1 = createElement('div', 'bili-card');
     card1.appendChild(createElement('div', 'font-semibold mb-2', { textContent: '常用功能' }));
     const grid1 = createElement('div', 'bili-grid');
-    ['歷史紀錄', '我的收藏', '離線快取', '稍後再看'].forEach(label => {
-        const gridBtn1 = createElement('button', 'bili-grid-btn', { textContent: label });
-        gridBtn1.onclick = () => createToast(`${label}功能尚未開放`, 'info');
+    ['history', 'favorites', 'likes', 'later'].forEach(kind => {
+        const gridBtn1 = createElement('button', 'bili-grid-btn', { textContent: LIBRARY[kind].title });
+        gridBtn1.onclick = () => Router.navigate('/bilibili/list/' + kind);
         grid1.appendChild(gridBtn1);
     });
     card1.appendChild(grid1);
@@ -1766,17 +1885,6 @@ async function renderProfile() {
     loginStatusCard.appendChild(resetBtn);
     
     profile.appendChild(loginStatusCard);
-    
-    const card2 = createElement('div', 'bili-card');
-    card2.appendChild(createElement('div', 'font-semibold mb-2', { textContent: '創作中心' }));
-    const grid2 = createElement('div', 'bili-grid');
-    ['投稿', '直播中心', '草稿箱', '收益'].forEach(label => {
-        const gridBtn = createElement('button', 'bili-grid-btn', { textContent: label });
-        gridBtn.onclick = () => createToast(`${label}功能尚未開放`, 'info');
-        grid2.appendChild(gridBtn);
-    });
-    card2.appendChild(grid2);
-    profile.appendChild(card2);
     
     const characterCard = createElement('div', 'bili-card');
     characterCard.appendChild(createElement('div', 'font-semibold mb-2', { textContent: '陪伴角色' }));
@@ -1829,7 +1937,8 @@ export default {
             return renderMessages();
         }},
         { path: '/bilibili/chat/:id/:name', render: renderChat },
-        { path: '/bilibili/profile', render: renderProfile }
+        { path: '/bilibili/profile', render: renderProfile },
+        { path: '/bilibili/list/:kind', render: renderLibrary }
     ],
     navItem: {
         label: 'Bilibili',

@@ -879,3 +879,42 @@ body.desktop-mode .bili-video-list {
     border: 1px solid var(--bili-border) !important;
     color-scheme: dark;
 }
+
+.bili-ghost-btn.active {
+    border-color: var(--bili-pink);
+    color: var(--bili-pink);
+}
+
+.bili-lib-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.bili-lib-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.bili-lib-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.bili-lib-time {
+    color: var(--bili-muted);
+    font-size: 11px;
+}
+
+.bili-lib-remove {
+    flex: none;
+    border: none;
+    background: transparent;
+    color: var(--bili-muted);
+    padding: 6px;
+    cursor: pointer;
+}
