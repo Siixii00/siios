@@ -57,6 +57,15 @@ export const CHAT_PRESETS = [
         link: 'https://github.com/Siixii00/siios/blob/main/gemini-relay/README.md'
     },
     {
+        id: 'workers-ai-relay',
+        name: 'Cloudflare Workers AI（要先部署自己的轉接，有免費額度）',
+        url: '',
+        model: '',
+        keyHint: 'API Key 填 Cloudflare 的 API 權杖（用「Workers AI」範本建立，步驟見下方連結）',
+        note: '每天有免費額度，對話只經過你自己的 Cloudflare 帳號。Cloudflare 的 API 不允許網頁直接呼叫，要先把「Workers AI 轉接」部署到自己的 Cloudflare（上傳一個檔案，步驟見下方連結）。API URL 填你自己的 .pages.dev 網址，後面接上你的帳號 ID（例如 https://名稱.pages.dev/帳號ID），然後按「抓取模型」。',
+        link: 'https://github.com/Siixii00/siios/blob/main/workers-ai-relay/README.md'
+    },
+    {
         id: 'ollama-relay',
         name: 'Ollama 雲端（要先部署自己的轉接，按量計費）',
         url: '',
