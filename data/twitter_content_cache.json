@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-18T01:15:59.275451",
-    "total_items": 61
+    "last_updated": "2026-12-18T07:50:52.275142",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
+        "title": "The Hacker News community in your city",
+        "url": "https://meet.hn",
+        "source": "Hacker News",
+        "score": 220
+      },
+      {
+        "title": "NoModem – LTE on a $5 ESP32-S3: no modem chip, no SIM card",
+        "url": "https://github.com/jonathanmuller/NoModem",
+        "source": "Hacker News",
+        "score": 79
+      },
+      {
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News",
-        "score": 934
+        "score": 1258
       },
       {
         "title": "Bill C-22's passage is a generational mistake",
         "url": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
         "source": "Hacker News",
-        "score": 1246
+        "score": 1451
       },
       {
-        "title": "Keycloak authentication bypass/account takeover vulnerability",
-        "url": "https://nvd.nist.gov/vuln/detail/cve-2026-127227",
+        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
+        "url": "https://github.com/web-casa/divemakeup",
         "source": "Hacker News",
-        "score": 264
+        "score": 52
       },
       {
-        "title": "Mathocalypse Tracker",
-        "url": "https://defensesindepth.bio/mathocalypse-tracker/",
+        "title": "Gmail \"Send as\" for third-party accounts is staying",
+        "url": "https://support.google.com/mail/answer/17101213?hl=en",
         "source": "Hacker News",
-        "score": 26
+        "score": 252
       },
       {
         "title": "Goodbye Electron: Native desktop and web on Rune",
         "url": "https://opencode.ai/changelog/v2.6.0",
         "source": "Hacker News",
-        "score": 800
-      },
-      {
-        "title": "1Password autofill leaked name, email and partial card numbers",
-        "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
-        "source": "Hacker News",
-        "score": 314
-      },
-      {
-        "title": "Magnolia, a free post-quantum CA operated in Europe",
-        "url": "https://blog.magnolia-ca.eu/hello/",
-        "source": "Hacker News",
-        "score": 154
+        "score": 905
       },
       {
         "title": "Internet Friends",
         "url": "https://xkcd.com/3338/",
         "source": "Hacker News",
-        "score": 1816
+        "score": 2581
       },
       {
-        "title": "Claude Conjectures",
-        "url": "https://www.anthropic.com/conjectures",
+        "title": "Keycloak authentication bypass/account takeover vulnerability",
+        "url": "https://nvd.nist.gov/vuln/detail/cve-2026-127227",
         "source": "Hacker News",
-        "score": 477
+        "score": 348
       },
       {
-        "title": "Show HN: Kitten Red – compression ratios close to zlib -9, LZ4-like decode speed",
-        "url": "https://github.com/FedNazar/KittenRed",
+        "title": "Formally Verifying Signal's Security at the Machine-Code Level",
+        "url": "https://arxiv.org/abs/2612.26424",
         "source": "Hacker News",
-        "score": 36
+        "score": 65
       },
       {
-        "title": "Google Search now forcing login after 30 results",
-        "url": "https://www.seroundtable.com/google-search-login-30-results-42783.html",
+        "title": "Mathocalypse Tracker",
+        "url": "https://defensesindepth.bio/mathocalypse-tracker/",
         "source": "Hacker News",
-        "score": 361
+        "score": 132
+      },
+      {
+        "title": "1Password autofill leaked name, email and partial card numbers",
+        "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
+        "source": "Hacker News",
+        "score": 442
+      },
+      {
+        "title": "Magnolia, a free post-quantum CA operated in Europe",
+        "url": "https://blog.magnolia-ca.eu/hello/",
+        "source": "Hacker News",
+        "score": 274
       },
       {
         "title": "Unshredding the Epstein Files",
         "url": "https://thijs.net/posts/epstein-files-unshredded",
         "source": "Hacker News",
-        "score": 407
+        "score": 607
       },
       {
-        "title": "UK House of Lords to be replaced with elected Senate",
-        "url": "https://www.bbc.co.uk/news/live/c6n4e8gd77yrt",
+        "title": "Claude Conjectures",
+        "url": "https://www.anthropic.com/conjectures",
         "source": "Hacker News",
-        "score": 264
-      },
-      {
-        "title": "BX3D Engine for NES",
-        "url": "https://www.bxfoundry.com/bx3d/",
-        "source": "Hacker News",
-        "score": 100
-      },
-      {
-        "title": "Sprites (YC W22) is hiring an AI harness engineer in San Francisco",
-        "url": "https://www.workatastartup.com/jobs/131519",
-        "source": "Hacker News",
-        "score": 1
+        "score": 565
       }
     ],
     "ai": [
@@ -101,19 +101,43 @@
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News AI",
-        "score": 934
+        "score": 1258
+      },
+      {
+        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
+        "url": "https://github.com/web-casa/divemakeup",
+        "source": "Hacker News AI",
+        "score": 52
+      },
+      {
+        "title": "Gmail \"Send as\" for third-party accounts is staying",
+        "url": "https://support.google.com/mail/answer/17101213?hl=en",
+        "source": "Hacker News AI",
+        "score": 252
       },
       {
         "title": "1Password autofill leaked name, email and partial card numbers",
         "url": "https://www.terra.security/blog/1leak-1password-autofill-leak",
         "source": "Hacker News AI",
-        "score": 314
+        "score": 442
       },
       {
         "title": "Claude Conjectures",
         "url": "https://www.anthropic.com/conjectures",
         "source": "Hacker News AI",
-        "score": 477
+        "score": 565
+      },
+      {
+        "title": "Relic-Y2K is a new model trained with a knowledge cutoff of 31st December 1999",
+        "url": "https://www.gr.inc/releases/relic",
+        "source": "Hacker News AI",
+        "score": 27
+      },
+      {
+        "title": "Ask HN: Google disabled my company's billing mail out of the blue",
+        "url": "https://news.ycombinator.com/item?id=50936177",
+        "source": "Hacker News AI",
+        "score": 691
       },
       {
         "title": "Sprites (YC W22) is hiring an AI harness engineer in San Francisco",
@@ -122,77 +146,59 @@
         "score": 1
       },
       {
-        "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-        "url": "https://news.ycombinator.com/item?id=50936177",
-        "source": "Hacker News AI",
-        "score": 625
-      },
-      {
-        "title": "Pangram Bounty Claimed",
-        "url": "https://www.pangram.com/blog/false-positive-bounty-update-2026",
-        "source": "Hacker News AI",
-        "score": 154
-      },
-      {
-        "title": "Astra 6.3 became a quindecillionaire on Vending-Bench 2",
-        "url": "https://andonlabs.com/blog/astra-breaks-vending-bench-2",
-        "source": "Hacker News AI",
-        "score": 18
-      },
-      {
-        "title": "0prompt – Automated red-teaming, prompt injection, for LLM endpoints",
-        "url": "https://github.com/12123124/0prompt",
-        "source": "Hacker News AI",
-        "score": 4
-      },
-      {
         "title": "macOS securityd hands the System keychain master key to any process",
         "url": "https://seriot.ch/security/macos_securityd_system.html",
         "source": "Hacker News AI",
-        "score": 16
+        "score": 59
+      },
+      {
+        "title": "Recursive Self-Editing: LLMs Program Their Own Weight Edits for Self-Improvement",
+        "url": "https://arxiv.org/abs/2611.29513",
+        "source": "Hacker News AI",
+        "score": 11
       },
       {
         "title": "If AI takes all the jobs, what will people do all day?",
         "url": "https://www.economist.com/interactive/christmas-specials/2026/12/17/if-ai-takes-all-the-jobs-what-will-people-do-all-day",
         "source": "Hacker News AI",
-        "score": 108
+        "score": 132
       },
       {
-        "title": "Google suspended our whole GCP project on a suspected Gemini terms violation",
-        "url": "https://canarics.com/blog/google-suspended-our-gcp-project",
+        "title": "Pangram Bounty Claimed",
+        "url": "https://www.pangram.com/blog/false-positive-bounty-update-2026",
         "source": "Hacker News AI",
-        "score": 393
+        "score": 191
       }
     ],
     "news": [
       {
-        "title": "New Epstein files bill becomes law after US Congress overrides Trump veto",
+        "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
         "url": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Sara Duterte ousted as Philippines vice-president and banned from politics",
-        "url": "https://www.bbc.co.uk/news/articles/ck9d77qdlw15o?at_medium=RSS&at_campaign=rss",
+        "title": "Extra counter-terror resources could not have prevented Bondi attack, antisemitism inquiry says",
+        "url": "https://www.bbc.co.uk/news/articles/cqdj11emnmpno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "'Chaos phase of cyber security is here' - how one AI tool is supercharging hacking",
+        "title": "'Chaos phase of cyber-security is here' - how one AI tool is supercharging hacking",
         "url": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Israel's new government condemned for advancing plans for 3,000 settler homes",
-        "url": "https://www.bbc.co.uk/news/articles/c5gm3327y983o?at_medium=RSS&at_campaign=rss",
+        "title": "Anthropic unveils hundreds of potential biological AI discoveries",
+        "url": "https://www.bbc.co.uk/news/articles/cq8e00j065nro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Five countries first to receive cash from UN loss and damage climate fund",
-        "url": "https://www.bbc.co.uk/news/articles/c699eeg377vgo?at_medium=RSS&at_campaign=rss",
+        "title": "Board of Peace and Cairo sign deal to train new Gaza police force in Egypt",
+        "url": "https://www.bbc.co.uk/news/articles/ckg5rrpvl33go?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "US commerce secretary rejects blame for Nvidia chips going to China in fiery hearing",
-        "url": "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss",
+        "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
+        "url": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
