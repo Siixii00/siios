@@ -13,12 +13,15 @@
 
 ## 部署（約 3 分鐘）
 
-步驟名稱依 [Cloudflare 官方說明](https://developers.cloudflare.com/pages/get-started/direct-upload/)，介面文字改版時可能略有不同：
+以下畫面文字是 2026-12-18 在 Cloudflare 後台實際操作過的（用的是 Pages 的[直接上傳](https://developers.cloudflare.com/pages/get-started/direct-upload/)）：
 
-1. 登入 Cloudflare 後台，進入 **Workers & Pages**。
-2. 選 **Create application** → **Get started** → **Drag and drop your files**（直接上傳）。
-3. 專案名稱隨便取，例如 `siios-ollama`，把 `siios-ollama-relay.zip` 拖進去，按 **Deploy site**。
-4. 部署完成會得到 `https://你取的名稱.pages.dev`。用瀏覽器打開它，看到 **SIIOS Ollama relay OK** 就成功了。
+1. 登入 Cloudflare 後，直接打開 <https://dash.cloudflare.com/?to=/:account/pages/new/upload>，會到「Deploy a site by uploading your project」頁面。
+   - 從選單自己找的話：**Workers & Pages** → **Create application** 的下拉選單裡有一項 **Upload your static files**，那是 Workers 的版本，不是這份懶人包用的。要在 **Make something new** 頁面最底下點 **Continue to Pages**，再選 **Drag and drop your files** 的 **Get started**。
+2. **Project name** 隨便取，例如 `siios-ollama`，按 **Create project**。
+3. 把 `siios-ollama-relay.zip` 拖進上傳區（或點 **file** 選檔）。它會自動解開，看到裡面有 `_worker.js` 就對了。按 **Deploy site**。
+4. 出現 **Success!** 和你的 `https://你取的名稱.pages.dev`。用瀏覽器打開它，看到 **SIIOS Ollama relay OK** 就成功了。
+
+之後想更新，到專案頁按 **Create deployment**，再上傳一次 zip 就好。Cloudflare 之後改版時畫面可能再變，找不到時以上面的官方說明為準。
 
 ## 在 SIIOS 裡填
 
