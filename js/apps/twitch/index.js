@@ -1,5 +1,6 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
+import { createElement, createIcon, createIOSNavBar, createToast, createKakaoBottomSheet } from '../../components.js';
+import { askForm } from '../../core/dialogs.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -24,6 +25,7 @@ let state = {
     searchOpen: false,
     streamPageOpen: false,
     isPlaying: false,
+    chatPaused: false,
     chatGenerationInterval: null,
     customCategories: [],
     characters: [],
@@ -426,12 +428,23 @@ async function renderStream(params) {
         title: streamerName,
         backPath: '/twitch',
         rightActions: [
-            { icon: 'more_horiz', onClick: () => createToast('更多選項尚未開放', 'info') }
+            { icon: 'more_horiz', onClick: () => createKakaoBottomSheet([
+                {
+                    icon: state.chatPaused ? 'play_arrow' : 'pause',
+                    label: state.chatPaused ? '恢復觀眾聊天' : '暫停觀眾聊天',
+                    onSelect: () => {
+                        state.chatPaused = !state.chatPaused;
+                        createToast(state.chatPaused ? '已暫停觀眾聊天（不會再呼叫 API 產生觀眾訊息）' : '已恢復觀眾聊天');
+                    }
+                },
+                { icon: 'delete', label: '清空聊天室', onSelect: () => { chatMessages.innerHTML = ''; } }
+            ], { title: '更多選項' }).open() }
         ]
     });
     header.classList.add('twitch-header');
     container.appendChild(header);
-    
+    state.chatPaused = false;   // 每進一個直播間都從「有觀眾聊天」開始
+
     const player = createElement('div', 'twitch-player');
     const video = createElement('div', 'twitch-video');
     video.style.background = generateThumbnail();
@@ -532,7 +545,7 @@ async function renderStream(params) {
     }
     
     state.chatGenerationInterval = setInterval(async () => {
-        if (state.characters.length > 0) {
+        if (state.characters.length > 0 && !state.chatPaused) {
             const randomChar = state.characters[Math.floor(Math.random() * state.characters.length)];
             const message = await generateChatMessage(randomChar, streamTitle);
             if (message) {
@@ -677,11 +690,29 @@ async function renderProfile() {
     const headerCard = createElement('div', 'twitch-profile-header');
     const avatar = createElement('div', 'twitch-profile-avatar');
     const info = createElement('div', 'twitch-profile-info');
-    info.appendChild(createElement('div', 'font-bold text-lg', { textContent: 'Twitch用戶' }));
-    info.appendChild(createElement('div', 'text-ios-muted text-sm', { textContent: '@twitch_user' }));
+    const saved = (await SettingsDB.get('twitch_profile')) || {};
+    const nameEl = createElement('div', 'font-bold text-lg', { textContent: saved.name || 'Twitch用戶' });
+    const handleEl = createElement('div', 'text-ios-muted text-sm', { textContent: '@' + (saved.handle || 'twitch_user') });
+    info.appendChild(nameEl);
+    info.appendChild(handleEl);
     headerCard.appendChild(avatar);
     headerCard.appendChild(info);
-    headerCard.appendChild(createElement('button', 'twitch-ghost-btn', { textContent: '編輯', onClick: () => createToast('編輯個人檔案尚未開放', 'info') }));
+    headerCard.appendChild(createElement('button', 'twitch-ghost-btn', { textContent: '編輯', onClick: async () => {
+        const form = await askForm({
+            title: '編輯個人檔案',
+            fields: [
+                { key: 'name', label: '顯示名稱', value: nameEl.textContent, required: true },
+                { key: 'handle', label: '帳號（不用打 @）', value: handleEl.textContent.replace(/^@/, ''), required: true }
+            ],
+            submitLabel: '儲存'
+        });
+        if (!form) return;
+        const next = { name: form.name, handle: form.handle.replace(/^@+/, '') || 'twitch_user' };
+        await SettingsDB.set('twitch_profile', next);
+        nameEl.textContent = next.name;
+        handleEl.textContent = '@' + next.handle;
+        createToast('已儲存', 'success');
+    } }));
     profile.appendChild(headerCard);
     
     const stats = createElement('div', 'twitch-profile-stats');
