@@ -1007,6 +1007,12 @@
       "enabled": false
     },
     {
+      "title": "✧─可自行缝合COT─✧",
+      "triggers": [],
+      "content": "",
+      "enabled": false
+    },
+    {
       "title": "💧自定义区",
       "triggers": [],
       "content": "[你的COT标题]\n{{//其他类型cot的缝合区}}\n具体要求内容...\n\n{{setvar::自定义COT::你的COT标题\n如果有需要也可以在这里加上一些思考要求，没有则删掉本行\n}}",
@@ -1036,6 +1042,12 @@
       "title": "💧剧场锚定",
       "triggers": [],
       "content": "{{setvar::小剧场COT::\n[剧场锚定]\n- 扫描`snow_rules`所有激活项，小剧场待办总数 N=(数字)\n- 核对上两个回合高塔箴言(序号-1)课题中剧场记录并完整列出类型+完整剧场标题，确保本回题材全新创造\n- 设计剧场执行队列：\n  1. (剧场1配置)\n  2. (剧场2配置...)\n- 严格执行循环，生成N个独立的 <snow> 闭环，严禁合并\n}}",
+      "enabled": false
+    },
+    {
+      "title": "✧─文中自检─✧",
+      "triggers": [],
+      "content": "",
       "enabled": false
     },
     {

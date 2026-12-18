@@ -21,18 +21,25 @@ test('SIIOS 內建世界書：每一本都能解析，且條目數與檔案一�
     }
 });
 
-test('SIIOS 內建世界書：沒有只有標題、內容全空的條目（解析時本來就會略過，留著只是檔案裡的空殼）', () => {
+// 內建安裝（worldbook-installer.js）會把檔案裡的每一條原樣建成條目，空白的也會變成停用的空條目；
+// 只有這兩個是刻意留的「空位」，讓使用者自己填縫合思維鏈。其他只有標題的空白條目不留（這個測試也防止兩個空位被誤刪）。
+const BLANK_SLOTS = ['ivory_tower_worldbook.json / ✧─可自行缝合COT─✧', 'ivory_tower_worldbook.json / ✧─文中自检─✧'];
+test('SIIOS 內建世界書：內容全空的條目只有兩個刻意留的空位（可自行縫合 COT、文中自检），而且是停用的', () => {
     const dir = new URL('../../worldbook/', import.meta.url);
     const blank = [];
     const walk = (o, where) => {
         if (Array.isArray(o)) o.forEach(x => walk(x, where));
         else if (o && typeof o === 'object') {
-            if (typeof o.content === 'string') { if (!o.content.trim()) blank.push(`${where} / ${o.title ?? o.name ?? '(無標題)'}`); }
-            else Object.values(o).forEach(x => walk(x, where));
+            if (typeof o.content === 'string') {
+                if (!o.content.trim()) {
+                    blank.push(`${where} / ${o.title ?? o.name ?? '(無標題)'}`);
+                    assert.equal(o.enabled, false, `空白條目一定要是停用的：${where} / ${o.title}`);
+                }
+            } else Object.values(o).forEach(x => walk(x, where));
         }
     };
     for (const f of readdirSync(dir).filter(f => f.endsWith('_worldbook.json'))) walk(JSON.parse(readFileSync(new URL(f, dir), 'utf8')), f);
-    assert.deepEqual(blank, []);
+    assert.deepEqual(blank.sort(), [...BLANK_SLOTS].sort());
 });
 
 test('SIIOS：關鍵字類帶入 triggers，思維鏈類放全域前置', () => {
