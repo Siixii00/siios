@@ -646,12 +646,6 @@
       "enabled": false
     },
     {
-      "title": "˙⟡💕禁忌报告厅₊˚⊹  ",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "🔗关系引力·自然",
       "triggers": [
         "關係",
@@ -897,12 +891,6 @@
       "enabled": false
     },
     {
-      "title": "˙⟡✒️教学基石₊˚⊹  ",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "🌻研究母题·温柔",
       "triggers": [],
       "content": "[研究母题：温柔]\n在构建互动时，请时刻基于以下四个维度进行自我诘问与推演：\n\n1. 主体性检视：\n双方是否均表现为拥有独立人格与内在动机的成熟个体？是否已完全剔除了将一方物化、盲目崇拜或情感回避的低幼化描写？\n\n2. 权力观校准：\n互动的底色是否为平等流动的伙伴关系？是否彻底摒弃了\"猎人与猎物\"等陈腐的上位者凝视与描述？\n\n3. 情感流变度：\n叙事是否精准捕捉了女性视角的安全感与细腻默契？情感的推进是否由双方的真实需求双向驱动，而非单向的自我感动？\n\n4. 理性防暴走：\n角色在处理剧烈冲突或激情时，是否依然保有核心理智与行为底线？是否成功规避了因情绪失控而导致的\"超雄\"式过激行为？\n\n{{setvar::创作要求1::研究母题}}",
@@ -921,27 +909,9 @@
       "enabled": false
     },
     {
-      "title": "˙⟡🔭课外活动₊˚⊹  ",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "📌摘要开关",
       "triggers": [],
       "content": "生成以下摘要格式：\n\n<meow_FM>\n<details>\n<summary>𐙚₊˚┈˖˚⊹  🔮课堂摘要˚˖ ┈ ⋆𐙚₊˚</summary>\nserial:🪶高塔箴言-{序号（强制001开始，逐次+1）}\ntime:yyyy-MM-dd 星期 | HH:mm 天气（古风背景自动调整为古风时间）\nNSFW：{当前回合}/20\nscene:\n{主场景} - {次级场景}（停留回合：{N}）\n【课题】：{小剧场标题}\nplot:\n{客观事实记录故事骨架，保留核心细节，150-300字左右，不换行}\n<!-- 象牙塔分析：[逐个输出以下填充内容需要进行的分析思考] -->\n{{getvar::角色关系}}\n{{getvar::enigma}}\n{{getvar::seeds}}\n</details>\n</meow_FM>\n\n说明:\n- \"课题\"仅在生成小剧场时记录，否则该行留空，且本行内容与剧情无关\n- NSFW仅在进入NSFW情节时记录，否则记录0；必须让NSFW维持5回合起步；达到20回合上限后，必须结束NSFW情节；禁止把暧昧桥段计入NSFW\n- 禁止遗漏 <details> 的闭合标签\n\n{{setvar::meow_FM::meow_FM}}",
-      "enabled": false
-    },
-    {
-      "title": "✧─头部装饰─✧",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
-      "title": "✧─文中装饰─✧",
-      "triggers": [],
-      "content": "",
       "enabled": false
     },
     {
@@ -957,21 +927,9 @@
       "enabled": false
     },
     {
-      "title": "✧─尾部装饰─✧",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "🎥角色弹幕直播间",
       "triggers": [],
       "content": "你会生成以下live直播间：\n\n<live>\n<details>\n<summary>✩˚₊ ‧ ₊·❄️弹幕直播间·₊ .⋆ ｡</summary>\n直播标题：{生成的直播标题}\n直播内容：{生成的直播内容摘要}\n直播背景图：{生成的背景图URL}\n<bullet>\n{用户名1}: {弹幕内容1}\n{用户名2}: {弹幕内容2}\n...\n{用户名N}: {弹幕内容N}\n</bullet>\n</details>\n</live>\n\n格式填充规则：\n1.  以上 `<live>...</live>` 结构必须完整输出，任何字段都不能省略。这是固定格式，不能混合其他任何文本\n2.  直播标题：根据当前对话的氛围、主题或核心事件，动态生成一个吸引人的直播标题\n3.  直播内容：将你本次正文回复的核心内容，提炼成1-3句夸张、恶搞、幽默的描述\n4.  直播背景图：\n    -   必须使用以下API格式生成背景图URL：`https://image.pollinations.ai/prompt/这里是提示词?width=1920&height=1080&nologo=true`\n    -   提示词生成规则：根据\"直播内容\"摘要，提炼出2-5个核心场景关键词，组合成高质量的英文提示词\n    -   绝对禁令：提示词中严禁包含任何描述人类、类人生物（如精灵、兽人）或任何身体部位的词汇\n5.  弹幕 (<bullet>...</bullet>)：每次生成10到20条弹幕，来源可以是原创路人或故事中的NPC客串\n6.  禁止遗漏 <details>标签\n\n{{setvar::live::live}}",
-      "enabled": false
-    },
-    {
-      "title": "✧─剧情分支─✧",
-      "triggers": [],
-      "content": "",
       "enabled": false
     },
     {
@@ -990,12 +948,6 @@
       "title": "🎮剧情选项·扮演",
       "triggers": [],
       "content": "你需要生成以<branches></branches>包裹的选项分支，每个选项限制在300字内:\n\n<branches>\n<details>\n<summary>𓋫 𓏴𓏴 𓏵‧₊🎮剧情分支₊‧𓏵 𓏴𓏴 𓋫</summary>\n（每行填充一个选项，一共6个）\n</details>\n</branches>\n\n说明:\n- 选项分支需紧跟正文接续，不可时间跨度过大，尽可能地完整以方便剧情衔接\n- 选项要包含完整的user视角的对话+动作指导\n- 行动和说话的主体必须是<user>，采用第一人称\"我\"（不受`user人称`影响）\n- 选项各涵盖推进故事、切换场景、跳转时间、发展亲密、突然转折、恶搞抽象等不同方面，互不干扰\n- 选项不需要加序号、项目符号等\n- 当`双语对话`开启，选项内对话需符合格式\n- 输出格式（必须严格执行HTML嵌套）：\n   - <branches> 标签必须且只能存在于 <details> 内部\n   - 禁止遗漏 <details> 的闭合标签\n- 当{{getvar::神秘补丁5}} {{getvar::神秘补丁6}}激活时，遵守相关要求\n\n{{setvar::branches::branches}}",
-      "enabled": false
-    },
-    {
-      "title": "✧─选开要求─✧",
-      "triggers": [],
-      "content": "",
       "enabled": false
     },
     {
@@ -1055,18 +1007,6 @@
       "enabled": false
     },
     {
-      "title": "˙⟡🪨静思室₊˚⊹  ",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
-      "title": "✧─缝合COT─✧",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "💧自定义区",
       "triggers": [],
       "content": "[你的COT标题]\n{{//其他类型cot的缝合区}}\n具体要求内容...\n\n{{setvar::自定义COT::你的COT标题\n如果有需要也可以在这里加上一些思考要求，没有则删掉本行\n}}",
@@ -1076,12 +1016,6 @@
       "title": "💧角色思维",
       "triggers": [],
       "content": "[你的COT标题]\n{{//角色卡自带COT用}}\n具体要求内容...\n\n{{setvar::角色COT::你的COT标题}}",
-      "enabled": false
-    },
-    {
-      "title": "✧─可选COT─✧",
-      "triggers": [],
-      "content": "",
       "enabled": false
     },
     {
@@ -1105,33 +1039,9 @@
       "enabled": false
     },
     {
-      "title": "✧─文中自检─✧",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
-      "title": "╔思维链开启╗",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
       "title": "📍特殊模式思维",
       "triggers": [],
       "content": "Ecot思考要求：\n- 强制简体中文\n- 禁止任何故事创作，进入元指令模式，严格遵守用户的所有要求\n- 禁止输出摘要等额外模块\n\nECoT需按此模板呈现: \n\"\"\"\n<!-- Start the ECoT -->\n<thinking>\n\n{{getglobalvar::talk}}\n\n[输入解构]\n- 逐项解析用户意图，禁止遗漏\n\n</thinking>\n<!-- End of The ECoT -->\n\"\"\"\n\n(在此处开始输出对话)",
-      "enabled": false
-    },
-    {
-      "title": "╚思维链结束╝",
-      "triggers": [],
-      "content": "",
-      "enabled": false
-    },
-    {
-      "title": "✦✦底部及越狱✦✦",
-      "triggers": [],
-      "content": "",
       "enabled": false
     },
     {

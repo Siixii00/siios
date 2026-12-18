@@ -21,6 +21,20 @@ test('SIIOS 內建世界書：每一本都能解析，且條目數與檔案一�
     }
 });
 
+test('SIIOS 內建世界書：沒有只有標題、內容全空的條目（解析時本來就會略過，留著只是檔案裡的空殼）', () => {
+    const dir = new URL('../../worldbook/', import.meta.url);
+    const blank = [];
+    const walk = (o, where) => {
+        if (Array.isArray(o)) o.forEach(x => walk(x, where));
+        else if (o && typeof o === 'object') {
+            if (typeof o.content === 'string') { if (!o.content.trim()) blank.push(`${where} / ${o.title ?? o.name ?? '(無標題)'}`); }
+            else Object.values(o).forEach(x => walk(x, where));
+        }
+    };
+    for (const f of readdirSync(dir).filter(f => f.endsWith('_worldbook.json'))) walk(JSON.parse(readFileSync(new URL(f, dir), 'utf8')), f);
+    assert.deepEqual(blank, []);
+});
+
 test('SIIOS：關鍵字類帶入 triggers，思維鏈類放全域前置', () => {
     const r = parseWorldbookText(JSON.stringify({
         sx_worldbook_cot: [{ title: '甲', content: '規則', triggers: ['x'] }],
