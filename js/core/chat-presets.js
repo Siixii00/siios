@@ -40,12 +40,12 @@ export const CHAT_PRESETS = [
     },
     {
         id: 'nvidia-relay',
-        name: 'NVIDIA（免費試用；瀏覽器不能直連，要有轉接）',
+        name: 'NVIDIA（免費試用；要先部署自己的轉接）',
         url: '',
         model: '',
         keyHint: 'API Key 填 NVIDIA 金鑰（nvapi- 開頭，到 build.nvidia.com 登入後建立）',
-        note: 'NVIDIA 的網址是 https://integrate.api.nvidia.com，免費試用，每分鐘次數有限（網友回報約 40 次，官方沒公布），請自行確認使用條款。但它只放行自家網站（build.nvidia.com）從瀏覽器呼叫，SIIOS 直接連會被擋（2026-12-19 實測），要經過你自己的轉接才能用；SIIOS 目前還沒有 NVIDIA 的轉接。轉接的 API URL 填你自己的 .pages.dev 網址。',
-        link: 'https://build.nvidia.com/'
+        note: 'NVIDIA 的網址是 https://integrate.api.nvidia.com，免費試用，每分鐘次數有限（網友回報約 40 次，官方沒公布），請自行確認使用條款。但它只放行自家網站（build.nvidia.com）從瀏覽器呼叫，SIIOS 直接連會被擋（2026-12-19 實測），要先把「NVIDIA 轉接」部署到自己的 Cloudflare（上傳一個檔案，步驟見下方連結）。API URL 填你自己的 .pages.dev 網址，然後按「抓取模型」；轉接也會把 NVIDIA 的錯誤原因顯示出來。',
+        link: 'https://github.com/Siixii00/siios/blob/main/nvidia-relay/README.md'
     },
     {
         id: 'gemini-relay',

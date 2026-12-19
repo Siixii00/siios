@@ -33,15 +33,15 @@ test('新手首選排第一個，而且網址與模型都填好', () => {
 });
 
 test('要用自己轉接的服務不預填網址，並說明要先部署', () => {
-    for (const id of ['gemini-relay', 'workers-ai-relay', 'ollama-relay']) {
+    for (const id of ['gemini-relay', 'workers-ai-relay', 'nvidia-relay', 'ollama-relay']) {
         const p = findChatPreset(id);
         assert.equal(p.url, '');
         assert.match(p.note, /部署/);
-        assert.match(p.link, /github\.com\/Siixii00\/siios\/blob\/main\/(gemini|workers-ai|ollama)-relay\/README\.md$/);
+        assert.match(p.link, /github\.com\/Siixii00\/siios\/blob\/main\/(gemini|workers-ai|nvidia|ollama)-relay\/README\.md$/);
     }
 });
 
-test('NVIDIA：不預填網址，說明瀏覽器不能直連、要有轉接，並把官方網址寫在說明裡', () => {
+test('NVIDIA：說明瀏覽器不能直連、要部署轉接，並把官方網址寫在說明裡', () => {
     const p = findChatPreset('nvidia-relay');
     assert.equal(p.url, '');
     assert.match(p.note, /https:\/\/integrate\.api\.nvidia\.com/);
