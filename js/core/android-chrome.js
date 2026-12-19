@@ -3,7 +3,7 @@
 import Router from '../router.js';
 import { createElement } from '../components.js';
 import { getAllApps } from '../apps/registry.js';
-import { currentAppearance, saveAppearance } from './appearance-dom.js';
+import { currentAppearance, saveAppearance, pageIsDark } from './appearance-dom.js';
 import { loadRecents, saveRecents, recordVisit } from './recents.js';
 
 let active = false;
@@ -64,7 +64,8 @@ function buildStatusBar() {
 function tone() {
     if (!statusBar) return;
     const onWallpaper = !!document.querySelector('.lock-screen') || /^#?\/?(home)?$/.test(location.hash.replace(/^#/, '')) || location.hash === '#/home';
-    statusBar.classList.toggle('on-wallpaper', onWallpaper);
+    // 桌布上、或頁面本來就是深色底（主題商店、街機廳…）：狀態列用白字
+    statusBar.classList.toggle('on-wallpaper', onWallpaper || pageIsDark());
 }
 
 // ───── 下拉通知／快速設定 ─────

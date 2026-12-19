@@ -119,6 +119,12 @@ function sampleBackgrounds(app) {
     return out;
 }
 
+// 目前這一頁的底色是不是深色（Android 狀態列用它決定要用白字還是黑字；淺色模式下深色底的 App 也要能看到時間）
+export function pageIsDark() {
+    const app = document.getElementById('app');
+    return !!app && isDarkBackground(sampleBackgrounds(app));
+}
+
 function checkNative() {
     const app = document.getElementById('app');
     if (!app) return;
