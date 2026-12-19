@@ -2,7 +2,7 @@
 // 機率、保底、扣款都在 index.js；這裡只負責畫面，透過 api 讀資料、下指令。
 // 橫式有兩種來源：手機真的轉成橫的（畫面本身變寬），或手機鎖定直向時按「旋轉」把整個畫面轉 90°，轉手機就能用橫式。
 
-import { rateInfo } from './gacha-rates.js';
+import { rateInfo, upOf, UP_RATE } from './gacha-rates.js';
 
 const RARITY_COLOR = { 3: '#59a9ff', 4: '#b57cff', 5: '#ffc94d' };
 const THEME = { genshin: ['#f6d58a', '#46b3a8'], starrail: ['#c9b0ff', '#4b8bff'], zzz: ['#ffb066', '#ff4f6a'] };
@@ -21,7 +21,7 @@ export function rotateBox(mode, cw, ch) {
 let lastRot = 'none'; // 這次使用期間記住上次選的旋轉方式
 
 // host：放畫面的容器（要是 position: relative 且 overflow: hidden）
-// api：{ configs, getState(), pull(count) → 結果陣列或 null, refill('daily'|'exchange'), switchGame(key), money(n), EXCHANGE, DAILY_GEMS, todayStr(), onClose() }
+// api：{ configs, getState(), pull(count) → 結果陣列或 null, refill('daily'|'exchange'), switchGame(key), setUp(name), money(n), EXCHANGE, DAILY_GEMS, todayStr(), onClose() }
 export function openWish(host, api) {
   const el = document.createElement('div');
   el.className = 'wish';
@@ -44,7 +44,7 @@ export function openWish(host, api) {
   function mainHtml() {
     const s = api.getState(), c = cfg(), [t1, t2] = THEME[s.currentGame] || THEME.genshin;
     el.style.setProperty('--t1', t1); el.style.setProperty('--t2', t2);
-    const pool = c.pool.rarity5, hero = pool[Math.floor(Date.now() / 864e5) % pool.length];
+    const std = c.pool.rarity5, up = upOf(c, s.upChar?.[s.currentGame]);
     const checked = s.lastCheckin === api.todayStr();
     return `
       <header class="wish-top">
@@ -58,16 +58,18 @@ export function openWish(host, api) {
       <section class="wish-body">
         <div class="wish-hero">
           <div class="wish-emblem"><i>✦</i></div>
-          <p class="wish-kicker">${c.name}・常駐祈願</p>
-          <h2 class="wish-name">${hero}</h2>
-          <p class="wish-sub">5★ 角色</p>
-          <div class="wish-pool">${pool.map(n => `<span>${n}</span>`).join('')}</div>
+          <p class="wish-kicker">${c.name}・限定祈願</p>
+          <h2 class="wish-name">${up}</h2>
+          <p class="wish-sub">限定 5★ ・ UP</p>
+          <label class="wish-up">UP 角色 <select data-up>${c.pool.limited5.map(n => `<option${n === up ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <p class="wish-sub">歪了會從常駐 5★ 隨機出一位</p>
+          <div class="wish-pool">${std.map(n => `<span>${n}</span>`).join('')}</div>
         </div>
         <aside class="wish-side">
           <div class="wish-pity">
             <div class="wish-pity-row"><span>5★ 保底進度</span><b>${s.pity5} / ${c.pity}</b></div>
             <div class="wish-bar"><i style="width:${Math.min(100, s.pity5 / c.pity * 100)}%"></i></div>
-            <small>${rateInfo(c).line}<br>${rateInfo(c).pityLine}</small>
+            <small>${s.guarantee ? '大保底：下一個 5★ 一定是 UP' : `小保底：下一個 5★ 有 ${UP_RATE * 100}% 是 UP`}<br>${rateInfo(c).line}<br>${rateInfo(c).pityLine}</small>
           </div>
           <div class="wish-mini">
             <button data-act="daily" ${checked ? 'disabled' : ''}>${checked ? '今天已簽到' : '每日簽到 +' + api.DAILY_GEMS}</button>
@@ -99,7 +101,7 @@ export function openWish(host, api) {
         <div class="wish-card r${p.rarity}" style="--i:${i};--mc:${RARITY_COLOR[p.rarity]}">
           <span class="wc-stars">${'★'.repeat(p.rarity)}</span>
           <div class="wc-art"><i>${[...p.name][0]}</i></div>
-          <span class="wc-type">${p.rarity === 3 ? '裝備' : '角色'}</span>
+          <span class="wc-type">${p.rarity === 3 ? '裝備' : p.tag === 'UP' ? '限定 UP' : p.tag === '歪' ? '常駐（歪了）' : '角色'}</span>
           <b class="wc-name">${p.name}</b>
         </div>`).join('')}</div>
       <footer class="wish-buy">
@@ -111,14 +113,14 @@ export function openWish(host, api) {
   function historyHtml() {
     const rows = api.getState().history.slice(-40).reverse();
     return `<header class="wish-top"><b class="wish-title">祈願紀錄</b><div class="wish-tools"><button class="wish-icon" data-act="back" aria-label="返回">✕</button></div></header>
-      <div class="wish-hist">${rows.map(h => `<div class="wh r${h.rarity}"><span>${h.rarity}★</span><b>${h.name}</b></div>`).join('') || '<p class="wish-empty">還沒有紀錄</p>'}</div>`;
+      <div class="wish-hist">${rows.map(h => `<div class="wh r${h.rarity}"><span>${h.rarity}★</span><b>${h.name}</b>${h.tag ? `<small>${h.tag === 'UP' ? 'UP' : '歪'}</small>` : ''}</div>`).join('') || '<p class="wish-empty">還沒有紀錄</p>'}</div>`;
   }
 
   function ratesHtml() {
     const c = cfg(), r = rateInfo(c);
     return `<header class="wish-top"><b class="wish-title">機率說明・${c.name}</b><div class="wish-tools"><button class="wish-icon" data-act="back" aria-label="返回">✕</button></div></header>
       <div class="wish-rates">
-        ${r.rows.map(x => `<div class="wr r${x.star}"><span>${x.star}★</span><b>${x.pct}</b><em>${x.kind} ${x.names.length} 種：${x.names.join('、')}</em></div>`).join('')}
+        ${r.rows.map((x, i) => `<div class="wr r${x.star}"><span>${x.star}★</span><b>${x.pct}</b><em>${x.kind} ${x.names.length} 種：${x.names.join('、')}</em></div>` + (i === 0 ? `<div class="wr r5"><span>5★</span><b>UP</b><em>限定 ${r.limited.length} 種（可選一位當 UP）：${r.limited.join('、')}</em></div>` : '')).join('')}
         <ul>${r.rules.map(t => `<li>${t}</li>`).join('')}</ul>
       </div>`;
   }
@@ -137,6 +139,10 @@ export function openWish(host, api) {
     const hi = bestRarity(res);
     timer = setTimeout(() => { view = 'result'; render(); }, hi === 5 ? 3200 : hi === 4 ? 2600 : 2300);
   }
+
+  el.addEventListener('change', async e => {
+    if (e.target.dataset.up !== undefined) { await api.setUp(e.target.value); render(); }
+  });
 
   el.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;

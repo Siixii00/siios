@@ -5,7 +5,7 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
 import { openWish } from './gacha-wish.js';
-import { PITY4, rate5At, rateInfo } from './gacha-rates.js';
+import { PITY4, rate5At, rateInfo, pick5, upOf } from './gacha-rates.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
 import { LEVEL_COUNT as LSNAKE } from './games/snake-core.js';
 import { LEVELS as LMEMORY } from './games/memory-core.js';
@@ -15,6 +15,7 @@ import { LEVELS as LSLIDE } from './games/slide-core.js';
 import { LEVELS as LLIGHTS } from './games/lights-core.js';
 import { LEVELS as LBULLS } from './games/bulls-core.js';
 
+// rarity5＝常駐 5★（歪了會從這裡隨機出）；limited5＝限定 5★（可以選一位當 UP，依實裝先後，可能沒跟上最新版本）
 const GACHA_CONFIGS = {
   genshin: {
     name: '原神',
@@ -23,7 +24,8 @@ const GACHA_CONFIGS = {
     pity: 90,
     rates: { rarity5: 0.006, rarity4: 0.051, rarity3: 0.943 },
     pool: {
-      rarity5: ['刻晴', '莫娜', '七七', '迪盧克', '琴', '溫迪', '魈', '甘雨', '胡桃', '神里綾華', '雷電將軍', '納西妲', '芙寧娜'],
+      rarity5: ['刻晴', '莫娜', '七七', '迪盧克', '琴', '提納里', '迪希雅', '夢見月瑞希'],
+      limited5: ['溫迪', '可莉', '達達利亞', '鍾離', '甘雨', '阿貝多', '魈', '胡桃', '優菈', '楓原萬葉', '神里綾華', '宵宮', '雷電將軍', '珊瑚宮心海', '荒瀧一斗', '八重神子', '申鶴', '神里綾人', '夜蘭', '納西妲', '流浪者', '艾爾海森', '白朮', '林尼', '那維萊特', '芙寧娜', '娜維婭', '閒雲', '千織', '阿蕾奇諾', '克洛琳德', '希格雯', '瑪拉妮', '基尼奇', '希諾寧', '恰斯卡', '瑪薇卡'],
       rarity4: ['芭芭拉', '菲謝爾', '香菱', '行秋', '諾艾爾', '凝光', '班尼特', '砂糖'],
       rarity3: ['冷刃', '黎明神劍', '鴉羽弓']
     }
@@ -35,8 +37,9 @@ const GACHA_CONFIGS = {
     pity: 90,
     rates: { rarity5: 0.006, rarity4: 0.051, rarity3: 0.943 },
     pool: {
-      rarity5: ['姬子', '瓦爾特', '布洛妮婭', '傑帕德', '符玄', '銀狼', '景元', '刃', '鏡流', '黃泉'],
-      rarity4: ['艾絲妲', '黑塔', '丹恆', '希兒', '娜塔莎', '佩拉', '素裳', '虎克'],
+      rarity5: ['姬子', '瓦爾特', '布洛妮婭', '傑帕德', '克拉拉', '彥卿', '白露'],
+      limited5: ['希兒', '符玄', '景元', '刃', '銀狼', '卡芙卡', '鏡流', '丹恆•飲月', '羅剎', '藿藿', '阮•梅', '黃泉', '花火', '黑天鵝', '砂金', '知更鳥', '真理醫生', '銀枝', '托帕&帳帳', '流螢', '波提歐', '翡翠', '靈砂', '星期日', '飛霄', '椒丘', '雲璃', '忘歸人', '亂破', '緹寶', '遐蝶', '阿格萊雅', '那刻夏', '風堇', '賽飛兒', '白厄', '萬敵', '大黑塔'],
+      rarity4: ['艾絲妲', '黑塔', '丹恆', '娜塔莎', '佩拉', '素裳', '虎克'],
       rarity3: ['琥珀', '鋒鏑', '天傾']
     }
   },
@@ -47,7 +50,8 @@ const GACHA_CONFIGS = {
     pity: 90,
     rates: { rarity5: 0.006, rarity4: 0.051, rarity3: 0.943 },
     pool: {
-      rarity5: ['艾蓮', '萊卡恩', '格莉絲', '貓又', '珂蕾妲', '麗娜', '11號', '朱鳶'],
+      rarity5: ['萊卡恩', '格莉絲', '珂蕾妲', '麗娜', '11號'],
+      limited5: ['艾蓮', '朱鳶', '貓又', '青衣', '簡', '柳', '柏妮思', '星見雅', '耀嘉音', '伊芙琳', '凱撒', '萊特', '悠真', '薇薇安', '儀玄'],
       rarity4: ['妮可', '安比', '比利', '蒼角', '本', '安東'],
       rarity3: ['都市街頭球', '新手刀', '基礎音擎']
     }
@@ -58,7 +62,8 @@ let gachaState = {
   currentGame: 'genshin',
   pity5: 0,
   pity4: 0,
-  guarantee: false,
+  guarantee: false, // 大保底：上一個 5★ 歪了，下一個 5★ 一定是 UP
+  upChar: {}, // 每個遊戲選的 UP 角色：{ genshin: '胡桃', … }
   currency: 16000,
   totalSpent: 0,
   stats: { total: 0, rarity5: 0, rarity4: 0, rarity3: 0 },
@@ -113,15 +118,20 @@ function pull(config) {
     gachaState.pity4++;
   }
   
-  const pool = config.pool;
-  let poolKey = `rarity${rarity}`;
-  const items = pool[poolKey];
-  const item = items[Math.floor(Math.random() * items.length)];
+  let item, tag;
+  if (rarity === 5) {
+    const r = pick5(config, upOf(config, gachaState.upChar?.[gachaState.currentGame]), gachaState.guarantee);
+    gachaState.guarantee = r.guarantee;
+    item = r.name; tag = r.tag;
+  } else {
+    const items = config.pool[`rarity${rarity}`];
+    item = items[Math.floor(Math.random() * items.length)];
+  }
   
   gachaState.stats.total++;
   gachaState.stats[`rarity${rarity}`]++;
   
-  return { name: item, rarity };
+  return tag ? { name: item, rarity, tag } : { name: item, rarity };
 }
 
 // 抽一次或十次：扣款、抽、記錄；貨幣不夠回傳 null（已跳提示）。結果照抽到的順序
@@ -181,7 +191,7 @@ function renderGachaGame(container) {
       </div>
 
       <button class="wish-entry" data-act="open-wish">
-        <span class="we-kicker">${config.name}・常駐祈願</span>
+        <span class="we-kicker">${config.name}・限定祈願</span>
         <span class="we-title">進入祈願</span>
         <span class="we-sub">全螢幕星空介面・可以轉成橫式</span>
       </button>
@@ -232,6 +242,7 @@ function renderGachaGame(container) {
       gachaState.currentGame = tab.dataset.game;
       gachaState.pity5 = 0;
       gachaState.pity4 = 0;
+      gachaState.guarantee = false;
       await saveGachaState();
       renderGachaGame(container);
     };
@@ -246,6 +257,11 @@ function renderGachaGame(container) {
       gachaState.currentGame = key;
       gachaState.pity5 = 0;
       gachaState.pity4 = 0;
+      gachaState.guarantee = false;
+      await saveGachaState();
+    },
+    setUp: async name => {
+      gachaState.upChar = { ...gachaState.upChar, [gachaState.currentGame]: name };
       await saveGachaState();
     },
     money: formatMoney,

@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PITY4, SOFT_PITY_START, SOFT_PITY_STEP, avgPullsFor5, rate5At, rateInfo } from '../../js/apps/arcade/gacha-rates.js';
+import { PITY4, SOFT_PITY_START, SOFT_PITY_STEP, UP_RATE, avgPullsFor5, rate5At, rateInfo, pick5, upOf } from '../../js/apps/arcade/gacha-rates.js';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const index = read('js/apps/arcade/index.js');
 
 // 從 index.js 的 GACHA_CONFIGS 讀出每個遊戲的保底與機率（index.js 要碰 DOM，Node 不能直接 import）
 const configs = [...index.matchAll(/^\s+(\w+): \{\n\s+name: '([^']+)',[\s\S]*?pity: (\d+),\n\s+rates: \{ rarity5: ([\d.]+), rarity4: ([\d.]+), rarity3: ([\d.]+) \},/gm)]
-    .map(m => ({ key: m[1], name: m[2], pity: +m[3], rates: { rarity5: +m[4], rarity4: +m[5], rarity3: +m[6] }, pool: { rarity5: ['甲'], rarity4: ['乙'], rarity3: ['丙'] } }));
+    .map(m => ({ key: m[1], name: m[2], pity: +m[3], rates: { rarity5: +m[4], rarity4: +m[5], rarity3: +m[6] }, pool: { rarity5: ['甲'], limited5: ['丁'], rarity4: ['乙'], rarity3: ['丙'] } }));
 
 test('抽卡設定：三個遊戲，每個遊戲的三種機率加起來是 100%', () => {
     assert.equal(configs.length, 3);
@@ -30,7 +30,7 @@ test('機率說明的數字都來自設定：基礎機率、保底抽數、每�
 });
 
 test('抽卡程式與機率說明共用同一份規則（4★ 保底的抽數不能各寫各的）', () => {
-    assert.ok(index.includes("import { PITY4, rate5At, rateInfo } from './gacha-rates.js'"));
+    assert.ok(index.includes("import { PITY4, rate5At, rateInfo, pick5, upOf } from './gacha-rates.js'"));
     assert.ok(index.includes('rate5At(config.rates.rarity5, n)') && index.includes('getRandomRarity(config, gachaState.pity5 + 1)'), '5★ 軟保底：抽卡用同一個 rate5At，並傳入第幾抽');
     assert.ok(index.includes('gachaState.pity5 >= config.pity - 1'), '5★ 保底：第 pity 抽必出');
     assert.ok(index.includes('gachaState.pity4 >= PITY4 - 1'), '4★ 保底：用同一個常數');
@@ -82,4 +82,75 @@ test('祈願畫面有「機率說明」按鈕與畫面，主畫面的機率字�
     const wish = read('js/apps/arcade/gacha-wish.js'), css = read('js/apps/arcade/style.css');
     assert.ok(wish.includes('data-act="rates"') && wish.includes("case 'rates'") && wish.includes('ratesHtml()'));
     assert.ok(/\.wish-pity small \{ font-size: 12px;/.test(css) && !/\.wish-pity small \{ font-size: 11px/.test(css));
+});
+
+// ---- 限定 UP：小保底 50%、歪了從常駐隨機、大保底 ----
+// 把 index.js 的 GACHA_CONFIGS 原封不動讀出來（index.js 要碰 DOM，Node 不能直接 import）
+const REAL = new Function('return ' + /const GACHA_CONFIGS = (\{[\s\S]*?\n\});/.exec(index)[1])();
+const seeded = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+test('三個遊戲都有常駐 5★ 與限定 5★ 名單，沒有重複、也沒有同名卻不同星級', () => {
+    assert.deepEqual(Object.keys(REAL), ['genshin', 'starrail', 'zzz']);
+    for (const [k, c] of Object.entries(REAL)) {
+        const { rarity5, limited5, rarity4, rarity3 } = c.pool;
+        assert.ok(rarity5.length >= 5 && limited5.length >= 15, k + ' 名單太短');
+        const all = [...rarity5, ...limited5, ...rarity4, ...rarity3];
+        assert.equal(new Set(all).size, all.length, k + ' 有重複的名字：' + all.filter((n, i) => all.indexOf(n) !== i));
+    }
+    // 之前 4★ 名單裡放了 5★ 的希兒
+    assert.ok(REAL.starrail.pool.limited5.includes('希兒') && !REAL.starrail.pool.rarity4.includes('希兒'));
+});
+
+test('大保底：上一個 5★ 歪了，下一個 5★ 一定是 UP', () => {
+    const c = REAL.genshin, rnd = seeded(1);
+    for (let i = 0; i < 2000; i++) {
+        const r = pick5(c, '胡桃', true, rnd);
+        assert.deepEqual([r.name, r.tag, r.guarantee], ['胡桃', 'UP', false]);
+    }
+});
+
+test('小保底：沒有大保底時，約一半直接出 UP；歪了才進大保底', () => {
+    const c = REAL.genshin, rnd = seeded(2);
+    let up = 0, lose = 0; const N = 200000;
+    for (let i = 0; i < N; i++) {
+        const r = pick5(c, '胡桃', false, rnd);
+        if (r.tag === 'UP') { up++; assert.equal(r.guarantee, false); } else { lose++; assert.equal(r.guarantee, true); assert.ok(c.pool.rarity5.includes(r.name)); }
+    }
+    assert.ok(Math.abs(up / N - UP_RATE) < 0.01, '小保底直接出 UP 的比例 ' + up / N);
+    assert.equal(up + lose, N);
+});
+
+test('歪了出的是常駐 5★ 裡「隨機」一位：每一位都有機會，不是固定同一個', () => {
+    for (const [k, c] of Object.entries(REAL)) {
+        const rnd = seeded(3), count = Object.fromEntries(c.pool.rarity5.map(n => [n, 0])); let lose = 0;
+        for (let i = 0; i < 100000; i++) { const r = pick5(c, c.pool.limited5[0], false, rnd); if (r.tag === '歪') { count[r.name]++; lose++; } }
+        const expect = lose / c.pool.rarity5.length;
+        for (const [n, v] of Object.entries(count)) assert.ok(Math.abs(v - expect) / expect < 0.08, k + ' ' + n + ' 歪到 ' + v + ' 次，平均應為 ' + expect.toFixed(0));
+    }
+});
+
+test('整段流程（小保底→歪→大保底）：連續 20 萬個 5★ 裡，UP 占 2/3；連續兩次歪不會發生', () => {
+    const c = REAL.genshin, rnd = seeded(4); let g = false, up = 0, prevLose = false; const N = 200000;
+    for (let i = 0; i < N; i++) {
+        const r = pick5(c, '胡桃', g, rnd); g = r.guarantee;
+        if (r.tag === 'UP') up++; else assert.ok(!prevLose, '連續兩個歪');
+        prevLose = r.tag === '歪';
+    }
+    assert.ok(Math.abs(up / N - 2 / 3) < 0.01, 'UP 比例 ' + up / N);
+});
+
+test('UP 角色：用玩家選的，沒選或選的不在名單裡就用名單最後一位', () => {
+    const c = REAL.genshin;
+    assert.equal(upOf(c, '胡桃'), '胡桃');
+    assert.equal(upOf(c, undefined), c.pool.limited5.at(-1));
+    assert.equal(upOf(c, '刻晴'), c.pool.limited5.at(-1)); // 常駐角色不能當 UP
+});
+
+test('抽卡程式：5★ 用 pick5，大保底存在狀態裡，換遊戲時歸零；說明頁有限定名單與大小保底規則', () => {
+    assert.ok(index.includes('pick5(config, upOf(config, gachaState.upChar?.[gachaState.currentGame]), gachaState.guarantee)'));
+    assert.ok(index.includes('gachaState.guarantee = r.guarantee'));
+    assert.equal(index.split('gachaState.guarantee = false;').length - 1, 2, '兩個換遊戲的地方都要把大保底歸零');
+    const r = rateInfo(REAL.genshin), text = r.rules.join('\n');
+    assert.deepEqual(r.limited, REAL.genshin.pool.limited5);
+    assert.ok(text.includes('小保底') && text.includes('大保底') && text.includes('隨機出一位') && text.includes('含大保底'));
 });
