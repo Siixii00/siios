@@ -4,7 +4,8 @@ import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
-import { SELF, selfPairs, selfUserId, selfPairRule } from '../../core/fanfic-pairing.js';
+import { SELF, selfUserId, selfPairRule, usablePairs, makeNpcCp, npcPairs, npcPairOf, npcPairRule, npcInfo } from '../../core/fanfic-pairing.js';
+import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -205,7 +206,7 @@ function createWorldBookCard() {
 function createCpSetupCard() {
     const card = createElement('article', 'discover-card');
     card.appendChild(createElement('h3', '', { textContent: '正在關注的CP' }));
-    card.appendChild(createElement('p', '', { textContent: '配對固定是「角色 × 我」，選一個角色就好。' }));
+    card.appendChild(createElement('p', '', { textContent: '「角色 × 我」選一個角色就好；也可以在下面自訂 NPC，配成一對單純嗑 CP。' }));
 
     const form = createElement('div', 'cp-form');
 
@@ -222,7 +223,27 @@ function createCpSetupCard() {
         onClick: handleAddCp
     });
     form.appendChild(addBtn);
-    
+
+    // 自訂 NPC × NPC：單純嗑 CP，不接角色、不聊天
+    form.appendChild(createElement('div', 'cp-npc-title', { textContent: '自訂 NPC × NPC（不會用到你的角色）' }));
+    const npcBox = createElement('div', '');
+    const npcA = createElement('select', '');
+    const npcB = createElement('select', '');
+    const fillNpcSelects = async list => {
+        const npcs = list || await loadNpcs();
+        for (const sel of [npcA, npcB]) {
+            const keep = sel.value;
+            sel.replaceChildren(createElement('option', '', { value: '', textContent: '選擇 NPC' }), ...npcs.map(n => createElement('option', '', { value: n.id, textContent: n.name })));
+            sel.value = npcs.some(n => n.id === keep) ? keep : '';
+        }
+    };
+    renderNpcManager(npcBox, { onChange: fillNpcSelects });
+    fillNpcSelects();
+    form.appendChild(npcBox);
+    form.appendChild(createLabel('NPC A', npcA));
+    form.appendChild(createLabel('NPC B', npcB));
+    form.appendChild(createElement('button', 'discover-action', { textContent: '加入關注', onClick: () => handleAddNpcCp(npcA, npcB) }));
+
     const cpList = createElement('div', 'cp-list');
     cpList.id = 'lofter-cp-list';
     renderCpListElement(cpList);
@@ -520,7 +541,7 @@ function renderIdeaGrid(grid, items) {
 }
 
 async function renderCpCheckboxList(container) {
-    const cpList = selfPairs(await getStorageItem(STORAGE_KEYS.cp_follow));
+    const cpList = usablePairs(await getStorageItem(STORAGE_KEYS.cp_follow));
 
     if (cpList.length === 0) {
         container.innerHTML = '';
@@ -607,9 +628,28 @@ async function handleAddCp() {
     createToast('已加入關注');
 }
 
+async function handleAddNpcCp(selA, selB) {
+    if (!selA.value || !selB.value) { createToast('請選兩位 NPC'); return; }
+    if (selA.value === selB.value) { createToast('要選兩位不同的 NPC'); return; }
+    const pair = npcPairOf(await loadNpcs(), [selA.value, selB.value]);
+    if (!pair) { createToast('找不到這兩位 NPC，請重新選'); return; }
+    const cp = makeNpcCp(...pair);
+    const cpList = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
+    if (npcPairs(cpList).some(x => x.top === cp.top && x.bottom === cp.bottom)) { createToast('已經關注這一對了'); return; }
+    cpList.unshift(cp);
+    await setStorageItem(STORAGE_KEYS.cp_follow, cpList);
+    selA.value = '';
+    selB.value = '';
+    const cpListEl = document.getElementById('lofter-cp-list');
+    if (cpListEl) renderCpListElement(cpListEl);
+    const cpCheckboxList = document.getElementById('lofter-cp-checkbox-list');
+    if (cpCheckboxList) renderCpCheckboxList(cpCheckboxList);
+    createToast('已加入關注');
+}
+
 async function renderCpListElement(container) {
     const stored = await getStorageItem(STORAGE_KEYS.cp_follow) || [];
-    const cpList = selfPairs(stored);
+    const cpList = usablePairs(stored);
 
     container.innerHTML = '';
     if (cpList.length === 0) {
@@ -647,15 +687,15 @@ async function handlePublish() {
 
 async function handleGenerate() {
     const selectedCp = await getStorageItem(STORAGE_KEYS.selected_cp) || [];
-    const cp = selfPairs(await getStorageItem(STORAGE_KEYS.cp_follow))
+    const cp = usablePairs(await getStorageItem(STORAGE_KEYS.cp_follow))
         .find(item => selectedCp.includes(`${item.top} × ${item.bottom}`));
     if (!cp) {
         createToast('請先選擇 CP');
         return;
     }
     const cpName = `${cp.top} × ${cp.bottom}`;
-    const char = characters.find(c => c.name === cp.top);
-    if (!char) {
+    const char = cp.npc ? null : characters.find(c => c.name === cp.top);
+    if (!cp.npc && !char) {
         createToast(`找不到角色「${cp.top}」，請重新加入關注`);
         return;
     }
@@ -687,13 +727,18 @@ async function handleGenerate() {
         return;
     }
     
-    const context = await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
+    // 自訂 NPC × NPC：不帶任何角色或面具的設定，也不寫進角色的記憶
+    const context = cp.npc ? {} : await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
 
     let prompt = '請根據以下設定生成一篇同人文：\n\n';
 
-    prompt += `CP 配對：\n- ${cpName}\n\n${selfPairRule(char.name, context.user?.name)}\n\n`;
+    prompt += `CP 配對：\n- ${cpName}\n\n${cp.npc ? npcPairRule(cp.a, cp.b) : selfPairRule(char.name, context.user?.name)}\n\n`;
 
-    if (char.personality) {
+    if (cp.npc && npcInfo(cp.a, cp.b)) {
+        prompt += `角色設定：\n${npcInfo(cp.a, cp.b)}\n\n`;
+    }
+
+    if (!cp.npc && char.personality) {
         prompt += `角色性格設定：\n${char.name}：${char.personality}\n\n`;
     }
 
@@ -790,7 +835,7 @@ async function handleGenerate() {
         postData.recommend.unshift(post);
         postData.follow.unshift(post);
         
-        await saveInteractionMemory({
+        if (char) await saveInteractionMemory({
             characterId: char.id,
             sourceApp: 'lofter',
             sourceType: 'interaction',

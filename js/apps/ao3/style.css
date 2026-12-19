@@ -570,6 +570,29 @@
     display: block;
 }
 
+:where(body[data-app="ao3"]) .pair-modes {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+:where(body[data-app="ao3"]) .pair-modes button {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+:where(body[data-app="ao3"]) .pair-modes button.active {
+    border-color: currentColor;
+    box-shadow: 0 0 0 1px currentColor inset;
+    font-weight: 600;
+}
+
 :where(body[data-app="ao3"]) .panel-header {
     font-size: 13px;
     color: var(--ao3-muted);

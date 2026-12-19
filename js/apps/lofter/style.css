@@ -317,6 +317,12 @@
     font-size: 13px;
 }
 
+:where(body[data-app="lofter"]) .cp-npc-title {
+    margin: 16px 0 8px;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
 :where(body[data-app="lofter"]) .cp-list {
     display: flex;
     flex-direction: column;

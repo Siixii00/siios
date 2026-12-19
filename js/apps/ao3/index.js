@@ -3,7 +3,8 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { createElement, createIcon, createToast } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
-import { selfUserId, selfPairRule } from '../../core/fanfic-pairing.js';
+import { selfUserId, selfPairRule, npcPairOf, npcPairRule, npcInfo, toggleNpcPick } from '../../core/fanfic-pairing.js';
+import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
 import APIClient from '../../api.js';
 import { extractJson } from '../../core/json-extract.js';
 import { askConfirm } from '../../core/dialogs.js';
@@ -96,6 +97,8 @@ let state = {
     drafts: [],
     selectedTropes: [],
     selectedCharacters: [],
+    pairMode: 'self', // 'self'＝角色 × 我；'npc'＝兩位自訂 NPC（單純嗑 CP，不接角色）
+    npcPicked: [],
     selectedWorldSettings: [],
     statusTimer: null
 };
@@ -152,6 +155,10 @@ async function loadData() {
     
     const chars = await SettingsDB.get('ao3_selected_characters');
     state.selectedCharacters = Array.isArray(chars) ? chars.slice(0, 1) : []; // 只寫「角色 × 我」，所以只選一個
+
+    state.pairMode = (await SettingsDB.get('ao3_pair_mode')) === 'npc' ? 'npc' : 'self';
+    const picked = await SettingsDB.get('ao3_npc_pair');
+    state.npcPicked = Array.isArray(picked) ? picked.slice(0, 2) : [];
 }
 
 async function saveDrafts() {
@@ -161,6 +168,8 @@ async function saveDrafts() {
 async function saveSelections() {
     await SettingsDB.set('ao3_selected_tropes', state.selectedTropes);
     await SettingsDB.set('ao3_selected_characters', state.selectedCharacters);
+    await SettingsDB.set('ao3_pair_mode', state.pairMode);
+    await SettingsDB.set('ao3_npc_pair', state.npcPicked);
 }
 
 function setStatus(container, message) {
@@ -290,8 +299,13 @@ async function renderAO3(params) {
                         <div class="tropes-list" id="ao3-tropes-list"></div>
                     </div>
                     <div class="inspiration-panel" id="characters-panel">
-                        <div class="panel-header"><span>選一個角色（AI 生成只寫「角色 × 我」）</span></div>
+                        <div class="panel-header"><span id="ao3-pair-hint"></span></div>
+                        <div class="pair-modes" id="ao3-pair-modes">
+                            <button type="button" data-mode="self">角色 × 我</button>
+                            <button type="button" data-mode="npc">NPC × NPC</button>
+                        </div>
                         <div class="characters-list" id="ao3-characters-list"></div>
+                        <div id="ao3-npc-list" style="display:none"></div>
                     </div>
                     <div class="inspiration-panel" id="worldsettings-panel">
                         <div class="panel-header"><span>選擇世界觀設定</span></div>
@@ -479,15 +493,24 @@ async function renderAO3(params) {
         }
     }
 
-    // AI 只生成「角色 × 我」：要先在「角色」分頁選一個角色
+    // AI 一次寫一對：「角色 × 我」（要先在「角色」分頁選一個角色），或兩位自訂 NPC（單純嗑 CP，不接角色、不帶角色記憶）
     async function selfPair() {
+        if (state.pairMode === 'npc') {
+            const npcs = npcPairOf(await loadNpcs(), state.npcPicked);
+            if (!npcs) {
+                createToast('請先在下方「角色」選兩位 NPC');
+                return null;
+            }
+            const [a, b] = npcs;
+            return { npcs, label: `${a.name} × ${b.name}`, cast: `${a.name}、${b.name}`, context: {}, rule: npcPairRule(a, b) };
+        }
         const char = characters.find(c => c.id === state.selectedCharacters[0]?.id);
         if (!char) {
             createToast('請先在下方「角色」選一個角色（只寫角色 × 我）');
             return null;
         }
         const context = await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
-        return { char, context, rule: selfPairRule(char.name, context.user?.name) };
+        return { char, context, rule: selfPairRule(char.name, context.user?.name), label: `${char.name} × 我`, cast: `${char.name}、我` };
     }
 
     async function generateSnippet() {
@@ -519,7 +542,7 @@ async function renderAO3(params) {
             return setting ? `- ${setting.title}: ${setting.desc}` : '';
         }).filter(Boolean).join('\n');
 
-        const charInfo = `- ${char.name}: ${char.personality || '個性待補充'}`;
+        const charInfo = pair.npcs ? pair.npcs.map(n => `- ${n.name}: ${n.desc || '個性待補充'}`).join('\n') : `- ${char.name}: ${char.personality || '個性待補充'}`;
 
         const appSystemPrompt = context.systemPrompt 
             ? `${context.systemPrompt}\n\n` 
@@ -532,8 +555,8 @@ async function renderAO3(params) {
         let prompt = `請寫一段 ${mood} 類型的同人文段落（約 200-400 字）：
         
 Fandom: ${fandom}
-CP/關係: ${char.name} × 我
-主要角色: ${char.name}、我
+CP/關係: ${pair.label}
+主要角色: ${pair.cast}
 ${tropeInfo ? `\n互動梗:\n${tropeInfo}` : ''}
 ${worldSettingInfo ? `\n世界觀:\n${worldSettingInfo}` : ''}
 ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
@@ -585,7 +608,7 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
                 updatePreview();
                 setStatus(container, '已插入 AI 生成的段落');
                 
-                await saveInteractionMemory({
+                if (char) await saveInteractionMemory({
                     characterId: char.id,
                     sourceApp: 'ao3',
                     sourceType: 'fiction',
@@ -778,6 +801,32 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
         await saveSelections();
         renderCharactersPanel();
         updateSelectedCharactersTags();
+    }
+
+    // 「角色」分頁：上面切換「角色 × 我」／「NPC × NPC」，下面是對應的清單
+    async function renderPairPanel() {
+        const npc = state.pairMode === 'npc';
+        container.querySelector('#ao3-pair-hint').textContent = npc ? '選兩位自訂 NPC（單純嗑 CP，不會用到你的角色，也不會聊天）' : '選一個角色（AI 生成只寫「角色 × 我」）';
+        container.querySelectorAll('#ao3-pair-modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.pairMode));
+        container.querySelector('#ao3-characters-list').style.display = npc ? 'none' : '';
+        const npcBox = container.querySelector('#ao3-npc-list');
+        npcBox.style.display = npc ? '' : 'none'; // 清單本身有 display 樣式，hidden 屬性會被蓋掉
+        if (!npc) { renderCharactersPanel(); return; }
+        await renderNpcManager(npcBox, {
+            picked: state.npcPicked,
+            onPick: async id => {
+                state.npcPicked = toggleNpcPick(state.npcPicked, id);
+                await saveSelections();
+                renderPairPanel();
+                const pair = npcPairOf(await loadNpcs(), state.npcPicked);
+                pair?.forEach(n => { if (!state.tags.characters.some(t => t.toLowerCase() === n.name.toLowerCase())) addTag('characters', n.name); });
+            },
+            onChange: async list => {
+                state.npcPicked = state.npcPicked.filter(id => list.some(n => n.id === id));
+                await saveSelections();
+                renderPairPanel();
+            }
+        });
     }
 
     function updateSelectedCharactersTags() {
@@ -1031,7 +1080,7 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
             return setting ? `- ${setting.title}: ${setting.desc}` : '';
         }).filter(Boolean).join('\n');
 
-        const charInfo = char.personality ? `【${char.name}】\n${char.personality}` : '';
+        const charInfo = pair.npcs ? npcInfo(...pair.npcs) : (char.personality ? `【${char.name}】\n${char.personality}` : '');
 
         const appSystemPrompt = context.systemPrompt 
             ? `${context.systemPrompt}\n\n` 
@@ -1051,8 +1100,8 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
 
 【基本資訊】
 Fandom: ${fandom}
-CP/關係: ${char.name} × 我
-主要角色: ${char.name}、我
+CP/關係: ${pair.label}
+主要角色: ${pair.cast}
 ${additionalTags ? `附加標籤: ${additionalTags}` : ''}
 
 ${tropeInfo ? `【互動梗】\n${tropeInfo}\n` : ''}
@@ -1121,7 +1170,7 @@ ${pair.rule}
                 updatePreview();
                 setStatus(container, '已生成完整的同人文內容');
                 
-                await saveInteractionMemory({
+                if (char) await saveInteractionMemory({
                     characterId: char.id,
                     sourceApp: 'ao3',
                     sourceType: 'fiction',
@@ -1177,7 +1226,12 @@ ${pair.rule}
     renderAllTags();
     renderDrafts();
     renderTropesPanel();
-    renderCharactersPanel();
+    container.querySelectorAll('#ao3-pair-modes button').forEach(b => b.addEventListener('click', async () => {
+        state.pairMode = b.dataset.mode;
+        await saveSelections();
+        renderPairPanel();
+    }));
+    renderPairPanel();
     renderWorldSettingsPanel();
     updateStats();
     updatePreview();
