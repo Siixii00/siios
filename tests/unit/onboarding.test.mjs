@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-    STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, validatePersona, validateApi, bindingRows, summaryLines, hintLines
+    STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, tourGroups, validatePersona, validateApi, bindingRows, summaryLines, hintLines
 } from '../../js/core/onboarding-core.js';
+import { CATEGORIES, ENTRIES } from '../../js/apps/help/help-data.js';
 import { lookBox, lookTabs, lookRows } from '../../js/apps/dating/look-editor.js';
 import { LOOK_GROUPS, DEFAULT_LOOK } from '../../js/apps/dating/pixel.js';
 
@@ -29,12 +30,28 @@ test('看過或略過的就不再自動出現（不管現在有沒有資料）',
     assert.equal(STATE_KEY, 'onboarding_state');
 });
 
-test('步驟：小人只給滿 18 歲的，綁定要有角色才有；一定以歡迎開頭、完成結尾', () => {
-    assert.deepEqual(stepsFor({ adult: true, hasCharacters: false }), ['welcome', 'persona', 'look', 'api', 'done']);
-    assert.deepEqual(stepsFor({ adult: false, hasCharacters: false }), ['welcome', 'persona', 'api', 'done']);
-    assert.deepEqual(stepsFor({ adult: true, hasCharacters: true }), ['welcome', 'persona', 'look', 'bind', 'api', 'done']);
-    assert.deepEqual(stepsFor({ adult: false, hasCharacters: true }), ['welcome', 'persona', 'bind', 'api', 'done']);
-    assert.deepEqual(stepsFor(), ['welcome', 'persona', 'api', 'done']);
+test('步驟：小人只給滿 18 歲的，綁定要有角色才有；功能導覽每個人都有、在 AI 服務之後；一定以歡迎開頭、完成結尾', () => {
+    assert.deepEqual(stepsFor({ adult: true, hasCharacters: false }), ['welcome', 'persona', 'look', 'api', 'tour', 'done']);
+    assert.deepEqual(stepsFor({ adult: false, hasCharacters: false }), ['welcome', 'persona', 'api', 'tour', 'done']);
+    assert.deepEqual(stepsFor({ adult: true, hasCharacters: true }), ['welcome', 'persona', 'look', 'bind', 'api', 'tour', 'done']);
+    assert.deepEqual(stepsFor({ adult: false, hasCharacters: true }), ['welcome', 'persona', 'bind', 'api', 'tour', 'done']);
+    assert.deepEqual(stepsFor(), ['welcome', 'persona', 'api', 'tour', 'done']);
+});
+
+test('功能導覽：用的就是「使用說明」的資料，每個功能剛好出現一次，分類照使用說明的順序', () => {
+    const groups = tourGroups();
+    assert.deepEqual(groups.map(g => g.id), CATEGORIES.filter(c => ENTRIES.some(e => e.cat === c.id)).map(c => c.id));
+    const shown = groups.flatMap(g => g.entries);
+    assert.equal(shown.length, ENTRIES.length);
+    assert.deepEqual(new Set(shown), new Set(ENTRIES), '導覽裡的每一筆就是使用說明裡的同一筆（不是另外抄一份）');
+    for (const g of groups) assert.ok(g.name && g.entries.every(e => e.cat === g.id && e.name && e.what), g.id);
+});
+
+test('新手引導畫面：每個步驟都有對應的畫面，歡迎頁可以直接跳到功能導覽', () => {
+    const src = readFileSync(new URL('../../js/core/onboarding.js', import.meta.url), 'utf8');
+    for (const step of ['welcome', 'persona', 'look', 'bind', 'api', 'tour', 'done']) assert.match(src, new RegExp(`\\n        ${step}: `), step + ' 沒有畫面');
+    assert.match(src, /data-ob="tour"/, '歡迎頁要有直接看功能導覽的按鈕');
+    assert.match(src, /act === 'tour'/);
 });
 
 test('面具：什麼都沒填 = 略過；填了其他卻沒名字要補名字；網址要像網址', () => {
@@ -90,6 +107,7 @@ test('完成畫面：列出做了什麼；沒做的給提示，永遠提醒可�
     assert.doesNotMatch(ready, /免費聊天服務捷徑/);
     assert.doesNotMatch(ready, /Char 設定/);
     assert.match(ready, /新手引導/);
+    assert.match(ready, /設定 → 使用說明/, '忘了怎麼用要被指到使用說明');
 });
 
 test('小人存檔的鑰匙和約會用的是同一個（約會、引導各寫一份常數，不能不一致）', () => {

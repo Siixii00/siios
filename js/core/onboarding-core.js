@@ -1,4 +1,6 @@
 // 第一次使用的引導：純邏輯（沒有畫面、沒有資料庫），方便測試。畫面與存檔在 onboarding.js。
+import { CATEGORIES, ENTRIES } from '../apps/help/help-data.js';
+
 export const STATE_KEY = 'onboarding_state'; // { done, how: 'shown' | 'finished' | 'skipped' | 'existing', at }
 export const LOOKS_KEY = 'dating_looks'; // 約會的小人存檔，和 apps/dating/index.js 的 LOOKS_KEY 是同一個（測試會檢查）
 
@@ -12,9 +14,14 @@ export function offerDecision({ state, characters = 0, users = 0, chats = 0, api
     return 'offer';
 }
 
-// 有哪些步驟：小人只用在約會（18 歲以上），所以未滿 18 歲不顯示；綁定要有角色才有東西可綁
+// 有哪些步驟：小人只用在約會（18 歲以上），所以未滿 18 歲不顯示；綁定要有角色才有東西可綁；功能導覽（tour）只讀不存，每個人都有
 export function stepsFor({ adult = false, hasCharacters = false } = {}) {
-    return ['welcome', 'persona', ...(adult ? ['look'] : []), ...(hasCharacters ? ['bind'] : []), 'api', 'done'];
+    return ['welcome', 'persona', ...(adult ? ['look'] : []), ...(hasCharacters ? ['bind'] : []), 'api', 'tour', 'done'];
+}
+
+// 功能導覽的內容：直接用「使用說明」那一份（同一份資料，這裡只依分類分組），不另外維護
+export function tourGroups() {
+    return CATEGORIES.map(c => ({ id: c.id, name: c.name, entries: ENTRIES.filter(e => e.cat === c.id) })).filter(g => g.entries.length);
 }
 
 const isImageSrc = s => /^https?:\/\/[^\s/]+/i.test(s) || /^data:image\//i.test(s);
@@ -58,6 +65,7 @@ export function hintLines({ hasCharacters = false, hasApi = false } = {}) {
     const out = [];
     if (!hasApi) out.push('還沒有 AI 服務：到「設定 → 聊天 API 串接設定」，第一次用可以從「免費聊天服務捷徑」選一個免費的開始；有自己的服務就直接填網址、金鑰和模型，角色才會回覆。');
     if (!hasCharacters) out.push('還沒有角色：到「設定 → Char 設定」新增一個；想讓他用你的面具認識你，在角色頁的「綁定 User 面具」選它。');
+    out.push('忘了某個功能怎麼用：「設定 → 使用說明」可以搜尋，還能直接開啟那個 App。');
     out.push('想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。');
     out.push('這些都能隨時到「設定 → 新手引導」重新來過。');
     return out;

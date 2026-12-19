@@ -1,12 +1,12 @@
 // 第一次使用的引導：全螢幕、一步一步、每一步都能略過。
-//   形象（User 面具＋約會的小人）→ 綁定（角色綁定面具）→ AI 服務（API）
+//   形象（User 面具＋約會的小人）→ 綁定（角色綁定面具）→ AI 服務（API）→ 功能導覽（只讀，內容來自使用說明）
 // 邏輯在 onboarding-core.js；這裡只有畫面與存檔。全新的使用者年齡確認後會自動出現一次，
 // 之後在「設定 → 新手引導」可以重新開始。沒填的欄位不會建立任何資料。
 import { SettingsDB, UsersDB, CharactersDB, ChatsDB } from '../db.js';
 import { isAdult } from './age-gate.js';
 import { normalizeApiBase } from './api-url.js';
 import { findChatPreset } from './chat-presets.js';
-import { STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, validatePersona, validateApi, bindingRows, summaryLines, hintLines } from './onboarding-core.js';
+import { STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, tourGroups, validatePersona, validateApi, bindingRows, summaryLines, hintLines } from './onboarding-core.js';
 import { spriteHtml, sanitizeLook, randomLook } from '../apps/dating/pixel.js';
 import { lookBox } from '../apps/dating/look-editor.js';
 import { esc } from '../apps/dating/dating-data.js';
@@ -64,7 +64,19 @@ const CSS = `
 #ob .dt-act-btn.dt-pick{background:var(--dt-primary);color:var(--dt-on)}
 #ob .dt-sw{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--dt-line);cursor:pointer}
 #ob .dt-sw.on{border-color:var(--dt-primary);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--dt-primary)}
+/* 功能導覽：分類（.ob-guide）裡面每個功能一個小卡 */
+#ob .ob-guide summary small{color:#6b6b70;font-weight:400;font-size:13px}
+#ob .ob-tent{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#f5f5f7}
+#ob .ob-guide .ob-tent summary{display:flex;flex-direction:column;gap:2px;font-size:15px}
+#ob .ob-tent summary span{font-size:13px;color:#6b6b70;font-weight:400}
+#ob .ob-tent ul{margin:8px 0 0;padding-left:18px;list-style:disc;line-height:1.7;color:#3a3a3c}
+#ob .ob-tent .ob-tip{margin:6px 0 0;font-size:13px;color:#3a3a3c}
 `;
+
+// 功能導覽的畫面：分類 → 功能，點開才展開；文字都是使用說明的資料，一律跳脫
+const tourHtml = () => `<h2>功能導覽</h2>
+    <p>每個功能怎麼用，點開就能看。內容和「設定 → 使用說明」是同一份，那裡可以搜尋，也有「開啟」按鈕直接進去。</p>
+    ${tourGroups().map(g => `<details class="ob-guide"><summary>${esc(g.name)} <small>${g.entries.length} 項</small></summary>${g.entries.map(e => `<details class="ob-tent"><summary><b>${esc(e.name)}</b><span>${esc(e.what)}</span></summary>${e.how.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${e.tips.map(t => `<p class="ob-tip">💡 ${esc(t)}</p>`).join('')}</details>`).join('')}</details>`).join('')}`;
 
 // 全新的使用者（年齡確認之後）：看沒看過、有沒有舊資料都在這裡判斷。引導只會自動出現一次。
 export async function runFirstTimeOnboarding() {
@@ -113,8 +125,10 @@ export async function startOnboarding({ replay = false } = {}) {
               <li>🙂 捏好自己的形象（面具${steps.includes('look') ? '和約會的小人' : ''}）</li>
               ${steps.includes('bind') ? '<li>🔗 把角色綁到你的面具</li>' : ''}
               <li>🔑 填 AI 服務，角色才能回覆你</li>
+              <li>📖 看看每個功能怎麼用（功能導覽）</li>
             </ul>
-            <p>每一步都能略過，沒填的不會建立任何資料，之後都能到「設定 → 新手引導」重新來。資料只存在這台裝置上。</p>`,
+            <p>每一步都能略過，沒填的不會建立任何資料，之後都能到「設定 → 新手引導」重新來。資料只存在這台裝置上。</p>
+            <button type="button" class="ob-small" data-ob="tour">📖 先直接看功能導覽</button>`,
 
         persona: () => `<h2>你的面具</h2>
             <p>角色會用面具認識你、稱呼你。名字之外都可以先空著。</p>
@@ -172,6 +186,8 @@ export async function startOnboarding({ replay = false } = {}) {
             <button type="button" class="ob-small" style="margin-top:12px" data-ob-test>測試連接</button>
             <p class="ob-err" id="ob-err"></p>`,
 
+        tour: tourHtml,
+
         done: () => {
             const lines = summaryLines({ persona: S.personaName, lookSaved: S.lookSaved, bound: S.bound, api: S.apiSaved });
             const hints = hintLines({ hasCharacters: characters.length > 0, hasApi: S.apiSaved || !!apiUrl });
@@ -208,6 +224,7 @@ export async function startOnboarding({ replay = false } = {}) {
         $('.ob-body').scrollTop = 0;
         $('.ob-foot').innerHTML = step === 'welcome' ? '<button class="ob-btn main" data-ob="next">開始</button>'
             : last ? `<button class="ob-btn main" data-ob="finish">${replay ? '完成' : '開始使用'}</button>`
+            : step === 'tour' ? '<button class="ob-btn main" data-ob="next">下一步</button>'
             : '<button class="ob-btn" data-ob="skip">略過這一步</button><button class="ob-btn main" data-ob="next">下一步</button>';
         fillInputs(step);
     }
@@ -312,7 +329,8 @@ export async function startOnboarding({ replay = false } = {}) {
             if (!act || S.busy) return;
             if (act === 'close') return finish('skipped');
             if (act === 'finish') return finish('finished');
-            if (act === 'back') return go(-1);
+            if (act === 'tour') { S.jumped = true; S.i = steps.indexOf('tour'); return paint(); } // 歡迎頁直接跳到功能導覽，不用先按完前面的略過
+            if (act === 'back') { if (S.jumped && steps[S.i] === 'tour') { S.jumped = false; S.i = 0; return paint(); } return go(-1); }
             if (act === 'skip') return go(1);
             if (act === 'next') {
                 S.busy = true;
