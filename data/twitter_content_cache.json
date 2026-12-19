@@ -1,191 +1,179 @@
 {
   "metadata": {
-    "last_updated": "2026-12-19T19:34:36.685142",
-    "total_items": 65
+    "last_updated": "2026-12-19T22:50:09.606473",
+    "total_items": 63
   },
   "content": {
     "tech": [
       {
-        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
-        "url": "https://github.com/the-shop/mitnc",
-        "source": "Hacker News",
-        "score": 947
-      },
-      {
         "title": "Tell HN: Opus 5.5 refuses to work on any \"biology-adjacent\" code",
         "url": "https://news.ycombinator.com/item?id=50968353",
         "source": "Hacker News",
-        "score": 195
+        "score": 851
       },
       {
-        "title": "Brilliant Computer Chip Diné Weaving",
+        "title": "What code looks like when you're blind",
+        "url": "https://quin.fyi/posts/what-code-looks-like.html",
+        "source": "Hacker News",
+        "score": 117
+      },
+      {
+        "title": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
+        "url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
+        "source": "Hacker News",
+        "score": 90
+      },
+      {
+        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
+        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "source": "Hacker News",
+        "score": 32
+      },
+      {
+        "title": "City Wikis could make the internet kinda fun again",
+        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
+        "source": "Hacker News",
+        "score": 86
+      },
+      {
+        "title": "Notes from atop the A.I. summit",
+        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
+        "source": "Hacker News",
+        "score": 57
+      },
+      {
+        "title": "FLAME: Modified LAME MP3 encoder",
+        "url": "https://github.com/marcoarment/flame",
+        "source": "Hacker News",
+        "score": 61
+      },
+      {
+        "title": "Brilliant computer chip Diné weaving",
         "url": "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html",
         "source": "Hacker News",
-        "score": 42
+        "score": 110
       },
       {
         "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
         "url": "https://twitter.com/mark_k/status/2134189805395120497",
         "source": "Hacker News",
-        "score": 1205
+        "score": 1762
       },
       {
-        "title": "Low Tech Webring Directory",
-        "url": "https://emreed.net/LowTech_Directory",
+        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
+        "url": "https://github.com/the-shop/mitnc",
         "source": "Hacker News",
-        "score": 59
+        "score": 1502
       },
       {
-        "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
-        "url": "https://news.ycombinator.com/item?id=50962809",
+        "title": "Don't Pay Claude API Rates",
+        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
         "source": "Hacker News",
-        "score": 893
-      },
-      {
-        "title": "The Law of Leaky Abstractions (2002)",
-        "url": "https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/",
-        "source": "Hacker News",
-        "score": 17
+        "score": 4
       },
       {
         "title": "1Password to stop using Linux devices after fake job interview led to breach",
         "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
         "source": "Hacker News",
-        "score": 71
+        "score": 210
       },
       {
-        "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
-        "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
+        "title": "ADHD Simulator",
+        "url": "https://www.straitstimes.com/multimedia/graphics/2026/12/how-adhd-feels/index.html",
         "source": "Hacker News",
-        "score": 26
+        "score": 53
       },
       {
-        "title": "Capitalism and Inefficient Consumption",
-        "url": "https://drafts.interfluidity.com/2026/12/15/capitalism-and-inefficient-consumption/index.html",
+        "title": "Precision Clock XL",
+        "url": "https://mitxela.com/projects/precision_clock_xl",
         "source": "Hacker News",
-        "score": 45
+        "score": 32
       },
       {
-        "title": "Self-hosting your own media considered harmful according to YouTube (2025)",
-        "url": "https://www.jeffgeerling.com/blog/2025/self-hosting-your-own-media-considered-harmful-updated/",
+        "title": "The law of leaky abstractions (2002)",
+        "url": "https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/",
         "source": "Hacker News",
-        "score": 178
-      },
-      {
-        "title": "Lisperati 1000 DIY handheld computer",
-        "url": "https://github.com/drcode/lisperati-1000-diy",
-        "source": "Hacker News",
-        "score": 80
-      },
-      {
-        "title": "New antibiotic found in Canadian soil targets bacteria that causes tuberculosis",
-        "url": "https://www.reuters.com/business/healthcare-pharmaceuticals/new-antibiotic-found-canadian-soil-targets-bacteria-that-causes-tuberculosis-2026-12-16/",
-        "source": "Hacker News",
-        "score": 77
-      },
-      {
-        "title": "Disassembling a ThinkPad 220 from Japan",
-        "url": "https://justanotherelectronicsblog.com/?p=1331",
-        "source": "Hacker News",
-        "score": 41
-      },
-      {
-        "title": "Expanding our safeguards on AI research",
-        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-        "source": "Hacker News",
-        "score": 665
+        "score": 67
       }
     ],
     "ai": [
       {
-        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
-        "url": "https://github.com/the-shop/mitnc",
+        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
+        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
         "source": "Hacker News AI",
-        "score": 947
+        "score": 32
+      },
+      {
+        "title": "City Wikis could make the internet kinda fun again",
+        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
+        "source": "Hacker News AI",
+        "score": 86
       },
       {
         "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
         "url": "https://twitter.com/mark_k/status/2134189805395120497",
         "source": "Hacker News AI",
-        "score": 1205
+        "score": 1762
+      },
+      {
+        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
+        "url": "https://github.com/the-shop/mitnc",
+        "source": "Hacker News AI",
+        "score": 1502
+      },
+      {
+        "title": "Don't Pay Claude API Rates",
+        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+        "source": "Hacker News AI",
+        "score": 4
       },
       {
         "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
         "url": "https://news.ycombinator.com/item?id=50962809",
         "source": "Hacker News AI",
-        "score": 893
+        "score": 1018
       },
       {
         "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
         "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
         "source": "Hacker News AI",
-        "score": 26
+        "score": 56
+      },
+      {
+        "title": "Signal Desktop Retains Contact Info After You Delete a Chat",
+        "url": "https://resident.ngo/lab/writeups/signals-of-contact-what-signal-desktop-keeps-after-you-delete-a-chat/",
+        "source": "Hacker News AI",
+        "score": 9
+      },
+      {
+        "title": "License plate cameras appear to violate Pennsylvania law against surveillance",
+        "url": "https://www.mcall.com/2026/12/17/get-the-flock-out-license-plate-cameras-appear-to-violate-pa-law-against-surveillance/",
+        "source": "Hacker News AI",
+        "score": 95
+      },
+      {
+        "title": "Linux in the Land of LLMs [video]",
+        "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
+        "source": "Hacker News AI",
+        "score": 39
+      },
+      {
+        "title": "Cancel Claude and Keep AI Research Open",
+        "url": "https://dumpclaude.com/",
+        "source": "Hacker News AI",
+        "score": 161
+      },
+      {
+        "title": "The Core Math Behind Transformers Was Invented in Soviet Georgia",
+        "url": "https://valeman.medium.com/the-core-math-behind-transformers-was-not-invented-at-google-it-was-published-53-years-earlier-in-a07b44f37e01",
+        "source": "Hacker News AI",
+        "score": 13
       },
       {
         "title": "Expanding our safeguards on AI research",
         "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
         "source": "Hacker News AI",
-        "score": 665
-      },
-      {
-        "title": "Everyone Is Leaving Anthropic Claude cannot be trusted [video]",
-        "url": "https://www.youtube.com/watch?v=WBFmvjLVSio",
-        "source": "Hacker News AI",
-        "score": 10
-      },
-      {
-        "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
-        "url": "https://github.com/V3sr/chonk.cpp",
-        "source": "Hacker News AI",
-        "score": 400
-      },
-      {
-        "title": "It's Time to Declaude",
-        "url": "https://twitter.com/ylecun/status/2134295429923676256",
-        "source": "Hacker News AI",
-        "score": 13
-      },
-      {
-        "title": "US retail investors' exposure to AI stocks grows to more than a third",
-        "url": "https://www.ft.com/content/c089cba1-d02f-4198-b13a-80534995808b",
-        "source": "Hacker News AI",
-        "score": 9
-      },
-      {
-        "title": "Notes from Atop the AI Summit",
-        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "Three bugs in Anthropic's verified Rattle parser",
-        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
-        "source": "Hacker News AI",
-        "score": 547
-      },
-      {
-        "title": "GPT‑Live‑1.2 with full-duplex video",
-        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
-        "source": "Hacker News AI",
-        "score": 465
-      },
-      {
-        "title": "Linux in the Land of LLMs – Greg Kroah-Hartman",
-        "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
-        "source": "Hacker News AI",
-        "score": 24
-      },
-      {
-        "title": "HSBC blocks customers from linking AI tools to accounts",
-        "url": "https://www.thetimes.com/business/technology/article/hsbc-blocks-customers-from-linking-ai-tools-to-accounts-shvp989cf",
-        "source": "Hacker News AI",
-        "score": 9
-      },
-      {
-        "title": "Former employees say OpenAI and Anthropic prioritized winning over safety",
-        "url": "https://www.npr.org/2026/12/19/nx-s1-6081685/openai-anthropic-prioritized-winning-over-safety",
-        "source": "Hacker News AI",
-        "score": 295
+        "score": 743
       }
     ],
     "news": [
@@ -210,11 +198,6 @@
         "source": "BBC World"
       },
       {
-        "title": "Ukraine strikes Russian bridge to Crimea, Russia says",
-        "url": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "US says thousands of Somali refugees could be deported",
         "url": "https://www.bbc.co.uk/news/articles/c60qjqldx1kxo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
@@ -222,6 +205,11 @@
       {
         "title": "Fiji extends state of disaster as El Niño fuels severe drought",
         "url": "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Dune distributor apologises for costume designer's comments after China premiere cancelled",
+        "url": "https://www.bbc.co.uk/news/articles/c6y80857zv9no?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -301,6 +289,16 @@
     ],
     "gaming": [
       {
+        "title": "Dear CD Projekt Red: Put Chappell Roan in the Cyberpunk 2077 Sequel",
+        "url": "https://www.polygon.com/cd-projekt-red-cyberpunk-2077-sequel-chappell-roan/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Megabonk Creator Finally Reveals Their Secret Identity",
+        "url": "https://www.polygon.com/megabonk-vedinad-creator-dani-revealed/",
+        "source": "Polygon"
+      },
+      {
         "title": "This is why he sounds so familiar...",
         "url": "https://www.polygon.com/video/this-is-why-he-sounds-so-familiar/",
         "source": "Polygon"
@@ -323,16 +321,6 @@
       {
         "title": "Jujutsu Kaisen Season 4 Teases Its Release Month With Flashy New Trailer",
         "url": "https://www.polygon.com/jujutsu-kaisen-season-4-release-date/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Crimson Desert Franchise Could Expand Beyond Games Says Insider",
-        "url": "https://www.polygon.com/crimson-desert-sequel-future/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Halo Movie, Warcraft Show Are On The Way From Xbox And Skydance",
-        "url": "https://www.polygon.com/halo-movie-warcraft-show/",
         "source": "Polygon"
       }
     ],
