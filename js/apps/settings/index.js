@@ -238,7 +238,6 @@ async function renderSettings() {
         const v = names.filter(n => /^sxios-v\d+$/.test(n)).sort((a, b) => parseInt(a.slice(7)) - parseInt(b.slice(7))).pop();
         cacheLine.textContent = '程式快取：' + (v || '尚未建立');
     }).catch(() => { cacheLine.textContent = '程式快取：無法讀取'; });
-    devContent.appendChild(createElement('p', '', { textContent: '待補充資訊' }));
     devPanel.appendChild(devContent);
     devSection.appendChild(devPanel);
 

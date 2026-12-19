@@ -8,7 +8,7 @@ const PRIVACY_LEVELS = [
         id: 'basic', 
         name: '基本統計', 
         desc: '僅記錄平台、活動類型、時間與次數',
-        examples: ['Instagram 按讷 3 次', 'LINE 使用 15 分鐘']
+        examples: ['Instagram 按讚 3 次', 'LINE 使用 15 分鐘']
     },
     { 
         id: 'summary', 

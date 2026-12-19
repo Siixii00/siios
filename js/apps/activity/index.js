@@ -59,9 +59,9 @@ async function renderActivitySync() {
     container.appendChild(header);
 
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-8');
-    main.style.marginTop = 'calc(44px + env(safe-area-inset-top, 0px))';
-    main.style.paddingTop = '16px';
     main.style.cssText = 'flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;';
+    main.style.marginTop = 'calc(44px + env(safe-area-inset-top, 0px))'; // 要在 cssText 之後設，不然會被整個蓋掉、內容鑽到標題列底下
+    main.style.paddingTop = '16px';
     
     const statusCard = createElement('div', 'mx-4 mb-4');
     if (!privacySettings.global_enabled) {
