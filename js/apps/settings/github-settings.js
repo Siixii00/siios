@@ -1,11 +1,12 @@
 import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
+import { currentAppearance, saveAppearance } from '../../core/appearance-dom.js';
 
 async function renderGithubSettings() {
     const githubToken = await SettingsDB.get('github_token') || '';
     const githubUser = await SettingsDB.get('github_user') || null;
-    const appearance = await SettingsDB.get('appearance_theme') || 'light';
+    const mode = currentAppearance().mode; // 外觀 App 用的真正設定（light／dark／auto）；appearance_theme 是聊天室主題用的
 
     const container = createElement('div', 'app-container bg-ios-bg');
 
@@ -27,10 +28,10 @@ async function renderGithubSettings() {
     const darkCell = createElement('div', 'ios-list-cell ios-list-cell-full cursor-pointer');
     darkCell.appendChild(createIcon('dark_mode', 'text-xl'));
     darkCell.appendChild(createElement('span', 'flex-1 ml-3', { textContent: '深色模式' }));
-    const darkCheck = appearance === 'dark' ? createIcon('check', 'text-ios-blue text-xl') : createElement('span', '');
+    const darkCheck = mode === 'dark' ? createIcon('check', 'text-ios-blue text-xl') : createElement('span', '');
     darkCell.appendChild(darkCheck);
     darkCell.onclick = async () => {
-        await SettingsDB.set('appearance_theme', 'dark');
+        await saveAppearance({ ...currentAppearance(), mode: 'dark' });
         createToast('已切換為深色模式');
         Router.navigate('/settings/github');
     };
@@ -39,10 +40,10 @@ async function renderGithubSettings() {
     const lightCell = createElement('div', 'ios-list-cell ios-list-cell-full cursor-pointer');
     lightCell.appendChild(createIcon('light_mode', 'text-xl'));
     lightCell.appendChild(createElement('span', 'flex-1 ml-3', { textContent: '淺色模式' }));
-    const lightCheck = appearance === 'light' ? createIcon('check', 'text-ios-blue text-xl') : createElement('span', '');
+    const lightCheck = mode === 'light' ? createIcon('check', 'text-ios-blue text-xl') : createElement('span', '');
     lightCell.appendChild(lightCheck);
     lightCell.onclick = async () => {
-        await SettingsDB.set('appearance_theme', 'light');
+        await saveAppearance({ ...currentAppearance(), mode: 'light' });
         createToast('已切換為淺色模式');
         Router.navigate('/settings/github');
     };
