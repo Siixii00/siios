@@ -1,13 +1,22 @@
 // 抽卡機率說明：數字與規則都從設定算出來（畫面上的說明和實際抽卡用同一份），不會各寫各的。
-// 實際規則在 arcade/index.js 的 pull()：每抽先照基礎機率決定星級；連續 pity-1 抽沒出 5★ 時，第 pity 抽必出 5★；
-// 距離上一個 4★ 已經 PITY4-1 抽沒出 4★ 時，下一抽至少是 4★（出 5★ 不會重設這個計數）。純資料與純函式，Node 也能讀。
+// 實際規則在 arcade/index.js 的 pull()：每抽先算這一抽的 5★ 機率（基礎機率，從第 SOFT_PITY_START 抽起每抽增加 SOFT_PITY_STEP，就是原遊戲的軟保底）來決定星級；
+// 連續 pity-1 抽沒出 5★ 時，第 pity 抽必出 5★；距離上一個 4★ 已經 PITY4-1 抽沒出 4★ 時，下一抽至少是 4★（出 5★ 不會重設這個計數）。純資料與純函式，Node 也能讀。
 
 export const PITY4 = 10; // 每連續幾抽，至少有一個 4★（含）以上
+export const SOFT_PITY_START = 74; // 5★ 軟保底：從距離上一個 5★ 的第 74 抽起，5★ 的機率逐抽增加（和原遊戲一樣）
+export const SOFT_PITY_STEP = 0.06; // 軟保底起，每多抽一次增加的 5★ 機率
 
 const pct = r => (r * 100).toFixed(1).replace(/\.0$/, '') + '%';
 
-// 含保底，平均幾抽出一個 5★：基礎機率 p、第 pity 抽必出，等待抽數的期望值 = Σ(k=0..pity-1) (1-p)^k
-export const avgPullsFor5 = (p, pity) => (1 - (1 - p) ** pity) / p;
+// 距離上一個 5★ 的第 n 抽（1 起算）的 5★ 機率：基礎機率 base；軟保底起每抽增加，最高 100%
+export const rate5At = (base, n) => Math.min(1, base + Math.max(0, n - SOFT_PITY_START + 1) * SOFT_PITY_STEP);
+
+// 含保底，平均幾抽出一個 5★：等待抽數的期望值 = Σ(k=0..pity-1) 「前 k 抽都沒出 5★」的機率（第 pity 抽必出，所以加到 pity-1 為止）
+export function avgPullsFor5(p, pity) {
+    let alive = 1, total = 0;
+    for (let k = 0; k < pity; k++) { total += alive; alive *= 1 - rate5At(p, k + 1); }
+    return total;
+}
 
 // cfg：GACHA_CONFIGS 裡的一個遊戲（pity、rates、pool）
 export function rateInfo(cfg) {
@@ -15,7 +24,7 @@ export function rateInfo(cfg) {
     const avg5 = avgPullsFor5(r5, cfg.pity);
     return {
         line: `5★ ${pct(r5)}・4★ ${pct(r4)}・3★ ${pct(r3)}`,
-        pityLine: `${cfg.pity} 抽內必出 5★・每 ${PITY4} 抽至少 1 個 4★`,
+        pityLine: `${cfg.pity} 抽內必出 5★（第 ${SOFT_PITY_START} 抽起機率上升）・每 ${PITY4} 抽至少 1 個 4★`,
         rows: [
             { star: 5, pct: pct(r5), kind: '角色', names: p5 },
             { star: 4, pct: pct(r4), kind: '角色', names: p4 },
@@ -24,6 +33,7 @@ export function rateInfo(cfg) {
         avg5,
         rules: [
             `每一抽的基礎機率：5★ ${pct(r5)}、4★ ${pct(r4)}、3★ ${pct(r3)}。同一星級裡，每個角色（或裝備）的機會均等，沒有「UP」或限定。`,
+            `5★ 軟保底：從第 ${SOFT_PITY_START} 抽起，5★ 的機率每抽增加 ${pct(SOFT_PITY_STEP)}（第 ${SOFT_PITY_START} 抽 ${pct(rate5At(r5, SOFT_PITY_START))}、第 ${cfg.pity - 1} 抽 ${pct(rate5At(r5, cfg.pity - 1))}），出 5★ 後重新計算。`,
             `5★ 保底：連續 ${cfg.pity - 1} 抽沒出 5★，第 ${cfg.pity} 抽一定是 5★；出 5★ 後重新計算。`,
             `4★ 保底：距離上一個 4★ 已經 ${PITY4 - 1} 抽沒出 4★，下一抽至少是 4★（5★ 也算；出 5★ 不會重設這個計數）。所以每連續 ${PITY4} 抽，至少會有 1 個 4★ 或 5★。`,
             `含保底，平均約每 ${avg5.toFixed(1)} 抽出 1 個 5★（約 ${(100 / avg5).toFixed(2)}%）。`,

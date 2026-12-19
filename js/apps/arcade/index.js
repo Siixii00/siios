@@ -5,7 +5,7 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
 import { openWish } from './gacha-wish.js';
-import { PITY4, rateInfo } from './gacha-rates.js';
+import { PITY4, rate5At, rateInfo } from './gacha-rates.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
 import { LEVEL_COUNT as LSNAKE } from './games/snake-core.js';
 import { LEVELS as LMEMORY } from './games/memory-core.js';
@@ -84,15 +84,16 @@ async function saveGachaState() {
   });
 }
 
-function getRandomRarity(config) {
+function getRandomRarity(config, n) { // n：距離上一個 5★ 的第幾抽（1 起算），軟保底靠它
+  const p5 = rate5At(config.rates.rarity5, n);
   const rand = Math.random();
-  if (rand < config.rates.rarity5) return 5;
-  if (rand < config.rates.rarity5 + config.rates.rarity4) return 4;
+  if (rand < p5) return 5;
+  if (rand < p5 + config.rates.rarity4) return 4;
   return 3;
 }
 
 function pull(config) {
-  let rarity = getRandomRarity(config);
+  let rarity = getRandomRarity(config, gachaState.pity5 + 1);
   
   if (gachaState.pity5 >= config.pity - 1) {
     rarity = 5;
