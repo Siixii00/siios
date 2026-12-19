@@ -50,3 +50,18 @@ test('說明資料：會花 token 的功能要把「會呼叫 AI／要先設 API
         assert.match(text, /API|AI/, id + ' 沒提到 API／AI');
     }
 });
+
+// 2026-12-20 補的功能：之後不要又從說明裡消失
+test('說明資料：換桌布、更新、紅點、維基建角色、分享同人文、NPC、機率說明、活動同步、清除資料都找得到', () => {
+    const hit = (kw, kind) => searchHelp(kw)[kind].length;
+    assert.ok(hit('更換桌布', 'faq') >= 1 && hit('更換桌布', 'quick') >= 1 && hit('更換桌布', 'entries') >= 1);
+    assert.ok(hit('程式快取', 'faq') >= 1, '怎麼更新');
+    assert.ok(hit('紅點', 'faq') >= 1);
+    assert.ok(hit('維基', 'faq') >= 1 && hit('從文字生成角色', 'entries') >= 1);
+    assert.ok(hit('分享給角色', 'faq') >= 1 && hit('分享給角色', 'entries') >= 2, 'LOFTER 與 AO3 都要寫');
+    assert.ok(hit('NPC', 'entries') >= 2);
+    assert.ok(searchHelp('機率說明').entries.some(e => e.id === 'arcade'));
+    assert.ok(ENTRIES.some(e => e.id === 'activity' && e.path === '/activity'));
+    assert.ok(searchHelp('清除所有資料').entries.some(e => e.id === 'legal'));
+    assert.ok(QUICK_START.length >= 6);
+});
