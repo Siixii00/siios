@@ -60,6 +60,23 @@ test('聊天：把 SIIOS 的 /v1/chat/completions 換成 Google 的路徑，只�
     assert.deepEqual(await res.json(), { error: { message: 'API key not valid' } });
 });
 
+test('聊天錯誤：Google 把錯誤包在陣列裡（真實格式），拆成 SIIOS 讀得懂的 { error: { message } }', async () => {
+    // 2026-12-19 用假金鑰打真的 Google 網址得到的格式
+    const real = '[{\n  "error": {\n    "code": 400,\n    "message": "Please pass a valid API key",\n    "status": "INVALID_ARGUMENT"\n  }\n}\n]';
+    const { res } = await call('/v1/chat/completions', { method: 'POST', body: '{}' }, () => new Response(real, { status: 400, headers: { 'Content-Type': 'application/json; charset=UTF-8' } }));
+    assert.equal(res.status, 400);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), SITE);
+    assert.deepEqual(await res.json(), { error: { code: 400, message: 'Please pass a valid API key', status: 'INVALID_ARGUMENT' } });
+});
+
+test('聊天錯誤：不是「陣列裡有 error」的格式就原樣回去', async () => {
+    for (const text of ['upstream exploded', '[]', '[{"foo":1}]', '{"error":{"message":"x"}}']) {
+        const { res } = await call('/v1/chat/completions', { method: 'POST', body: '{}' }, () => new Response(text, { status: 500 }));
+        assert.equal(res.status, 500);
+        assert.equal(await res.text(), text);
+    }
+});
+
 test('聊天：回應內容（含串流）原樣回去，不被改動', async () => {
     const stream = 'data: {"choices":[{"delta":{"content":"嗨"}}]}\n\ndata: [DONE]\n\n';
     const { res } = await call('/v1/chat/completions', { method: 'POST', body: '{}' }, () => new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } }));

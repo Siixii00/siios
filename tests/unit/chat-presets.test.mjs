@@ -30,6 +30,7 @@ test('新手首選排第一個，而且網址與模型都填好', () => {
     assert.equal(first.url, 'https://apathy-exe-qwen4-35b-a3b.hf.space');
     assert.equal(first.model, 'qwen4-35b-a3b');
     assert.match(first.note, /個人 Space/, '要寫清楚這是別人的個人服務');
+    assert.match(first.note, /金鑰也可能一併送過去/, '要提醒金鑰也會送到對方的伺服器，並建議用專門的金鑰');
 });
 
 test('要用自己轉接的服務不預填網址，並說明要先部署', () => {

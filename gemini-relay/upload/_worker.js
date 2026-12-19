@@ -1,6 +1,6 @@
 // SIIOS 的 Gemini 轉接。SIIOS 固定把聊天送到「網址/v1/chat/completions」，
 // 但 Google 的 OpenAI 相容路徑是「/v1beta/openai/chat/completions」，直接填 Google 的網址會打到不存在的路徑。
-// 這個轉接只做一件事：把 SIIOS 的路徑換成 Google 的路徑。只轉兩個路徑、只讓指定的網頁用；不記錄、不保存任何對話內容或金鑰。
+// 這個轉接主要做一件事：把 SIIOS 的路徑換成 Google 的路徑（另外把 Google 包在陣列裡的錯誤拆開，SIIOS 才讀得到原因）。只轉兩個路徑、只讓指定的網頁用；不記錄、不保存任何對話內容或金鑰。
 // 整個轉接就是這一個檔案：直接上傳就能用，不需要設定任何東西。
 const UPSTREAM = 'https://generativelanguage.googleapis.com/v1beta/openai';
 const ROUTES = {
@@ -20,6 +20,16 @@ function stripModelPrefix(text) {
     } catch {
         return text;
     }
+}
+
+// Google 的聊天錯誤常包在陣列裡：[{"error":{"message":…}}]。SIIOS 只讀物件的 error.message，不拆掉就只看到「API 錯誤: 400」；
+// 拆掉那層陣列，畫面上才看得到原因（金鑰錯、額度用完等）。其他格式原樣回去。
+function unwrapErrorArray(text) {
+    try {
+        const json = JSON.parse(text);
+        if (Array.isArray(json) && json[0] && json[0].error) return JSON.stringify({ error: json[0].error });
+    } catch { /* 不是 JSON 就原樣回去 */ }
+    return text;
 }
 
 export default {
@@ -57,8 +67,10 @@ export default {
             headers,
             body: request.method === 'POST' ? await request.arrayBuffer() : undefined
         });
-        // 狀態碼和錯誤內容原樣回去，App 才看得到原因（金鑰錯、額度不足等）
-        const body = path === '/v1/models' && res.ok ? stripModelPrefix(await res.text()) : res.body;
+        // 狀態碼照舊；錯誤內容要讓 App 看得到原因（金鑰錯、額度不足等），所以只拆掉 Google 包在外面的陣列
+        let body = res.body;
+        if (!res.ok) body = unwrapErrorArray(await res.text());
+        else if (path === '/v1/models') body = stripModelPrefix(await res.text());
         return new Response(body, {
             status: res.status,
             headers: { ...cors, 'Content-Type': res.headers.get('Content-Type') || 'application/json' }

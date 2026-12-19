@@ -91,10 +91,10 @@ npx serve .                # 然後開 http://localhost:3000/siios/
 **最快的起步（新手首選）**：Hugging Face 上的共用 Space（Qwen4 35B），不用信用卡、不用自己部署：
 
 1. 到 [huggingface.co](https://huggingface.co/join) 註冊免費帳號（信箱驗證就好）。
-2. 到 [Access Tokens](https://huggingface.co/settings/tokens) 建立一把權限選「Read」的金鑰（`hf_` 開頭）。
+2. 到 [Access Tokens](https://huggingface.co/settings/tokens) 建立一把**專門給 SIIOS 用**的金鑰（權限選「Read」，`hf_` 開頭）。
 3. 在 SIIOS 套用「新手首選」捷徑（網址 `https://apathy-exe-qwen4-35b-a3b.hf.space`、模型 `qwen4-35b-a3b`），把金鑰貼到 API Key，按「測試連接」。
 
-> **先知道**：這個 Space 是別人（`apathy-exe`）架的個人服務，不是官方的。你的對話會經過對方的伺服器，也可能隨時改版或下架；它會先「思考」再回答，所以比較慢。整理這份說明時看過它公開的程式碼（2026-12-19），沒有看到記錄對話內容的地方，但那個程式隨時可以被它的主人修改。**私密的內容請改用自己部署的轉接或付費服務。** 它適合用來「先習慣怎麼用 SIIOS」，之後想要更快、更穩、更私密，再換成下面其他來源。
+> **先知道**：這個 Space 是別人（`apathy-exe`）架的個人服務，不是官方的。你的對話會經過對方的伺服器，你填的金鑰也可能一併送過去（所以請建一把專門給 SIIOS 用的，不用時到 Access Tokens 頁面刪掉），它還可能隨時改版或下架；它會先「思考」再回答，所以比較慢。整理這份說明時看過它公開的程式碼（2026-12-19），沒有看到記錄對話內容的地方，但那個程式隨時可以被它的主人修改。**私密的內容請改用自己部署的轉接或付費服務。** 它適合用來「先習慣怎麼用 SIIOS」，之後想要更快、更穩、更私密，再換成下面其他來源。
 
 **可能的免費來源**（2026-12-19 查到的；額度常常改，以各服務官方為準）：
 
@@ -110,6 +110,7 @@ npx serve .                # 然後開 http://localhost:3000/siios/
 | Ollama 雲端 | **要轉接**：部署 [`ollama-relay/`](ollama-relay/README.md) | **不是免費**，按用量計費。本機跑 Ollama 免費，但電腦要跑得動，手機不能用 | 想用雲端大模型又不想管伺服器時才選 |
 
 - 標「要轉接」的，是因為對方不允許網頁直接呼叫，或路徑和 SIIOS 不同。**轉接是每個人部署自己的一份**（Cloudflare Pages，上傳一個檔案、不用打指令），金鑰只經過你自己的帳號。轉接的 API URL 填你自己的 `.pages.dev` 網址。
+- Gemini、Workers AI、NVIDIA 的轉接還會把對方各種格式的錯誤訊息（例如金鑰無效、模型已下架）換成 SIIOS 讀得懂的樣子，出錯時畫面上看得到原因，而不是只有「API 錯誤: 400」。
 - **不建議**選 Hugging Face 官方的「Inference Providers」（`router.huggingface.co`）：免費帳號沒有額度，用不了。
 - 想更私密：用自己部署的轉接（Workers AI／Gemini／Ollama）或付費服務。Groq、OpenRouter、Mistral 等是商業服務，對話會送到它們那邊，各自的條款不同。
 

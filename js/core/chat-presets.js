@@ -1,5 +1,5 @@
 // 新手用的「免費聊天服務捷徑」：選了就把 API URL 和模型填好，API Key 要使用者自己申請。
-// 網址都只填到主機那一段（SIIOS 會自己接 /v1/chat/completions）。這些服務都已用 SIIOS 的網域實測過瀏覽器可以直接呼叫（CORS 放行）。
+// 網址都只填到主機那一段（SIIOS 會自己接 /v1/chat/completions）。前面四項（HF Space、Groq、OpenRouter、Mistral）已用 SIIOS 的網域實測過瀏覽器可以直接呼叫（CORS 放行）；標「要先部署自己的轉接」的（NVIDIA、Gemini、Workers AI、Ollama）不能直連或路徑不同，url 留空，使用者要填自己部署的 .pages.dev 網址。
 // 免費額度會變，這裡只寫大方向，實際數字以各服務官方為準。model 留空的，是還沒核對過確切名稱，請使用者按「抓取模型」。
 export const CHAT_PRESETS = [
     {
@@ -8,7 +8,7 @@ export const CHAT_PRESETS = [
         url: 'https://apathy-exe-qwen4-35b-a3b.hf.space',
         model: 'qwen4-35b-a3b',
         keyHint: 'API Key 不能留空：填你自己的 Hugging Face 金鑰（hf_ 開頭，到 huggingface.co/settings/tokens 建立，Read 權限就夠）',
-        note: '免費、不用信用卡。每天有免費 GPU 時間（登入的免費帳號比沒登入多），用完會變慢；它會先「思考」再回答，所以回覆比較慢。注意：這是別人（apathy-exe）的個人 Space，不是官方服務，對話會經過對方的伺服器，也可能隨時改版或下架。私密的內容請改用自己的轉接或付費服務。',
+        note: '免費、不用信用卡。每天有免費 GPU 時間（登入的免費帳號比沒登入多），用完會變慢；它會先「思考」再回答，所以回覆比較慢。注意：這是別人（apathy-exe）的個人 Space，不是官方服務，對話會經過對方的伺服器，你填的 Hugging Face 金鑰也可能一併送過去（所以請建一把專門給這裡用的，不用時到 Access Tokens 頁面刪掉）；它還可能隨時改版或下架。私密的內容請改用自己的轉接或付費服務。',
         link: 'https://huggingface.co/spaces/apathy-exe/Qwen4-35B-A3B'
     },
     {

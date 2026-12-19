@@ -160,11 +160,11 @@ export async function startOnboarding({ replay = false } = {}) {
             <details class="ob-guide"><summary>🆓 還沒有 AI 服務？點這裡看免費開始的方法</summary>
               <ol>
                 <li>到 <a href="https://huggingface.co/join" target="_blank" rel="noopener">Hugging Face</a> 註冊一個免費帳號（信箱驗證就好，不用信用卡）。</li>
-                <li>到 <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Access Tokens 頁面</a>，建立一把權限選「Read」的金鑰，複製 hf_ 開頭的那串。</li>
+                <li>到 <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Access Tokens 頁面</a>，建立一把專門給 SIIOS 用的金鑰（權限選「Read」），複製 hf_ 開頭的那串。</li>
                 <li>按下面的「套用免費新手方案」，再把金鑰貼到 API Key，按「測試連接」。</li>
               </ol>
               <button type="button" class="ob-small" style="margin-top:10px" data-ob-free>套用免費新手方案</button>
-              <p>要先知道：這個方案用的是別人（apathy-exe）架在 Hugging Face 上的個人服務。每天有免費額度，用完會變慢；它會先思考再回答，所以比較慢；對話會經過對方的伺服器，也可能隨時改版或下架。私密的內容，或之後想要更快更穩，到「設定 → 聊天 API 串接設定」的「免費聊天服務捷徑」換成 Groq、OpenRouter 等，或用你自己的服務。</p>
+              <p>要先知道：這個方案用的是別人（apathy-exe）架在 Hugging Face 上的個人服務。每天有免費額度，用完會變慢；它會先思考再回答，所以比較慢；對話會經過對方的伺服器，你貼的金鑰也可能一併送過去（所以第 2 步要建一把專門給這裡用的，不用時就刪掉）；它還可能隨時改版或下架。私密的內容，或之後想要更快更穩，到「設定 → 聊天 API 串接設定」的「免費聊天服務捷徑」換成 Groq、OpenRouter 等，或用你自己的服務。</p>
             </details>
             <label>API 網址<input type="url" id="ob-apiurl" placeholder="https://api.openai.com" autocomplete="off" autocapitalize="off"></label>
             <label>API Key<input type="password" id="ob-apikey" placeholder="sk-..." autocomplete="off"></label>

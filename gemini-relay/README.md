@@ -2,12 +2,12 @@
 
 讓 SIIOS 能用 Google 的 Gemini。SIIOS 固定把聊天送到「網址 + `/v1/chat/completions`」，
 但 Gemini 的 OpenAI 相容路徑是 `/v1beta/openai/chat/completions`，直接填 Google 的網址路徑會對不上。
-這個小轉接放在中間，只做路徑對換（`/v1/chat/completions` → Google 的 `/chat/completions`、`/v1/models` → `/models`）。
+這個小轉接放在中間，只做路徑對換（`/v1/chat/completions` → Google 的 `/chat/completions`、`/v1/models` → `/models`），並把 Google 的錯誤訊息換成 SIIOS 讀得懂的格式。
 **每個人部署自己的一份**：你的 Gemini 金鑰只會經過你自己的 Cloudflare 帳號，不經過別人。
 
 不需要安裝任何東西、不用打指令，只要上傳一個檔案。
 
-> **狀態（2026-12-19）**：程式與單元測試完成；路徑照 Google 官方的 OpenAI 相容文件寫（<https://ai.google.dev/gemini-api/docs/openai>）。
+> **狀態（2026-12-19）**：程式與單元測試完成；路徑照 Google 官方的 OpenAI 相容文件寫（<https://ai.google.dev/gemini-api/docs/openai>），也用假金鑰打過真的 Google 網址，確認路徑通。Google 的聊天錯誤是包在陣列裡的（`[{"error":…}]`），SIIOS 讀不到原因，轉接會把它拆開，所以金鑰無效、額度用完時畫面上看得到 Google 說的原因。
 > **還沒有用真的 Gemini 金鑰聊過天**，部署到 Cloudflare 的流程沿用 Ollama 轉接的做法，這一份本身還沒實際部署驗證過。
 
 ## 你需要
@@ -30,7 +30,7 @@
 
 ## 在 SIIOS 裡填
 
-「設定 → API 設定」：
+「設定 → 聊天 API 串接設定」（第一次用可以先在最上面的「免費聊天服務捷徑」選 Google Gemini，會顯示這份說明的連結）：
 
 | 欄位 | 填什麼 |
 |---|---|
