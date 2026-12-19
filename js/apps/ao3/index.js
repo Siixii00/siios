@@ -5,6 +5,7 @@ import { createElement, createIcon, createToast } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import { selfUserId, selfPairRule, npcPairOf, npcPairRule, npcInfo, toggleNpcPick } from '../../core/fanfic-pairing.js';
 import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
+import { shareFanficToCharacter } from '../../core/fanfic-share.js';
 import APIClient from '../../api.js';
 import { extractJson } from '../../core/json-extract.js';
 import { askConfirm } from '../../core/dialogs.js';
@@ -354,6 +355,7 @@ async function renderAO3(params) {
                 <p class="preview-summary" id="preview-summary">輸入摘要後會顯示於此。</p>
                 <div class="preview-notes" id="preview-notes"></div>
                 <div class="preview-body" id="work-preview">開始書寫或使用內容產生器，即可看到排版效果。</div>
+                <button type="button" class="ghost-btn" id="share-to-char">分享給角色</button>
             </section>
 
             <section class="card draft-card">
@@ -1197,6 +1199,11 @@ ${pair.rule}
     container.querySelector('#save-draft').onclick = saveDraft;
     container.querySelector('#clear-drafts').onclick = clearDrafts;
     container.querySelector('#ai-generate-btn').onclick = generateAIContent;
+    container.querySelector('#share-to-char').onclick = () => shareFanficToCharacter({
+        title: container.querySelector('#work-title').value.trim(),
+        source: 'AO3',
+        text: container.querySelector('#work-body').value
+    });
 
     container.querySelector('#work-title').oninput = updatePreview;
     container.querySelector('#work-summary').oninput = updatePreview;

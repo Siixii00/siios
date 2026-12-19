@@ -6,6 +6,7 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { SELF, selfUserId, selfPairRule, usablePairs, makeNpcCp, npcPairs, npcPairOf, npcPairRule, npcInfo } from '../../core/fanfic-pairing.js';
 import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
+import { shareFanficToCharacter } from '../../core/fanfic-share.js';
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -507,6 +508,10 @@ function createPostCard(post, index) {
     const actions = createElement('footer', 'post-actions');
     actions.appendChild(createElement('button', 'action', { textContent: '♥ ' + (post.likes || 0) }));
     actions.appendChild(createElement('button', 'action', { textContent: '💬 ' + (post.comments || 0) }));
+    actions.appendChild(createElement('button', 'action', {
+        textContent: '📨 分享給角色',
+        onClick: () => shareFanficToCharacter({ title: post.title, author: post.author, source: 'LOFTER', text: post.fullContent || post.text })
+    }));
     actions.appendChild(createElement('button', 'action', {
         textContent: '🔖 書籤',
         onClick: async () => {

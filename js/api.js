@@ -29,7 +29,7 @@ export function describeMessageForAI(m) {
     switch (m.type) {
         case 'sticker': return `[貼圖：${meta.name || m.content}]`;
         case 'image': return `[圖片：${m.content || '一張圖片'}]`;
-        case 'card': return `[卡片：${meta.title || m.content}${meta.desc ? '，' + meta.desc : ''}]`;
+        case 'card': return `[卡片：${meta.title || m.content}${meta.desc ? '，' + meta.desc : ''}]${meta.text ? '\n【卡片內容】\n' + meta.text : ''}`; // meta.text：分享同人文時附上的全文
         case 'gift': return describeGiftMessage(meta, m.content);
         case 'transfer': return `[轉帳：$${Number(meta.amount || 0).toLocaleString()}${meta.note ? '，備註：' + meta.note : ''}]`;
         case 'icon': return `[圖示：${meta.name || m.content}]`;

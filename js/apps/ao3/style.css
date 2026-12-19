@@ -473,6 +473,10 @@
     background: rgba(155, 44, 44, 0.15);
 }
 
+:where(body[data-app="ao3"]) #share-to-char {
+    margin-top: 12px;
+}
+
 :where(body[data-app="ao3"]) .draft-list {
     list-style: none;
     padding: 0;
