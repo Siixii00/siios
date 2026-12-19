@@ -1,173 +1,167 @@
 {
   "metadata": {
-    "last_updated": "2026-12-18T23:24:14.553139",
-    "total_items": 62
+    "last_updated": "2026-12-19T04:15:11.772654",
+    "total_items": 61
   },
   "content": {
     "tech": [
       {
+        "title": "Three bugs in Anthropic's verified Rattle parser",
+        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+        "source": "Hacker News",
+        "score": 353
+      },
+      {
         "title": "Anna's Archive Torrent Swarm Triage",
         "url": "https://project-elyx.github.io/ATor/",
         "source": "Hacker News",
-        "score": 774
+        "score": 956
       },
       {
         "title": "Muse Glimmer 1.5",
         "url": "https://dev.meta.ai/models/muse-glimmer",
         "source": "Hacker News",
-        "score": 173
+        "score": 393
+      },
+      {
+        "title": "Cyberpunk 2077 playable at 70fps on Linux on M5 Max MacBook",
+        "url": "https://weirdware.io/aurora/cyberpunk-performance.html",
+        "source": "Hacker News",
+        "score": 86
+      },
+      {
+        "title": "Muse Video 2",
+        "url": "https://dev.meta.ai/models/muse-video",
+        "source": "Hacker News",
+        "score": 67
       },
       {
         "title": "Redis confirms GitHub breach: Hijacked accounts hit signing key",
         "url": "https://knoxcall.com/blog/article/redis-github-breach-package-signing-key",
         "source": "Hacker News",
-        "score": 119
+        "score": 211
+      },
+      {
+        "title": "Ask HN: How can one help improve open models?",
+        "url": "https://news.ycombinator.com/item?id=50960937",
+        "source": "Hacker News",
+        "score": 42
+      },
+      {
+        "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
+        "url": "https://github.com/V3sr/chonk.cpp",
+        "source": "Hacker News",
+        "score": 241
       },
       {
         "title": "New versions of CockroachDB are going to be closed source",
         "url": "https://www.cockroachlabs.com/blog/source-code-protection/",
         "source": "Hacker News",
-        "score": 140
-      },
-      {
-        "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
-        "url": "https://github.com/V3sr/chonk.cpp",
-        "source": "Hacker News",
-        "score": 155
+        "score": 263
       },
       {
         "title": "Swarmholler: Search Anna's Archive and other book and paper catalogs offline",
         "url": "https://github.com/emberian/swarmholler",
         "source": "Hacker News",
-        "score": 174
+        "score": 245
       },
       {
-        "title": "GTA VI Now Playable at 30 FPS on Linux",
-        "url": "https://portwatch-vi.xyz/",
+        "title": "1970s Houseplants",
+        "url": "https://www.goretro.com/2015/09/its-jungle-in-there-invasion-of-1970s.html",
         "source": "Hacker News",
-        "score": 92
-      },
-      {
-        "title": "GPT‑Live‑1.2 with full-duplex video",
-        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
-        "source": "Hacker News",
-        "score": 370
-      },
-      {
-        "title": "Gemini Helium",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-        "source": "Hacker News",
-        "score": 556
-      },
-      {
-        "title": "Luigi Mangione sentenced to 35 years in prison for killing health insurance CEO",
-        "url": "https://www.reuters.com/legal/government/mangione-due-sentencing-health-insurance-ceo-killing-case-2026-12-18/",
-        "source": "Hacker News",
-        "score": 136
-      },
-      {
-        "title": "Immich v4.0",
-        "url": "https://immich.app/blog/v4.0.0-release",
-        "source": "Hacker News",
-        "score": 72
-      },
-      {
-        "title": "Run Gemma 4 faster on desktop with new LiteRT accelerators",
-        "url": "https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/",
-        "source": "Hacker News",
-        "score": 153
-      },
-      {
-        "title": "Anthropic's Rattle Language",
-        "url": "https://github.com/anthropics/rattle",
-        "source": "Hacker News",
-        "score": 519
+        "score": 13
       },
       {
         "title": "Bongo Cat",
         "url": "https://bongo.cat/",
         "source": "Hacker News",
-        "score": 60
+        "score": 191
       },
       {
-        "title": "British tax agency was hacked and never told 8.5M people their data was stolen",
-        "url": "https://therecord.media/british-tax-agency-hacked-and-never-told-victims",
+        "title": "Ultrasonic Investigations in Shopping Centres (2024)",
+        "url": "https://www.windytan.com/2024/06/ultrasonic-investigations-in-shopping.html",
         "source": "Hacker News",
-        "score": 305
+        "score": 34
+      },
+      {
+        "title": "GPT‑Live‑1.2 with full-duplex video",
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "source": "Hacker News",
+        "score": 417
+      },
+      {
+        "title": "Next-token prediction in 0.76 milliseconds on a single CPU core",
+        "url": "https://arxiv.org/abs/2612.28930",
+        "source": "Hacker News",
+        "score": 57
       }
     ],
     "ai": [
       {
+        "title": "Three bugs in Anthropic's verified Rattle parser",
+        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+        "source": "Hacker News AI",
+        "score": 353
+      },
+      {
         "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
         "url": "https://github.com/V3sr/chonk.cpp",
         "source": "Hacker News AI",
-        "score": 155
+        "score": 241
       },
       {
         "title": "GPT‑Live‑1.2 with full-duplex video",
         "url": "https://openai.com/index/introducing-gpt-live-1-2/",
         "source": "Hacker News AI",
-        "score": 370
-      },
-      {
-        "title": "Gemini Helium",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-        "source": "Hacker News AI",
-        "score": 556
+        "score": 417
       },
       {
         "title": "Anthropic's Rattle Language",
         "url": "https://github.com/anthropics/rattle",
         "source": "Hacker News AI",
-        "score": 519
+        "score": 605
+      },
+      {
+        "title": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "source": "Hacker News AI",
+        "score": 638
       },
       {
         "title": "Lies, Damned Lies, and AI Benchmarks",
         "url": "https://hamel.dev/blog/posts/benchmarks/",
         "source": "Hacker News AI",
-        "score": 453
+        "score": 507
       },
       {
-        "title": "M 7.1 – East of Hokkaido, Japan",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/executive",
+        "title": "DAWG – Generating transformer layers from scratch (interactive paper)",
+        "url": "https://galatheus-labs.github.io/dawg/paper/tutorial.html",
         "source": "Hacker News AI",
-        "score": 140
+        "score": 28
       },
       {
         "title": "Ask HN: What is the point of LICENCE in the AI age?",
         "url": "https://news.ycombinator.com/item?id=50954030",
         "source": "Hacker News AI",
-        "score": 118
-      },
-      {
-        "title": "Gmail \"Send as\" for third-party accounts is staying",
-        "url": "https://support.google.com/mail/answer/17101213?hl=en",
-        "source": "Hacker News AI",
-        "score": 493
-      },
-      {
-        "title": "Open-source ~30 MB Go alternative to OpenAI Skydive",
-        "url": "https://github.com/web-casa/divemakeup",
-        "source": "Hacker News AI",
-        "score": 270
-      },
-      {
-        "title": "Faster Monte Carlo with Rust's Algebraic Floats",
-        "url": "https://manualmeida.dev/articles/faster-monte-carlo-rust-algebraic/",
-        "source": "Hacker News AI",
-        "score": 16
-      },
-      {
-        "title": "Major US retailers pull AI chatbot toys after troubling consumer tests",
-        "url": "https://apnews.com/article/toys-artificial-intelligence-chatbots-amazon-walmart-136f07eec327f3bedce3e30873ad2bfc",
-        "source": "Hacker News AI",
-        "score": 99
+        "score": 156
       },
       {
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News AI",
-        "score": 1642
+        "score": 1649
+      },
+      {
+        "title": "M 7.1 – East of Hokkaido, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/executive",
+        "source": "Hacker News AI",
+        "score": 157
+      },
+      {
+        "title": "Faster Monte Carlo with Rust's Algebraic Floats",
+        "url": "https://manualmeida.dev/articles/faster-monte-carlo-rust-algebraic/",
+        "source": "Hacker News AI",
+        "score": 21
       }
     ],
     "news": [
@@ -187,23 +181,23 @@
         "source": "BBC World"
       },
       {
+        "title": "Release of new Epstein files face uncertain path even with new law, legal experts say",
+        "url": "https://www.bbc.co.uk/news/articles/cwx2e25pp62vo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "Chinese chef Liang Jie Cai, who was killed in subway attack, remembered at NYC memorial",
         "url": "https://www.bbc.co.uk/news/articles/c6greryl1xlvo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Rihanna says her 'spirit just fell out of my body' during shooting at her house",
+        "title": "'Spirit just fell out of my body' - Rihanna details crawling on floor as gunfire hit LA home in new testimony ",
         "url": "https://www.bbc.co.uk/news/articles/cm8686wjj5z7o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Chile firefighters and forestry workers get long jail terms for starting deadly blazes",
         "url": "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "UN peacekeepers to phase out Lebanon withdrawal over next year",
-        "url": "https://www.bbc.co.uk/news/articles/c65y1yde4ke1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -251,6 +245,11 @@
         "source": "Science Daily"
       },
       {
+        "title": "Honeybee semen contains a secret weapon against a deadly parasite",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261217005639.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Ancient “penis worms” hold genetic secrets from the dawn of animal life",
         "url": "https://www.sciencedaily.com/releases/2026/12/261217005629.htm",
         "source": "Science Daily"
@@ -274,47 +273,42 @@
         "title": "Goodbye plastic? Scientists grow a supermaterial that rivals metal in strength",
         "url": "https://www.sciencedaily.com/releases/2026/12/261216061907.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "146,000-year-old discovery reveals the hidden genius of ancient humans",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261216061748.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
+        "title": "Every Marvel Character Doctor Doom Captures in 'Avengers: Doomsday'",
+        "url": "https://www.polygon.com/avengers-doomsday-doom-trophy-room-explained-secret-wars/",
+        "source": "Polygon"
+      },
+      {
+        "title": "5 Perfect PS Vita Games That Slipped Out of Everyone’s Memory",
+        "url": "https://www.polygon.com/forgotten-ps-vita-games/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Every Officially Confirmed Marvel Movie and TV Show Coming Through 2029",
+        "url": "https://www.polygon.com/marvel-mcu-movies-tv-releases-2026-upcoming-releases/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Steam Players Can Officially Claim a Cozy Sim for Free Before 2027",
+        "url": "https://www.polygon.com/steam-holiday-express-train-simulator-free-december-2026/",
+        "source": "Polygon"
+      },
+      {
+        "title": "26 Marvel Heroes ‘Avengers: Doomsday’ Left on the Sidelines",
+        "url": "https://www.polygon.com/avengers-doomsday-missing-marvel-characters/",
+        "source": "Polygon"
+      },
+      {
+        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 18 – 20)",
+        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-18-20/",
+        "source": "Polygon"
+      },
+      {
         "title": "Every Free Game on Steam, Epic, and Xbox Right Now (Dec. 18-24)",
         "url": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-dec-18-24/",
-        "source": "Polygon"
-      },
-      {
-        "title": "8 New TV Shows to Watch this Weekend on Netflix, Prime Video, and Paramount Plus (December 18 – 20)",
-        "url": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-december-18-20/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Anya Taylor-Joy’s Bizarre 'Dune 3' Performance Makes More Sense in the Sci-Fi Book",
-        "url": "https://www.polygon.com/dune-3-alia-anya-taylor-joy-explainer/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Dune 3’s Guild Navigator Explained: How Prescience Works and Why It Looks So Weird",
-        "url": "https://www.polygon.com/dune-3-prescience-guild-navigator-explainer/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Mario Party Meets Vampire Survivors in a Surprise Free Party Game",
-        "url": "https://www.polygon.com/vampire-party-survivors-dev-poncle-free-game-steam/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The 3DS helped Amber Glenn chase her dreams",
-        "url": "https://www.polygon.com/video/the-3ds-helped-amber-glenn-chase-her-dreams/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Lord of the Rings Officially Gets New Collection for 25th Anniversary",
-        "url": "https://www.polygon.com/lord-of-the-rings-clothing-collection-25th-anniversary-kith/",
         "source": "Polygon"
       }
     ],
