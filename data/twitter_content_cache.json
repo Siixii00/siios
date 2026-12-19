@@ -1,167 +1,161 @@
 {
   "metadata": {
-    "last_updated": "2026-12-19T04:15:11.772654",
-    "total_items": 61
+    "last_updated": "2026-12-19T10:29:49.831355",
+    "total_items": 60
   },
   "content": {
     "tech": [
       {
-        "title": "Three bugs in Anthropic's verified Rattle parser",
-        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
-        "source": "Hacker News",
-        "score": 353
-      },
-      {
         "title": "Anna's Archive Torrent Swarm Triage",
         "url": "https://project-elyx.github.io/ATor/",
         "source": "Hacker News",
-        "score": 956
+        "score": 1169
       },
       {
         "title": "Muse Glimmer 1.5",
         "url": "https://dev.meta.ai/models/muse-glimmer",
         "source": "Hacker News",
-        "score": 393
+        "score": 546
       },
       {
         "title": "Cyberpunk 2077 playable at 70fps on Linux on M5 Max MacBook",
         "url": "https://weirdware.io/aurora/cyberpunk-performance.html",
         "source": "Hacker News",
-        "score": 86
+        "score": 243
       },
       {
-        "title": "Muse Video 2",
-        "url": "https://dev.meta.ai/models/muse-video",
+        "title": "The Missing IBM Slides",
+        "url": "https://mylesmarino.com/posts/ibm",
         "source": "Hacker News",
-        "score": 67
+        "score": 39
       },
       {
-        "title": "Redis confirms GitHub breach: Hijacked accounts hit signing key",
-        "url": "https://knoxcall.com/blog/article/redis-github-breach-package-signing-key",
+        "title": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
         "source": "Hacker News",
-        "score": 211
+        "score": 704
+      },
+      {
+        "title": "GTA VI Now Playable at 30 FPS on Linux",
+        "url": "https://portwatch-vi.xyz/",
+        "source": "Hacker News",
+        "score": 438
       },
       {
         "title": "Ask HN: How can one help improve open models?",
         "url": "https://news.ycombinator.com/item?id=50960937",
         "source": "Hacker News",
-        "score": 42
+        "score": 244
       },
       {
-        "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
-        "url": "https://github.com/V3sr/chonk.cpp",
+        "title": "Making Firecracker Deterministic",
+        "url": "https://trigger.dev/blog/deterministic-firecracker-vms",
         "source": "Hacker News",
-        "score": 241
+        "score": 43
+      },
+      {
+        "title": "Redis confirms GitHub breach: Hijacked accounts hit signing key",
+        "url": "https://knoxcall.com/blog/article/redis-github-breach-package-signing-key",
+        "source": "Hacker News",
+        "score": 275
       },
       {
         "title": "New versions of CockroachDB are going to be closed source",
         "url": "https://www.cockroachlabs.com/blog/source-code-protection/",
         "source": "Hacker News",
-        "score": 263
+        "score": 358
       },
       {
-        "title": "Swarmholler: Search Anna's Archive and other book and paper catalogs offline",
-        "url": "https://github.com/emberian/swarmholler",
+        "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
+        "url": "https://github.com/V3sr/chonk.cpp",
         "source": "Hacker News",
-        "score": 245
+        "score": 308
       },
       {
-        "title": "1970s Houseplants",
-        "url": "https://www.goretro.com/2015/09/its-jungle-in-there-invasion-of-1970s.html",
+        "title": "Anthropic's Rattle Language",
+        "url": "https://github.com/anthropics/rattle",
         "source": "Hacker News",
-        "score": 13
+        "score": 673
       },
       {
-        "title": "Bongo Cat",
-        "url": "https://bongo.cat/",
+        "title": "Gitlab.com now supports post-quantum SSH keys",
+        "url": "https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/",
         "source": "Hacker News",
-        "score": 191
+        "score": 80
       },
       {
-        "title": "Ultrasonic Investigations in Shopping Centres (2024)",
-        "url": "https://www.windytan.com/2024/06/ultrasonic-investigations-in-shopping.html",
+        "title": "Expanding our safeguards on AI research",
+        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
         "source": "Hacker News",
-        "score": 34
+        "score": 527
       },
       {
-        "title": "GPT‑Live‑1.2 with full-duplex video",
-        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "title": "“Reject all” didn’t stop tracking on popular websites where the click worked",
+        "url": "https://opendingo.com/research/2026-11-popular-websites",
         "source": "Hacker News",
-        "score": 417
-      },
-      {
-        "title": "Next-token prediction in 0.76 milliseconds on a single CPU core",
-        "url": "https://arxiv.org/abs/2612.28930",
-        "source": "Hacker News",
-        "score": 57
+        "score": 271
       }
     ],
     "ai": [
       {
-        "title": "Three bugs in Anthropic's verified Rattle parser",
-        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+        "title": "Gemini Helium",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
         "source": "Hacker News AI",
-        "score": 353
+        "score": 704
       },
       {
         "title": "Show HN: 107.9 tok/s on one RTX 3090 with Mistral 5 Nano (95B)",
         "url": "https://github.com/V3sr/chonk.cpp",
         "source": "Hacker News AI",
-        "score": 241
-      },
-      {
-        "title": "GPT‑Live‑1.2 with full-duplex video",
-        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
-        "source": "Hacker News AI",
-        "score": 417
+        "score": 308
       },
       {
         "title": "Anthropic's Rattle Language",
         "url": "https://github.com/anthropics/rattle",
         "source": "Hacker News AI",
-        "score": 605
+        "score": 673
       },
       {
-        "title": "Gemini Helium",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "title": "Expanding our safeguards on AI research",
+        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
         "source": "Hacker News AI",
-        "score": 638
+        "score": 527
       },
       {
-        "title": "Lies, Damned Lies, and AI Benchmarks",
-        "url": "https://hamel.dev/blog/posts/benchmarks/",
+        "title": "Three bugs in Anthropic's verified Rattle parser",
+        "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
         "source": "Hacker News AI",
-        "score": 507
+        "score": 477
+      },
+      {
+        "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
+        "url": "https://news.ycombinator.com/item?id=50962809",
+        "source": "Hacker News AI",
+        "score": 24
+      },
+      {
+        "title": "GPT‑Live‑1.2 with full-duplex video",
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "source": "Hacker News AI",
+        "score": 441
+      },
+      {
+        "title": "Show HN: ML News – Hacker News for machine learning related content",
+        "url": "https://mlnews.fyi/",
+        "source": "Hacker News AI",
+        "score": 7
       },
       {
         "title": "DAWG – Generating transformer layers from scratch (interactive paper)",
         "url": "https://galatheus-labs.github.io/dawg/paper/tutorial.html",
         "source": "Hacker News AI",
-        "score": 28
-      },
-      {
-        "title": "Ask HN: What is the point of LICENCE in the AI age?",
-        "url": "https://news.ycombinator.com/item?id=50954030",
-        "source": "Hacker News AI",
-        "score": 156
+        "score": 44
       },
       {
         "title": "Mistral 5 Nano and Flash",
         "url": "https://mistral.ai/news/mistral-5/",
         "source": "Hacker News AI",
-        "score": 1649
-      },
-      {
-        "title": "M 7.1 – East of Hokkaido, Japan",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/executive",
-        "source": "Hacker News AI",
-        "score": 157
-      },
-      {
-        "title": "Faster Monte Carlo with Rust's Algebraic Floats",
-        "url": "https://manualmeida.dev/articles/faster-monte-carlo-rust-algebraic/",
-        "source": "Hacker News AI",
-        "score": 21
+        "score": 1655
       }
     ],
     "news": [
@@ -171,8 +165,13 @@
         "source": "BBC World"
       },
       {
-        "title": "US soldier found guilty of wire fraud in $400,000 bet on Maduro's ouster",
-        "url": "https://www.bbc.co.uk/news/articles/cwkgrrjdgek1o?at_medium=RSS&at_campaign=rss",
+        "title": "Chinese premiere of Dune: Part Three cancelled",
+        "url": "https://www.bbc.co.uk/news/articles/c6y80857zv9no?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "US says thousands of Somali refugees could be deported",
+        "url": "https://www.bbc.co.uk/news/articles/c60qjqldx1kxo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -181,27 +180,37 @@
         "source": "BBC World"
       },
       {
-        "title": "Release of new Epstein files face uncertain path even with new law, legal experts say",
-        "url": "https://www.bbc.co.uk/news/articles/cwx2e25pp62vo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Chinese chef Liang Jie Cai, who was killed in subway attack, remembered at NYC memorial",
-        "url": "https://www.bbc.co.uk/news/articles/c6greryl1xlvo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "'Spirit just fell out of my body' - Rihanna details crawling on floor as gunfire hit LA home in new testimony ",
         "url": "https://www.bbc.co.uk/news/articles/cm8686wjj5z7o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Chile firefighters and forestry workers get long jail terms for starting deadly blazes",
-        "url": "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss",
+        "title": "US soldier found guilty of wire fraud in $400,000 bet on Maduro's ouster",
+        "url": "https://www.bbc.co.uk/news/articles/cwkgrrjdgek1o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Fiji extends state of disaster as El Niño fuels severe drought",
+        "url": "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " What is Frutiger Jolly, the tacky Y2K trend we love to hate ",
+        "url": "https://www.creativebloq.com/news/what-is-frutiger-jolly-the-tacky-y2k-trend-we-love-to-hate",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Netflix viewer numbers could fall off a cliff in 2027 – here's why ",
+        "url": "https://www.creativebloq.com/news/netflix-viewer-numbers-could-fall-off-a-cliff-in-2027-heres-why",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " From Alien to The Witcher, this artist's pencil sketches capture movie and game characters in a different light ",
+        "url": "https://www.creativebloq.com/features/from-alien-to-the-witcher-this-artists-pencil-sketches-capture-movie-and-game-characters-in-a-different-light",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Disconnect this Christmas with these inspirational analogue gift ideas ",
         "url": "https://www.creativebloq.com/deals/disconnect-this-christmas-with-these-inspirational-analogue-gift-ideas",
@@ -220,21 +229,6 @@
       {
         "title": " 5 games from The Game Awards 2026 that I want to play more of ",
         "url": "https://www.creativebloq.com/news/5-games-from-the-game-awards-2026-that-i-want-to-play-more-of",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Huion’s Christmas sale cuts up to £600 off its best drawing tablets ",
-        "url": "https://www.creativebloq.com/deals/huions-christmas-sale-cuts-up-to-gbp600-off-its-best-drawing-tablets",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " What agentic AI actually means for creatives ",
-        "url": "https://www.creativebloq.com/features/what-agentic-ai-actually-means-for-creatives",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Inside the artist's sketchbook: Matteo Piana reveals his black-and-white drawings ",
-        "url": "https://www.creativebloq.com/features/inside-the-artists-sketchbook-matteo-piana-reveals-his-black-and-white-drawings",
         "source": "Creative Bloq"
       }
     ],
@@ -277,6 +271,26 @@
     ],
     "gaming": [
       {
+        "title": "'Avengers: Doomsday’s Stark Solutions Easter Egg Goes Back to ’90s Marvel Comics",
+        "url": "https://www.polygon.com/avengers-doomsday-stark-solutions-ending-explained-marvel-comics-history/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Deep Impact is better than Armageddon, and it's streaming for free on Tubi",
+        "url": "https://www.polygon.com/deep-impact-free-streaming-tubi/",
+        "source": "Polygon"
+      },
+      {
+        "title": "When Will 'Avengers: Doomsday' Come to Disney Plus Streaming, Blu-ray, and DVD?",
+        "url": "https://www.polygon.com/avengers-doomsday-movie-streaming-release-date-vod-disney-plus/",
+        "source": "Polygon"
+      },
+      {
+        "title": "9 Returning X-Men Movie Characters in 'Avengers: Doomsday,' Ranked From Wasted to Worth the Wait",
+        "url": "https://www.polygon.com/avengers-doomsday-best-x-men-cameos-ranked/",
+        "source": "Polygon"
+      },
+      {
         "title": "Every Marvel Character Doctor Doom Captures in 'Avengers: Doomsday'",
         "url": "https://www.polygon.com/avengers-doomsday-doom-trophy-room-explained-secret-wars/",
         "source": "Polygon"
@@ -289,26 +303,6 @@
       {
         "title": "Every Officially Confirmed Marvel Movie and TV Show Coming Through 2029",
         "url": "https://www.polygon.com/marvel-mcu-movies-tv-releases-2026-upcoming-releases/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Steam Players Can Officially Claim a Cozy Sim for Free Before 2027",
-        "url": "https://www.polygon.com/steam-holiday-express-train-simulator-free-december-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "26 Marvel Heroes ‘Avengers: Doomsday’ Left on the Sidelines",
-        "url": "https://www.polygon.com/avengers-doomsday-missing-marvel-characters/",
-        "source": "Polygon"
-      },
-      {
-        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 18 – 20)",
-        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-18-20/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Every Free Game on Steam, Epic, and Xbox Right Now (Dec. 18-24)",
-        "url": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-dec-18-24/",
         "source": "Polygon"
       }
     ],
