@@ -68,6 +68,13 @@ async function renderSettings() {
             action: async () => { await (await import('../../core/onboarding.js')).startOnboarding({ replay: true }); }
         },
         {
+            icon: 'wallpaper',
+            iconBg: 'bg-indigo-500',
+            title: '更換桌布',
+            desc: '選一張照片或現成的圖，主畫面與鎖定畫面一次換好',
+            path: '/appearance'
+        },
+        {
             icon: 'smart_toy',
             iconBg: 'bg-purple-500',
             title: 'Char 設定',

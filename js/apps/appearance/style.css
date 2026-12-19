@@ -43,6 +43,17 @@
 .ap-lib-add { background: #fff; }
 .ap-changed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--app-text); }
 .ap-mini { padding: 4px 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: var(--app-text); cursor: pointer; font-size: 12px; }
+.ap-wall { background: var(--app-card); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ap-wall-prev { display: flex; gap: 14px; justify-content: center; }
+.ap-wall-card { position: relative; width: 84px; aspect-ratio: 9 / 16; border-radius: 12px; border: 1px solid #ddd; overflow: hidden; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%); background-size: cover; }
+.ap-wall-card span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 11px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ap-wall-pick { padding: 12px; border: none; border-radius: 10px; background: var(--app-accent); color: #fff; font-weight: 600; cursor: pointer; }
+.ap-wall-presets { display: flex; flex-wrap: wrap; gap: 10px; }
+.ap-wall-preset { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: none; background: transparent; cursor: pointer; color: var(--app-text); font-size: 12px; }
+.ap-wall-sw { width: 64px; height: 44px; border-radius: 10px; border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.ap-wall-preset.active .ap-wall-sw { border-color: #fff; box-shadow: 0 0 0 2px var(--app-accent); }
+.ap-wall-preset.active .ap-wall-name { color: var(--app-accent); font-weight: 600; }
+.ap-wall-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ap-palettes { display: flex; flex-wrap: wrap; gap: 8px; }
 .ap-palettes button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--app-card); border: 2px solid transparent; border-radius: 10px; color: var(--app-text); cursor: pointer; font-size: 13px; }
 .ap-palettes button.active { border-color: var(--app-accent); color: var(--app-accent); font-weight: 600; }

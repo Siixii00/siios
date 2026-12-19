@@ -22,7 +22,7 @@ async function renderThemeShop() {
       <h1 class="menu-title">主題商店</h1>
     </header>
     <div class="page">
-      <p class="shop-balance">餘額 ${formatMoney(balance)}　購買後點「套用」即可成為主畫面與鎖定畫面的桌布</p>
+      <p class="shop-balance">餘額 ${formatMoney(balance)}　點一下就會成為主畫面與鎖定畫面的桌布（買過的可以隨時再點）</p>
       <div class="theme-grid"></div>
       <button class="reset-wallpaper-btn">恢復預設桌布</button>
     </div>`;
@@ -54,7 +54,8 @@ async function renderThemeShop() {
           }
           list.push(t.id);
           await SettingsDB.set(OWNED_KEY, list);
-          createToast(t.price > 0 ? '已購買「' + t.name + '」' : '已領取「' + t.name + '」');
+          await setWallpaperTheme(t.id);
+          createToast(t.price > 0 ? '已購買並套用「' + t.name + '」桌布' : '已領取並套用「' + t.name + '」桌布');
         } else {
           await setWallpaperTheme(t.id);
           createToast('已套用「' + t.name + '」桌布');

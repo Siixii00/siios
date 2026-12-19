@@ -7,7 +7,8 @@ import { snippetsFor } from '../../core/appearance-css.js';
 import { getAllApps } from '../registry.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { startEditing } from '../../core/appearance-editor.js';
-import { getImages, addImageFile, removeImage } from '../../core/appearance-media.js';
+import { getImages, addImageFile, removeImage, fileToDataUrl } from '../../core/appearance-media.js';
+import { wallpaperBackground, setWallpaperTheme, setWallpaperImage, resetWallpaper, ownedThemes, currentWallpaperTheme } from '../../core/wallpapers.js';
 import { MAX_IMAGES } from '../../core/appearance-rules.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,6 +22,22 @@ async function renderAppearance() {
       <h1 class="menu-title">外觀設定</h1>
     </header>
     <div class="page">
+      <h2 class="section-title">桌布</h2>
+      <div class="ap-wall">
+        <div class="ap-wall-prev">
+          <div class="ap-wall-card" data-k="home"><span>主畫面</span></div>
+          <div class="ap-wall-card" data-k="lock"><span>鎖定畫面</span></div>
+        </div>
+        <button class="ap-wall-pick">選一張照片當桌布</button>
+        <div class="ap-lib-head">或點一個現成的</div>
+        <div class="ap-wall-presets"></div>
+        <div class="ap-wall-actions">
+          <button class="ap-mini ap-wall-shop">更多桌布（主題商店）</button>
+          <button class="ap-mini ap-wall-reset">恢復預設桌布</button>
+        </div>
+        <p class="ap-hint">選好就會換，回主畫面就看得到；主畫面和鎖定畫面用同一張。想要兩邊不一樣，到「相簿」打開照片，再分別按「桌布」「鎖屏」。</p>
+      </div>
+
       <h2 class="section-title">桌面風格</h2>
       <div class="ap-seg" data-group="ui">
         ${UIS.map(u => `<button data-v="${u.id}">${u.name}</button>`).join('')}
@@ -240,6 +257,40 @@ async function renderAppearance() {
     }
   };
   drawVisual();
+
+  // ── 桌布：選照片或現成的，一步就換好（主畫面與鎖定畫面）──
+  const wall = container.querySelector('.ap-wall');
+  const drawWall = async () => {
+    for (const k of ['home', 'lock']) wall.querySelector(`[data-k="${k}"]`).style.background = (await wallpaperBackground(k)) || '';
+    const active = await currentWallpaperTheme();
+    const box = wall.querySelector('.ap-wall-presets');
+    box.replaceChildren();
+    for (const t of await ownedThemes()) {
+      const b = createElement('button', 'ap-wall-preset' + (t.id === active ? ' active' : ''));
+      const sw = createElement('span', 'ap-wall-sw'); sw.style.background = t.css;
+      b.append(sw, createElement('span', 'ap-wall-name', { textContent: t.name }));
+      b.onclick = async () => { await setWallpaperTheme(t.id); createToast('已換成「' + t.name + '」，回主畫面看看'); drawWall(); };
+      box.appendChild(b);
+    }
+  };
+  const wallFile = createElement('input'); wallFile.type = 'file'; wallFile.accept = 'image/png,image/jpeg,image/webp,image/gif'; wallFile.style.display = 'none';
+  wall.appendChild(wallFile);
+  wall.querySelector('.ap-wall-pick').onclick = () => wallFile.click();
+  wallFile.onchange = async () => {
+    const f = wallFile.files[0];
+    wallFile.value = '';
+    if (!f) return;
+    try { await setWallpaperImage(await fileToDataUrl(f)); createToast('桌布換好了，回主畫面看看'); drawWall(); }
+    catch (e) { createToast(e.message || '這張圖片無法使用', 'error'); }
+  };
+  wall.querySelector('.ap-wall-shop').onclick = () => Router.navigate('/theme-shop');
+  wall.querySelector('.ap-wall-reset').onclick = async () => {
+    if (!await askConfirm('恢復成預設桌布？（會一併清除相簿設定的桌布與鎖屏圖片）', { title: '恢復預設桌布' })) return;
+    await resetWallpaper();
+    createToast('已恢復預設桌布');
+    drawWall();
+  };
+  drawWall();
 
   sync();
   return { element: container, cleanup: null };

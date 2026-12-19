@@ -34,6 +34,20 @@ export async function setWallpaperTheme(id) {
     await SettingsDB.set('lockscreen_url', null);
 }
 
+// 套用一張圖片：主畫面與鎖定畫面用同一張，並取消商店主題（不然主題商店會顯示「使用中」）
+export async function setWallpaperImage(url) {
+    await SettingsDB.set('wallpaper_url', url);
+    await SettingsDB.set('lockscreen_url', url);
+    await SettingsDB.set('wallpaper_theme', null);
+}
+
+// 可以直接套用的主題：免費的，加上在主題商店買過的（買過的清單存在 theme_owned，和主題商店同一份）
+export async function ownedThemes() {
+    const saved = await SettingsDB.get('theme_owned');
+    const ids = Array.isArray(saved) ? saved : [];
+    return SHOP_THEMES.filter(t => t.price === 0 || ids.includes(t.id));
+}
+
 export async function resetWallpaper() {
     await SettingsDB.set('wallpaper_theme', null);
     await SettingsDB.set('wallpaper_url', null);
