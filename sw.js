@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v330';
+const CACHE_NAME = 'sxios-v331';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -268,6 +268,7 @@ const APP_ASSETS = [
   '/siios/js/core/api-url.js',
   '/siios/js/core/app-context-builder.js',
   '/siios/js/core/app-switcher.js',
+  '/siios/js/core/app-version.js',
   '/siios/js/core/appearance-colors.js',
   '/siios/js/core/appearance-css.js',
   '/siios/js/core/appearance-dom.js',
@@ -483,9 +484,11 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => {
         console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS).then(() =>
+        // cache: 'reload'＝不用瀏覽器自己的 HTTP 快取（GitHub Pages 的檔案會在瀏覽器留 10 分鐘），確保新版快取放的是剛部署的檔案
+        const fresh = (u) => new Request(u, { cache: 'reload' });
+        return cache.addAll(STATIC_ASSETS.map(fresh)).then(() =>
           // 全部 App 的程式碼、樣式、字型也一併快取，離線時每個功能都開得起來（個別檔案失敗不影響安裝）
-          Promise.allSettled(APP_ASSETS.map((u) => cache.add(u))));
+          Promise.allSettled(APP_ASSETS.map((u) => cache.add(fresh(u)))));
       })
       .then(() => {
         console.log('[SW] Skip waiting');

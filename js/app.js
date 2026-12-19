@@ -369,7 +369,7 @@ const App = {
     async registerServiceWorker() {
         if ('serviceWorker' in navigator) {
             // 第一次安裝（還沒有 SW 控制這個頁面）：頁面已經是最新的檔案，SW 接管時不用重新載入，否則第一次使用時畫面會突然重載、打到一半的字就不見
-            const hadController = !!navigator.serviceWorker.controller;
+            let controlled = !!navigator.serviceWorker.controller; // 第一次安裝時載入的頁面還沒有人控制：第一次接管（clients.claim）記下來就好，之後換新版才重新載入
             try {
                 const registration = await navigator.serviceWorker.register('/siios/sw.js', {
                     updateViaCache: 'none'
@@ -378,9 +378,14 @@ const App = {
 
                 // 主動檢查 SW 更新（iOS 不會自動檢查）
                 // 更新檢查失敗（沒網路、行動網路不穩、GitHub 暫時連不上）很常見，不該跳出錯誤視窗：下次再檢查就好
-                const checkUpdate = () => registration.update().catch(e => console.warn('[SW] 更新檢查失敗（稍後會再試）：', e?.message || e));
+                let lastCheck = 0;
+                const checkUpdate = () => { lastCheck = Date.now(); return registration.update().catch(e => console.warn('[SW] 更新檢查失敗（稍後會再試）：', e?.message || e)); };
                 checkUpdate();
                 setInterval(checkUpdate, 1000 * 60 * 30);
+                // iOS 的計時器在 App 退到背景時會停住，所以從背景切回來時也檢查一次（1 分鐘內不重複）
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible' && Date.now() - lastCheck > 60 * 1000) checkUpdate();
+                });
 
                 // 當新 SW 安裝完成等待時，通知它接管
                 if (registration.waiting) {
@@ -401,10 +406,20 @@ const App = {
             }
 
             // 當新 SW 接管後重新載入頁面，確保取得最新資源
+            let reloadPending = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!hadController) return;
+                if (!controlled) { controlled = true; return; }
+                if (reloadPending) return;
+                reloadPending = true;
                 console.log('[SW] New controller activated, reloading');
-                window.location.reload();
+                // 正在輸入框裡打字時先不重新載入（打到一半的字會不見），每 3 秒再看一次；App 在背景或沒在打字就直接換新版
+                const reloadWhenSafe = () => {
+                    const el = document.activeElement;
+                    const typing = el && (/^(INPUT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable) && String(el.value ?? el.textContent ?? '') !== '';
+                    if (typing && document.visibilityState === 'visible') return setTimeout(reloadWhenSafe, 3000);
+                    window.location.reload();
+                };
+                reloadWhenSafe();
             });
         }
     },

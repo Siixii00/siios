@@ -8,6 +8,7 @@ import {
     GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB,
     MemoryDB, WikiRecordsDB, HealthDB, MCPConfigDB, ActivityDB
 } from '../db.js';
+import { APP_VERSION } from './app-version.js';
 import { mergeBooks } from './worldbooks.js';
 
 const BACKUP_VERSION = 1;
@@ -30,7 +31,7 @@ class BackupManager {
             version: BACKUP_VERSION,
             timestamp: Date.now(),
             exportDate: new Date().toISOString(),
-            appVersion: '1.0.0',
+            appVersion: APP_VERSION,
             data: {}
         };
 

@@ -160,9 +160,7 @@ class DebugLogger {
     }
     
     showError(message) {
-        this.hasError = true;
-        this.errorCount++;
-        this.addLog('error', [message]);
+        this.addLog('error', [message]); // 計數、紅點、徽章都在 addLog 裡處理
         this.showButton();
         this.updateBadge();
     }
@@ -184,6 +182,8 @@ class DebugLogger {
             if (this.errorCount > 0 || this.warningCount > 0) {
                 badge.style.display = 'inline';
                 badge.textContent = this.errorCount + this.warningCount;
+            } else {
+                badge.style.display = 'none';
             }
         }
     }
@@ -260,12 +260,10 @@ class DebugLogger {
     }
     
     toggle() {
-        this.isExpanded = !this.isExpanded;
-        this.container.style.display = this.isExpanded ? 'flex' : 'none';
-        
-        if (this.isExpanded) {
-            this.updateUI();
-        }
+        if (this.isExpanded) return this.clearLogs(); // 看完、關掉面板＝處理完了，紅點不用再留著
+        this.isExpanded = true;
+        this.container.style.display = 'flex';
+        this.updateUI();
     }
     
     clearLogs() {
@@ -273,10 +271,13 @@ class DebugLogger {
         this.errorCount = 0;
         this.warningCount = 0;
         this.hasError = false;
+        this.isExpanded = false; // 清除也一併關掉面板、收起紅點；下一個新錯誤才會再出現
+        this.container.style.display = 'none';
         this.updateUI();
         this.updateBadge();
         
         if (this.button) {
+            this.button.style.display = 'none';
             this.button.style.background = 'rgba(0, 0, 0, 0.7)';
             this.button.style.animation = 'none';
         }

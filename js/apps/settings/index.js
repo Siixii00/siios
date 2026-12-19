@@ -5,6 +5,7 @@ import { isAdult, ageOf, getBirthdate, unlockDate, fmtDate, toBirthString, saveB
 import { createToast } from '../../components.js';
 import { askForm } from '../../core/dialogs.js';
 import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
+import { APP_VERSION } from '../../core/app-version.js';
 
 async function renderSettings() {
     const githubUser = await SettingsDB.get('github_user') || null;
@@ -222,7 +223,14 @@ async function renderSettings() {
     devPanel.style.maxHeight = '0';
     devPanel.style.opacity = '0';
     const devContent = createElement('div', 'p-4 text-sm text-ios-muted space-y-2');
-    devContent.appendChild(createElement('p', '', { textContent: '版本：v1.0.0 公測版' }));
+    devContent.appendChild(createElement('p', '', { textContent: `版本：v${APP_VERSION} 公測版` }));
+    // 目前這支手機實際載入的程式版本（跟 GitHub 上的 sw.js CACHE_NAME 對得上＝已是最新）
+    const cacheLine = createElement('p', '', { textContent: '程式快取：讀取中…' });
+    devContent.appendChild(cacheLine);
+    (window.caches ? caches.keys() : Promise.reject()).then(names => {
+        const v = names.filter(n => /^sxios-v\d+$/.test(n)).sort((a, b) => parseInt(a.slice(7)) - parseInt(b.slice(7))).pop();
+        cacheLine.textContent = '程式快取：' + (v || '尚未建立');
+    }).catch(() => { cacheLine.textContent = '程式快取：無法讀取'; });
     devContent.appendChild(createElement('p', '', { textContent: '待補充資訊' }));
     devPanel.appendChild(devContent);
     devSection.appendChild(devPanel);
@@ -244,7 +252,7 @@ async function renderSettings() {
     main.appendChild(devSection);
 
     const footer = createElement('div', 'text-center py-6 text-sm text-ios-muted');
-    footer.appendChild(createElement('p', '', { textContent: 'SIIOS v1.0.0' }));
+    footer.appendChild(createElement('p', '', { textContent: `SIIOS v${APP_VERSION}` }));
     main.appendChild(footer);
 
     container.appendChild(main);

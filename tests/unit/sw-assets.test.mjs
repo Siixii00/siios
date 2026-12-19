@@ -25,12 +25,12 @@ test('sw.js：所有第三方程式庫、字型、圖示都已自架，不再提
 function loadSw({ offline = false } = {}) {
     const handlers = {};
     const store = new Map();
-    const added = [];
+    const added = [], modes = [];
     // 快取比對：忽略網站來源；ignoreSearch 時也忽略 ?v=… 之類的查詢字串
     const norm = (u, ignoreSearch) => { const s = String(u).replace('http://localhost:8091', ''); return ignoreSearch ? s.replace(/\?.*$/, '') : s; };
     const cache = {
-        addAll: async urls => { urls.forEach(u => added.push(String(u))); },
-        add: async req => { added.push(typeof req === 'string' ? req : req.url); },
+        addAll: async urls => { urls.forEach(u => { added.push(typeof u === 'string' ? u : u.url); modes.push(u.cache); }); },
+        add: async req => { added.push(typeof req === 'string' ? req : req.url); modes.push(req.cache); },
         put: async (req, res) => { store.set(typeof req === 'string' ? req : req.url, res); },
         match: async (req, opts) => { const want = norm(typeof req === 'string' ? req : req.url, opts?.ignoreSearch); const key = [...store.keys()].find(k => norm(k, opts?.ignoreSearch) === want); return key === undefined ? undefined : store.get(key); }
     };
@@ -45,14 +45,15 @@ function loadSw({ offline = false } = {}) {
     };
     // eslint-disable-next-line no-new-func
     new Function(...Object.keys(env), sw)(...Object.values(env));
-    return { handlers, store, added, fetched };
+    return { handlers, store, added, modes, fetched };
 }
 
 test('安裝時快取：核心檔案、自架的 idb／Tailwind／字型與全部 App 程式碼，而且一個外部網址都不抓', async () => {
-    const { handlers, added } = loadSw();
+    const { handlers, added, modes } = loadSw();
     let done; handlers.install({ waitUntil: p => { done = p; } });
     await done;
     assert.ok(added.includes('/siios/index.html'));
+    assert.ok(modes.length === added.length && modes.every(m => m === 'reload'), '安裝時每個檔案都要繞過瀏覽器的 HTTP 快取（cache: reload），不然新版快取可能放進舊檔');
     for (const f of ['/siios/js/vendor/idb.js', '/siios/js/vendor/three.module.min.js', '/siios/js/vendor/jszip.min.js', '/siios/css/tailwind.css', '/siios/css/fonts.css', '/siios/assets/vendor/fonts/material-symbols-outlined.woff2', '/siios/assets/vendor/fontawesome/css/all.min.css', '/siios/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2'])
         assert.ok(added.includes(f), `安裝時要快取 ${f}`);
     assert.ok(added.includes('/siios/js/apps/farm/index.js'));
