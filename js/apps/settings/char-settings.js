@@ -8,6 +8,7 @@ import { loadPlans, settleChar } from '../../core/char-income-store.js';
 import { normalizeIncome, normalizeOccupation, planRows, monthKey } from '../../core/char-income.js';
 import { INCOME_TIERS } from '../../core/allowance.js';
 import { RULE_SHORT, LOCK_NOTE, isImportedCard, sourceBadge, sourceLines } from '../../core/card-source.js';
+import { openCharFromText } from './char-from-text.js';
 
 // 匯入的角色卡（別人的）：顯示來源與原作者，並說明不能匯出或分享
 function cardSourceBox(char) {
@@ -54,6 +55,10 @@ async function renderCharList() {
     main.style.marginTop = 'calc(44px + env(safe-area-inset-top, 0px))';
     main.style.paddingTop = '16px';
     main.appendChild(stCardNotice());
+    const fromText = createElement('div', 'mx-4 mb-3');
+    fromText.appendChild(createElement('button', 'ios-btn ios-btn-primary w-full', { id: 'char-from-text', textContent: '✨ 從文字生成角色（維基／百科介紹）', onClick: openCharFromText }));
+    fromText.appendChild(createElement('div', 'text-xs text-ios-muted mt-1', { textContent: '把 Bilibili wiki、萌娘百科、Fandom 等的角色介紹貼上來，AI 幫你寫成角色卡（會用掉一次 API 額度）。' }));
+    main.appendChild(fromText);
 
     if (characters.length === 0) {
         const empty = createElement('div', 'flex flex-col items-center justify-center pt-24');
