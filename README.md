@@ -104,9 +104,9 @@ npx serve .                # 然後開 http://localhost:3000/siios/
 | [Groq](https://console.groq.com/keys) | 直接填（`https://api.groq.com/openai`），模型可用 `openai/gpt-oss-20b` | 有免費層。官方文件寫（查到當天）：每分鐘約 10 次、每天約 100 次、每分鐘約 8,000 token | token 上限很小，角色設定或記憶一長就可能被拒絕 |
 | [OpenRouter](https://openrouter.ai/keys) | 直接填（`https://openrouter.ai/api`），按「抓取模型」挑名稱結尾是 `:free` 的 | 有免費模型，次數上限低（網路資料：約每分鐘 20 次、每天 50 次，儲值後提高；尚未用金鑰驗證） | 免費模型常換、有時很擠 |
 | [Mistral](https://console.mistral.ai/api-keys)（Experiment 方案） | 直接填（`https://api.mistral.ai`），按「抓取模型」挑模型 | 免費方案有速率限制 | 要手機驗證；依網路資料，請求可能被拿去訓練模型，請自己看條款 |
-| NVIDIA（[build.nvidia.com](https://build.nvidia.com/)） | **要轉接**：NVIDIA 只允許自家網站從瀏覽器呼叫，SIIOS 直接連會被擋（2026-12-19 實測）。部署 [`nvidia-relay/`](nvidia-relay/README.md)，它還會把 NVIDIA 難讀的錯誤訊息（例如 400 的原因）換成看得懂的 | 免費試用，網友回報約每分鐘 40 次（官方沒公布） | 網友回報條款限試用與開發用途，請自己確認 |
-| Cloudflare Workers AI | **要轉接**：部署 [`workers-ai-relay/`](workers-ai-relay/README.md)（上傳一個檔案） | 每天 10,000 Neurons 免費，用完請求會失敗 | 對話只經過你自己的 Cloudflare 帳號；轉接已通過單元測試，還沒用真的權杖聊天驗證 |
-| Google Gemini | **要轉接**：部署 [`gemini-relay/`](gemini-relay/README.md) | 有免費層（額度以 Google 官方為準） | 免費層的內容可能被 Google 用來改善產品；轉接還沒用真的金鑰聊天驗證 |
+| NVIDIA（[build.nvidia.com](https://build.nvidia.com/)） | **要轉接**：NVIDIA 只允許自家網站從瀏覽器呼叫，SIIOS 直接連會被擋（2026-12-19 實測）。部署 [`nvidia-relay/`](nvidia-relay/README.md)，它還會把 NVIDIA 難讀的錯誤訊息（例如 400 的原因）換成看得懂的 | 免費試用，網友回報約每分鐘 40 次（官方沒公布） | 網友回報條款限試用與開發用途，請自己確認；轉接已部署實測過（用假金鑰），還沒用真的金鑰聊天驗證 |
+| Cloudflare Workers AI | **要轉接**：部署 [`workers-ai-relay/`](workers-ai-relay/README.md)（上傳一個檔案） | 每天 10,000 Neurons 免費，用完請求會失敗 | 對話只經過你自己的 Cloudflare 帳號；轉接已部署實測過（用假權杖），還沒用真的權杖聊天驗證 |
+| Google Gemini | **要轉接**：部署 [`gemini-relay/`](gemini-relay/README.md) | 有免費層（額度以 Google 官方為準） | 免費層的內容可能被 Google 用來改善產品；轉接已部署實測過（用假金鑰），還沒用真的金鑰聊天驗證 |
 | Ollama 雲端 | **要轉接**：部署 [`ollama-relay/`](ollama-relay/README.md) | **不是免費**，按用量計費。本機跑 Ollama 免費，但電腦要跑得動，手機不能用 | 想用雲端大模型又不想管伺服器時才選 |
 
 - 標「要轉接」的，是因為對方不允許網頁直接呼叫，或路徑和 SIIOS 不同。**轉接是每個人部署自己的一份**（Cloudflare Pages，上傳一個檔案、不用打指令），金鑰只經過你自己的帳號。轉接的 API URL 填你自己的 `.pages.dev` 網址。
