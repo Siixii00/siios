@@ -6,7 +6,7 @@ import { createEmbeddingClient } from '../../core/embedding/index.js';
 import { EMBEDDING_PRESETS, findPreset } from '../../core/embedding/presets.js';
 import { getSynthConfig } from '../../core/synth-client.js';
 import { memorySettingsFrom } from '../../core/memory-system/index.js';
-import { normalizeApiBase, normalizeApiKey, authHint } from '../../core/api-url.js';
+import { normalizeApiBase, normalizeApiKey, authHint, apiErrorMessage } from '../../core/api-url.js';
 import { CHAT_PRESETS, findChatPreset } from '../../core/chat-presets.js';
 
 let settings = {};
@@ -131,9 +131,7 @@ async function renderApiConfig() {
                 createToast('✅ 連線成功！API 正常運作', 'success');
             } else {
                 const err = await resp.json().catch(() => ({}));
-                const hint = authHint(apiUrl, resp.status);
-                const msg = err.error?.message || `HTTP ${resp.status}`;
-                createToast('❌ 連線失敗：' + (hint ? `${hint}（服務回覆：${msg}）` : msg), 'error');
+                createToast('❌ 連線失敗：' + apiErrorMessage(apiUrl, resp.status, err.error?.message || `HTTP ${resp.status}`), 'error');
             }
         } catch (err) {
             createToast('❌ 連線失敗：' + (err.message || '無法連線，請檢查網址'), 'error');
@@ -409,6 +407,7 @@ async function renderApiConfig() {
         if (settings.api_url) { settings.api_url = normalizeApiBase(settings.api_url); urlInput.value = settings.api_url; }
         if (settings.memory_api_url) { settings.memory_api_url = normalizeApiBase(settings.memory_api_url); digestUrl.value = settings.memory_api_url; }
         if (settings.api_key) { settings.api_key = normalizeApiKey(settings.api_key); keyInput.value = settings.api_key; }
+        if (settings.embedding_api_key) { settings.embedding_api_key = normalizeApiKey(settings.embedding_api_key); embKeyInput.value = settings.embedding_api_key; }
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',

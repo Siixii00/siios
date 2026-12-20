@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeApiBase, normalizeApiKey, authHint } from '../../js/core/api-url.js';
+import { normalizeApiBase, normalizeApiKey, authHint, apiErrorMessage } from '../../js/core/api-url.js';
 
 test('API 網址：標準寫法原樣保留', () => {
     assert.equal(normalizeApiBase('https://api.openai.com'), 'https://api.openai.com');
@@ -55,4 +55,13 @@ test('金鑰被拒絕的提示：OpenRouter 另外說明金鑰要 sk-or-v1- 開�
     assert.doesNotMatch(authHint('https://api.groq.com/openai', 401), /sk-or-v1-/);
     assert.doesNotMatch(authHint('', 401), /sk-or-v1-/);
     assert.doesNotMatch(authHint(undefined, 401), /sk-or-v1-/);
+});
+
+test('錯誤訊息：401／403 在服務原話前面加白話提示，其他狀態維持原話', () => {
+    const m = apiErrorMessage('https://openrouter.ai/api', 401, 'Missing Authentication header');
+    assert.match(m, /^金鑰被拒絕了/);
+    assert.match(m, /sk-or-v1-/);
+    assert.match(m, /服務回覆：Missing Authentication header/);
+    assert.equal(apiErrorMessage('https://api.openai.com', 429, 'Rate limit'), 'Rate limit');
+    assert.equal(apiErrorMessage('https://api.openai.com', 500, 'API 錯誤: 500'), 'API 錯誤: 500');
 });

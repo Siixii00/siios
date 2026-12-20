@@ -61,6 +61,16 @@ test('Authorization 標頭用嵌入金鑰，沒填就用聊天金鑰', async () 
     } finally { m.restore(); }
 });
 
+test('嵌入金鑰前後的空白去掉（金鑰前面多一個空格，服務會當成沒帶金鑰）', async () => {
+    const m = mockFetch(() => ok([[1]]));
+    try {
+        await new EmbeddingClient({ embedding_url: 'https://x.test', embedding_api_key: ' emb-key \n', api_key: 'chat-key' }).getEmbedding('a');
+        await new EmbeddingClient({ embedding_url: 'https://x.test', api_key: '  chat-key ' }).getEmbedding('a');
+        assert.equal(m.calls[0].headers.Authorization, 'Bearer emb-key');
+        assert.equal(m.calls[1].headers.Authorization, 'Bearer chat-key');
+    } finally { m.restore(); }
+});
+
 test('批次：一次多段文字依序回傳向量', async () => {
     const m = mockFetch(() => ok([[1, 0], [0, 1]]));
     try {

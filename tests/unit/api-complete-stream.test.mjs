@@ -44,3 +44,22 @@ test('complete()：思考內容不會混進結果，只有思考沒有答案時�
         await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), /思考/);
     });
 });
+
+// 金鑰被拒絕（401）時，錯誤訊息要有白話提示，不是只丟服務的英文原話
+async function with401(message, run) {
+    const real = globalThis.fetch;
+    globalThis.fetch = async () => ({ ok: false, status: 401, json: async () => ({ error: { message } }) });
+    try { return await run(); } finally { globalThis.fetch = real; }
+}
+
+test('complete()：金鑰被拒絕（401）時，訊息先說金鑰被拒絕，再附服務原話', async () => {
+    await with401('Missing Authentication header', async () => {
+        await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), err => /^金鑰被拒絕了/.test(err.message) && /服務回覆：Missing Authentication header/.test(err.message));
+    });
+});
+
+test('complete()：其他錯誤維持服務原話', async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'Rate limit exceeded' } }) });
+    try { await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), /^Error: Rate limit exceeded$/); } finally { globalThis.fetch = real; }
+});

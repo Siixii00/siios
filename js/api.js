@@ -5,7 +5,7 @@ import { loadWorldInfoContext } from './core/world-info-loader.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
-import { normalizeApiBase } from './core/api-url.js';
+import { normalizeApiBase, apiErrorMessage } from './core/api-url.js';
 import { buildMemoryFilters } from './core/memory-prefs.js';
 import { loadActivityContext } from './core/activity-context.js';
 import { MEMORY_SOURCES } from './core/memory-sources.js';
@@ -383,7 +383,7 @@ const APIClient = {
             
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API 錯誤: ${response.status}`);
+                throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`));
             }
             
             await this.processStreamWithTools(response, apiMessages, settings, characterData, onChunk, onComplete, onError);
@@ -424,7 +424,7 @@ const APIClient = {
         });
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.error?.message || `API 錯誤: ${response.status}`);
+            throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`));
         }
         const raw = await response.text();
         let data;
@@ -663,7 +663,7 @@ const APIClient = {
             
             if (!followUpResponse.ok) {
                 const errorData = await followUpResponse.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API 錯誤: ${followUpResponse.status}`);
+                throw new Error(apiErrorMessage(settings.api_url, followUpResponse.status, errorData.error?.message || `API 錯誤: ${followUpResponse.status}`));
             }
             
             await this.processStreamWithTools(followUpResponse, apiMessages, settings, characterData, onChunk, onComplete, onError);

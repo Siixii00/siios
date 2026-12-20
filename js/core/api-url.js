@@ -15,3 +15,9 @@ export function authHint(apiUrl, status) {
     const openRouter = /(^|\/\/|\.)openrouter\.ai(\/|$)/i.test(String(apiUrl ?? '').trim());
     return '金鑰被拒絕了：請確認金鑰是這個服務的，前後沒有空格' + (openRouter ? '（OpenRouter 的金鑰以 sk-or-v1- 開頭）' : '') + '。';
 }
+
+// 錯誤訊息：服務回 401／403 時，白話提示放前面、服務原話放括號裡；其他狀態維持服務原話
+export function apiErrorMessage(apiUrl, status, message) {
+    const hint = authHint(apiUrl, status);
+    return hint ? `${hint}（服務回覆：${message}）` : message;
+}

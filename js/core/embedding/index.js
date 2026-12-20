@@ -1,11 +1,13 @@
 // 嵌入（embedding）客戶端：OpenAI 相容的 /v1/embeddings。
 // 失敗一律回傳 null／空陣列（記憶系統會退回關鍵字搜尋），最後一次的錯誤放在 lastError 供設定頁顯示。
+import { normalizeApiKey } from '../api-url.js';
+
 class EmbeddingClient {
   constructor(settings = {}) {
     this.embeddingUrl = EmbeddingClient.normalizeBaseUrl(settings.embedding_url || settings.api_url);
     this.model = settings.embedding_model || 'text-embedding-3-small';
     this.dimensions = settings.embedding_dimensions || null;
-    this.apiKey = settings.embedding_api_key || settings.api_key || null;
+    this.apiKey = normalizeApiKey(settings.embedding_api_key) || normalizeApiKey(settings.api_key) || null; // 前後空白去掉：金鑰前面多一個空格，服務會當成沒帶金鑰
     this.lastError = null;
     this.failures = 0;
     this.pausedUntil = 0;
