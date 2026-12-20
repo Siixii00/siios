@@ -1,179 +1,185 @@
 {
   "metadata": {
-    "last_updated": "2026-12-19T22:50:09.606473",
-    "total_items": 63
+    "last_updated": "2026-12-20T01:42:55.206396",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
-        "title": "Tell HN: Opus 5.5 refuses to work on any \"biology-adjacent\" code",
+        "title": "Don't pay Claude API rates",
+        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+        "source": "Hacker News",
+        "score": 377
+      },
+      {
+        "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
         "url": "https://news.ycombinator.com/item?id=50968353",
         "source": "Hacker News",
-        "score": 851
+        "score": 1063
       },
       {
         "title": "What code looks like when you're blind",
         "url": "https://quin.fyi/posts/what-code-looks-like.html",
         "source": "Hacker News",
-        "score": 117
+        "score": 201
       },
       {
         "title": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
         "url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
         "source": "Hacker News",
-        "score": 90
-      },
-      {
-        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
-        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
-        "source": "Hacker News",
-        "score": 32
+        "score": 192
       },
       {
         "title": "City Wikis could make the internet kinda fun again",
         "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
         "source": "Hacker News",
-        "score": 86
-      },
-      {
-        "title": "Notes from atop the A.I. summit",
-        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
-        "source": "Hacker News",
-        "score": 57
+        "score": 162
       },
       {
         "title": "FLAME: Modified LAME MP3 encoder",
         "url": "https://github.com/marcoarment/flame",
         "source": "Hacker News",
-        "score": 61
+        "score": 115
       },
       {
-        "title": "Brilliant computer chip Diné weaving",
-        "url": "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html",
+        "title": "Notes from atop the A.I. summit",
+        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
         "source": "Hacker News",
-        "score": 110
+        "score": 133
+      },
+      {
+        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
+        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "source": "Hacker News",
+        "score": 65
       },
       {
         "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
         "url": "https://twitter.com/mark_k/status/2134189805395120497",
         "source": "Hacker News",
-        "score": 1762
-      },
-      {
-        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
-        "url": "https://github.com/the-shop/mitnc",
-        "source": "Hacker News",
-        "score": 1502
-      },
-      {
-        "title": "Don't Pay Claude API Rates",
-        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
-        "source": "Hacker News",
-        "score": 4
-      },
-      {
-        "title": "1Password to stop using Linux devices after fake job interview led to breach",
-        "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
-        "source": "Hacker News",
-        "score": 210
+        "score": 2009
       },
       {
         "title": "ADHD Simulator",
         "url": "https://www.straitstimes.com/multimedia/graphics/2026/12/how-adhd-feels/index.html",
         "source": "Hacker News",
-        "score": 53
+        "score": 140
       },
       {
-        "title": "Precision Clock XL",
-        "url": "https://mitxela.com/projects/precision_clock_xl",
+        "title": "Brilliant computer chip Diné weaving",
+        "url": "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html",
         "source": "Hacker News",
-        "score": 32
+        "score": 133
       },
       {
-        "title": "The law of leaky abstractions (2002)",
-        "url": "https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/",
+        "title": "1Password to stop using Linux devices after fake job interview led to breach",
+        "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
         "source": "Hacker News",
-        "score": 67
+        "score": 265
+      },
+      {
+        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
+        "url": "https://github.com/the-shop/mitnc",
+        "source": "Hacker News",
+        "score": 1678
+      },
+      {
+        "title": "The rank conjecture of Birch and Swinnerton-Dyer for elliptic curves over Q",
+        "url": "https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture",
+        "source": "Hacker News",
+        "score": 9
+      },
+      {
+        "title": "I Reverse-Engineered My TV Remote Just to Change the Color of an RGB Lamp",
+        "url": "https://orazioscicolone.it/posts/2026-12-14-sony-remote-refit/",
+        "source": "Hacker News",
+        "score": 9
       }
     ],
     "ai": [
       {
-        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
-        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "title": "Don't pay Claude API rates",
+        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
         "source": "Hacker News AI",
-        "score": 32
+        "score": 377
       },
       {
         "title": "City Wikis could make the internet kinda fun again",
         "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
         "source": "Hacker News AI",
-        "score": 86
+        "score": 162
+      },
+      {
+        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
+        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "source": "Hacker News AI",
+        "score": 65
       },
       {
         "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
         "url": "https://twitter.com/mark_k/status/2134189805395120497",
         "source": "Hacker News AI",
-        "score": 1762
+        "score": 2009
       },
       {
         "title": "MIT + NO CLAUDE License (MITNC-1.0)",
         "url": "https://github.com/the-shop/mitnc",
         "source": "Hacker News AI",
-        "score": 1502
-      },
-      {
-        "title": "Don't Pay Claude API Rates",
-        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
-        "source": "Hacker News AI",
-        "score": 4
-      },
-      {
-        "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
-        "url": "https://news.ycombinator.com/item?id=50962809",
-        "source": "Hacker News AI",
-        "score": 1018
-      },
-      {
-        "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
-        "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
-        "source": "Hacker News AI",
-        "score": 56
+        "score": 1678
       },
       {
         "title": "Signal Desktop Retains Contact Info After You Delete a Chat",
         "url": "https://resident.ngo/lab/writeups/signals-of-contact-what-signal-desktop-keeps-after-you-delete-a-chat/",
         "source": "Hacker News AI",
-        "score": 9
+        "score": 38
       },
       {
-        "title": "License plate cameras appear to violate Pennsylvania law against surveillance",
-        "url": "https://www.mcall.com/2026/12/17/get-the-flock-out-license-plate-cameras-appear-to-violate-pa-law-against-surveillance/",
+        "title": "OpenAI's proof of the rank conjecture of Birch and Swinnerton-Dyer for EC over ℚ",
+        "url": "https://github.com/openai/math/tree/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-rank-conjecture-of-Birch-and-Swinnerton-Dyer-for-elliptic-curves-over-Q-December-19-2026",
         "source": "Hacker News AI",
-        "score": 95
-      },
-      {
-        "title": "Linux in the Land of LLMs [video]",
-        "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
-        "source": "Hacker News AI",
-        "score": 39
-      },
-      {
-        "title": "Cancel Claude and Keep AI Research Open",
-        "url": "https://dumpclaude.com/",
-        "source": "Hacker News AI",
-        "score": 161
+        "score": 20
       },
       {
         "title": "The Core Math Behind Transformers Was Invented in Soviet Georgia",
         "url": "https://valeman.medium.com/the-core-math-behind-transformers-was-not-invented-at-google-it-was-published-53-years-earlier-in-a07b44f37e01",
         "source": "Hacker News AI",
-        "score": 13
+        "score": 41
+      },
+      {
+        "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
+        "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
+        "source": "Hacker News AI",
+        "score": 67
+      },
+      {
+        "title": "Linux in the Land of LLMs [video]",
+        "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
+        "source": "Hacker News AI",
+        "score": 60
+      },
+      {
+        "title": "Tektronix TDS3000(B) Rotary Encoder Repair",
+        "url": "https://tomverbeure.github.io/2026/11/28/TDS3000-Rotary-Encoder-Repair.html",
+        "source": "Hacker News AI",
+        "score": 11
+      },
+      {
+        "title": "License plate cameras appear to violate Pennsylvania law against surveillance",
+        "url": "https://www.mcall.com/2026/12/17/get-the-flock-out-license-plate-cameras-appear-to-violate-pa-law-against-surveillance/",
+        "source": "Hacker News AI",
+        "score": 131
+      },
+      {
+        "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
+        "url": "https://news.ycombinator.com/item?id=50962809",
+        "source": "Hacker News AI",
+        "score": 1091
       },
       {
         "title": "Expanding our safeguards on AI research",
         "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
         "source": "Hacker News AI",
-        "score": 743
+        "score": 758
       }
     ],
     "news": [
@@ -289,6 +295,16 @@
     ],
     "gaming": [
       {
+        "title": "Phantom Blade Zero Officially Getting Physical Release on PS5 in 2027",
+        "url": "https://www.polygon.com/phantom-blade-zero-physical-release-ps5-2027/",
+        "source": "Polygon"
+      },
+      {
+        "title": "'Avengers: Doomsday's 3 Best Fights Are Masterpieces, but the 3 Worst Are a Letdown",
+        "url": "https://www.polygon.com/avengers-doomsday-best-worst-fights/",
+        "source": "Polygon"
+      },
+      {
         "title": "Dear CD Projekt Red: Put Chappell Roan in the Cyberpunk 2077 Sequel",
         "url": "https://www.polygon.com/cd-projekt-red-cyberpunk-2077-sequel-chappell-roan/",
         "source": "Polygon"
@@ -311,16 +327,6 @@
       {
         "title": "Picking a Game Release Date Is 'So Bad Now It Almost Doesn't Matter'",
         "url": "https://www.polygon.com/indie-release-date-gta-6-murals/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Naruto Officially Returns With New Manga Release In 2027",
-        "url": "https://www.polygon.com/naruto-shadow-rising-2027/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Jujutsu Kaisen Season 4 Teases Its Release Month With Flashy New Trailer",
-        "url": "https://www.polygon.com/jujutsu-kaisen-season-4-release-date/",
         "source": "Polygon"
       }
     ],
