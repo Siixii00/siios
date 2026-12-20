@@ -6,7 +6,7 @@ import { createEmbeddingClient } from '../../core/embedding/index.js';
 import { EMBEDDING_PRESETS, findPreset } from '../../core/embedding/presets.js';
 import { getSynthConfig } from '../../core/synth-client.js';
 import { memorySettingsFrom } from '../../core/memory-system/index.js';
-import { normalizeApiBase } from '../../core/api-url.js';
+import { normalizeApiBase, normalizeApiKey, authHint } from '../../core/api-url.js';
 import { CHAT_PRESETS, findChatPreset } from '../../core/chat-presets.js';
 
 let settings = {};
@@ -80,7 +80,7 @@ async function renderApiConfig() {
     const fetchBtn = createElement('button', 'ios-btn text-sm px-3', { textContent: '抓取模型' });
     fetchBtn.onclick = async () => {
         const apiUrl = settings.api_url || urlInput.value;
-        const apiKey = settings.api_key || keyInput.value;
+        const apiKey = normalizeApiKey(settings.api_key || keyInput.value);
         if (!apiUrl) { createToast('請先輸入 API URL', 'error'); return; }
         fetchBtn.disabled = true;
         fetchBtn.textContent = '載入中...';
@@ -92,7 +92,8 @@ async function renderApiConfig() {
                 if (resp.status === 404) {
                     throw new Error('此 API 不支援列出模型，請手動輸入模型名稱');
                 }
-                throw new Error(`HTTP ${resp.status}`);
+                const hint = authHint(apiUrl, resp.status);
+                throw new Error(hint ? `${hint}（HTTP ${resp.status}）` : `HTTP ${resp.status}`);
             }
             const data = await resp.json();
             const models = (data.data || []).filter(m => m.id && !m.id.includes('embedding')).map(m => m.id);
@@ -114,7 +115,7 @@ async function renderApiConfig() {
     const testBtn = createElement('button', 'ios-btn w-full py-3', { textContent: '測試連接' });
     testBtn.onclick = async () => {
         const apiUrl = settings.api_url || urlInput.value;
-        const apiKey = settings.api_key || keyInput.value;
+        const apiKey = normalizeApiKey(settings.api_key || keyInput.value);
         const model = settings.model || modelInput.value;
         if (!apiUrl) { createToast('請先輸入 API URL', 'error'); return; }
         if (!model) { createToast('請先輸入或選擇模型', 'error'); return; }
@@ -130,7 +131,9 @@ async function renderApiConfig() {
                 createToast('✅ 連線成功！API 正常運作', 'success');
             } else {
                 const err = await resp.json().catch(() => ({}));
-                createToast('❌ 連線失敗：' + (err.error?.message || `HTTP ${resp.status}`), 'error');
+                const hint = authHint(apiUrl, resp.status);
+                const msg = err.error?.message || `HTTP ${resp.status}`;
+                createToast('❌ 連線失敗：' + (hint ? `${hint}（服務回覆：${msg}）` : msg), 'error');
             }
         } catch (err) {
             createToast('❌ 連線失敗：' + (err.message || '無法連線，請檢查網址'), 'error');
@@ -405,6 +408,7 @@ async function renderApiConfig() {
         // 網址存成乾淨的「主機」那一段（去掉空白、結尾的斜線與 /v1），畫面上的欄位也跟著更新
         if (settings.api_url) { settings.api_url = normalizeApiBase(settings.api_url); urlInput.value = settings.api_url; }
         if (settings.memory_api_url) { settings.memory_api_url = normalizeApiBase(settings.memory_api_url); digestUrl.value = settings.memory_api_url; }
+        if (settings.api_key) { settings.api_key = normalizeApiKey(settings.api_key); keyInput.value = settings.api_key; }
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',

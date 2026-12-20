@@ -3,3 +3,15 @@
 export function normalizeApiBase(url) {
     return String(url ?? '').trim().replace(/\/+$/, '').replace(/\/v1$/i, '').replace(/\/+$/, '');
 }
+
+// API 金鑰前後不能有空白：從手機貼上常帶一個空格或換行，金鑰前面多一個空格時，OpenRouter 會回「Missing Authentication header」，看起來像沒填。
+export function normalizeApiKey(key) {
+    return String(key ?? '').trim();
+}
+
+// 服務回 401／403（金鑰被拒絕）時，接在錯誤訊息後面的白話提示；其他狀態回空字串。OpenRouter 的金鑰有固定開頭，順便說明。
+export function authHint(apiUrl, status) {
+    if (status !== 401 && status !== 403) return '';
+    const openRouter = /(^|\/\/|\.)openrouter\.ai(\/|$)/i.test(String(apiUrl ?? '').trim());
+    return '金鑰被拒絕了：請確認金鑰是這個服務的，前後沒有空格' + (openRouter ? '（OpenRouter 的金鑰以 sk-or-v1- 開頭）' : '') + '。';
+}

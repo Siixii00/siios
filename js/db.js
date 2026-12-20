@@ -1,6 +1,6 @@
 ﻿import { openDB, deleteDB } from './vendor/idb.js';
 import { activityTitle } from './core/activity-format.js';
-import { normalizeApiBase } from './core/api-url.js';
+import { normalizeApiBase, normalizeApiKey } from './core/api-url.js';
 
 const DB_NAME = 'sxios';
 const DB_VERSION = 14;
@@ -762,6 +762,7 @@ const SettingsDB = {
         }
         // 很多功能拿到網址就直接接 /v1/...，舊資料或新手引導存的值可能帶著 /v1，讀出來時先清掉
         if (settings.api_url) settings.api_url = normalizeApiBase(settings.api_url);
+        if (settings.api_key) settings.api_key = normalizeApiKey(settings.api_key); // 以前存進去的金鑰如果前後帶空格，聊天、各個 App 讀到時也一律去掉
         return settings;
     },
 
@@ -769,6 +770,7 @@ const SettingsDB = {
         const database = await initDB();
         const item = await database.get('settings', key);
         if (key === 'api_url' && item?.value) return normalizeApiBase(item.value);
+        if (key === 'api_key' && item?.value) return normalizeApiKey(item.value);
         return item ? item.value : undefined;
     },
 
