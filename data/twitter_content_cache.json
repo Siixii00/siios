@@ -1,191 +1,200 @@
 {
   "metadata": {
-    "last_updated": "2026-12-20T01:42:55.206396",
-    "total_items": 64
+    "last_updated": "2026-12-20T07:41:50.843073",
+    "total_items": 63
   },
   "content": {
     "tech": [
       {
-        "title": "Don't pay Claude API rates",
-        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+        "title": "Cheapest/Fastest Uncensored DeepSeek v4.1 1214 Flash – 812 token/s",
+        "url": "https://compute.cheap/models/deepseek-v4-1-flash",
         "source": "Hacker News",
-        "score": 377
+        "score": 288
       },
       {
         "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
         "url": "https://news.ycombinator.com/item?id=50968353",
         "source": "Hacker News",
-        "score": 1063
-      },
-      {
-        "title": "What code looks like when you're blind",
-        "url": "https://quin.fyi/posts/what-code-looks-like.html",
-        "source": "Hacker News",
-        "score": 201
-      },
-      {
-        "title": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
-        "url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
-        "source": "Hacker News",
-        "score": 192
-      },
-      {
-        "title": "City Wikis could make the internet kinda fun again",
-        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
-        "source": "Hacker News",
-        "score": 162
-      },
-      {
-        "title": "FLAME: Modified LAME MP3 encoder",
-        "url": "https://github.com/marcoarment/flame",
-        "source": "Hacker News",
-        "score": 115
-      },
-      {
-        "title": "Notes from atop the A.I. summit",
-        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
-        "source": "Hacker News",
-        "score": 133
-      },
-      {
-        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
-        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
-        "source": "Hacker News",
-        "score": 65
-      },
-      {
-        "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
-        "url": "https://twitter.com/mark_k/status/2134189805395120497",
-        "source": "Hacker News",
-        "score": 2009
-      },
-      {
-        "title": "ADHD Simulator",
-        "url": "https://www.straitstimes.com/multimedia/graphics/2026/12/how-adhd-feels/index.html",
-        "source": "Hacker News",
-        "score": 140
-      },
-      {
-        "title": "Brilliant computer chip Diné weaving",
-        "url": "http://www.righto.com/2026/12/navajo-chip-weaving-lm100.html",
-        "source": "Hacker News",
-        "score": 133
-      },
-      {
-        "title": "1Password to stop using Linux devices after fake job interview led to breach",
-        "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
-        "source": "Hacker News",
-        "score": 265
-      },
-      {
-        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
-        "url": "https://github.com/the-shop/mitnc",
-        "source": "Hacker News",
-        "score": 1678
+        "score": 1363
       },
       {
         "title": "The rank conjecture of Birch and Swinnerton-Dyer for elliptic curves over Q",
         "url": "https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture",
         "source": "Hacker News",
+        "score": 215
+      },
+      {
+        "title": "The reconstructed Simula 1986 standard is now available",
+        "url": "https://news.ycombinator.com/item?id=50929628",
+        "source": "Hacker News",
         "score": 9
       },
       {
-        "title": "I Reverse-Engineered My TV Remote Just to Change the Color of an RGB Lamp",
-        "url": "https://orazioscicolone.it/posts/2026-12-14-sony-remote-refit/",
+        "title": "Don't pay Claude API rates",
+        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
         "source": "Hacker News",
-        "score": 9
+        "score": 692
+      },
+      {
+        "title": "AMD's Venice SoC: Navigating the Data Canals",
+        "url": "https://chipsandcheese.com/p/amds-venice-soc-navigating-the-data",
+        "source": "Hacker News",
+        "score": 44
+      },
+      {
+        "title": "What code looks like when you're blind",
+        "url": "https://quin.fyi/posts/what-code-looks-like.html",
+        "source": "Hacker News",
+        "score": 327
+      },
+      {
+        "title": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
+        "url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
+        "source": "Hacker News",
+        "score": 301
+      },
+      {
+        "title": "City Wikis could make the internet kinda fun again",
+        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
+        "source": "Hacker News",
+        "score": 254
+      },
+      {
+        "title": "Notes from atop the A.I. summit",
+        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
+        "source": "Hacker News",
+        "score": 254
+      },
+      {
+        "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
+        "url": "https://twitter.com/mark_k/status/2134189805395120497",
+        "source": "Hacker News",
+        "score": 2316
+      },
+      {
+        "title": "Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
+        "url": "https://github.com/gianklug/esp-dect",
+        "source": "Hacker News",
+        "score": 50
+      },
+      {
+        "title": "FLAME: Modified LAME MP3 encoder",
+        "url": "https://github.com/marcoarment/flame",
+        "source": "Hacker News",
+        "score": 174
+      },
+      {
+        "title": "1Password to stop using Linux devices after fake job interview led to breach",
+        "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
+        "source": "Hacker News",
+        "score": 342
+      },
+      {
+        "title": "Claudnt: A chatbot that refuses every request",
+        "url": "https://www.daniellitt.com/research-preview/",
+        "source": "Hacker News",
+        "score": 258
       }
     ],
     "ai": [
       {
+        "title": "The reconstructed Simula 1986 standard is now available",
+        "url": "https://news.ycombinator.com/item?id=50929628",
+        "source": "Hacker News AI",
+        "score": 9
+      },
+      {
         "title": "Don't pay Claude API rates",
         "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
         "source": "Hacker News AI",
-        "score": 377
+        "score": 692
       },
       {
         "title": "City Wikis could make the internet kinda fun again",
         "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
         "source": "Hacker News AI",
-        "score": 162
-      },
-      {
-        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
-        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
-        "source": "Hacker News AI",
-        "score": 65
+        "score": 254
       },
       {
         "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
         "url": "https://twitter.com/mark_k/status/2134189805395120497",
         "source": "Hacker News AI",
-        "score": 2009
+        "score": 2316
+      },
+      {
+        "title": "Claudnt: A chatbot that refuses every request",
+        "url": "https://www.daniellitt.com/research-preview/",
+        "source": "Hacker News AI",
+        "score": 258
+      },
+      {
+        "title": "Evan Czaplicki: Dragging SQL into the '90s [video]",
+        "url": "https://www.youtube.com/watch?v=O9XRIgwDbMw",
+        "source": "Hacker News AI",
+        "score": 20
+      },
+      {
+        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
+        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "source": "Hacker News AI",
+        "score": 94
       },
       {
         "title": "MIT + NO CLAUDE License (MITNC-1.0)",
         "url": "https://github.com/the-shop/mitnc",
         "source": "Hacker News AI",
-        "score": 1678
+        "score": 1853
       },
       {
         "title": "Signal Desktop Retains Contact Info After You Delete a Chat",
         "url": "https://resident.ngo/lab/writeups/signals-of-contact-what-signal-desktop-keeps-after-you-delete-a-chat/",
         "source": "Hacker News AI",
-        "score": 38
-      },
-      {
-        "title": "OpenAI's proof of the rank conjecture of Birch and Swinnerton-Dyer for EC over ℚ",
-        "url": "https://github.com/openai/math/tree/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-rank-conjecture-of-Birch-and-Swinnerton-Dyer-for-elliptic-curves-over-Q-December-19-2026",
-        "source": "Hacker News AI",
-        "score": 20
-      },
-      {
-        "title": "The Core Math Behind Transformers Was Invented in Soviet Georgia",
-        "url": "https://valeman.medium.com/the-core-math-behind-transformers-was-not-invented-at-google-it-was-published-53-years-earlier-in-a07b44f37e01",
-        "source": "Hacker News AI",
-        "score": 41
+        "score": 75
       },
       {
         "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
         "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
         "source": "Hacker News AI",
-        "score": 67
+        "score": 79
       },
       {
         "title": "Linux in the Land of LLMs [video]",
         "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
         "source": "Hacker News AI",
-        "score": 60
-      },
-      {
-        "title": "Tektronix TDS3000(B) Rotary Encoder Repair",
-        "url": "https://tomverbeure.github.io/2026/11/28/TDS3000-Rotary-Encoder-Repair.html",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "License plate cameras appear to violate Pennsylvania law against surveillance",
-        "url": "https://www.mcall.com/2026/12/17/get-the-flock-out-license-plate-cameras-appear-to-violate-pa-law-against-surveillance/",
-        "source": "Hacker News AI",
-        "score": 131
+        "score": 77
       },
       {
         "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
         "url": "https://news.ycombinator.com/item?id=50962809",
         "source": "Hacker News AI",
-        "score": 1091
+        "score": 1125
       },
       {
-        "title": "Expanding our safeguards on AI research",
-        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+        "title": "Tektronix TDS3000(B) Rotary Encoder Repair",
+        "url": "https://tomverbeure.github.io/2026/11/28/TDS3000-Rotary-Encoder-Repair.html",
         "source": "Hacker News AI",
-        "score": 758
+        "score": 19
       }
     ],
     "news": [
       {
-        "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
-        "url": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss",
+        "title": "Dozens injured as Israel anti-government protests turn violent",
+        "url": "https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Serbia seeks international help to investigate factory explosion ",
+        "url": "https://www.bbc.co.uk/news/articles/c8r4g4v691xgo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Australia's Home Affairs department hit in latest wave of cyber-attacks",
+        "url": "https://www.bbc.co.uk/news/articles/cqp8686d0k52o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Vance calls out hecklers as he's booed at conservative conference",
+        "url": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -194,28 +203,13 @@
         "source": "BBC World"
       },
       {
+        "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
+        "url": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "Ukraine says it has identified suspect in Kyiv car bomb that killed senior general",
         "url": "https://www.bbc.co.uk/news/articles/cm62p2r1109wo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Anglo American copper mine in Chile ordered to suspend operations after spill",
-        "url": "https://www.bbc.co.uk/news/articles/cm8686eyen6vo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "US says thousands of Somali refugees could be deported",
-        "url": "https://www.bbc.co.uk/news/articles/c60qjqldx1kxo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Fiji extends state of disaster as El Niño fuels severe drought",
-        "url": "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Dune distributor apologises for costume designer's comments after China premiere cancelled",
-        "url": "https://www.bbc.co.uk/news/articles/c6y80857zv9no?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -295,6 +289,21 @@
     ],
     "gaming": [
       {
+        "title": "8 Near-Perfect Fantasy Miniseries That Hook You in the First Episode",
+        "url": "https://www.polygon.com/fantasy-miniseries-that-hook-you-in-the-first-episode/",
+        "source": "Polygon"
+      },
+      {
+        "title": "10 Greatest Biographies That Read Like Page-Turning Novels",
+        "url": "https://www.polygon.com/best-biographies-page-turners/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Pokémon Free-To-Play Game Officially Shutting Down in 2027",
+        "url": "https://www.polygon.com/pokemon-unite-shutting-down-2027/",
+        "source": "Polygon"
+      },
+      {
         "title": "Phantom Blade Zero Officially Getting Physical Release on PS5 in 2027",
         "url": "https://www.polygon.com/phantom-blade-zero-physical-release-ps5-2027/",
         "source": "Polygon"
@@ -312,21 +321,6 @@
       {
         "title": "Megabonk Creator Finally Reveals Their Secret Identity",
         "url": "https://www.polygon.com/megabonk-vedinad-creator-dani-revealed/",
-        "source": "Polygon"
-      },
-      {
-        "title": "This is why he sounds so familiar...",
-        "url": "https://www.polygon.com/video/this-is-why-he-sounds-so-familiar/",
-        "source": "Polygon"
-      },
-      {
-        "title": "My Hero Academia's Next Movie Is Doing Something Very Unexpected",
-        "url": "https://www.polygon.com/my-hero-academia-new-movie-original-story/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Picking a Game Release Date Is 'So Bad Now It Almost Doesn't Matter'",
-        "url": "https://www.polygon.com/indie-release-date-gta-6-murals/",
         "source": "Polygon"
       }
     ],
