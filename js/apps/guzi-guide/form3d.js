@@ -86,6 +86,12 @@ const SOLIDS = {
         main: { label: '插片底色', def: '#fff8f0' }, face: null,
         parts: [{ key: 'tint', label: '方塊的顏色', def: '#cfe8f7' }, { key: 'base', label: '燈座', def: '#2f2f36' }]
     },
+    // 棉花娃娃：不是用基本形狀組的，而是把使用者上傳的 Q 版圖去背後的輪廓吹氣鼓起來（cutout.js、inflate.js、three-doll.js）。
+    // 主色 bg 是背面的布色；整張版面都能印，沒畫東西的地方是透明的，畫出來的輪廓就是娃娃的外形；cutout 為真：編輯器上傳的圖片一開始放大到幾乎填滿版面
+    cotton_doll: {
+        main: { label: '背面布色', def: '#f6e8d8' }, face: null, cutout: true,
+        parts: [{ key: 'style', label: '背面', def: 'plain', choices: [['plain', '純色背面'], ['print', '背面也印圖（鏡像）']] }]
+    },
     // 音樂周邊（CD、黑膠、卡帶）：disc 為真表示背面印專輯的曲目表（設計稿的 disc，見 disc-core.js），back 是背面那一面的寬高比（寬 ÷ 高）。
     // 主色 bg 是正面封面（標籤）的底色，背面也用它；圖層印在封面（卡帶是標籤）上，所以沒有 face
     cd: {
@@ -133,7 +139,7 @@ const SIZE_ROWS = [
     [400, 3, ['tote']], [300, 90, ['bag']], [120, 20, ['pouch']], [280, 30, ['drawstring']], [200, 40, ['pencilcase']],
     [1500, 5, ['blanket']], [700, 4, ['tshirt']], [750, 3, ['towel']], [550, 1, ['bandana']], [450, 120, ['cushion']],
     [110, null, ['mug']], [250, null, ['tumbler']], [90, null, ['candle']],
-    [150, null, ['figure']], [200, null, ['plush']], [65, null, ['capsule']], [60, null, ['acrylic_cube']], [142, null, ['cd']], [315, null, ['vinyl']], [108, null, ['cassette']]
+    [150, null, ['figure']], [200, null, ['plush']], [65, null, ['capsule']], [60, null, ['acrylic_cube']], [200, null, ['cotton_doll']], [142, null, ['cd']], [315, null, ['vinyl']], [108, null, ['cassette']]
 ];
 const SIZES = {};
 for (const [long, thick, kinds] of SIZE_ROWS) for (const k of kinds) SIZES[k] = { long, thick };

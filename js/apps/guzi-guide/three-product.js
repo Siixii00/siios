@@ -9,6 +9,7 @@ import { formOf, MATERIALS } from './form3d.js';
 import { finishLook, bakedFinish } from './look3d.js';
 import { buildSolid } from './three-solid.js';
 import { buildDisc } from './three-disc.js';
+import { buildDoll } from './three-doll.js';
 import { arrange } from './three-mount.js';
 
 const SIZE = 5; // 最長邊的長度（舞台的相機看得到約 7 單位高）
@@ -156,7 +157,7 @@ export function buildProduct(THREE, design, render, opts = {}) {
     const form = { ...formOf(design.kind) };
     if (MATERIALS[opts.material]) form.material = opts.material;
     const flat = { ...design, finish: bakedFinish(design.finish) }, draw = artOnly => render(flat, artOnly); // 貼圖用的 2D 畫面：幻彩交給 3D 材質，不重複畫
-    const g = form.type === 'solid' ? (form.disc ? buildDisc : buildSolid)(THREE, design, draw(true)) // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖
+    const g = form.type === 'solid' ? (form.disc ? buildDisc : form.cutout ? buildDoll : buildSolid)(THREE, design, draw(true)) // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖；棉花娃娃是把畫出來的輪廓吹鼓
         : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form, opts.map) : plate(THREE, design, draw(false), form, opts.map);
     tuneFinish(THREE, g, design.finish);
     tuneSurface(g, opts);

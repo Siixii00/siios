@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v342';
+const CACHE_NAME = 'sxios-v343';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -102,6 +102,7 @@ const APP_ASSETS = [
   '/siios/js/apps/guzi-guide/canvas-solid.js',
   '/siios/js/apps/guzi-guide/char-design.js',
   '/siios/js/apps/guzi-guide/char-shop.js',
+  '/siios/js/apps/guzi-guide/cutout.js',
   '/siios/js/apps/guzi-guide/data.js',
   '/siios/js/apps/guzi-guide/design-run.js',
   '/siios/js/apps/guzi-guide/design.js',
@@ -109,6 +110,7 @@ const APP_ASSETS = [
   '/siios/js/apps/guzi-guide/form3d.js',
   '/siios/js/apps/guzi-guide/hdr.js',
   '/siios/js/apps/guzi-guide/index.js',
+  '/siios/js/apps/guzi-guide/inflate.js',
   '/siios/js/apps/guzi-guide/look3d.js',
   '/siios/js/apps/guzi-guide/outline.js',
   '/siios/js/apps/guzi-guide/shop-board.js',
@@ -120,6 +122,7 @@ const APP_ASSETS = [
   '/siios/js/apps/guzi-guide/studio-files.js',
   '/siios/js/apps/guzi-guide/style.css',
   '/siios/js/apps/guzi-guide/three-disc.js',
+  '/siios/js/apps/guzi-guide/three-doll.js',
   '/siios/js/apps/guzi-guide/three-mount.js',
   '/siios/js/apps/guzi-guide/three-product.js',
   '/siios/js/apps/guzi-guide/three-solid.js',

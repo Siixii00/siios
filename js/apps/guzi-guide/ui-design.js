@@ -318,7 +318,9 @@ export async function drawDesignTab(page, ctx) {
             });
             box.appendChild(createElement('div', 'gz-note', { textContent: isDisc(draft.design.kind)
                 ? '封面（卡帶是標籤）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。背面的曲目表由程式排，不能放圖層。切到上面的「3D」看整個立體的外形。'
-                : '臉（印刷範圍）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。平面是正面的樣子，切到上面的「3D」看整個立體的外形。' }));
+                : solid.cutout
+                    ? '用下面的「加圖層」→「圖片」上傳一張 Q 版圖（白底、透明底都可以，會自動去背；背景不是單色就不去背），切到上面的「3D」，輪廓就會變成一個圓鼓鼓的娃娃。平面只是排版用的畫布，還可以再加文字、貼圖。'
+                    : '臉（印刷範圍）用下面的「加圖層」畫：貼圖、文字、頭像、圖片都可以。平面是正面的樣子，切到上面的「3D」看整個立體的外形。' }));
         }
         const dbox = $('[data-disc]');
         dbox.hidden = !isDisc(draft.design.kind); dbox.replaceChildren();
@@ -417,7 +419,7 @@ export async function drawDesignTab(page, ctx) {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        try { add({ type: 'image', src: await fileToDataUrl(file), scale: 2 }); } catch (err) { createToast(err.message, 'error'); }
+        try { add({ type: 'image', src: await fileToDataUrl(file), scale: solidOf(draft.design.kind)?.cutout ? 4 : 2 }); } catch (err) { createToast(err.message, 'error'); } // 棉花娃娃：放大到幾乎填滿版面（placeNew 會夾到版面放得下的大小）
     };
 
     // 拖曳移動：點到哪個圖層就選它，拖就移動；沒點到圖層就取消選取

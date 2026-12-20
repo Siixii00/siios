@@ -118,5 +118,22 @@ export function solidGeo({ roundRect, mix, groundShadow, gloss, boxSlot }) {
         }
     };
 
-    return { figure, plush, capsule, acrylic_cube: acrylicCube };
+    // 棉花娃娃：版面是整張畫布，沒有底色，沒畫東西的地方是透明的（3D 的外形就是畫出來的輪廓，見 three-doll.js）。
+    // 2D 只是排版用的畫布，切到 3D 才看得到娃娃。bare 讓 canvas-render 不填底色、把上傳的圖去背並整張放進去（不裁成正方形），工藝只畫在有東西的地方
+    const cottonDoll = {
+        bare: true,
+        slots: aspect => [boxSlot(aspect, [0.06, 0.05, 0.94, 0.95], 0.88)],
+        outer(c, W, H) { c.beginPath(); c.rect(0, 0, W, H); },
+        art(c, W, H) { c.beginPath(); c.rect(0, 0, W, H); },
+        under() {},
+        body(c, W, H, bg) { // 排版用的底（背面的布色淡淡的）與一圈虛線
+            c.save();
+            c.beginPath(); roundRect(c, W * 0.02, H * 0.02, W * 0.96, H * 0.96, W * 0.05); c.fillStyle = mix(bg, '#ffffff', 0.45); c.fill();
+            c.setLineDash([W * 0.025, W * 0.02]); c.strokeStyle = 'rgba(120,95,70,0.35)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke();
+            c.restore();
+        },
+        over() {}
+    };
+
+    return { figure, plush, capsule, acrylic_cube: acrylicCube, cotton_doll: cottonDoll };
 }

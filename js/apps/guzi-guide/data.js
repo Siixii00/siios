@@ -82,6 +82,7 @@ export const KINDS = {
     plush: { name: '絨毛玩偶', category: '其他', base: 110, group: '立體實物', icon: '🧸' },
     capsule: { name: '扭蛋', category: '其他', base: 45, group: '立體實物', icon: '🥚' },
     acrylic_cube: { name: '亞克力立方', category: '其他', base: 85, group: '立體實物', icon: '💠' },
+    cotton_doll: { name: '棉花娃娃', category: '其他', base: 120, group: '立體實物', icon: '🐻' },
     cd: { name: 'CD', category: '其他', base: 80, group: '音樂周邊', icon: '💿' },
     vinyl: { name: '黑膠唱片', category: '其他', base: 180, group: '音樂周邊', icon: '📀' },
     cassette: { name: '卡帶', category: '其他', base: 70, group: '音樂周邊', icon: '📼' }

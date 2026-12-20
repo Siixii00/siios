@@ -8,6 +8,7 @@ import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
 import { recordPath, shapesOf } from './outline.js';
 import { solidGeo } from './canvas-solid.js';
+import { cutout } from './cutout.js';
 import { discGeo } from './canvas-disc.js';
 
 const TWO_PI = Math.PI * 2;
@@ -1255,7 +1256,33 @@ function drawImageCover(ctx, img, s, circle) {
     ctx.restore();
 }
 
-function drawLayer(ctx, l, W, H, getImage) {
+// 棉花娃娃的圖片：整張放進 s × s 的方框，不裁切（全身的 Q 版不能被切掉頭腳），也不剪圓角
+function drawImageContain(ctx, img, s) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(s / iw, s / ih);
+    ctx.drawImage(img, -(iw * k) / 2, -(ih * k) / 2, iw * k, ih * k);
+}
+
+// 棉花娃娃的圖片先去背（cutout.js）：上傳時鋪了白底，去掉才看得出角色的輪廓。依圖片物件記下結果，同一張圖只做一次；
+// 不在瀏覽器裡（測試）、讀不了像素（別的網站的圖）、背景不是單色：就用原圖
+const cutouts = new WeakMap();
+function cutImage(img) {
+    if (!img || typeof document === 'undefined') return img;
+    if (cutouts.has(img)) return cutouts.get(img);
+    let out = img;
+    try {
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const x = c.getContext('2d');
+        x.drawImage(img, 0, 0);
+        const data = x.getImageData(0, 0, w, h), r = cutout(data.data, w, h);
+        if (r.keyed) { x.putImageData(new ImageData(r.rgba, w, h), 0, 0); out = c; }
+    } catch (_) { /* 讀不了像素：用原圖 */ }
+    cutouts.set(img, out);
+    return out;
+}
+
+// contain：棉花娃娃的版面，上傳的圖不裁切
+function drawLayer(ctx, l, W, H, getImage, contain = false) {
     ctx.save();
     ctx.translate(l.x * W, l.y * H);
     ctx.rotate((l.rot * Math.PI) / 180);
@@ -1273,7 +1300,7 @@ function drawLayer(ctx, l, W, H, getImage) {
         shapePath(ctx, l.shape, s); ctx.fillStyle = l.color; ctx.fill();
     } else {
         const img = getImage ? getImage(l) : null;
-        if (img) drawImageCover(ctx, img, s, l.type === 'avatar');
+        if (img) { if (contain && l.type === 'image') drawImageContain(ctx, img, s); else drawImageCover(ctx, img, s, l.type === 'avatar'); }
         else { // 圖還沒載入（或沒有頭像）：先畫個淡灰色的位置
             ctx.beginPath(); if (l.type === 'avatar') ctx.arc(0, 0, s / 2, 0, TWO_PI); else roundRect(ctx, -s / 2, -s / 2, s, s, s * 0.06);
             ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fill();
@@ -1307,8 +1334,10 @@ function paintArt(ctx, g, design, bg, W, H, getImage) {
     ctx.save();
     g.art(ctx, W, H);
     ctx.clip('evenodd');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    design.layers.forEach(l => drawLayer(ctx, l, W, H, getImage));
+    if (!g.bare) { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); } // bare（棉花娃娃）不填底色：沒畫東西的地方是透明的，3D 靠這個知道娃娃的外形
+    const image = g.bare && getImage ? l => (l.type === 'image' ? cutImage(getImage(l)) : getImage(l)) : getImage;
+    design.layers.forEach(l => drawLayer(ctx, l, W, H, image, !!g.bare));
+    if (g.bare) ctx.globalCompositeOperation = 'source-atop'; // 工藝只畫在已經有東西的地方，不然整張版面都會變成娃娃的一部分
     paintFinish(ctx, design.finish, W, H, g.art.bind(g));
     ctx.restore();
 }

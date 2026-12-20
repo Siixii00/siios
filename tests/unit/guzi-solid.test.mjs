@@ -15,7 +15,7 @@ const HEX = /^#[0-9a-f]{6}$/;
 test('立體實物都登記了：四種玩具在「立體實物」分組、三種音樂周邊在「音樂周邊」分組，都是立體外形、有價格', () => {
     assert.ok(KIND_GROUPS.includes('立體實物') && KIND_GROUPS.includes('音樂周邊'));
     for (const k of DISC_KINDS) { assert.equal(KINDS[k].group, '音樂周邊', k); assert.ok(priceOf(k) > 0, k); }
-    assert.deepEqual(formKinds().filter(isSolid).sort(), [...SOLID_KINDS, ...DISC_KINDS].sort());
+    assert.deepEqual(formKinds().filter(isSolid).sort(), [...SOLID_KINDS, 'cotton_doll', ...DISC_KINDS].sort()); // 棉花娃娃的細節在 guzi-doll.test.mjs
     for (const k of SOLID_KINDS) {
         assert.equal(KINDS[k].group, '立體實物', k);
         assert.ok(priceOf(k) > 0, k);
