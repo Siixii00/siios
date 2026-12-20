@@ -131,7 +131,7 @@ async function renderApiConfig() {
                 createToast('✅ 連線成功！API 正常運作', 'success');
             } else {
                 const err = await resp.json().catch(() => ({}));
-                createToast('❌ 連線失敗：' + apiErrorMessage(apiUrl, resp.status, err.error?.message || `HTTP ${resp.status}`), 'error');
+                createToast('❌ 連線失敗：' + apiErrorMessage(apiUrl, resp.status, err.error?.message || `HTTP ${resp.status}`, err.error?.metadata), 'error');
             }
         } catch (err) {
             createToast('❌ 連線失敗：' + (err.message || '無法連線，請檢查網址'), 'error');

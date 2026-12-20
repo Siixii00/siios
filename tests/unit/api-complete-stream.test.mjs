@@ -63,3 +63,11 @@ test('complete()：其他錯誤維持服務原話', async () => {
     globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'Rate limit exceeded' } }) });
     try { await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), /^Error: Rate limit exceeded$/); } finally { globalThis.fetch = real; }
 });
+
+test('complete()：供應商出錯（502）時，訊息帶出狀態碼、供應商與原因，不是只有一句 Provider returned error', async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = async () => ({ ok: false, status: 502, json: async () => ({ error: { code: 502, message: 'Provider returned error', metadata: { provider_name: 'Venice', raw: 'upstream overloaded' } } }) });
+    try {
+        await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), err => /^Provider returned error（/.test(err.message) && err.message.includes('HTTP 502') && err.message.includes('Venice') && err.message.includes('upstream overloaded'));
+    } finally { globalThis.fetch = real; }
+});

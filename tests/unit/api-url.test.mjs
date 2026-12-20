@@ -65,3 +65,28 @@ test('錯誤訊息：401／403 在服務原話前面加白話提示，其他狀�
     assert.equal(apiErrorMessage('https://api.openai.com', 429, 'Rate limit'), 'Rate limit');
     assert.equal(apiErrorMessage('https://api.openai.com', 500, 'API 錯誤: 500'), 'API 錯誤: 500');
 });
+
+test('錯誤訊息：服務附上供應商的詳細原因（error.metadata）時，狀態碼、類型、供應商與原因都要顯示', () => {
+    const m = apiErrorMessage('https://openrouter.ai/api', 502, 'Provider returned error', { error_type: 'provider_unavailable', provider_name: 'Venice', provider_code: 'upstream_down', raw: '{"error":"model overloaded"}' });
+    assert.match(m, /^Provider returned error（/);
+    for (const part of ['HTTP 502', 'provider_unavailable', '供應商：Venice', 'upstream_down', 'model overloaded']) assert.ok(m.includes(part), part + ' 不在：' + m);
+});
+
+test('錯誤訊息：raw 是物件時轉成文字；太長的原因截短', () => {
+    assert.ok(apiErrorMessage('https://x.test', 429, 'Provider returned error', { raw: { error: { message: 'slow down' } } }).includes('slow down'));
+    const long = apiErrorMessage('https://x.test', 502, 'Provider returned error', { raw: 'a'.repeat(1000) });
+    assert.ok(long.length < 400, '長度 ' + long.length);
+    assert.ok(long.includes('…'));
+});
+
+test('錯誤訊息：沒有 metadata、或 metadata 裡沒有可用欄位時，維持原本的訊息', () => {
+    assert.equal(apiErrorMessage('https://x.test', 502, 'Provider returned error'), 'Provider returned error');
+    assert.equal(apiErrorMessage('https://x.test', 502, 'Provider returned error', {}), 'Provider returned error');
+    assert.equal(apiErrorMessage('https://x.test', 502, 'Provider returned error', null), 'Provider returned error');
+});
+
+test('錯誤訊息：401 又附 metadata 時，白話提示在最前面，詳細原因跟在服務原話後面', () => {
+    const m = apiErrorMessage('https://openrouter.ai/api', 401, 'No auth', { error_type: 'authentication_error' });
+    assert.match(m, /^金鑰被拒絕了/);
+    assert.ok(m.includes('服務回覆：No auth（HTTP 401，authentication_error）'), m);
+});

@@ -383,7 +383,7 @@ const APIClient = {
             
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`));
+                throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`, errorData.error?.metadata));
             }
             
             await this.processStreamWithTools(response, apiMessages, settings, characterData, onChunk, onComplete, onError);
@@ -424,7 +424,7 @@ const APIClient = {
         });
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`));
+            throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`, errorData.error?.metadata));
         }
         const raw = await response.text();
         let data;
@@ -663,7 +663,7 @@ const APIClient = {
             
             if (!followUpResponse.ok) {
                 const errorData = await followUpResponse.json().catch(() => ({}));
-                throw new Error(apiErrorMessage(settings.api_url, followUpResponse.status, errorData.error?.message || `API 錯誤: ${followUpResponse.status}`));
+                throw new Error(apiErrorMessage(settings.api_url, followUpResponse.status, errorData.error?.message || `API 錯誤: ${followUpResponse.status}`, errorData.error?.metadata));
             }
             
             await this.processStreamWithTools(followUpResponse, apiMessages, settings, characterData, onChunk, onComplete, onError);
