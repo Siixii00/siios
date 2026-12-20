@@ -10,7 +10,7 @@ import APIClient from '../api.js';
 import { buildAppContext } from './app-context-builder.js';
 import { saveInteractionMemory } from './memory-saver.js';
 import { learnDislikesFromText } from './dislikes.js';
-import { COWATCH_INTERVALS, COWATCH_MODES, normalizeMode, splitReplies, parseVideoUrl, formatClock, buildCoWatchMessages, trimTo } from './co-watch-prompt.js';
+import { COWATCH_INTERVALS, COWATCH_MODES, normalizeMode, splitReplies, parseVideoUrl, formatClock, buildCoWatchMessages, trimTo, isReading, READ_SITES, coWatchLabels } from './co-watch-prompt.js';
 
 export { COWATCH_INTERVALS, COWATCH_MODES, parseVideoUrl, formatClock, buildCoWatchMessages };
 
@@ -20,7 +20,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 計時、呼叫 API 與存記憶。callbacks.onComment({ text, byUser }) 每說一則就呼叫一次（多條模式會連續呼叫幾次）。
 // getMode() 回傳 'single'｜'multi'，每次說話前才讀，所以中途切換下一則就生效。
 // onTyping(true／false)：角色「想」的時候（等 AI 生成、多條時每則之間）顯示「打字中…」，說出一則之前關掉
-export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, intervalSec = 0, getMode, onComment, onError, onBusy, onTyping }) {
+// 陪讀（platform 是 'lofter'｜'ao3'）：getVideo() 的 notes 是整篇文章，getProgress() 回傳使用者讀到全文的比例（0～1，讀不出來就 null）
+export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, getProgress, intervalSec = 0, getMode, onComment, onError, onBusy, onTyping }) {
     const startedAt = Date.now();
     const recent = [];
     const log = [];
@@ -37,7 +38,7 @@ export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, 
             const mode = normalizeMode(getMode?.());
             const messages = buildCoWatchMessages({
                 systemPrompt: ctx.systemPrompt, platform, title: video.title, author: video.author, notes: video.notes,
-                clockSec: hasPlayer ? playerSec : (Date.now() - startedAt) / 1000, clockIsPlayer: hasPlayer, recent, userSaid, mode
+                clockSec: hasPlayer ? playerSec : (Date.now() - startedAt) / 1000, clockIsPlayer: hasPlayer, progress: getProgress?.() ?? null, recent, userSaid, mode
             });
             const text = (await APIClient.complete(messages, { temperature: 0.9, maxTokens: mode === 'multi' ? 400 : 300 })).trim();
             if (stopped || !text) return null;
@@ -78,8 +79,10 @@ export function createCoWatch({ characterId, platform, getVideo, getPlayerTime, 
             try {
                 await saveInteractionMemory({
                     characterId, sourceApp: platform, sourceType: 'interaction', sourceSubtype: 'viewing',
-                    content: `和用戶一起看了「${trimTo(video.title, 80) || '影片'}」，期間說了 ${log.length} 次話：${trimTo(said, 200)}`,
-                    metaContent: `在 ${platform === 'bilibili' ? 'Bilibili' : 'YouTube'} 與用戶共同觀看`,
+                    content: isReading(platform)
+                        ? `和用戶一起讀了同人文「${trimTo(video.title, 80) || '文章'}」，期間說了 ${log.length} 次話：${trimTo(said, 200)}`
+                        : `和用戶一起看了「${trimTo(video.title, 80) || '影片'}」，期間說了 ${log.length} 次話：${trimTo(said, 200)}`,
+                    metaContent: isReading(platform) ? `在 ${READ_SITES[platform]} 與用戶一起閱讀` : `在 ${platform === 'bilibili' ? 'Bilibili' : 'YouTube'} 與用戶共同觀看`,
                     importance: 0.6
                 });
             } catch (_) {}
@@ -122,6 +125,7 @@ const CSS = `
 .cw-preview{max-width:250px;padding:8px 12px;border-radius:14px 14px 4px 14px;background:rgba(28,28,30,.95);box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1.45;cursor:pointer}
 .cw-preview small{display:block;opacity:.6;font-size:11px;margin-bottom:1px}
 .cw-window{width:340px;max-width:100%;max-height:max(220px,min(380px,calc(var(--app-h,100vh) - 454px)));display:flex;flex-direction:column;border-radius:16px;background:rgba(28,28,30,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.5);overflow:hidden}
+.cw-read .cw-window{background:#1c1c1e}
 .cw-window[hidden],.cw-preview[hidden],.cw-badge[hidden],.cw-set[hidden],.cw-feed:empty{display:none}
 .cw-head{flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600;font-size:14px}
 .cw-who{flex:1;min-width:0;opacity:.65;font-weight:400;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -157,26 +161,28 @@ const CSS = `
 // 共用的「一起看」浮動聊天：右下角一顆 👀 浮動按鈕，點一下開出浮動聊天窗（選角色、回應方式、對話都在裡面），
 // 影片畫面不會被擠掉；窗關著的時候，角色的新訊息會在按鈕旁冒出預覽氣泡、按鈕上有未讀數。
 // getVideo() → { title, author, url }；getPlayerTime() → 秒或 null。
+// 陪讀（platform 'lofter'｜'ao3'）：面板的字改成「一起讀」、沒有貼字幕的欄位；getVideo() 的 notes 是整篇文章，getProgress() → 讀到全文的比例 0～1 或 null。
 // initialCharacterId 有值就預選並直接開窗；onCharacterChange(id) 讓 App 同步自己的角色選單。
 // 視窗掛在 App 區域（#app）上、不跟著頁面捲動；離開播放頁要呼叫 destroy()。
-export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTime, initialCharacterId = '', onCharacterChange, onComment }) {
+export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTime, getProgress, initialCharacterId = '', onCharacterChange, onComment }) {
     if (!document.getElementById(STYLE_ID)) {
         const st = document.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; document.head.appendChild(st);
     }
     const chars = await CharactersDB.getAll();
     const savedInterval = Number(await SettingsDB.get('cowatch_interval')) || 0;
     let mode = normalizeMode(await SettingsDB.get('cowatch_reply_mode')); // 單條｜多條，記住上次的選擇
+    const L = coWatchLabels(platform);
     const el = document.createElement('div');
-    el.className = 'cw-root';
+    el.className = L.hasNotes ? 'cw-root' : 'cw-root cw-read'; // 陪讀：視窗疊在文章上，要完全不透明，不然後面的字會透出來
     el.dataset.motionBackdrop = '1'; // 換頁動畫的觀察器看到這個標記就不會把它當成新頁面
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     el.innerHTML = `
         <div class="cw-preview" hidden></div>
         <section class="cw-window" hidden>
-            <div class="cw-head"><span>👀 一起看</span><span class="cw-who"></span><button type="button" class="cw-iconbtn cw-gear" aria-label="設定">⚙</button><button type="button" class="cw-iconbtn cw-close" aria-label="收起">✕</button></div>
+            <div class="cw-head"><span>👀 ${L.name}</span><span class="cw-who"></span><button type="button" class="cw-iconbtn cw-gear" aria-label="設定">⚙</button><button type="button" class="cw-iconbtn cw-close" aria-label="收起">✕</button></div>
             <div class="cw-set">
                 <div class="cw-row">
-                    <select class="cw-char"><option value="">選擇一起看的角色</option>${chars.map(c => `<option value="${esc(c.id)}">${esc(c.name || '角色')}</option>`).join('')}</select>
+                    <select class="cw-char"><option value="">${L.pick}</option>${chars.map(c => `<option value="${esc(c.id)}">${esc(c.name || '角色')}</option>`).join('')}</select>
                     <select class="cw-interval">${COWATCH_INTERVALS.map(i => `<option value="${i.sec}"${i.sec === savedInterval ? ' selected' : ''}>${i.label}</option>`).join('')}</select>
                 </div>
                 <div class="cw-row">
@@ -185,19 +191,20 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
                     <span class="cw-modehint">${COWATCH_MODES.find(m => m.id === mode).hint}</span>
                 </div>
                 <textarea class="cw-notes" placeholder="影片內容（選填）：貼上字幕、簡介或你看到的重點，角色才能針對內容說話。沒有的話角色只知道標題。"></textarea>
-                <div class="cw-hint">角色看不到畫面與聲音，只根據標題、你貼的內容、播放時間和你說的話來回應；留言頻率可以隨時調整。</div>
+                <div class="cw-hint">${L.hint}</div>
             </div>
-            <div class="cw-row cw-ctl"><button class="cw-btn cw-toggle">開始一起看</button><button class="cw-btn alt cw-now" disabled>現在說點什麼</button></div>
+            <div class="cw-row cw-ctl"><button class="cw-btn cw-toggle">${L.start}</button><button class="cw-btn alt cw-now" disabled>現在說點什麼</button></div>
             <div class="cw-feed"></div>
             <div class="cw-row cw-input"><input type="text" class="cw-say" placeholder="對角色說句話…" disabled><button class="cw-btn cw-send" disabled>送出</button></div>
         </section>
-        <button type="button" class="cw-fab" aria-label="一起看">👀<span class="cw-badge" hidden></span></button>`;
+        <button type="button" class="cw-fab" aria-label="${L.name}">👀<span class="cw-badge" hidden></span></button>`;
     (host?.closest('#app') || document.body).appendChild(el);
 
     const $ = s => el.querySelector(s);
     const charSel = $('.cw-char'), intSel = $('.cw-interval'), feed = $('.cw-feed'), toggle = $('.cw-toggle'), nowBtn = $('.cw-now'), say = $('.cw-say'), send = $('.cw-send'), notes = $('.cw-notes');
     const win = $('.cw-window'), fab = $('.cw-fab'), badge = $('.cw-badge'), preview = $('.cw-preview'), setBox = $('.cw-set'), who = $('.cw-who');
     if (initialCharacterId) charSel.value = initialCharacterId;
+    if (!L.hasNotes) notes.style.display = 'none'; // 陪讀：內容就是正在讀的那篇文章，不用再貼
     let session = null, typingEl = null, winOpen = false, unread = 0, previewTimer = null;
 
     const charName = () => chars.find(c => c.id === charSel.value)?.name || '角色';
@@ -238,7 +245,7 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
         }
     };
     const setRunning = on => {
-        toggle.textContent = on ? '結束一起看' : '開始一起看';
+        toggle.textContent = on ? L.end : L.start;
         nowBtn.disabled = say.disabled = send.disabled = !on;
         charSel.disabled = on;
         setSetOpen(!on); // 開始之後把設定收起來，聊天空間才夠；結束再展開
@@ -257,11 +264,11 @@ export async function mountCoWatchPanel(host, { platform, getVideo, getPlayerTim
     };
 
     function begin() {
-        if (!charSel.value) { alert('請先選擇要一起看的角色'); return; }
+        if (!charSel.value) { alert(L.need); return; }
         session = createCoWatch({
             characterId: charSel.value, platform,
-            getVideo: () => ({ ...(getVideo?.() || {}), notes: notes.value }),
-            getPlayerTime,
+            getVideo: () => ({ ...(getVideo?.() || {}), ...(L.hasNotes ? { notes: notes.value } : {}) }),
+            getPlayerTime, getProgress,
             intervalSec: Number(intSel.value) || 0,
             getMode: () => mode,
             onComment: ({ text, byUser }) => { add(text, false, charName()); onComment?.({ text, byUser, characterId: charSel.value }); },

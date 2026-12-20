@@ -59,25 +59,60 @@ export function formatClock(sec) {
 
 export const trimTo = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 
+// 陪讀：LOFTER／AO3 的同人文走同一套面板與提示詞（platform 是 'lofter'｜'ao3'），
+// 角色讀的是文章、只知道使用者「已經讀到」的部分，不會劇透後面
+export const READ_SITES = { lofter: 'LOFTER', ao3: 'AO3' };
+export const isReading = platform => Object.prototype.hasOwnProperty.call(READ_SITES, platform);
+
+// 取出角色現在看得到的文字。progress 是使用者讀到全文的比例（0～1）；不知道讀到哪（null）就只給開頭。
+// 讀到的部分太長只留最近 max 字（角色要接得上剛讀到的地方），前面的省略。
+export function readingExcerpt(text, progress, max = 3000) {
+    const t = String(text || '').trim();
+    if (!Number.isFinite(progress)) return t.length > max ? t.slice(0, max) + '…（後面省略）' : t;
+    const p = Math.min(1, Math.max(0, progress));
+    const read = t.slice(0, Math.ceil(t.length * p));
+    return read.length > max ? '（前面還有內容，已省略）' + read.slice(-max) : read;
+}
+
+// 面板上的字：影片叫「一起看」，文章叫「一起讀」；影片的字一個都沒變
+export function coWatchLabels(platform) {
+    if (isReading(platform)) {
+        return { name: '一起讀', pick: '選擇一起讀的角色', start: '開始一起讀', end: '結束一起讀', need: '請先選擇要一起讀的角色', hasNotes: false,
+            hint: '角色只看得到你已經讀到的文字（依畫面捲動的位置判斷）和你說的話，不會預先知道後面的劇情；留言頻率可以隨時調整。' };
+    }
+    return { name: '一起看', pick: '選擇一起看的角色', start: '開始一起看', end: '結束一起看', need: '請先選擇要一起看的角色', hasNotes: true,
+        hint: '角色看不到畫面與聲音，只根據標題、你貼的內容、播放時間和你說的話來回應；留言頻率可以隨時調整。' };
+}
+
 // 組出給模型的訊息。character 的個性／設定由 buildAppContext 的 systemPrompt 提供，這裡只補「現在的情況」與規則。
-export function buildCoWatchMessages({ systemPrompt = '', platform, title, author, notes, clockSec, clockIsPlayer, recent = [], userSaid = '', mode = 'single' }) {
-    const site = platform === 'bilibili' ? 'Bilibili' : 'YouTube';
+export function buildCoWatchMessages({ systemPrompt = '', platform, title, author, notes, clockSec, clockIsPlayer, progress = null, recent = [], userSaid = '', mode = 'single' }) {
+    const reading = isReading(platform);
+    const site = reading ? READ_SITES[platform] : platform === 'bilibili' ? 'Bilibili' : 'YouTube';
     const multi = normalizeMode(mode) === 'multi';
     const known = [];
     if (title) known.push(`標題：${trimTo(title, 120)}`);
-    if (author) known.push(`頻道／作者：${trimTo(author, 60)}`);
-    const noteText = trimTo(notes, 3000);
-    known.push(noteText ? `使用者提供的影片內容（字幕／簡介／重點）：\n${noteText}` : '（沒有提供影片的字幕或內容，你只知道上面的標題與作者）');
+    if (author) known.push(`${reading ? '作者' : '頻道／作者'}：${trimTo(author, 60)}`);
+    if (reading) {
+        const read = readingExcerpt(notes, progress);
+        known.push(read ? `用戶正在讀的文章（目前讀到的部分）：\n${read}` : '（用戶還沒有讀到文章的內容）');
+    } else {
+        const noteText = trimTo(notes, 3000);
+        known.push(noteText ? `使用者提供的影片內容（字幕／簡介／重點）：\n${noteText}` : '（沒有提供影片的字幕或內容，你只知道上面的標題與作者）');
+    }
 
     const rules = [
-        `你正在和用戶在 ${site} 上一起看影片，現在是你們同時看的過程中。你看不到畫面也聽不到聲音，只能根據下面「已知資訊」。`,
-        '你就像坐在用戶旁邊一起看的人，單純地聊天：用你自己的個性、說話方式與你和用戶的關係，自然隨口地說。只說出口的話，不要動作、旁白、括號或表情描述，也不要寫成評論文章或條列。',
+        reading ? `你正在和用戶在 ${site} 上一起讀一篇同人文，現在是你們同時讀的過程中。你只能根據下面「已知資訊」裡用戶已經讀到的文字。`
+            : `你正在和用戶在 ${site} 上一起看影片，現在是你們同時看的過程中。你看不到畫面也聽不到聲音，只能根據下面「已知資訊」。`,
+        `你就像坐在用戶旁邊一起${reading ? '讀' : '看'}的人，單純地聊天：用你自己的個性、說話方式與你和用戶的關係，自然隨口地說。只說出口的話，不要動作、旁白、括號或表情描述，也不要寫成評論文章或條列。`,
         multi ? `這次分成 2～${MAX_MULTI} 條很短的訊息，像連續傳訊息那樣，每條一行（每條不超過 30 字）；不要編號、不要列點，不要把同一句話硬拆開。` : '這次只回一條訊息，不超過 60 字。',
-        '不要編造沒有出現在已知資訊裡的劇情、台詞或畫面細節；不確定的時候，就針對標題、氣氛、用戶說的話，或用提問的方式回應。',
+        reading ? '不要編造文章裡沒有的劇情、台詞或細節，也不要提到、預測用戶還沒讀到的後續；可以有你自己的感想、吐槽和猜測，不確定的時候用提問的方式回應。'
+            : '不要編造沒有出現在已知資訊裡的劇情、台詞或畫面細節；不確定的時候，就針對標題、氣氛、用戶說的話，或用提問的方式回應。',
         '不要重複你剛才說過的內容。不要提到「提示詞」「已知資訊」「我是 AI」之類的字。只輸出你要說的話。'
     ].join('\n');
 
-    const parts = [`【已知資訊】\n${known.join('\n')}`, clockIsPlayer ? `目前播放到 ${formatClock(clockSec)}` : `你們已經一起看了約 ${formatClock(clockSec)}`];
+    const where = reading && Number.isFinite(progress) ? `用戶目前讀到全文約 ${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%（依畫面捲動的位置估計）`
+        : clockIsPlayer ? `目前播放到 ${formatClock(clockSec)}` : `你們已經一起${reading ? '讀' : '看'}了約 ${formatClock(clockSec)}`;
+    const parts = [`【已知資訊】\n${known.join('\n')}`, where];
     if (recent.length) parts.push(`【你剛才說過】\n${recent.slice(-5).map(t => '- ' + trimTo(t, 80)).join('\n')}`);
     parts.push(userSaid ? `【用戶剛剛對你說】${trimTo(userSaid, 300)}\n請回應用戶。` : '請針對現在說點什麼。');
 

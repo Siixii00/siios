@@ -7,6 +7,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { SELF, selfUserId, selfPairRule, usablePairs, makeNpcCp, npcPairs, npcPairOf, npcPairRule, npcInfo } from '../../core/fanfic-pairing.js';
 import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
 import { shareFanficToCharacter } from '../../core/fanfic-share.js';
+import { startCoRead, stopCoRead } from '../../core/co-read.js';
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -110,7 +111,7 @@ async function renderLofterApp() {
     
     bindEvents(container);
     
-    return { element: container, cleanup: null };
+    return { element: container, cleanup: stopCoRead };
 }
 
 function createHeader() {
@@ -497,7 +498,14 @@ function createPostCard(post, index) {
     card.appendChild(header);
     
     const content = createElement('div', 'post-card-content');
-    content.appendChild(createElement('div', 'post-full-content', { textContent: post.fullContent || post.text }));
+    const body = createElement('div', 'post-full-content', { textContent: post.fullContent || post.text });
+    // 陪讀的入口要在文章前面：放在底下的按鈕列的話，得先捲到文末才按得到，那時已經讀完了
+    const readBtn = createElement('button', 'action', {
+        textContent: '👀 陪我讀',
+        onClick: () => startCoRead({ platform: 'lofter', title: post.title, author: post.author, getText: () => post.fullContent || post.text, textEl: body, host: card })
+    });
+    readBtn.style.cssText = 'padding:0 14px;margin-bottom:10px';
+    content.append(readBtn, body);
     
     const tags = createElement('div', 'post-tags');
     (post.tags || []).forEach(tag => {
