@@ -176,7 +176,7 @@ npx serve .                # 然後開 http://localhost:3000/siios/
 
 **每日挑戰**（數獨、華容道、關燈、猜數字、翻牌、踩地雷）：每天一題，所有人同一天拿到同一題（用日期當亂數種子），難度落在全部關卡的後 6 成、每天不一樣。當天第一次完成給抽卡貨幣 40，**連續天數**越多越多（每多一天 +5，最多算 7 天）；同一天重玩是同一題，不會重複給。消消樂（30 關）是另一個 App。每拿到一顆**新的**星星，抽卡貨幣 +20（重複過關不會再給）。另外也會給**錢包**的錢：新星星每顆 +$10、每日挑戰 $100（連續天數每多一天 +$10，最多算 7 天），街機廳每天最多給 $300。
 
-**抽卡模擬**（18 歲以上）：點「進入祈願」會開一個全螢幕的星空畫面——主視覺、保底進度、單抽／十連、流星動畫（顏色是這一抽裡最高的稀有度：藍 3★、紫 4★、金 5★）、一張一張翻出來的結果卡、祈願紀錄。可以轉成橫式：手機本來就轉成橫的時會自動排成左右兩欄，手機鎖定直向時按右上角的「旋轉」，把畫面轉 90°（順時針或逆時針）再轉手機就行。扣款邏輯沒有改；5★ 有軟保底（和原遊戲一樣，從第 74 抽起機率逐抽上升，到第 90 抽必出）；祈願是限定 UP 規則：出 5★ 時有 50% 直接是你選的 UP 限定角色（小保底），歪了就從常駐 5★ 裡隨機出一位，下一個 5★ 一定是 UP（大保底）；UP 角色可以在祈願畫面自己選，三個遊戲都有限定與常駐名單（名單依實裝先後，可能沒跟上最新版本）。機率寫在畫面上：入口頁與祈願主畫面都看得到三種星級的機率與保底，「機率說明」按鈕會打開完整說明（每種星級的機率與名單、5★ 軟保底與保底、4★ 保底規則、含保底平均約每 62 抽出一個 5★、這是模擬且是虛擬貨幣）。
+**抽卡模擬**（18 歲以上）：點「進入祈願」會開一個全螢幕的星空畫面——主視覺、保底進度、單抽／十連、流星動畫（顏色是這一抽裡最高的稀有度：藍 3★、紫 4★、金 5★）、一張一張翻出來的結果卡、祈願紀錄。可以轉成橫式：手機本來就轉成橫的時會自動排成左右兩欄，手機鎖定直向時按右上角的「旋轉」，把畫面轉 90°（順時針或逆時針）再轉手機就行。扣款邏輯沒有改；5★ 有軟保底（和原遊戲一樣，從第 74 抽起機率逐抽上升，到第 90 抽必出）；祈願是限定 UP 規則：出 5★ 時有 50% 直接是你選的 UP 限定角色（小保底），歪了就從常駐 5★ 裡隨機出一位，下一個 5★ 一定是 UP（大保底）；UP 角色可以在祈願畫面自己選，三個遊戲都有限定與常駐名單（名單依實裝先後，可能沒跟上最新版本）。機率寫在畫面上：入口頁與祈願主畫面都看得到三種星級的機率與保底，「機率說明」按鈕會打開完整說明（每種星級的機率與名單、5★ 軟保底與保底、4★ 保底規則、含保底平均約每 62 抽出一個 5★、這是模擬、SIIOS 本體與你的金流沒有任何交集）。
 
 **消消樂**是糖果風：果凍方塊會滑動、爆開、往下掉，連鎖時跳出 Sweet! Tasty! Delicious! Divine!。
 
@@ -480,7 +480,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 
 ## 隱私與安全
 
-完整說明見**隱私權政策**與**使用條款**：App 裡的「設定 → 隱私權政策／使用條款」，或網站上的 [privacy.html](privacy.html)、[terms.html](terms.html)；用到的素材、字型、程式庫與資料來源的授權在「設定 → 致謝與開源授權」或 [credits.html](credits.html)。兩頁的最上面都有**免責聲明**（第一次開啟時也會顯示）：SIIOS 不追蹤使用者、AI 生成的內容可能不正確或不恰當（角色與情節是虛構的、不是專業意見）、內容由使用者自己負責、依現況提供。重點如下：
+完整說明見**使用條款、隱私權政策與免責聲明**（合成一份文件，分成使用條款、隱私權政策、免責聲明與責任限制、適用法律四個部分，每一節都列出參考的法規，也有防詐騙提醒）：App 裡的「設定 → 使用條款、隱私權政策與免責聲明」，或網站上的 [legal.html](legal.html)（繁體中文）、[legal-sc.html](legal-sc.html)（简体中文，內容與繁體版分開撰寫）；舊網址 `privacy.html`、`terms.html`、`disclaimer.html` 會轉到這份文件的對應段落。用到的素材、字型、程式庫與資料來源的授權在「設定 → 致謝與開源授權」或 [credits.html](credits.html)。文件最上面有**免責聲明**（第一次開啟時也會顯示）：SIIOS 不追蹤使用者、AI 生成的內容可能不正確或不恰當（角色與情節是虛構的、不是專業意見）、內容由使用者自己負責、依現況提供；SIIOS 本體與你的金流沒有任何交集（免費、不收費、不代收代付）。重點如下：
 
 - 聊天、記憶、設定都存在你的瀏覽器裡；只有你設定的 AI 服務、Worker 與（選用的）GitHub／Google 會收到相關資料。
 - 各 Worker 的金鑰（`MCP_API_KEY`、`SYNTH_TOKEN`、Discord Token）存在 Cloudflare 的 Secrets，不要放進程式碼或貼到公開地方。
@@ -517,7 +517,7 @@ node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更
 
 - 純 JavaScript（ES modules），程式本身沒有建置步驟；**只有 Tailwind 的樣式要建置**：第一次先 `npm install`，之後新增或改了 Tailwind 的 class，就執行 `npm run build:css`，產生 `css/tailwind.css`（要一起 commit；有裝 `node_modules` 時 `npm test` 會檢查它是最新的；設定在 `tailwind.config.js`）。
 - 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。three.js（3D 預覽）與 JSZip（MCP 市集）也自架在 `js/vendor/`，App 不再從任何外部網站載入程式碼。
-- 隱私權政策、使用條款、免責聲明與致謝的文字在 `js/core/legal-text.js`（第一次開啟的畫面、App 裡的頁面與網站上的 `privacy.html`、`terms.html`、`credits.html` 共用），改了之後執行 `node scripts/build-legal-pages.mjs`。
+- 使用條款、隱私權政策與免責聲明的繁體中文文字在 `js/core/legal-text.js`（第一次開啟的畫面、App 裡的頁面與網站上的 `legal.html`、`credits.html` 共用），簡體中文版在 `js/core/legal-text-sc.js`（`legal-sc.html`）；兩份各自撰寫，節數與段落要一致。改了之後執行 `node scripts/build-legal-pages.mjs`（`privacy.html`、`terms.html`、`disclaimer.html` 是轉址小頁，也由它產生）。備援網站（Cloudflare Pages）用 `node scripts/build-legal-mirror.mjs <資料夾>` 產生。
 - 商店用的圖示、截圖與特色圖在 `assets/icons/` 與 `docs/store/`，商店文字草稿在 [docs/STORE_LISTING.md](docs/STORE_LISTING.md)；用 `node scripts/store/capture-store-assets.mjs` 重新產生（需要 Playwright，說明在檔案開頭）。
 - **安全更新**：在自己電腦跑測試／wrangler 的 Node.js 請用已修補的版本（2026-10-21 的安全更新：22.23.4、24.22.1、26.12.1 以上）。PWA 本身跑在瀏覽器、Worker 跑在 Cloudflare，不受本機 Node 版本影響；專案沒有用到 PHP 或 Go。
 - 修改 `sw.js` 或任何會被快取的檔案後，請把 `sw.js` 的 `CACHE_NAME` 版本加一。

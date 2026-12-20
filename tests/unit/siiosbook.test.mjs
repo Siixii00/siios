@@ -6,7 +6,7 @@ import {
     generateManageToken, manageHash, manageSecret, encryptPackage, decryptPackage, parseEnvelope, toPasteCode, envelopeToText, assessPackageRisk, findStContent,
     BOOK_CONSENT_LABEL, BOOK_LOCK_NOTE, BOOK_RULE_SHORT, OFFSITE_NOTICE, bookSourceKey, cardBookSourceKey, buildBookSource, isImportedBook, canExportBook, findInstalledBook, findInstalledCardBook, findImportedCard
 } from '../../js/core/siiosbook.js';
-import { TERMS, PRIVACY } from '../../js/core/legal-text.js';
+import { LEGAL } from '../../js/core/legal-text.js';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const quiet = async fn => { const e = console.error; console.error = () => {}; try { return await fn(); } finally { console.error = e; } }; // 解密失敗時 Encryption 會印錯誤，測試不需要
@@ -337,12 +337,12 @@ test('來源紀錄與鎖：有 package_source 就是匯入的書、不能匯出�
 });
 
 test('規則文字與匯入頁面接線：使用條款／隱私權政策／說明／README 都寫了；每一項要勾同意、卡附帶的書預設不勾、檔案匯入要先確認風險、風險擋下就藏起匯入鈕', () => {
-    const terms = JSON.stringify(TERMS);
+    const terms = JSON.stringify(LEGAL);
     assert.ok(terms.includes(`「${BOOK_CONSENT_LABEL}」`) && terms.includes('世界書也一樣'), '使用條款要寫世界書的規則');
     assert.ok(terms.includes('資源包與 SIIOS 書庫') && terms.includes('我是原作者') && terms.includes('7 天內用管理碼提出異議') && terms.includes('刪除只會刪掉雲端版，已經被下載的副本刪不掉'));
     assert.ok(terms.includes('SIIOS 不維護也不負責，任何問題由你自行承擔責任和風險'), '使用條款要寫檔案匯入的風險自負');
-    assert.ok(JSON.stringify(PRIVACY).includes('SIIOS 書庫') && JSON.stringify(PRIVACY).includes('每天換鹽的 IP 雜湊'), '隱私權政策要寫書庫會看到什麼');
-    assert.ok(read('terms.html').includes(BOOK_CONSENT_LABEL) && read('privacy.html').includes('SIIOS 書庫'));
+    assert.ok(terms.includes('SIIOS 書庫') && terms.includes('每天換鹽的 IP 雜湊'), '隱私權政策要寫書庫會看到什麼');
+    assert.ok(read('legal.html').includes(BOOK_CONSENT_LABEL) && read('legal.html').includes('每天換鹽的 IP 雜湊'));
     assert.match(BOOK_RULE_SHORT, /不要照搬別人的世界書與角色卡/); assert.match(BOOK_LOCK_NOTE, /不能匯出或分享/);
     assert.ok(read('README.md').includes(OFFSITE_NOTICE), 'README 要寫明檔案匯入的風險自負');
     const page = read('js/apps/world-info/import-key.js');

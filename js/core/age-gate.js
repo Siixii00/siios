@@ -84,7 +84,7 @@ export function showAgeGate() {
             <p style="margin:0;color:#6b6b70;line-height:1.6;font-size:14px">為了提供適合你的內容，請選擇你的出生日期。資料只會存在這台裝置上。<br>未滿 18 歲時，部分內容會先鎖起來，等你滿 18 歲當天就會自動開放。</p>
             ${pickerHtml(new Date().getFullYear())}
             <p id="ag-err" style="margin:0;color:#d33;font-size:13px;min-height:1.2em"></p>
-            <p style="margin:0;color:#6b6b70;line-height:1.5;font-size:12px">按下「確認」，代表你已閱讀以上免責聲明。隱私權政策與使用條款可以在「設定」裡查看。</p>
+            <p style="margin:0;color:#6b6b70;line-height:1.5;font-size:12px">按下「確認」，代表你已閱讀以上免責聲明。完整的使用條款、隱私權政策與免責聲明可以在「設定」裡查看（也有簡體中文版）。</p>
             <button id="ag-ok" style="width:100%;padding:14px;border:none;border-radius:100px;background:#1c1c1e;color:#fff;font-weight:700;font-size:16px;cursor:pointer">確認</button>
         </div>`;
         document.body.appendChild(overlay);

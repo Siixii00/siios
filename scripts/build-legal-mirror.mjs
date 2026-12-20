@@ -1,23 +1,13 @@
-// 備援網站（Cloudflare Pages 的 siios-disclaimer）要放的三頁：index.html（免責聲明）、privacy.html、terms.html。
-// 內容和 GitHub Pages 上的是同一份（renderLegalPage／renderDisclaimerPage），只改連結：
-// 三頁之間互連改用相對路徑（GitHub 連不上時還能互相切換），「回到 SIIOS」一律指向 App 的網址。
+// 備援網站（Cloudflare Pages 的 siios-disclaimer）要放的頁面：和 GitHub Pages 上同一份內容（legalPages），
+// 差在首頁：index.html 就是繁體版的「使用條款、隱私權政策與免責聲明」，簡體版是 legal-sc.html；
+// 舊網址 privacy.html、terms.html、disclaimer.html 轉到 index.html 的對應段落。
+// 頁面之間用相對路徑互連（GitHub 連不上時還能互相切換），「回到 SIIOS」一律指向 App 的網址。
 // 用法：node scripts/build-legal-mirror.mjs <輸出資料夾>，再把那個資料夾 wrangler pages deploy 上去
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { PRIVACY, TERMS } from '../js/core/legal-text.js';
-import { renderLegalPage, renderDisclaimerPage } from './build-legal-pages.mjs';
-import { SITE_URL } from './disclaimer-text.mjs';
+import { SITE_URL } from '../js/core/legal-text.js';
+import { legalPages } from './build-legal-pages.mjs';
 
-const swap = (html, from, to) => {
-    if (!html.includes(from)) throw new Error('找不到要換的連結：' + from);
-    return html.split(from).join(to);
-};
-
-export function mirrorPages() {
-    const legal = (doc, other) => swap(renderLegalPage(doc, other), '<a href="./">回到 SIIOS</a>', `<a href="${SITE_URL}">回到 SIIOS</a>`);
-    let index = renderDisclaimerPage();
-    for (const f of ['privacy.html', 'terms.html']) index = swap(index, `href="${SITE_URL}${f}"`, `href="./${f}"`);
-    return { 'index.html': index, 'privacy.html': legal(PRIVACY, TERMS), 'terms.html': legal(TERMS, PRIVACY) };
-}
+export const mirrorPages = () => legalPages({ tcFile: 'index.html', home: SITE_URL });
 
 if (process.argv[1] && process.argv[1].endsWith('build-legal-mirror.mjs')) {
     const out = process.argv[2];

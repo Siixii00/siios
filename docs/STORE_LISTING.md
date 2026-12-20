@@ -9,8 +9,8 @@
 | 名稱 | SIIOS |
 | 價格 | 免費；沒有內購、沒有廣告 |
 | 分類（建議） | Google Play：娛樂（Entertainment）；App Store：娛樂或生活風格 |
-| 隱私權政策網址 | https://siixii00.github.io/siios/privacy.html |
-| 使用條款網址 | https://siixii00.github.io/siios/terms.html |
+| 隱私權政策網址 | https://siixii00.github.io/siios/legal.html#privacy |
+| 使用條款網址 | https://siixii00.github.io/siios/legal.html#terms |
 | 致謝與開源授權網址 | https://siixii00.github.io/siios/credits.html |
 | 支援／意見 | https://github.com/Siixii00/siios/issues |
 | 原始碼（MIT） | https://github.com/Siixii00/siios |
@@ -42,7 +42,7 @@ SIIOS 是一個以 AI 角色為核心的手機風格網頁 App：和角色聊天
 • SIIOS 本身不提供 AI 模型：需要你自備 AI 服務（OpenAI 相容服務、Google Gemini 等）的網址與金鑰，費用由該服務收取。
 • 角色的回覆等內容由 AI 生成，可能不正確或不恰當；角色與情節都是虛構的，也不是專業意見。
 • 部分內容限滿 18 歲使用，以你填的出生日期為準。
-• 遊戲內的錢幣與抽卡都是虛擬的，沒有現實價值。
+• SIIOS 本體與你的金流沒有任何交集：免費、不收費；遊戲內的錢幣與抽卡都只是模擬，沒有現實價值。
 • 社群、影音等 App 是模擬或串接公開資料的介面，不是各平台的官方 App，與它們沒有合作或隸屬關係。
 
 開放原始碼（MIT 授權）：https://github.com/Siixii00/siios

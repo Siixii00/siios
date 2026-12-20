@@ -25,7 +25,7 @@ test('機率說明的數字都來自設定：基礎機率、保底抽數、每�
         assert.ok(text.includes(`連續 ${c.pity - 1} 抽沒出 5★，第 ${c.pity} 抽一定是 5★`));
         assert.ok(r.pityLine.includes(`第 ${SOFT_PITY_START} 抽起機率上升`) && text.includes(`5★ 軟保底：從第 ${SOFT_PITY_START} 抽起`));
         assert.ok(text.includes(`已經 ${PITY4 - 1} 抽沒出 4★`));
-        assert.ok(text.includes('不代表原遊戲') && text.includes('虛擬貨幣') && text.includes('不涉及真實金流'));
+        assert.ok(text.includes('不代表原遊戲') && text.includes('與你的金流沒有任何交集') && !text.includes('虛擬貨幣'));
     }
 });
 
