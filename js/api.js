@@ -399,7 +399,7 @@ const APIClient = {
         }
     },
     
-    // 非串流的單次補全，供總結、思維鏈、日記等輔助功能使用；失敗時丟出 Error
+    // 單次補全（用串流接收、回傳完整文字），供總結、思維鏈、日記、劇場等輔助功能使用；失敗時丟出 Error
     async complete(messages, options = {}) {
         const settings = await this.getSettings();
         if (!settings.api_url || !settings.api_key) {
@@ -416,7 +416,10 @@ const APIClient = {
                 messages,
                 temperature: options.temperature ?? settings.temperature ?? 0.7,
                 max_tokens: options.maxTokens || 1024,
-                stream: false
+                // 用串流接收：整段生成完才回第一個位元組的話，慢速／免費模型寫長內容（劇場一次 4000 token）時連線會閒置太久，
+                // iPhone（約 60 秒）與 Cloudflare 代理（約 100 秒）會直接斷線，畫面上什麼都跑不出來。
+                // 資料一路流過來就不會被當成閒置；下面照樣處理「服務忽略串流、回整包 JSON」的情況。
+                stream: true
             })
         });
         if (!response.ok) {

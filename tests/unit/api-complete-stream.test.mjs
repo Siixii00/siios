@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import APIClient from '../../js/api.js';
+
+// 輔助功能（劇場、日記、總結…）用 complete() 取得完整文字。它要用串流接收，
+// 否則慢模型寫長內容時，整段生成完才回第一個位元組，連線閒置太久會被手機或代理切斷。
+APIClient.getSettings = async () => ({ api_url: 'https://example.test', api_key: 'k', model: 'm' });
+
+async function withFetch(reply, run) {
+    const real = globalThis.fetch;
+    const calls = [];
+    globalThis.fetch = async (url, init) => {
+        calls.push({ url, body: JSON.parse(init.body) });
+        return { ok: true, text: async () => reply };
+    };
+    try { return await run(calls); } finally { globalThis.fetch = real; }
+}
+
+const sse = (...deltas) => deltas.map(d => `data: ${JSON.stringify({ choices: [{ delta: d }] })}\n\n`).join('') + 'data: [DONE]\n\n';
+
+test('complete() 要求串流，並把串流片段接成完整文字', async () => {
+    await withFetch(sse({ content: '標題：雨夜\n' }, { content: '簡介：x' }), async calls => {
+        const text = await APIClient.complete([{ role: 'user', content: 'hi' }], { maxTokens: 4000 });
+        assert.equal(text, '標題：雨夜\n簡介：x');
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0].url, 'https://example.test/v1/chat/completions');
+        assert.equal(calls[0].body.stream, true);
+        assert.equal(calls[0].body.max_tokens, 4000);
+    });
+});
+
+test('complete()：服務忽略串流、回整包 JSON 時照樣可用', async () => {
+    const json = JSON.stringify({ choices: [{ message: { content: '整包回覆' }, finish_reason: 'stop' }] });
+    await withFetch(json, async () => {
+        assert.equal(await APIClient.complete([{ role: 'user', content: 'hi' }]), '整包回覆');
+    });
+});
+
+test('complete()：思考內容不會混進結果，只有思考沒有答案時會丟出說明', async () => {
+    await withFetch(sse({ reasoning_content: '先想想' }, { content: '答案' }), async () => {
+        assert.equal(await APIClient.complete([{ role: 'user', content: 'hi' }]), '答案');
+    });
+    await withFetch(sse({ reasoning_content: '想到一半' }), async () => {
+        await assert.rejects(() => APIClient.complete([{ role: 'user', content: 'hi' }]), /思考/);
+    });
+});

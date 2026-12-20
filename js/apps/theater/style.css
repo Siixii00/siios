@@ -139,7 +139,7 @@
   flex: 1;
   min-height: 0;
   background: #f5f5f7;
-  border-radius: 12px;
+  /* 不能加 border-radius：圓角加 overflow:hidden 包住沙盒 iframe，Chromium（Android Chrome／電腦版）會讓裡面完全收不到點擊 */
   overflow: hidden;
 }
 
