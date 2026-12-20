@@ -90,6 +90,7 @@ async function loadApps() {
         import('./activity/index.js'),
         import('./settings/backup-settings.js'),
         import('./legal/index.js'),
+        import('./community/index.js'),
         import('./settings/discord-settings.js'),
         import('./settings/discord-user-binding.js'),
         import('./settings/discord-guide.js'),

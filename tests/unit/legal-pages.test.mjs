@@ -1,20 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { LEGAL, CREDITS, DISCLAIMER, LEGAL_UPDATED, ISSUES_URL, SITE_URL, URL_RE, LICENSES_URL } from '../../js/core/legal-text.js';
-import { LEGAL_SC, DISCLAIMER_SC } from '../../js/core/legal-text-sc.js';
-import { legalPages, renderCredits } from '../../scripts/build-legal-pages.mjs';
+import { readFileSync, existsSync } from 'node:fs';
+import { CREDITS, DISCLAIMER, LEGAL_UPDATED, ISSUES_URL, SITE_URL, LEGAL_SITE_URL, URL_RE, LICENSES_URL } from '../../js/core/legal-text.js';
+import { LEGAL } from '../../legal-site/text-tc.mjs';
+import { LEGAL_SC, DISCLAIMER_SC } from '../../legal-site/text-sc.mjs';
+import { legalSitePages, appSitePages } from '../../scripts/build-legal-pages.mjs';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const site = f => read('legal-site/public/' + f); // 獨立網站（Cloudflare Pages）的頁面：index.html＝繁體、legal-sc.html＝簡體
 const text = doc => doc.sections.map(s => (s.part || '') + '\n' + s.h + '\n' + s.blocks.flat().join('\n') + '\n' + (s.law || []).join('\n')).join('\n');
 const LAW_URL = pcode => 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=' + pcode;
 
 test('網站上的頁面是最新的（改了文字後請執行 node scripts/build-legal-pages.mjs）', () => {
-    for (const [name, html] of Object.entries(legalPages())) assert.equal(read(name), html, name);
-    assert.equal(read('credits.html'), renderCredits());
+    for (const [name, html] of Object.entries(legalSitePages())) assert.equal(site(name), html, 'legal-site/public/' + name);
+    for (const [name, html] of Object.entries(appSitePages())) assert.equal(read(name), html, name);
 });
 
-test('繁體與簡體是兩份分開的文件：各自一個檔案、一個 App 路由，節數、部分、段落與清單的數量一致', () => {
+test('繁體與簡體是兩份分開的文件：各自一個檔案（在 legal-site/，不在 App 裡），節數、部分、段落與清單的數量一致', () => {
     assert.equal(LEGAL.sections.length, LEGAL_SC.sections.length);
     LEGAL.sections.forEach((s, i) => {
         const t = LEGAL_SC.sections[i];
@@ -27,9 +29,30 @@ test('繁體與簡體是兩份分開的文件：各自一個檔案、一個 App 
         });
     });
     assert.equal(DISCLAIMER_SC.sections.length, DISCLAIMER.sections.length);
-    assert.ok(read('legal.html').includes('<html lang="zh-Hant">') && read('legal-sc.html').includes('<html lang="zh-Hans">'));
+    assert.ok(site('index.html').includes('<html lang="zh-Hant">') && site('legal-sc.html').includes('<html lang="zh-Hans">'));
+});
+
+test('使用條款、隱私權政策與免責聲明不在 App 與 GitHub Pages 裡：App 只剩致謝頁，設定入口開啟 Cloudflare 的獨立網站', () => {
     const app = read('js/apps/legal/index.js');
-    assert.ok(app.includes("path: '/legal'") && app.includes("path: '/legal/sc'") && app.includes("path: '/legal/credits'"));
+    assert.ok(app.includes("path: '/legal/credits'") && !app.includes("path: '/legal'") && !app.includes("path: '/legal/sc'") && !app.includes('LEGAL_SC'));
+    for (const f of ['js/core/legal-text-sc.js', 'legal.html', 'legal-sc.html', 'scripts/build-legal-mirror.mjs']) assert.ok(!existsSync(new URL('../../' + f, import.meta.url)), f + ' 已經搬到 legal-site/');
+    const core = read('js/core/legal-text.js');
+    assert.ok(!/export const (LEGAL|LEGAL_SC)\b/.test(core) && core.includes("export const LEGAL_SITE_URL = 'https://siios-disclaimer.pages.dev/'"));
+    const settings = read('js/apps/settings/index.js');
+    assert.ok(settings.includes("action: () => window.open(LEGAL_SITE_URL, '_blank', 'noopener,noreferrer')") && settings.includes("window.open(LEGAL_SITE_URL + 'legal-sc', '_blank', 'noopener,noreferrer')"));
+    assert.ok(!settings.includes("path: '/legal'") && !settings.includes("path: '/legal/sc'") && settings.includes("path: '/legal/credits'"));
+    assert.ok(!read('js/apps/help/help-data.js').includes("path: '/legal'"));
+    for (const f of ['credits.html', 'privacy.html', 'terms.html', 'disclaimer.html']) assert.ok(!read(f).includes('<h2 id="overview">'), f + ' 不該放使用條款本文');
+});
+
+test('不寫「中華民國」，也不寫開發者的所在地：準據法是「你所在地的法律」，列出的法規只供參考', () => {
+    const pages = [text(LEGAL), text(LEGAL_SC), text(DISCLAIMER), text(CREDITS), site('index.html'), site('legal-sc.html'), read('credits.html'), read('README.md'), read('js/apps/community/index.js')].join('\n');
+    assert.ok(!/中華民國|中华民国|開發者位於|开发者位于|位於台灣|位于台湾|台灣以外|台湾以外/.test(pages), '文件裡不該出現中華民國與開發者所在地');
+    const tc = LEGAL.sections.find(s => s.id === 'general' || s.partId === 'general').blocks.join('\n'), sc = LEGAL_SC.sections.find(s => s.partId === 'general').blocks.join('\n');
+    assert.ok(tc.includes('這份文件以你所在地的法律為準') && tc.includes('只是參考') && tc.includes('台灣地區'));
+    assert.ok(sc.includes('这份文件以你所在地的法律为准') && sc.includes('只是参考') && sc.includes('中国的法规'));
+    assert.ok(!/台灣|台湾/.test(text(LEGAL_SC)), '簡體版不提台灣');
+    assert.ok(!/中國大陸|中国大陆/.test(text(LEGAL)), '繁體版不提中國大陸');
 });
 
 test('簡體版沒有繁體字、繁體版沒有簡體字（網頁上另一種語言的連結文字不算）', () => {
@@ -40,8 +63,8 @@ test('簡體版沒有繁體字、繁體版沒有簡體字（網頁上另一種�
     const tc = text(LEGAL) + text(DISCLAIMER) + LEGAL.title + LEGAL.summary + DISCLAIMER.title;
     assert.equal(tc.match(SIMP), null, `繁體文字裡有簡體字：${tc.match(SIMP)}`);
     const body = h => h.replace(/<nav>[\s\S]*?<\/nav>/, '').replace(/<link rel="alternate"[^>]*>/, '');
-    assert.equal(body(read('legal-sc.html')).match(TRAD), null);
-    assert.equal(body(read('legal.html')).match(SIMP), null);
+    assert.equal(body(site('legal-sc.html')).match(TRAD), null);
+    assert.equal(body(site('index.html')).match(SIMP), null);
 });
 
 test('繁體只列台灣的法規、簡體只列中國大陸的法規；每條引用的法規都在最後的「引用的法規」裡', () => {
@@ -65,7 +88,7 @@ test('繁體只列台灣的法規、簡體只列中國大陸的法規；每條�
 });
 
 test('沒有「虛擬貨幣」：文件改寫「SIIOS 本體與金流沒有任何交集」，繁體、簡體、網頁、設定頁、抽卡說明都一樣', () => {
-    for (const t of [text(LEGAL), text(LEGAL_SC), text(DISCLAIMER), read('legal.html'), read('legal-sc.html'), read('js/apps/settings/index.js'), read('js/apps/arcade/gacha-rates.js')])
+    for (const t of [text(LEGAL), text(LEGAL_SC), text(DISCLAIMER), site('index.html'), site('legal-sc.html'), read('js/apps/settings/index.js'), read('js/apps/arcade/gacha-rates.js')])
         assert.ok(!/虛擬貨幣|虚拟货币/.test(t), '不該再出現虛擬貨幣');
     const money = s => s.id === 'no-money';
     const tc = LEGAL.sections.find(money), sc = LEGAL_SC.sections.find(money);
@@ -113,13 +136,12 @@ test('免責聲明：不追蹤、AI 生成內容、非專業意見、內容自�
     assert.ok(read('js/core/research.js').includes('enabled: false'), '研究參與預設是關閉的（若改了預設值，免責聲明要一起改）');
 });
 
-test('免責聲明顯示在兩個地方：第一次開啟（年齡確認畫面）、文件最上面（App 的兩個語言版本與網站的兩頁）；舊網址轉到對應段落', () => {
+test('免責聲明顯示在兩個地方：第一次開啟（年齡確認畫面）、文件最上面（獨立網站的兩頁）；舊網址轉到對應段落', () => {
     const gate = read('js/core/age-gate.js');
     assert.ok(gate.includes("import { DISCLAIMER } from './legal-text.js'") && gate.includes('${disclaimerHtml()}'));
     assert.ok(gate.includes('id="ag-ok"') && gate.includes('overflow-y:auto'), '按鈕 id 不變、畫面比一屏長時可以捲動');
-    assert.ok(read('js/apps/legal/index.js').includes('disclaimer.sections'));
-    for (const [file, doc, box] of [['legal.html', LEGAL, DISCLAIMER], ['legal-sc.html', LEGAL_SC, DISCLAIMER_SC]]) {
-        const html = read(file);
+    for (const [file, doc, box] of [['index.html', LEGAL, DISCLAIMER], ['legal-sc.html', LEGAL_SC, DISCLAIMER_SC]]) {
+        const html = site(file);
         assert.ok(html.includes('<aside class="notice" id="disclaimer">'));
         assert.ok(html.indexOf('id="disclaimer"') < html.indexOf('<h2 id="overview">'), `${file} 的免責聲明要在正文前面`);
         for (const s of box.sections) assert.ok(html.includes(s.h), `${file} 缺「${s.h}」`);
@@ -129,9 +151,10 @@ test('免責聲明顯示在兩個地方：第一次開啟（年齡確認畫面�
         }
     }
     for (const [file, anchor] of [['privacy.html', 'privacy'], ['terms.html', 'terms'], ['disclaimer.html', 'disclaimer']]) {
-        const html = read(file);
-        assert.ok(html.includes(`http-equiv="refresh" content="0; url=legal.html#${anchor}"`) && html.includes(`href="legal-sc.html#${anchor}"`), `${file} 要轉到 legal.html#${anchor}，並附簡體版的連結`);
-        assert.ok(read('legal.html').includes(`id="${anchor}"`) && read('legal-sc.html').includes(`id="${anchor}"`), `legal.html／legal-sc.html 要有 #${anchor}`);
+        const inSite = site(file), onGithub = read(file);
+        assert.ok(inSite.includes(`http-equiv="refresh" content="0; url=index.html#${anchor}"`) && inSite.includes(`href="legal-sc.html#${anchor}"`), `${file}（獨立網站）要轉到 index.html#${anchor}`);
+        assert.ok(onGithub.includes(`http-equiv="refresh" content="0; url=${LEGAL_SITE_URL}#${anchor}"`) && onGithub.includes(`href="${LEGAL_SITE_URL}legal-sc.html#${anchor}"`), `${file}（GitHub Pages）要轉到獨立網站的 #${anchor}`);
+        assert.ok(site('index.html').includes(`id="${anchor}"`) && site('legal-sc.html').includes(`id="${anchor}"`), `獨立網站的兩頁要有 #${anchor}`);
     }
 });
 
@@ -141,13 +164,13 @@ test('文件有最後更新日期、每一節都有內容、繁簡互相連結',
         assert.ok(doc.title && doc.summary && doc.id);
         for (const s of doc.sections) { assert.ok(s.h); assert.ok(s.blocks.length > 0, `${doc.title}「${s.h}」沒有內容`); }
     }
-    for (const f of ['legal.html', 'credits.html']) assert.ok(read(f).includes(`最後更新：${LEGAL_UPDATED}`));
-    assert.ok(read('legal-sc.html').includes(`最后更新：${LEGAL_UPDATED}`));
-    assert.ok(read('legal.html').includes('<a href="./legal-sc.html" lang="zh-Hans">简体中文</a>') && read('legal-sc.html').includes('<a href="./legal.html" lang="zh-Hant">繁體中文</a>'));
+    assert.ok(site('index.html').includes(`最後更新：${LEGAL_UPDATED}`) && read('credits.html').includes(`最後更新：${LEGAL_UPDATED}`));
+    assert.ok(site('legal-sc.html').includes(`最后更新：${LEGAL_UPDATED}`));
+    assert.ok(site('index.html').includes('<a href="./legal-sc.html" lang="zh-Hans">简体中文</a>') && site('legal-sc.html').includes('<a href="./index.html" lang="zh-Hant">繁體中文</a>'));
 });
 
 test('credits.html 是最新的；致謝頁沒有免責聲明方塊', () => {
-    assert.equal(read('credits.html'), renderCredits());
+    assert.equal(read('credits.html'), appSitePages()['credits.html']);
     assert.ok(!read('credits.html').includes('id="disclaimer"'));
 });
 
@@ -159,7 +182,7 @@ test('文字裡的網址：只吃半形網址字元，後面接中文標點不�
     assert.ok(urls.includes(LICENSES_URL) && urls.includes(ISSUES_URL));
     const html = read('credits.html');
     for (const u of urls) assert.ok(html.includes(`<a href="${u}">`), `credits.html 少了連結 ${u}`);
-    const law = read('legal.html');
+    const law = site('index.html');
     for (const u of LEGAL.sections.find(s => s.id === 'laws').blocks[1].join('\n').match(URL_RE)) assert.ok(law.includes(`<a href="${u}">`), `legal.html 少了法規連結 ${u}`);
 });
 
@@ -188,11 +211,10 @@ test('致謝與開源授權：列了專案裡實際用到的東西，而且授�
     assert.ok(read('js/core/real-world-context.js').includes('open-meteo.com') && read('js/apps/chats/chat-extras.js').includes('nominatim.openstreetmap.org'));
 });
 
-test('設定頁有「使用條款、隱私權政策與免責聲明」（繁體、簡體各一格）與「致謝與開源授權」的入口', () => {
+test('設定頁有「使用條款、隱私權政策與免責聲明」（繁體、簡體各一格，開外部網址）與「致謝與開源授權」（App 內）的入口', () => {
     const settings = read('js/apps/settings/index.js');
-    for (const p of ["path: '/legal'", "path: '/legal/sc'", "path: '/legal/credits'"]) assert.ok(settings.includes(p), p);
+    assert.ok(settings.includes("title: '使用條款、隱私權政策與免責聲明'") && settings.includes("title: '使用条款、隐私政策与免责声明（简体中文）'") && settings.includes("path: '/legal/credits'"));
     assert.ok(read('js/apps/legal/index.js').includes('fillText'));
-    assert.ok(read('js/apps/help/help-data.js').includes("path: '/legal'"));
 });
 
 test('文件裡寫的清除路徑，App 裡真的有（設定 → 資料備份與還原 → 清除所有資料）', () => {

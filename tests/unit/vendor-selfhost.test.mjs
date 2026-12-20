@@ -65,6 +65,6 @@ test('授權與來源：授權文字放在 assets/vendor/licenses，說明與致
     const legal = read('js/core/legal-text.js');
     assert.ok(legal.includes('three.js 0.160.0') && legal.includes('JSZip 3.10.2'));
     assert.ok(!/jsDelivr/i.test(legal), '隱私權政策與致謝頁不該再提到 jsDelivr（已經不連線了）');
-    for (const f of ['credits.html', 'legal.html', 'legal-sc.html']) assert.ok(!/jsDelivr/i.test(read(f)), `${f} 要重新產生（node scripts/build-legal-pages.mjs）`);
+    for (const f of ['credits.html', 'legal-site/public/index.html', 'legal-site/public/legal-sc.html']) assert.ok(!/jsDelivr/i.test(read(f)), `${f} 要重新產生（node scripts/build-legal-pages.mjs）`);
     assert.ok(existsSync(join(root, 'assets/vendor/licenses/three.js-MIT-LICENSE.txt')));
 });

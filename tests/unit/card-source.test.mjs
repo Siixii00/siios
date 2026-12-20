@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONSENT_LABEL, RULE_SHORT, LOCK_NOTE, NO_ST_CARD, refuseTavernCards, isTavernCardText, buildCardSource, isImportedCard, canExportCharacter, sourceLines, sourceBadge } from '../../js/core/card-source.js';
 import { parseImport } from '../../js/core/importers/parse.js';
-import { LEGAL } from '../../js/core/legal-text.js';
-import { LEGAL_SC } from '../../js/core/legal-text-sc.js';
+import { LEGAL } from '../../legal-site/text-tc.mjs';
+import { LEGAL_SC } from '../../legal-site/text-sc.mjs';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const NOW = Date.UTC(2026, 11, 13, 4, 0, 0);
@@ -69,7 +69,7 @@ test('規則文字：使用條款、README、說明、匯入畫面、Char 設定
     assert.ok(terms.includes(`「${CONSENT_LABEL}」`), '使用條款要引用匯入時勾選的那句話');
     assert.ok(terms.includes('不提供匯出或分享'));
     assert.ok(JSON.stringify(LEGAL_SC).includes('禁止照搬别人的角色卡'), '簡體版也要寫');
-    assert.ok(read('legal.html').includes('禁止照搬別人的角色卡') && read('legal-sc.html').includes('禁止照搬别人的角色卡'), 'legal.html／legal-sc.html 是從使用條款產生的');
+    assert.ok(read('legal-site/public/index.html').includes('禁止照搬別人的角色卡') && read('legal-site/public/legal-sc.html').includes('禁止照搬别人的角色卡'), 'legal-site/public 的兩頁是從使用條款產生的');
     assert.ok(read('README.md').includes('禁止照搬別人的角色卡') && read('README.md').includes(CONSENT_LABEL));
     assert.ok(read('js/apps/help/help-data.js').includes(CONSENT_LABEL));
     // 匯入畫面與 Char 設定頁用共用的文字，不各寫各的

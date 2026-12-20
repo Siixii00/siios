@@ -1,11 +1,14 @@
-// 產生網站上的靜態頁面：legal.html（繁體）、legal-sc.html（簡體）、credits.html（致謝與開源授權，只有繁體），
-// 以及三個舊網址 privacy.html、terms.html、disclaimer.html（只剩一個轉址小頁，指向 legal.html 的對應段落）。
-// 商店上架表單要填的隱私權政策／使用條款網址仍然有效。
-// 文字在 js/core/legal-text.js（繁體）與 legal-text-sc.js（簡體），App 裡的頁面（js/apps/legal）也用它們。
+// 產生網站頁面：
+//  · legal-site/public/（獨立網站，部署到 Cloudflare Pages，不在 App 裡）：index.html（繁體中文）、legal-sc.html（简体中文），
+//    以及舊網址 privacy.html、terms.html、disclaimer.html（轉到 index.html 的對應段落）
+//  · 根目錄（GitHub Pages，App 的網站）：credits.html（致謝與開源授權），以及 privacy.html、terms.html、disclaimer.html
+//    （只剩一個轉到上面那個獨立網站的小頁，商店表單、書庫頁尾與別人貼過的舊連結才不會失效）
+// 文字：使用條款／隱私權政策／免責聲明在 legal-site/text-tc.mjs 與 text-sc.mjs；致謝在 js/core/legal-text.js（App 裡的致謝頁也用它）。
 // 改了文字後執行：node scripts/build-legal-pages.mjs（tests/unit/legal-pages.test.mjs 會檢查這些檔案是最新的）
-import { writeFileSync } from 'node:fs';
-import { LEGAL, CREDITS, DISCLAIMER, LEGAL_UPDATED, URL_RE } from '../js/core/legal-text.js';
-import { LEGAL_SC, DISCLAIMER_SC } from '../js/core/legal-text-sc.js';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { CREDITS, DISCLAIMER, LEGAL_UPDATED, URL_RE, SITE_URL, LEGAL_SITE_URL } from '../js/core/legal-text.js';
+import { LEGAL } from '../legal-site/text-tc.mjs';
+import { LEGAL_SC, DISCLAIMER_SC } from '../legal-site/text-sc.mjs';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = s => esc(s).replace(URL_RE, u => `<a href="${u}">${u}</a>`);
@@ -37,7 +40,7 @@ li,p{overflow-wrap:anywhere}
 .law{margin:10px 0;padding:4px 14px;background:#f3f4f6;border-radius:8px;color:#4b5563}.law p,.law li{font-size:13.5px;margin:2px 0}.law ul{margin:2px 0}
 </style>`;
 
-// page：{ lang, disclaimer（簡短免責聲明，沒有就 null）, home（回 App 的連結）, other（{href, label}，另一種語言的版本，沒有就 null） }
+// page：{ lang, disclaimer（簡短免責聲明，沒有就 null）, home（回 App 的連結）, other（{lang, href, label}，另一種語言的版本，沒有就 null） }
 export function renderLegalPage(doc, page) {
     const ui = UI[page.lang];
     const parts = doc.sections.filter(s => s.part);
@@ -65,7 +68,7 @@ ${toc}${notice}${sectionsHtml(doc.sections, 'h2', ui.law)}
 `;
 }
 
-// 舊網址（privacy.html、terms.html、disclaimer.html）：轉到合併後的文件。商店表單、書庫頁尾與別人貼過的連結都還能用
+// 舊網址（privacy.html、terms.html、disclaimer.html）：轉到合併後的文件。tc／sc 是繁體與簡體頁的網址（或相對路徑）
 function renderRedirectPage(anchor, tc, sc) {
     const tcHref = `${tc}#${anchor}`, scHref = `${sc}#${anchor}`;
     return `<!doctype html>
@@ -81,30 +84,37 @@ ${STYLE(UI['zh-Hant'].fonts)}
 </head>
 <body>
 <main>
-<p>這一頁已經併入<a href="${tcHref}">使用條款、隱私權政策與免責聲明</a>，會自動前往；沒有跳轉的話請點連結。</p>
-<p lang="zh-Hans">这一页已经并入<a href="${scHref}">使用条款、隐私政策与免责声明</a>（简体中文版）。</p>
+<p>這一頁已經移到獨立的網站：<a href="${tcHref}">使用條款、隱私權政策與免責聲明</a>，會自動前往；沒有跳轉的話請點連結。</p>
+<p lang="zh-Hans">这一页已经移到独立的网站：<a href="${scHref}">使用条款、隐私政策与免责声明</a>（简体中文版）。</p>
 </main>
 </body>
 </html>
 `;
 }
 
-// 一整組頁面。GitHub Pages 用預設值；備援網站（Cloudflare Pages）的首頁就是繁體版（index.html），「回到 SIIOS」用完整網址
-export function legalPages({ tcFile = 'legal.html', scFile = 'legal-sc.html', home = './' } = {}) {
+const ANCHORS = [['privacy.html', 'privacy'], ['terms.html', 'terms'], ['disclaimer.html', 'disclaimer']];
+
+// 獨立網站（Cloudflare Pages）：首頁就是繁體版文件，簡體版是 legal-sc.html
+export function legalSitePages() {
     return {
-        [tcFile]: renderLegalPage(LEGAL, { lang: 'zh-Hant', disclaimer: DISCLAIMER, home, other: { lang: 'zh-Hans', href: './' + scFile, label: '简体中文' } }),
-        [scFile]: renderLegalPage(LEGAL_SC, { lang: 'zh-Hans', disclaimer: DISCLAIMER_SC, home, other: { lang: 'zh-Hant', href: './' + tcFile, label: '繁體中文' } }),
-        'privacy.html': renderRedirectPage('privacy', tcFile, scFile),
-        'terms.html': renderRedirectPage('terms', tcFile, scFile),
-        'disclaimer.html': renderRedirectPage('disclaimer', tcFile, scFile)
+        'index.html': renderLegalPage(LEGAL, { lang: 'zh-Hant', disclaimer: DISCLAIMER, home: SITE_URL, other: { lang: 'zh-Hans', href: './legal-sc.html', label: '简体中文' } }),
+        'legal-sc.html': renderLegalPage(LEGAL_SC, { lang: 'zh-Hans', disclaimer: DISCLAIMER_SC, home: SITE_URL, other: { lang: 'zh-Hant', href: './index.html', label: '繁體中文' } }),
+        ...Object.fromEntries(ANCHORS.map(([file, anchor]) => [file, renderRedirectPage(anchor, 'index.html', 'legal-sc.html')]))
     };
 }
 
-export const renderCredits = () => renderLegalPage(CREDITS, { lang: 'zh-Hant', disclaimer: null, home: './', other: null });
+// App 的網站（GitHub Pages）：致謝頁，加上轉到獨立網站的舊網址小頁
+export function appSitePages() {
+    return {
+        'credits.html': renderLegalPage(CREDITS, { lang: 'zh-Hant', disclaimer: null, home: './', other: null }),
+        ...Object.fromEntries(ANCHORS.map(([file, anchor]) => [file, renderRedirectPage(anchor, LEGAL_SITE_URL, LEGAL_SITE_URL + 'legal-sc.html')]))
+    };
+}
 
 if (process.argv[1] && process.argv[1].endsWith('build-legal-pages.mjs')) {
     const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-    const pages = { ...legalPages(), 'credits.html': renderCredits() };
-    for (const [name, html] of Object.entries(pages)) writeFileSync(root + name, html);
-    console.log('已更新', Object.keys(pages).join('、'));
+    mkdirSync(root + 'legal-site/public', { recursive: true });
+    for (const [name, html] of Object.entries(legalSitePages())) writeFileSync(root + 'legal-site/public/' + name, html);
+    for (const [name, html] of Object.entries(appSitePages())) writeFileSync(root + name, html);
+    console.log('已更新 legal-site/public/ 與根目錄的 credits.html、privacy.html、terms.html、disclaimer.html');
 }

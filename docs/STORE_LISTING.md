@@ -9,8 +9,8 @@
 | 名稱 | SIIOS |
 | 價格 | 免費；沒有內購、沒有廣告 |
 | 分類（建議） | Google Play：娛樂（Entertainment）；App Store：娛樂或生活風格 |
-| 隱私權政策網址 | https://siixii00.github.io/siios/legal.html#privacy |
-| 使用條款網址 | https://siixii00.github.io/siios/legal.html#terms |
+| 隱私權政策網址 | https://siios-disclaimer.pages.dev/#privacy |
+| 使用條款網址 | https://siios-disclaimer.pages.dev/#terms |
 | 致謝與開源授權網址 | https://siixii00.github.io/siios/credits.html |
 | 支援／意見 | https://github.com/Siixii00/siios/issues |
 | 原始碼（MIT） | https://github.com/Siixii00/siios |

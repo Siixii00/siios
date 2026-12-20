@@ -101,7 +101,7 @@ test('商店文字：短描述 ≤ 80 字、完整描述 ≤ 4000 字、關鍵�
     assert.ok(kw.length <= 100, `關鍵字 ${kw.length} 字元`);
     for (const must of ['沒有帳號、廣告或分析追蹤程式', '自備 AI 服務', 'AI 生成', '虛構', '18 歲', '虛擬', '不是各平台的官方 App', 'MIT'])
         assert.ok(long.includes(must), `完整描述應該提到「${must}」`);
-    for (const u of ['https://siixii00.github.io/siios/legal.html#privacy', 'https://siixii00.github.io/siios/legal.html#terms', 'https://siixii00.github.io/siios/credits.html'])
+    for (const u of ['https://siios-disclaimer.pages.dev/#privacy', 'https://siios-disclaimer.pages.dev/#terms', 'https://siixii00.github.io/siios/credits.html'])
         assert.ok(doc.includes(u));
-    assert.ok(existsSync(new URL('legal.html', root)) && existsSync(new URL('legal-sc.html', root)) && existsSync(new URL('credits.html', root)));
+    assert.ok(existsSync(new URL('legal-site/public/index.html', root)) && existsSync(new URL('legal-site/public/legal-sc.html', root)) && existsSync(new URL('credits.html', root)));
 });

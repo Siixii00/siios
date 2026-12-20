@@ -20,7 +20,7 @@ li,p{overflow-wrap:anywhere}
 </head>
 <body>
 <main>
-<nav><a href="./">回到 SIIOS</a><a href="./legal-sc.html" lang="zh-Hans">简体中文</a></nav>
+<nav><a href="https://siixii00.github.io/siios/">回到 SIIOS</a><a href="./legal-sc.html" lang="zh-Hans">简体中文</a></nav>
 <h1>使用條款、隱私權政策與免責聲明</h1>
 <p class="meta">最後更新：2026-12-20</p>
 <nav class="toc"><a href="#overview">總覽</a><a href="#terms">第一部分　使用條款</a><a href="#privacy">第二部分　隱私權政策</a><a href="#liability">第三部分　免責聲明與責任限制</a><a href="#general">第四部分　適用法律與其他</a></nav>
@@ -96,7 +96,7 @@ li,p{overflow-wrap:anywhere}
 <ul>
 <li>著作權法第 10 條（著作人於著作完成時享有著作權）、第 65 條（合理使用的判斷基準）</li>
 </ul></div>
-<h3>社群與社群守則</h3>
+<h3 id="community">社群與社群守則</h3>
 <p>SIIOS 的社群由開發者與志願管理員維護，不是客服，回覆沒有時效保證。成員的發言只代表他們自己，不代表開發者的立場；開發者不負責成員之間的言論或糾紛。管理員為了維持秩序，可以刪除訊息或請成員離開。</p>
 <ul>
 <li>以聊 SIIOS 與創作為主，友善交流。</li>
@@ -109,7 +109,7 @@ li,p{overflow-wrap:anywhere}
 <p>SIIOS 免費，沒有帳號、會員或收費項目。所以任何要你付錢、儲值、訂閱，或向你索取金鑰、備份檔、驗證碼的人，都不是 SIIOS 的開發者或官方。</p>
 <ul>
 <li>開發者不會主動私訊你，也不會用私訊、電子郵件、簡訊或社群帳號向你要錢、API 金鑰、備份檔、Token、密碼或驗證碼；社群的管理員也不會。</li>
-<li>SIIOS 的官方網址只有 <a href="https://siixii00.github.io/siios/">https://siixii00.github.io/siios/</a> 與 GitHub 專案頁 <a href="https://github.com/Siixii00/siios">https://github.com/Siixii00/siios</a>；問題回報請到 GitHub Issues：<a href="https://github.com/Siixii00/siios/issues">https://github.com/Siixii00/siios/issues</a>。其他自稱「官方」的網站、連結、安裝檔或「破解版」「修改版」，請不要點、不要安裝。</li>
+<li>SIIOS 的官方網址只有 <a href="https://siixii00.github.io/siios/">https://siixii00.github.io/siios/</a>、GitHub 專案頁 <a href="https://github.com/Siixii00/siios">https://github.com/Siixii00/siios</a> 與這份文件所在的網站 <a href="https://siios-disclaimer.pages.dev/">https://siios-disclaimer.pages.dev/</a>；問題回報請到 GitHub Issues：<a href="https://github.com/Siixii00/siios/issues">https://github.com/Siixii00/siios/issues</a>。其他自稱「官方」的網站、連結、安裝檔或「破解版」「修改版」，請不要點、不要安裝。</li>
 <li>沒有「SIIOS 付費版」「會員」「代儲值」「解鎖功能」「幫你找回資料」這類服務；有人這樣宣稱，就是詐騙。</li>
 <li>不要把 API 金鑰或備份檔貼給任何人，也不要貼在社群或 Issue 裡。不小心洩漏了，請馬上到那個 AI 服務的後台作廢金鑰並重新產生。</li>
 <li>遇到可疑的訊息：不要回應、不要轉帳或提供資料，把畫面截下來並向該平台檢舉；在台灣地區可以撥打 165 反詐騙諮詢專線，已經受騙請向警察機關報案。</li>
@@ -172,7 +172,7 @@ li,p{overflow-wrap:anywhere}
 <li>社群、影音與資訊類的 App：Twitter 與 Bilibili 的內容來自本專案 GitHub 倉庫裡定期更新的公開快取，另有 Hacker News 的公開 API；Instagram App 的示範圖片來自 Unsplash；YouTube、Bilibili 的影片用它們自己的嵌入播放器，這些網站可能放 Cookie 或記錄你的觀看。</li>
 <li>SIIOS 書庫（選填，開發者放在 Cloudflare 上的服務）：你在「World Info → 用金鑰導入」按「從書庫取用」時，App 會把你輸入的金鑰單向算成「查詢碼」，用查詢碼向書庫要加密的資源包；金鑰本身不會送出，書庫看不到內容，也不記錄誰讀了什麼、不存你的 IP。匯入時 App 會下載公開的「撤下名單」（內容指紋的清單），在你的手機上比對，所以書庫不知道你匯入了什麼。作者上傳、原作者提出主張、送聯絡表單時會用 Cloudflare Turnstile 確認你不是機器人，並用「每天換鹽的 IP 雜湊」計算每天的次數（兩天內清除，無法還原成 IP）。聯絡表單的訊息與你留下的回信信箱，會用電子郵件寄給開發者。作者在書庫網頁編輯的草稿、金鑰與管理碼只存在作者那個瀏覽器裡。</li>
 </ul>
-<p>上面這些連線，對方都會看到你的 IP 位址與瀏覽器資訊；各服務如何處理，依它們自己的隱私政策。此外，網站本身放在 GitHub Pages，GitHub 會依它的政策記錄一般的連線資訊。</p>
+<p>上面這些連線，對方都會看到你的 IP 位址與瀏覽器資訊；各服務如何處理，依它們自己的隱私政策。此外，App 放在 GitHub Pages，這份文件放在 Cloudflare Pages，它們都會依各自的政策記錄一般的連線資訊。</p>
 <h3>第三方 AI 服務</h3>
 <p>SIIOS 本身不提供 AI 模型或 AI 服務：聊天與生成都是由你自己選擇、連接的第三方服務完成，這些服務的內容、品質與合規由它們的提供者負責。</p>
 <p>你選的 AI 服務會依它自己的隱私政策處理你送出的內容，可能會保存紀錄、也可能用來改善模型。請在使用前閱讀它的政策，也不要送出你不想讓對方知道的個人資料。SIIOS 的開發者看不到、也無法控制這些內容。</p>

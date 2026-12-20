@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v345';
+const CACHE_NAME = 'sxios-v346';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -56,6 +56,7 @@ const APP_ASSETS = [
   '/siios/js/apps/chats/style.css',
   '/siios/js/apps/chrome/index.js',
   '/siios/js/apps/chrome/style.css',
+  '/siios/js/apps/community/index.js',
   '/siios/js/apps/daily-recipe/index.js',
   '/siios/js/apps/daily-recipe/style.css',
   '/siios/js/apps/dating/dating-data.js',
@@ -296,6 +297,7 @@ const APP_ASSETS = [
   '/siios/js/core/co-read.js',
   '/siios/js/core/co-watch-prompt.js',
   '/siios/js/core/co-watch.js',
+  '/siios/js/core/community-config.js',
   '/siios/js/core/cross-device/encryption.js',
   '/siios/js/core/cross-device/github-sync.js',
   '/siios/js/core/cross-device/sync-manager.js',
@@ -321,7 +323,6 @@ const APP_ASSETS = [
   '/siios/js/core/importers/parse.js',
   '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
-  '/siios/js/core/legal-text-sc.js',
   '/siios/js/core/legal-text.js',
   '/siios/js/core/library-client.js',
   '/siios/js/core/library-config.js',

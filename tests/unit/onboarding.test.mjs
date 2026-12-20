@@ -101,6 +101,7 @@ test('完成畫面：列出做了什麼；沒做的給提示，永遠提醒可�
     assert.match(bare, /免費聊天服務捷徑/, '新手要被指到免費捷徑');
     assert.match(bare, /Char 設定/);
     assert.match(bare, /Discord/);
+    assert.match(bare, /開發者社群/, '新手要被指到開發者社群');
     assert.match(bare, /新手引導/);
     const ready = hintLines({ hasCharacters: true, hasApi: true }).join('\n');
     assert.doesNotMatch(ready, /聊天 API 串接/);

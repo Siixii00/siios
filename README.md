@@ -480,7 +480,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 
 ## 隱私與安全
 
-完整說明見**使用條款、隱私權政策與免責聲明**（合成一份文件，分成使用條款、隱私權政策、免責聲明與責任限制、適用法律四個部分，每一節都列出參考的法規，也有防詐騙提醒）：App 裡的「設定 → 使用條款、隱私權政策與免責聲明」，或網站上的 [legal.html](legal.html)（繁體中文）、[legal-sc.html](legal-sc.html)（简体中文，內容與繁體版分開撰寫）；舊網址 `privacy.html`、`terms.html`、`disclaimer.html` 會轉到這份文件的對應段落。用到的素材、字型、程式庫與資料來源的授權在「設定 → 致謝與開源授權」或 [credits.html](credits.html)。文件最上面有**免責聲明**（第一次開啟時也會顯示）：SIIOS 不追蹤使用者、AI 生成的內容可能不正確或不恰當（角色與情節是虛構的、不是專業意見）、內容由使用者自己負責、依現況提供；SIIOS 本體與你的金流沒有任何交集（免費、不收費、不代收代付）。重點如下：
+完整說明見**使用條款、隱私權政策與免責聲明**（合成一份文件，分成使用條款、隱私權政策、免責聲明與責任限制、適用法律四個部分，每一節都列出參考的法規，也有防詐騙提醒）：放在獨立的網站（Cloudflare Pages，不在 App 裡）：[繁體中文](https://siios-disclaimer.pages.dev/)、[简体中文](https://siios-disclaimer.pages.dev/legal-sc)（內容與繁體版分開撰寫），App 的「設定」裡有入口；舊網址 `privacy.html`、`terms.html`、`disclaimer.html`（GitHub Pages 上的小頁）會轉到那個網站的對應段落。用到的素材、字型、程式庫與資料來源的授權在「設定 → 致謝與開源授權」或 [credits.html](credits.html)。文件最上面有**免責聲明**（第一次開啟時也會顯示）：SIIOS 不追蹤使用者、AI 生成的內容可能不正確或不恰當（角色與情節是虛構的、不是專業意見）、內容由使用者自己負責、依現況提供；SIIOS 本體與你的金流沒有任何交集（免費、不收費、不代收代付）。重點如下：
 
 - 聊天、記憶、設定都存在你的瀏覽器裡；只有你設定的 AI 服務、Worker 與（選用的）GitHub／Google 會收到相關資料。
 - 各 Worker 的金鑰（`MCP_API_KEY`、`SYNTH_TOKEN`、Discord Token）存在 Cloudflare 的 Secrets，不要放進程式碼或貼到公開地方。
@@ -517,7 +517,7 @@ node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更
 
 - 純 JavaScript（ES modules），程式本身沒有建置步驟；**只有 Tailwind 的樣式要建置**：第一次先 `npm install`，之後新增或改了 Tailwind 的 class，就執行 `npm run build:css`，產生 `css/tailwind.css`（要一起 commit；有裝 `node_modules` 時 `npm test` 會檢查它是最新的；設定在 `tailwind.config.js`）。
 - 字型（Inter 等五個 Google Fonts 與 Material Symbols）、Font Awesome 與 idb 都自架在 `assets/vendor/`、`js/vendor/`，授權與來源見 [assets/vendor/README.md](assets/vendor/README.md)，安裝時就一起存進離線快取。three.js（3D 預覽）與 JSZip（MCP 市集）也自架在 `js/vendor/`，App 不再從任何外部網站載入程式碼。
-- 使用條款、隱私權政策與免責聲明的繁體中文文字在 `js/core/legal-text.js`（第一次開啟的畫面、App 裡的頁面與網站上的 `legal.html`、`credits.html` 共用），簡體中文版在 `js/core/legal-text-sc.js`（`legal-sc.html`）；兩份各自撰寫，節數與段落要一致。改了之後執行 `node scripts/build-legal-pages.mjs`（`privacy.html`、`terms.html`、`disclaimer.html` 是轉址小頁，也由它產生）。備援網站（Cloudflare Pages）用 `node scripts/build-legal-mirror.mjs <資料夾>` 產生。
+- 使用條款、隱私權政策與免責聲明**不在 App 裡**，文字在 `legal-site/`（繁體 `text-tc.mjs`、簡體 `text-sc.mjs`，兩份各自撰寫，節數與段落要一致），產生的網頁在 `legal-site/public/`，部署到 Cloudflare Pages；步驟見 [legal-site/README.md](legal-site/README.md)。第一次開啟的簡短免責聲明與「致謝與開源授權」的文字在 `js/core/legal-text.js`。改了之後執行 `node scripts/build-legal-pages.mjs`（它也會產生 `credits.html` 與 `privacy.html`、`terms.html`、`disclaimer.html` 這幾個轉址小頁）。
 - 商店用的圖示、截圖與特色圖在 `assets/icons/` 與 `docs/store/`，商店文字草稿在 [docs/STORE_LISTING.md](docs/STORE_LISTING.md)；用 `node scripts/store/capture-store-assets.mjs` 重新產生（需要 Playwright，說明在檔案開頭）。
 - **安全更新**：在自己電腦跑測試／wrangler 的 Node.js 請用已修補的版本（2026-10-21 的安全更新：22.23.4、24.22.1、26.12.1 以上）。PWA 本身跑在瀏覽器、Worker 跑在 Cloudflare，不受本機 Node 版本影響；專案沒有用到 PHP 或 Go。
 - 修改 `sw.js` 或任何會被快取的檔案後，請把 `sw.js` 的 `CACHE_NAME` 版本加一。

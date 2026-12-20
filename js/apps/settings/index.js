@@ -6,6 +6,7 @@ import { createToast } from '../../components.js';
 import { askForm } from '../../core/dialogs.js';
 import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
 import { APP_VERSION } from '../../core/app-version.js';
+import { LEGAL_SITE_URL } from '../../core/legal-text.js';
 
 async function renderSettings() {
     const githubUser = await SettingsDB.get('github_user') || null;
@@ -152,18 +153,25 @@ async function renderSettings() {
             path: '/settings/backup'
         },
         {
+            icon: 'groups',
+            iconBg: 'bg-sky-500',
+            title: '開發者社群',
+            desc: '繁體中文／简体中文社群、問題回報與建議',
+            path: '/community'
+        },
+        {
             icon: 'policy',
             iconBg: 'bg-slate-500',
             title: '使用條款、隱私權政策與免責聲明',
-            desc: '免費提供、與金流沒有交集、資料存在哪裡、AI 生成內容與防詐騙提醒',
-            path: '/legal'
+            desc: '免費提供、與金流沒有交集、資料存在哪裡、AI 生成內容與防詐騙提醒（另開網頁）',
+            action: () => window.open(LEGAL_SITE_URL, '_blank', 'noopener,noreferrer')
         },
         {
             icon: 'gavel',
             iconBg: 'bg-slate-600',
             title: '使用条款、隐私政策与免责声明（简体中文）',
-            desc: '简体中文版，和繁體中文版各自撰寫',
-            path: '/legal/sc'
+            desc: '简体中文版，和繁體中文版各自撰寫（另开网页）',
+            action: () => window.open(LEGAL_SITE_URL + 'legal-sc', '_blank', 'noopener,noreferrer')
         },
         {
             icon: 'favorite',
