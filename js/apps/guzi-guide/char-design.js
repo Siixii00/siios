@@ -1,7 +1,7 @@
 // 角色自己設計谷子：提示詞與解析 AI 回覆。純函式，不碰瀏覽器與資料庫。
 // AI 給的只是草稿：一律經 normalizeDesign 整理成合法格式（有固定窗的商品，越界的圖層再移進最近的窗）；訂製要花她的零用錢，由 shop-core 檢查。
 import { extractJson } from '../../core/json-extract.js';
-import { KINDS, FINISHES } from './data.js';
+import { KINDS, FINISHES, selectable } from './data.js';
 import { normalizeDesign, fitToWindows, SHAPES, MAX_LAYERS, BASE_SIZE, designCost } from './design.js';
 import { slotsOf } from './canvas-render.js';
 import { formKinds, isSolid, solidOf } from './form3d.js';
@@ -12,22 +12,22 @@ export const VERSIONS = 3;
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-const priceTable = () => Object.entries(KINDS).map(([id, k]) => `${id}（${k.name}）$${k.base}`).join('、');
+const priceTable = () => Object.entries(KINDS).filter(([id]) => selectable(id)).map(([id, k]) => `${id}（${k.name}）$${k.base}`).join('、');
 const finishTable = () => Object.entries(FINISHES).map(([id, f]) => `${id}（${f.name}）×${f.mult}`).join('、');
 
 // 版面固定的種類（拍立得家族、應援扇）：每個位置的圖案中心、scale 上限（無條件捨去，才不會超過那一格）與文字的 y。
 // 位置由畫布端的 slotsOf 算出，跟編輯器新增圖層放的位置一樣；其他種類正中央就能印，不必特別交代
 const f2 = n => n.toFixed(2);
 const layoutLines = () => Object.entries(KINDS).flatMap(([id, k]) => {
-    const slots = slotsOf(id);
+    const slots = selectable(id) && slotsOf(id);
     if (!slots) return [];
     const where = slots.map((s, i) => `${slots.length > 1 ? `${i + 1}. ` : ''}圖案中心 (${f2(s.x)}, ${f2(s.y)})${s.fit ? `、scale 不超過 ${Math.floor((s.fit / BASE_SIZE) * 10) / 10}` : ''}、文字 y ${f2(s.ty)}`);
     return [`  - ${id}（${k.name}）：${where.join('　')}`];
 });
 
-// 立體實物（公仔、玩偶、扭蛋、亞克力立方）與音樂周邊（CD、黑膠、卡帶）多一個 parts：每一種有哪些部位、可以填什麼（顏色或款式），
+// 立體實物（扭蛋、亞克力立方、棉花娃娃）與音樂周邊（CD、黑膠、卡帶）多一個 parts：每一種有哪些部位、可以填什麼（顏色或款式），
 // 部位表在 form3d.js；音樂周邊再多一個 disc（專輯名、歌手、曲目，印在背面）
-const solidLines = () => formKinds().filter(isSolid).map(id => {
+const solidLines = () => formKinds().filter(id => isSolid(id) && selectable(id)).map(id => {
     const s = solidOf(id), fields = s.parts.map(p => `"${p.key}":"${p.choices ? p.choices.map(([c]) => c).join('｜') : '#rrggbb'}"`).join(',');
     const disc = s.disc ? `；disc {"name":"專輯名","artist":"歌手","tracks":["曲名",…]}（最多 ${MAX_TRACKS} 首，曲名與專輯名都是你自己編的，只是名字，不是真的音樂）` : '';
     return `  - ${id}（${KINDS[id].name}）：bg 是${s.main.label}；parts {${fields}}＝${s.parts.map(p => p.label).join('、')}${disc}`;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cutout } from '../../js/apps/guzi-guide/cutout.js';
 import { inflate, bleed } from '../../js/apps/guzi-guide/inflate.js';
-import { KINDS, priceOf } from '../../js/apps/guzi-guide/data.js';
+import { KINDS, KIND_GROUPS, priceOf, selectable } from '../../js/apps/guzi-guide/data.js';
 import { aspectOf, normalizeDesign, addLayer, placeNew, emptyDesign, BASE_SIZE } from '../../js/apps/guzi-guide/design.js';
 import { isSolid, solidOf, partsText, sizeMm, formOf } from '../../js/apps/guzi-guide/form3d.js';
 import { drawDesign, drawArtOnly, slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
@@ -229,4 +229,29 @@ test('棉花娃娃的預設位置：圖片一開始放大到版面放得下的�
     assert.ok(Math.abs(image.x - 0.5) < 1e-9 && Math.abs(image.y - 0.5) < 1e-9);
     const text = placeNew(slots, { type: 'text', y: 0.78 }, [image]);
     assert.ok(text.y > 0.5 && text.y < 1);
+});
+
+// ───── 棉花娃娃取代公仔與絨毛玩偶 ─────
+test('公仔與絨毛玩偶是舊款：新的設計選不到（只有已經是它們的設計稿還看得到），已存下來的設計稿照樣能整理、能畫', () => {
+    const legacy = Object.keys(KINDS).filter(k => KINDS[k].legacy);
+    assert.deepEqual(legacy.sort(), ['figure', 'plush']);
+    for (const id of Object.keys(KINDS)) {
+        assert.equal(selectable(id), !KINDS[id].legacy, id);
+        assert.ok(selectable(id, id), id + '：自己這一種永遠選得到');
+    }
+    assert.equal(selectable('figure', 'plush'), false);
+    // 立體實物分組：新設計看到的是扭蛋、亞克力立方、棉花娃娃；打開舊的公仔設計稿時，公仔也在
+    const group = cur => Object.keys(KINDS).filter(id => KINDS[id].group === '立體實物' && selectable(id, cur));
+    assert.deepEqual(group('badge'), ['capsule', 'acrylic_cube', 'cotton_doll']);
+    assert.deepEqual(group('figure'), ['figure', 'capsule', 'acrylic_cube', 'cotton_doll']);
+    assert.ok(KIND_GROUPS.includes('立體實物'));
+    // 舊設計稿：種類、部位、價格、2D 畫法都還在
+    for (const kind of legacy) {
+        const d = normalizeDesign({ kind, layers: [{ type: 'emoji', text: '🙂', x: 0.5, y: 0.5, scale: 1 }] });
+        assert.equal(d.kind, kind);
+        assert.ok(isSolid(kind) && solidOf(kind).face && priceOf(kind) > 0 && slotsOf(kind));
+        const f = fakeCtx();
+        assert.doesNotThrow(() => drawDesign(f.ctx, d, 300, 300, { getImage: () => null }));
+        assert.ok(f.calls.length > 0);
+    }
 });

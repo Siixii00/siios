@@ -178,7 +178,7 @@ test('AI 設計：提示詞教她給 disc；回覆的專輯資料經整理，其
         const line = sys.split('\n').find(l => l.startsWith(`  - ${k}（${KINDS[k].name}）：bg 是`));
         assert.ok(line && line.includes('disc {"name":"專輯名","artist":"歌手","tracks":') && line.includes(`最多 ${MAX_TRACKS} 首`), k);
     }
-    assert.ok(!sys.split('\n').find(l => l.startsWith('  - figure（公仔）：bg 是')).includes('disc'), '玩具沒有曲目表');
+    assert.ok(!sys.split('\n').find(l => l.startsWith('  - capsule（扭蛋）：bg 是')).includes('disc'), '玩具沒有曲目表');
     const r = parseDesignReply(JSON.stringify({ name: '月光唱片', kind: 'cd', bg: '#FFF8F0', parts: { box: '#112233' }, disc: { name: '月光集', artist: '小明', tracks: ['晚安曲', { name: '尾聲', sec: 190 }, '', 5] },
         layers: [{ type: 'emoji', text: '🌙', x: 0.5, y: 0.5 }] }));
     assert.deepEqual(r.design.disc.tracks, [{ name: '晚安曲', sec: 0 }, { name: '尾聲', sec: 190 }]);

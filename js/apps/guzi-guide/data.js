@@ -6,6 +6,8 @@ export const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
 
 // 編輯器裡商品按鈕的分組（跟圖鑑的 category 分開：category 是收藏的分類，group 只是選商品時分組方便找）
 export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '拍立得', '生活雜貨', '布品包袋', '立體實物', '音樂周邊'];
+// 新的設計能不能選這個種類：舊款（legacy）只有已經是這個種類的設計稿還看得到（才知道自己在哪、也才能切走）
+export const selectable = (id, current = '') => !KINDS[id].legacy || id === current;
 
 // 種類：base 是一般工藝、常見款的單價（$）；group 是編輯器裡的分組
 export const KINDS = {
@@ -78,8 +80,8 @@ export const KINDS = {
     towel: { name: '毛巾', category: '其他', base: 58, group: '布品包袋', icon: '🛁' },
     bandana: { name: '方巾', category: '其他', base: 40, group: '布品包袋', icon: '🧣' },
     cushion: { name: '抱枕', category: '其他', base: 95, group: '布品包袋', icon: '🛋️' },
-    figure: { name: '公仔', category: '其他', base: 150, group: '立體實物', icon: '🪆' },
-    plush: { name: '絨毛玩偶', category: '其他', base: 110, group: '立體實物', icon: '🧸' },
+    figure: { name: '公仔', category: '其他', base: 150, group: '立體實物', icon: '🪆', legacy: true }, // legacy：被棉花娃娃取代，新的設計與 AI 不再選它；已經存下來的還是照樣顯示與 3D
+    plush: { name: '絨毛玩偶', category: '其他', base: 110, group: '立體實物', icon: '🧸', legacy: true },
     capsule: { name: '扭蛋', category: '其他', base: 45, group: '立體實物', icon: '🥚' },
     acrylic_cube: { name: '亞克力立方', category: '其他', base: 85, group: '立體實物', icon: '💠' },
     cotton_doll: { name: '棉花娃娃', category: '其他', base: 120, group: '立體實物', icon: '🐻' },

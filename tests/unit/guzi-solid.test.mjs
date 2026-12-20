@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, KIND_GROUPS, priceOf } from '../../js/apps/guzi-guide/data.js';
+import { KINDS, KIND_GROUPS, priceOf, selectable } from '../../js/apps/guzi-guide/data.js';
 import { isSolid, solidOf, mainOf, normalizeParts, partsOf, colorName, partsText, formKinds } from '../../js/apps/guzi-guide/form3d.js';
 import { emptyDesign, normalizeDesign, setKind, describeDesign, addLayer, aspectOf } from '../../js/apps/guzi-guide/design.js';
 import { drawDesign, slotsOf, outlineOf } from '../../js/apps/guzi-guide/canvas-render.js';
@@ -140,12 +140,13 @@ test('臉的預設位置：每一種立體實物都有硬性範圍，在畫布�
 
 test('AI 設計：提示詞列出立體實物的部位與可填的值；回覆的 parts 被整理，圖層被移進臉裡；其他種類帶 parts 會被丟掉', () => {
     const sys = buildDesignMessages({ charName: '小明', state: { balance: 300 } })[0].content;
-    for (const k of SOLID_KINDS) {
+    for (const k of [...SOLID_KINDS, 'cotton_doll']) {
         const line = sys.split('\n').find(l => l.startsWith(`  - ${k}（${KINDS[k].name}）：bg 是`));
-        assert.ok(line, `${k} 沒有部位說明`);
-        for (const p of solidOf(k).parts) assert.ok(line.includes(`"${p.key}"`) && line.includes(p.label), `${k}.${p.key}`);
+        assert.equal(!!line, selectable(k), `${k} 的部位說明`); // 舊款（公仔、絨毛玩偶）不再讓 AI 選，所以不在提示詞裡
+        if (line) for (const p of solidOf(k).parts) assert.ok(line.includes(`"${p.key}"`) && line.includes(p.label), `${k}.${p.key}`);
     }
-    assert.match(sys, /"style":"cap｜twin｜bun"/);
+    assert.ok(!sys.includes('"style":"cap｜twin｜bun"'));
+    assert.match(sys, /"style":"plain｜print"/);
     const r = parseDesignReply(JSON.stringify({ name: '小圓', why: '想做', kind: 'figure', finish: 'plain', bg: '#FBE3D0', parts: { hair: '#112233', style: 'twin', outfit: 'bad' },
         layers: [{ type: 'emoji', text: '🙂', x: 0.5, y: 0.9, scale: 1.2 }, { type: 'text', text: '晚安', x: 0.5, y: 0.1 }] }));
     assert.deepEqual(r.design.parts, { hair: '#112233', outfit: '#8fb8de', base: '#f2e4cf', style: 'twin' });

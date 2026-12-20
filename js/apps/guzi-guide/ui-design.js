@@ -2,7 +2,7 @@
 // 使用者自己設計 → 存進自己的圖鑑；角色設計的草稿（AI 產生）→ 可以微調，再決定讓她訂製（花她的零用錢）。
 import { createElement, createToast } from '../../components.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { KINDS, KIND_GROUPS, FINISHES } from './data.js';
+import { KINDS, KIND_GROUPS, FINISHES, selectable } from './data.js';
 import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, needsDescription, setKind, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
@@ -292,7 +292,7 @@ export async function drawDesignTab(page, ctx) {
     function renderStatic() {
         if (draft.design.kind !== shownKind) { shownKind = draft.design.kind; kindGroup = KINDS[shownKind].group; renderView(); }
         chips($('[data-groups]'), KIND_GROUPS.map(g => [g, g]), kindGroup, g => { kindGroup = g; renderStatic(); });
-        chips($('[data-kinds]'), Object.entries(KINDS).filter(([, k]) => k.group === kindGroup).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => { draft.design = setKind(draft.design, id); redraw(); renderStatic(); updateBanner(); });
+        chips($('[data-kinds]'), Object.entries(KINDS).filter(([id, k]) => k.group === kindGroup && selectable(id, draft.design.kind)).map(([id, k]) => [id, `${k.name} $${k.base}`]), draft.design.kind, id => { draft.design = setKind(draft.design, id); redraw(); renderStatic(); updateBanner(); });
         chips($('[data-finishes]'), Object.entries(FINISHES).map(([id, f]) => [id, f.mult === 1 ? f.name : `${f.name} ×${f.mult}`]), draft.design.finish, id => setDesign({ finish: id }));
         const sw = $('[data-swatches]');
         sw.replaceChildren();

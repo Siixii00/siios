@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDesignMessages, parseDesignReply, parseDesignReplies, VERSIONS, costOf, designMemoryText } from '../../js/apps/guzi-guide/char-design.js';
-import { KINDS, FINISHES, priceOf } from '../../js/apps/guzi-guide/data.js';
+import { KINDS, FINISHES, priceOf, selectable } from '../../js/apps/guzi-guide/data.js';
 import { MAX_LAYERS, designCost, layerBox } from '../../js/apps/guzi-guide/design.js';
 import { slotsOf } from '../../js/apps/guzi-guide/canvas-render.js';
 
@@ -15,7 +15,7 @@ test('提示詞：有零用錢、價格表、座標規則、輸出格式；沒�
     const sys = noAvatar[0].content;
     assert.match(sys, /你是小明。/);
     assert.match(sys, /零用錢 \$180/);
-    for (const [id, k] of Object.entries(KINDS)) assert.ok(sys.includes(`${id}（${k.name}）$${k.base}`), id);
+    for (const [id, k] of Object.entries(KINDS)) assert.equal(sys.includes(`${id}（${k.name}）$${k.base}`), selectable(id), id); // 舊款（公仔、絨毛玩偶）不再讓 AI 選
     for (const [id, f] of Object.entries(FINISHES)) assert.ok(sys.includes(`${id}（${f.name}）×${f.mult}`), id);
     assert.match(sys, new RegExp(`最多 ${MAX_LAYERS} 個圖層`));
     assert.match(sys, /你沒有設定頭像，不要用 avatar 圖層/);
@@ -29,7 +29,7 @@ test('提示詞：有零用錢、價格表、座標規則、輸出格式；沒�
 
 test('提示詞：版面固定的種類（拍立得家族、應援扇）帶上每個位置、scale 上限與文字位置，一般的種類不帶', () => {
     const sys = buildDesignMessages({ charName: '小明', state: { balance: 180 } })[0].content;
-    for (const id of Object.keys(KINDS)) assert.equal(sys.includes(`  - ${id}（${KINDS[id].name}）：`), slotsOf(id) !== null, id);
+    for (const id of Object.keys(KINDS)) assert.equal(sys.includes(`  - ${id}（${KINDS[id].name}）：`), selectable(id) && slotsOf(id) !== null, id);
     const lines = id => sys.split('\n').find(l => l.startsWith(`  - ${id}（`));
     assert.equal(lines('polaroid_4').split('　').length, 4); // 四格：四個位置
     assert.equal(lines('polaroid_collage').split('　').length, 3);
