@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Encryption } from '../../js/core/cross-device/encryption.js';
-import { GitHubSync } from '../../js/core/cross-device/github-sync.js';
+import { GitHubSync, gistPermission, GIST_PERMISSION_HELP } from '../../js/core/cross-device/github-sync.js';
 import { formatActivityContext } from '../../js/core/activity-format.js';
 import { CloudSync } from '../../activity-extension/src/utils/cloud-sync.js';
 import { ActivitySync } from '../../activity-extension/src/utils/sync.js';
@@ -158,4 +158,70 @@ test('活動給 AI 看之前要有授權：開啟活動同步＋允許 AI 存取
 test('活動摘要：認得瀏覽器擴充功能「摘要」等級的格式（標題在 summary.title）', () => {
     const t = formatActivityContext([{ platform: 'youtube', activity_type: 'watch', summary: { title: '擴充功能傳來的標題', count: 1 }, timestamp: NOW - 60000 }], { level: 'summary', now: NOW });
     assert.match(t, /擴充功能傳來的標題/);
+});
+
+// ───── Token 缺少 gist 權限：GitHub 會回 404，要說成人話 ─────
+function fakeFetch(handler) {
+    const real = globalThis.fetch; const calls = [];
+    globalThis.fetch = async (url, init = {}) => { calls.push({ url: String(url), method: init.method || 'GET' }); return handler(String(url), init); };
+    return { calls, restore: () => { globalThis.fetch = real; } };
+}
+const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+
+test('gistPermission：classic Token 的權限清單有 gist 才算有；清單裡沒有 gist 算缺少；看不出來（fine-grained、標頭是空的）不下結論', () => {
+    assert.equal(gistPermission('gist'), 'ok');
+    assert.equal(gistPermission('repo, gist, read:user'), 'ok');
+    assert.equal(gistPermission('repo, read:user'), 'missing');
+    assert.equal(gistPermission('public_repo'), 'missing');
+    assert.equal(gistPermission(null), 'unknown');
+    assert.equal(gistPermission(''), 'unknown');
+    assert.equal(gistPermission(undefined), 'unknown');
+});
+
+test('GitHubSync.testConnection：Token 有效時一併回報 gist 權限（讀 X-OAuth-Scopes）', async () => {
+    for (const [scopes, expected] of [['repo', 'missing'], ['repo, gist', 'ok'], [null, 'unknown']]) {
+        const fake = fakeFetch(() => json(200, { login: 'someone' }, scopes === null ? {} : { 'X-OAuth-Scopes': scopes }));
+        try {
+            const r = await new GitHubSync('t').testConnection();
+            assert.equal(r.success, true);
+            assert.equal(r.user.login, 'someone');
+            assert.equal(r.gist, expected, '權限標頭 ' + scopes);
+        } finally { fake.restore(); }
+    }
+});
+
+test('GitHubSync.createGist：404 或「Resource not accessible」403（Token 沒有 Gist 權限）時，訊息說明缺少權限並教怎麼補', async () => {
+    for (const [status, message] of [[404, 'Not Found'], [403, 'Resource not accessible by personal access token']]) {
+        const fake = fakeFetch(() => json(status, { message }));
+        try {
+            await assert.rejects(() => new GitHubSync('t').createGist('d', {}), err => {
+                assert.ok(err.message.includes('Gist 權限'), err.message);
+                assert.ok(err.message.includes(GIST_PERMISSION_HELP), err.message);
+                assert.ok(err.message.includes(message), '要保留 GitHub 原話：' + err.message);
+                return true;
+            });
+        } finally { fake.restore(); }
+    }
+});
+
+test('GitHubSync.createGist：其他錯誤（限流、驗證失敗）維持原本的訊息，不亂說缺權限', async () => {
+    for (const [status, message] of [[403, 'API rate limit exceeded for user'], [422, 'Validation Failed'], [401, 'Bad credentials']]) {
+        const fake = fakeFetch(() => json(status, { message }));
+        try {
+            await assert.rejects(() => new GitHubSync('t').createGist('d', {}), err => err.message === 'GitHub API error: ' + message);
+        } finally { fake.restore(); }
+    }
+});
+
+test('啟用跨裝置同步：Token 的權限清單明確沒有 gist 時，在建立任何東西之前就停下來', async () => {
+    const store = new Map();
+    const realLs = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+    const fake = fakeFetch(url => url.endsWith('/user') ? json(200, { login: 'someone' }, { 'X-OAuth-Scopes': 'repo' }) : json(500, { message: '不該呼叫到這裡' }));
+    try {
+        const { CrossDeviceSync } = await import('../../js/core/cross-device/sync-manager.js');
+        await assert.rejects(() => new CrossDeviceSync().setupGitHubSync('t'), err => err.message.includes('gist') && err.message.includes(GIST_PERMISSION_HELP));
+        assert.deepEqual(fake.calls.map(c => c.method + ' ' + c.url.replace('https://api.github.com', '')), ['GET /user'], '不該去建立 Gist');
+        assert.equal(store.has('siios_encryption_key'), false, '不該留下用不到的加密金鑰');
+    } finally { fake.restore(); globalThis.localStorage = realLs; }
 });

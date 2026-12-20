@@ -1,5 +1,5 @@
 import { Encryption } from './encryption.js';
-import { GitHubSync } from './github-sync.js';
+import { GitHubSync, GIST_PERMISSION_HELP } from './github-sync.js';
 import { ActivityDB, ActivitySettingsDB, SettingsDB } from '../../db.js';
 import { activityTitle } from '../activity-format.js';
 
@@ -48,6 +48,9 @@ class CrossDeviceSync {
 
     if (!validation.success) {
       throw new Error(`Token validation failed: ${validation.error}`);
+    }
+    if (validation.gist === 'missing') {
+      throw new Error(`這把 Token 沒有 gist 權限，沒辦法建立同步資料。${GIST_PERMISSION_HELP}`);
     }
 
     this.github = new GitHubSync(token);

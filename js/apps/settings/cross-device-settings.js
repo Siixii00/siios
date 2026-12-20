@@ -2,7 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIcon, createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import { getSyncManager } from '../../core/cross-device/sync-manager.js';
-import { GitHubSync } from '../../core/cross-device/github-sync.js';
+import { GitHubSync, GIST_PERMISSION_HELP } from '../../core/cross-device/github-sync.js';
 import { askConfirm } from '../../core/dialogs.js';
 
 let syncManager = null;
@@ -116,8 +116,10 @@ async function renderCrossDeviceSettings() {
             
             const result = await GitHubSync.validateToken(tokenInput.value.trim());
             
-            if (result.success) {
-                createToast(`連線成功！用戶：${result.user.login}`, 'success');
+            if (result.success && result.gist === 'missing') {
+                createToast(`Token 有效（用戶：${result.user.login}），但沒有 gist 權限，沒辦法建立同步資料。${GIST_PERMISSION_HELP}`, 'error');
+            } else if (result.success) {
+                createToast(`連線成功！用戶：${result.user.login}` + (result.gist === 'unknown' ? '。這把 Token 的權限看不出來；如果是 fine-grained，請確認 Account permissions 的 Gists 是 Read and write' : ''), 'success');
             } else {
                 createToast(`連線失敗：${result.error}`, 'error');
             }
