@@ -111,3 +111,14 @@ test('db.js 的 ActivityDB.create／update 與同步合併都用 activityTitle�
     assert.ok(!/title: data\.title \|\| ''/.test(db.slice(db.indexOf('const ActivityDB'), db.indexOf('const ActivityDB') + 2500)), 'ActivityDB 裡不能再有直接丟掉 summary.title 的寫法');
     assert.ok(sync.includes('!existing.title && activityTitle(activity)') && sync.includes('activityTitle(existing)'), '同步要補回舊紀錄的標題');
 });
+
+// ───── 只要求用得到的權限（裝的時候 Chrome 會把每一項列成警告：tabs 會寫「讀取瀏覽記錄」，網站權限會寫「讀取並變更這些網站的資料」）─────
+test('外掛只要求用得到的權限：網站只有 GitHub 與有偵測器的四個平台，API 權限只有 storage 與 alarms', () => {
+    const detected = new Set(manifest.content_scripts.flatMap(c => c.matches));
+    for (const h of manifest.host_permissions) assert.ok(h === 'https://api.github.com/*' || detected.has(h), `${h} 沒有偵測器也不是 GitHub，不該要求`);
+    assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'storage']);
+});
+
+test('外掛程式沒有呼叫 chrome.tabs／chrome.scripting（用了就得先把對應權限加回 manifest）', () => {
+    for (const f of [...classic, ...modules]) assert.ok(!/chrome\.(tabs|scripting)\b/.test(read(f)), f);
+});

@@ -1,13 +1,11 @@
 {
   "name": "Siios Activity Sync",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "同步您的數位活動到 Siios PWA，讓 AI 角色更了解您",
   "manifest_version": 3,
   "permissions": [
     "storage",
-    "alarms",
-    "activeTab",
-    "tabs"
+    "alarms"
   ],
   "host_permissions": [
     "https://api.github.com/*",
@@ -15,14 +13,7 @@
     "https://x.com/*",
     "https://www.instagram.com/*",
     "https://www.facebook.com/*",
-    "https://www.youtube.com/*",
-    "https://discord.com/*",
-    "https://www.tiktok.com/*",
-    "https://mail.google.com/*",
-    "https://outlook.live.com/*",
-    "https://web.whatsapp.com/*",
-    "https://web.telegram.org/*",
-    "https://line.me/*"
+    "https://www.youtube.com/*"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js",
