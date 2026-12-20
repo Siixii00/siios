@@ -1,7 +1,7 @@
 // Discord Bot Worker - 支援角色綁定、記憶同步、斜線指令、插嘴 (Interject)
 // Worker 版本：PWA「Discord 整合」頁會拿它和自己期待的版本比對（js/apps/settings/discord-guide-data.js 的 EXPECTED_WORKER_VERSION），
 // 不一致就提醒使用者重新貼上最新程式碼。改了 Worker 行為時一起更新兩邊。
-const WORKER_VERSION = '2026.11.27';
+const WORKER_VERSION = '2026.12.20';
 
 // 資料表（全部 IF NOT EXISTS，可重複執行；既有資料庫不受影響）。新使用者不用手動建表。
 const SCHEMA_STATEMENTS = [
@@ -17,7 +17,8 @@ const SCHEMA_STATEMENTS = [
     `CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, chat_id TEXT, character_id TEXT, content TEXT, memory_type TEXT DEFAULT 'dynamic', importance REAL DEFAULT 0.5, timestamp TEXT, metadata TEXT)`,
     `CREATE TABLE IF NOT EXISTS channel_bindings (channel_id TEXT PRIMARY KEY, character_id TEXT, guild_id TEXT, updated_at TEXT)`,
     `CREATE TABLE IF NOT EXISTS botState (key TEXT PRIMARY KEY, cursor TEXT)`,
-    `CREATE TABLE IF NOT EXISTS authorizedUsers (discord_user_id TEXT PRIMARY KEY, authorized_at TEXT)`
+    `CREATE TABLE IF NOT EXISTS authorizedUsers (discord_user_id TEXT PRIMARY KEY, authorized_at TEXT)`,
+    `CREATE TABLE IF NOT EXISTS presenceSessions (id INTEGER PRIMARY KEY AUTOINCREMENT, discord_user_id TEXT, name TEXT, details TEXT, state TEXT, started_at INTEGER, ended_at INTEGER)`
 ];
 const schemaChecked = new WeakSet();
 async function ensureSchema(env) {
@@ -107,6 +108,25 @@ export default {
             } catch (error) {
                 return Response.json({ success: false, error: error.message }, { status: 400, headers: corsHeaders });
             }
+        }
+
+        // 遊戲狀態（Presence）：PWA 定時來拿；開關在這裡切，下次 Gateway 重連（cron 每 2 分鐘一次）就生效
+        if (url.pathname === '/presence' && request.method === 'GET') {
+            const since = Number(url.searchParams.get('since')) || Date.now() - 24 * 3600 * 1000;
+            const { results } = await env.DB.prepare(`SELECT * FROM (SELECT id, name, details, state, started_at, ended_at FROM presenceSessions WHERE started_at >= ? OR ended_at >= ? OR ended_at IS NULL ORDER BY id DESC LIMIT 200) ORDER BY id`).bind(since, since).all();
+            return Response.json({
+                success: true,
+                enabled: (await getBotState(env, 'presence_enabled')) === '1',
+                blocked: (await getBotState(env, 'presence_blocked')) === '1',
+                sessions: results
+            }, { headers: corsHeaders });
+        }
+        if (url.pathname === '/presence/enable' && request.method === 'POST') {
+            const body = await request.json().catch(() => ({}));
+            const enabled = body.enabled === true;
+            await setBotState(env, 'presence_enabled', enabled ? '1' : '0');
+            if (enabled) await setBotState(env, 'presence_blocked', '0'); // 重新開啟＝使用者已去後台打開 Intent，再試一次
+            return Response.json({ success: true, enabled }, { headers: corsHeaders });
         }
 
         // 啟動 Gateway WebSocket 即時接收 MESSAGE_CREATE
@@ -2589,6 +2609,76 @@ async function syncWorldInfo({ globalSettings, globalForbidden, worldInfo }, env
     return { globalSettings: gCount, globalForbidden: fCount, worldInfo: wCount };
 }
 
+// ───── 遊戲狀態（Presence）：使用者在 PWA 開啟後，機器人記下「正在玩什麼」，PWA 定時來拿 ─────
+// Presence Intent 是特權 Intent，要使用者在 Discord 開發者後台手動打開；沒打開卻要求的話 Discord 會直接斷線（4014），連訊息都收不到。
+// 所以預設不要求，使用者開啟後才要求；萬一被拒絕，記下來並立刻改用不含它的連線。
+const INTENT_BASE = 32768 + 512 + 4096; // 讀訊息內容、頻道訊息、私訊
+const INTENT_PRESENCE = 1 + 256;        // GUILDS（重新連線時帶回目前的狀態）＋ GUILD_PRESENCES
+const PRESENCE_MAX_MS = 12 * 3600 * 1000;       // 沒收到結束通知時，一場最長算 12 小時
+const PRESENCE_KEEP_MS = 30 * 24 * 3600 * 1000; // 紀錄留 30 天
+
+async function getBotState(env, key) {
+    const row = await env.DB.prepare(`SELECT cursor FROM botState WHERE key = ?`).bind(key).first();
+    return row?.cursor ?? null;
+}
+async function setBotState(env, key, value) {
+    await env.DB.prepare(`INSERT INTO botState (key, cursor) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET cursor = excluded.cursor`).bind(key, value).run();
+}
+async function presenceWanted(env) {
+    try {
+        return (await getBotState(env, 'presence_enabled')) === '1' && (await getBotState(env, 'presence_blocked')) !== '1';
+    } catch (_) {
+        return false;
+    }
+}
+async function blockPresence(env) {
+    console.error('Gateway: Discord 拒絕 Presence Intent（4014）— 請到開發者後台 Bot → Privileged Gateway Intents 打開 Presence Intent');
+    try { await setBotState(env, 'presence_blocked', '1'); } catch (_) {}
+}
+
+// 伺服器裡每個人的狀態變動都會送來：只留通過 /auth 的人，名單快取 1 分鐘，避免每個事件都查資料庫
+const authorizedCache = new WeakMap();
+async function authorizedIds(env) {
+    const hit = authorizedCache.get(env.DB);
+    if (hit && Date.now() - hit.at < 60000) return hit.ids;
+    const { results } = await env.DB.prepare(`SELECT discord_user_id FROM authorizedUsers`).all();
+    const ids = new Set(results.map(r => r.discord_user_id));
+    authorizedCache.set(env.DB, { at: Date.now(), ids });
+    return ids;
+}
+
+// 事件一個接一個處理，不然同一個人同時進來兩個通知會各自新增一筆
+let presenceChain = Promise.resolve();
+function queuePresence(env, userId, activities) {
+    presenceChain = presenceChain.then(() => recordPresence(env, userId, activities)).catch(err => console.error('Presence 記錄失敗:', err));
+}
+
+// 只記「正在玩」（type 0）：自訂狀態、Spotify、直播不記（歌曲換太頻繁會塞滿紀錄）
+async function recordPresence(env, userId, activities) {
+    if (!userId || !(await authorizedIds(env)).has(String(userId))) return;
+    const uid = String(userId);
+    const now = Date.now();
+    const playing = (activities || []).filter(a => a && a.type === 0 && typeof a.name === 'string' && a.name.trim());
+    const clip = v => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
+    const { results: open } = await env.DB.prepare(`SELECT id, name, details, state, started_at FROM presenceSessions WHERE discord_user_id = ? AND ended_at IS NULL`).bind(uid).all();
+    for (const row of open) {
+        const a = playing.find(p => clip(p.name) === row.name);
+        if (!a) {
+            await env.DB.prepare(`UPDATE presenceSessions SET ended_at = ? WHERE id = ?`).bind(Math.min(now, row.started_at + PRESENCE_MAX_MS), row.id).run();
+        } else if (clip(a.details) !== row.details || clip(a.state) !== row.state) {
+            await env.DB.prepare(`UPDATE presenceSessions SET details = ?, state = ? WHERE id = ?`).bind(clip(a.details), clip(a.state), row.id).run();
+        }
+    }
+    for (const a of playing) {
+        const name = clip(a.name);
+        if (open.some(r => r.name === name)) continue;
+        const t = Number(a.timestamps?.start || a.created_at);
+        const startedAt = t > now - PRESENCE_MAX_MS && t <= now ? t : now;
+        await env.DB.prepare(`INSERT INTO presenceSessions (discord_user_id, name, details, state, started_at) VALUES (?, ?, ?, ?, ?)`).bind(uid, name, clip(a.details), clip(a.state), startedAt).run();
+        await env.DB.prepare(`DELETE FROM presenceSessions WHERE started_at < ?`).bind(now - PRESENCE_KEEP_MS).run();
+    }
+}
+
 // ===== Discord Gateway (WebSocket) 連線：即時接收 MESSAGE_CREATE =====
 let gatewayWs = null;
 let gatewayHeartbeatTimer = null;
@@ -2618,6 +2708,8 @@ async function startGatewayConnection(env, ctx) {
         clearTimeout(gatewayReconnectTimer);
         gatewayReconnectTimer = null;
     }
+
+    const wantPresence = await presenceWanted(env);
 
     try {
         const resp = await fetch('https://discord.com/api/v10/gateway/bot', {
@@ -2665,7 +2757,7 @@ async function startGatewayConnection(env, ctx) {
                             op: 2,
                             d: {
                                 token: token,
-                                intents: 32768 + 512 + 4096,
+                                intents: INTENT_BASE + (wantPresence ? INTENT_PRESENCE : 0),
                                 properties: { os: 'linux', browser: 'siios', device: 'siios' }
                             }
                         }));
@@ -2676,6 +2768,10 @@ async function startGatewayConnection(env, ctx) {
                         handleMessage(d, env, ctx).catch(err => {
                             console.error('Gateway handleMessage error:', err);
                         });
+                    } else if (wantPresence && t === 'PRESENCE_UPDATE') {
+                        queuePresence(env, d.user?.id, d.activities);
+                    } else if (wantPresence && t === 'GUILD_CREATE') {
+                        for (const p of d.presences || []) queuePresence(env, p.user?.id, p.activities); // 重新連線時 Discord 會帶回目前的狀態
                     }
                     break;
 
@@ -2700,8 +2796,8 @@ async function startGatewayConnection(env, ctx) {
             }
             gatewayWs = null;
 
-            // 非正常關閉時嘗試重連
-            if (event.code !== 1000) {
+            // 非正常關閉時嘗試重連（4014＝Presence Intent 沒在開發者後台打開，下面會改用不含它的連線，不用等 5 秒）
+            if (event.code !== 1000 && !(event.code === 4014 && wantPresence)) {
                 gatewayReconnectTimer = setTimeout(() => startGatewayConnection(env, ctx), 5000);
             }
         };
@@ -2717,7 +2813,7 @@ async function startGatewayConnection(env, ctx) {
             const originalOnClose = ws.onclose;
             ws.onclose = (event) => {
                 if (originalOnClose) originalOnClose(event);
-                resolve();
+                resolve(event.code === 4014 && wantPresence ? blockPresence(env).then(() => startGatewayConnection(env, ctx)) : undefined);
             };
         });
     } catch (error) {

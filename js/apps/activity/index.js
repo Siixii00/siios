@@ -13,6 +13,7 @@ const PLATFORMS = [
     { id: 'message', name: '簡訊', icon: 'message', color: '#34C759' },
     { id: 'call', name: '通話', icon: 'call', color: '#00C7BE' },
     { id: 'email', name: 'Email', icon: 'mail', color: '#FF9500' },
+    { id: 'game', name: '遊戲', icon: 'sports_esports', color: '#7C3AED' },
     { id: 'other', name: '其他', icon: 'more_horiz', color: '#8E8E93' }
 ];
 
@@ -26,6 +27,8 @@ const ACTIVITY_TYPES = [
     { id: 'call', name: '通話' },
     { id: 'email', name: '郵件' },
     { id: 'notification', name: '通知' },
+    { id: 'playing', name: '正在玩' },
+    { id: 'played', name: '玩過' },
     { id: 'other', name: '其他' }
 ];
 

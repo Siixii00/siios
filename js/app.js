@@ -217,6 +217,11 @@ const App = {
             setTimeout(() => import('./core/discord-memory-sync.js').then(m => m.autoSyncMemories()).catch(() => {}), 8000);
             // 跨裝置活動紀錄：已啟用的話啟動後同步一次，並依設定定時同步（之前只有打開設定頁才會連線）
             setTimeout(() => import('./core/cross-device/sync-manager.js').then(m => m.startBackgroundSync()).catch(() => {}), 6000);
+            // 遊戲偵測（設定 → Discord 整合，預設關閉）：啟動後、每 5 分鐘、回到前景時拉一次；沒開啟就什麼都不做，3 分鐘內不重複
+            const pullPresence = () => import('./core/discord-presence.js').then(m => m.pullDiscordPresence()).catch(() => {});
+            setTimeout(pullPresence, 9000);
+            setInterval(pullPresence, 5 * 60 * 1000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullPresence(); });
 
             console.log('[App] 註冊路由...');
             await registerRoutes();

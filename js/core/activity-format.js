@@ -3,9 +3,9 @@
 
 const TYPE_LABEL = {
     view: '瀏覽', watch: '觀看', video_view: '觀看影片', like: '按讚', share: '分享', comment: '留言', post: '發文',
-    tweet: '發推', search: '搜尋', follow: '追蹤', subscribe: '訂閱', message: '傳訊息', notification: '收到通知', general: '活動'
+    tweet: '發推', search: '搜尋', playing: '正在玩', played: '玩過', follow: '追蹤', subscribe: '訂閱', message: '傳訊息', notification: '收到通知', general: '活動'
 };
-const PLATFORM_LABEL = { youtube: 'YouTube', twitter: 'Twitter', x: 'Twitter', instagram: 'Instagram', facebook: 'Facebook', discord: 'Discord', tiktok: 'TikTok' };
+const PLATFORM_LABEL = { youtube: 'YouTube', twitter: 'Twitter', x: 'Twitter', instagram: 'Instagram', facebook: 'Facebook', discord: 'Discord', tiktok: 'TikTok', game: '遊戲' };
 
 const clip = (text, n) => {
     const t = String(text || '').replace(/\s+/g, ' ').trim();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v351';
+const CACHE_NAME = 'sxios-v352';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -305,6 +305,7 @@ const APP_ASSETS = [
   '/siios/js/core/dialogs.js',
   '/siios/js/core/discord-diagnose.js',
   '/siios/js/core/discord-memory-sync.js',
+  '/siios/js/core/discord-presence.js',
   '/siios/js/core/discord-worker-client.js',
   '/siios/js/core/dislikes.js',
   '/siios/js/core/embedding/index.js',

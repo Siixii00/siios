@@ -3,6 +3,7 @@ import { createElement, createIcon, createToast, createKakaoBottomSheet } from '
 import { SettingsDB, CharactersDB, UsersDB, MemoryDB, WorldInfoDB, GlobalSettingsDB, GlobalForbiddenDB, MessagesDB, ChatsDB, DiscordUserBindingDB, initDB, parseWorkerTimestamp } from '../../db.js';
 import { pushMemories, pullDiscordMemories, diagnoseMemoryPipeline } from '../../core/discord-memory-sync.js';
 import { EXPECTED_WORKER_VERSION } from './discord-guide-data.js';
+import { setDiscordPresence, checkDiscordPresence, pullDiscordPresence } from '../../core/discord-presence.js';
 import { workerFetch, testWorkerAccess } from '../../core/discord-worker-client.js';
 import { filterByBooks } from '../../core/worldbook-store.js';
 
@@ -386,6 +387,65 @@ async function renderDiscordSettings() {
     };
     main.appendChild(diagBtn);
     main.appendChild(diagResult);
+
+    // 遊戲偵測（選用，預設關閉）：機器人記下 Discord 偵測到的「正在玩」，存進活動同步
+    const presenceCard = createElement('div', 'mx-4 mt-4 mb-4 p-4 bg-white rounded-xl');
+    presenceCard.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+            <div>
+                <h3 class="font-semibold text-sm">🎮 遊戲偵測（選用）</h3>
+                <p class="text-xs text-gray-500">讓角色知道你正在玩什麼遊戲</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="presence-switch" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+            </label>
+        </div>
+        <p class="text-xs text-gray-500 mb-2">機器人會記下 Discord 偵測到你<b>正在玩</b>的遊戲（不含聽音樂）。角色只有在「設定 → 活動同步」開啟、並打開「允許 AI 角色存取」時才看得到，看得到多少由那裡的隱私等級決定。</p>
+        <p class="text-xs text-gray-500 mb-2">開啟前請確認：① Discord 開發者後台 → Bot → Privileged Gateway Intents 打開 <b>PRESENCE INTENT</b>；② Discord 使用者設定的活動隱私有分享偵測到的遊戲（名稱依版本可能不同）；③ 機器人在一個你也在的伺服器裡；④ Worker 程式碼是最新版。</p>
+    `;
+    const presenceSwitch = presenceCard.querySelector('#presence-switch');
+    const presenceStatus = createElement('p', 'text-xs text-gray-500 mb-2');
+    presenceSwitch.checked = !!(await SettingsDB.get('discord_presence_enabled'));
+    presenceSwitch.onchange = async () => {
+        const want = presenceSwitch.checked;
+        presenceSwitch.disabled = true;
+        try {
+            await SettingsDB.set('discord_worker_key', accessInput.value.trim());
+            await SettingsDB.set('discord_worker_url', workerInput.value.trim()); // 背景定時拉取要從設定讀網址
+            await setDiscordPresence(want, { workerUrl: workerInput.value });
+            createToast(want ? '已開啟遊戲偵測，約 2 分鐘內機器人會開始偵測' : '已關閉遊戲偵測', 'success');
+        } catch (error) {
+            presenceSwitch.checked = !want;
+            createToast(error.message, 'error');
+        } finally {
+            presenceSwitch.disabled = false;
+        }
+    };
+    const presenceCheckBtn = createElement('button', 'ios-btn w-full');
+    presenceCheckBtn.style.background = '#E5E5EA';
+    presenceCheckBtn.style.color = '#111827';
+    presenceCheckBtn.textContent = '檢查狀態';
+    presenceCheckBtn.onclick = async () => {
+        presenceCheckBtn.disabled = true;
+        presenceStatus.textContent = '檢查中...';
+        try {
+            await SettingsDB.set('discord_worker_key', accessInput.value.trim());
+            await SettingsDB.set('discord_worker_url', workerInput.value.trim());
+            const r = await checkDiscordPresence({ workerUrl: workerInput.value });
+            await pullDiscordPresence({ force: true });
+            if (r.blocked) presenceStatus.textContent = '⚠️ Discord 拒絕了 Presence Intent：請到開發者後台 Bot → Privileged Gateway Intents 打開 PRESENCE INTENT 並儲存，再把上面的開關關掉、重新打開。';
+            else if (!r.enabled) presenceStatus.textContent = '機器人還沒開始偵測（開關打開後約 2 分鐘內生效）。';
+            else presenceStatus.textContent = r.playing.length ? '目前偵測到正在玩：' + r.playing.join('、') : '機器人運作中，目前沒有偵測到正在玩的遊戲。';
+        } catch (error) {
+            presenceStatus.textContent = error.status === 404 ? 'Worker 的程式碼是舊版，還不支援遊戲偵測：請先更新 Worker。' : '檢查失敗：' + error.message;
+        } finally {
+            presenceCheckBtn.disabled = false;
+        }
+    };
+    presenceCard.appendChild(presenceStatus);
+    presenceCard.appendChild(presenceCheckBtn);
+    main.appendChild(presenceCard);
 
     // 同步世界書到 Worker
     const wiSyncBtn = createElement('button', 'ios-btn w-full mt-2 mx-4');
