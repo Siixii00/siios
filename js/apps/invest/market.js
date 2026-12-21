@@ -25,7 +25,7 @@ const MAX_STEPS = MAX_CATCHUP_DAYS * STEPS_PER_DAY;
 export const ASSETS = [
     { sym: 'BOND', name: '安穩債券基金', sector: '債券基金', key: '大盤', kind: 'fund', base: 100, vol: 0.004, drift: 0.004, yield: 0.0015, beta: 0.1, newsBeta: 0.2, bankrupt: 0 },
     { sym: 'BAL', name: '均衡成長基金', sector: '平衡基金', key: '大盤', kind: 'fund', base: 100, vol: 0.010, drift: 0.005, yield: 0.0015, beta: 0.6, newsBeta: 0.6, bankrupt: 0 },
-    { sym: 'ETF0', name: '台灣五十 ETF', sector: '指數基金', key: '大盤', kind: 'fund', base: 140, vol: 0.012, drift: 0.0055, yield: 0.001, beta: 0.8, newsBeta: 1, bankrupt: 0 },
+    { sym: 'ETF0', name: '大盤五十 ETF', sector: '指數基金', key: '大盤', kind: 'fund', base: 140, vol: 0.012, drift: 0.0055, yield: 0.001, beta: 0.8, newsBeta: 1, bankrupt: 0 },
     { sym: 'BANK', name: '安穩金控', sector: '金融', key: '金融', kind: 'stock', base: 28, vol: 0.012, drift: 0.006, yield: 0.0012, beta: 1, bankrupt: 0 },
     { sym: 'FOOD', name: '好食光', sector: '食品', key: '食品', kind: 'stock', base: 85, vol: 0.015, drift: 0.0062, yield: 0.001, beta: 1, bankrupt: 0 },
     { sym: 'TSMX', name: '晶芯科技', sector: '半導體', key: '半導體', kind: 'stock', base: 580, vol: 0.025, drift: 0.008, yield: 0, beta: 1, bankrupt: 0 },

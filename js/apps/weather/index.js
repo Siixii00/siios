@@ -230,7 +230,7 @@ async function geocodeLocation(query) {
             };
         }
     }
-    throw new Error('找不到此地區，請嘗試輸入英文城市名（如 Taipei、Tokyo）');
+    throw new Error('找不到此地區，請嘗試輸入英文城市名（如 Tokyo、London）');
 }
 
 async function fetchWeatherData(lat, lon, timezone) {

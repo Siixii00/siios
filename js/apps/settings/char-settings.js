@@ -403,7 +403,7 @@ async function renderCharEdit(params) {
     birthLocationCell.appendChild(createElement('label', 'text-sm text-ios-muted mb-1 block', { textContent: '出生地點' }));
     const birthLocationInput = createElement('input', 'ios-input w-full', {
         type: 'text',
-        placeholder: '例如：台北市',
+        placeholder: '例如：東京',
         value: char.birth_location || ''
     });
     birthLocationCell.appendChild(birthLocationInput);

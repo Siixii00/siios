@@ -153,7 +153,7 @@ async function renderChat(params) {
                 const wrapper = createElement('div', 'p-4');
                 const input = createElement('input', 'w-full p-3 border rounded-lg text-base');
                 input.type = 'text';
-                input.placeholder = 'Enter city name (e.g., Taipei, Tokyo)';
+                input.placeholder = 'Enter city name (e.g., Tokyo, London)';
                 input.value = currentChat.weather_location || '';
                 const hint = createElement('div', 'text-sm text-gray-500 mt-2');
                 hint.textContent = 'Supports Chinese or English city names';

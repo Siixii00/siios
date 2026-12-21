@@ -6,7 +6,7 @@ export const TOOLS_CATALOG = [
         name: 'get_weather',
         displayName: '天氣查詢',
         description: '查詢指定城市的天氣資訊，讓角色可以根據天氣給出貼心建議',
-        useCase: '「明天台北會下雨嗎？記得帶傘喔」',
+        useCase: '「明天東京會下雨嗎？記得帶傘喔」',
         difficulty: 'easy',
         requires: ['天氣 API Key（如 OpenWeatherMap）'],
         parameters: {

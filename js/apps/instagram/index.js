@@ -28,7 +28,7 @@ let storiesData = [
 ];
 
 let postsData = [
-    { id: 'post-1', user: 'circularstudio', location: 'Taipei, Taiwan', avatar: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=60', image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=60', liked: false, likes: 1287, caption: 'Color grading session with gradient murals. #art #studio', time: '1 小時前' },
+    { id: 'post-1', user: 'circularstudio', location: 'Kyoto, Japan', avatar: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=60', image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=60', liked: false, likes: 1287, caption: 'Color grading session with gradient murals. #art #studio', time: '1 小時前' },
     { id: 'post-2', user: 'neon.night', location: 'Shibuya', avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=60', image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=60', liked: true, likes: 40211, caption: '雨後的霓虹總是讓人重啟靈感。', time: '4 小時前' },
     { id: 'post-3', user: 'nomad.eats', location: 'Lisbon', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=60', image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=60', liked: false, likes: 987, caption: '橄欖油、海鹽與太陽的味道。', time: '昨天' }
 ];
