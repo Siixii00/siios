@@ -214,6 +214,25 @@ async function renderCharEdit(params) {
     main.appendChild(personalitySection);
     main.appendChild(personalityGroup);
 
+    // 角色介紹、開場情境、開場白：「從文字生成角色」和匯入的角色會填這三欄，這裡才能檢查和修改
+    const cardInputs = {};
+    for (const [key, label, placeholder, rows] of [
+        ['description', '角色介紹', '外貌、身份、背景…', '5'],
+        ['scenario', '開場情境（選填）', '故事從什麼場景開始', '3'],
+        ['first_message', '開場白（選填）', '角色說的第一句話', '3']
+    ]) {
+        const section = createElement('div', 'mb-2 ml-8 mt-4');
+        section.appendChild(createElement('p', 'ios-section-header', { textContent: label }));
+        const group = createElement('div', 'ios-grouped-list mx-4');
+        const cell = createElement('div', 'p-4');
+        const input = createElement('textarea', 'ios-input w-full', { placeholder, rows });
+        input.value = char[key] || '';
+        cell.appendChild(input);
+        group.appendChild(cell);
+        main.append(section, group);
+        cardInputs[key] = input;
+    }
+
     const mbtiSection = createElement('div', 'mb-2 ml-8 mt-4');
     mbtiSection.appendChild(createElement('p', 'ios-section-header', { textContent: 'MBTI' }));
     const mbtiGroup = createElement('div', 'ios-grouped-list mx-4');
@@ -501,6 +520,9 @@ async function renderCharEdit(params) {
             name: nameInput.value.trim() || '未命名',
             nicknames,
             personality: personalityInput.value.trim(),
+            description: cardInputs.description.value.trim(),
+            scenario: cardInputs.scenario.value.trim(),
+            first_message: cardInputs.first_message.value.trim(),
             mbti: mbtiInput.value.trim().toUpperCase(),
             speech_style: styleInput.value.trim(),
             sleep_start: sleepStartInput.value,

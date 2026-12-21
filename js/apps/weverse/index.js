@@ -174,7 +174,7 @@ async function editFanSettings() {
             { key: 'nickname', label: '暱稱（留空就顯示「你」）', placeholder: '你', value: viewerSettings.nickname || '' },
             { key: 'mode', label: '發文方式', type: 'select', options: POST_MODE_OPTIONS, value: viewerSettings.aiSourceType === 'manual' ? 'manual' : 'all' }
         ],
-        hint: '發文方式粉絲和藝人共用。',
+        hint: '發文方式粉絲和藝人共用。粉絲模式有打字就照你寫的送出，留空才由 AI 生成。',
         submitLabel: '儲存'
     });
     if (!form) return false;
@@ -299,7 +299,8 @@ function renderFeed(group) {
     }
     group.posts.forEach(post => {
         const article = createElement('article', 'post');
-        article.innerHTML = '<div class="post-head"><span>' + post.author + '</span><span>' + post.time + '</span></div><div class="post-text">' + post.text + '</div><div class="post-actions"><span>讚 ' + formatCompact(post.likes || 0) + '</span><span>留言 ' + formatCompact(post.comments || 0) + '</span></div>';
+        const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); // 使用者打的字和 AI 回覆當文字顯示
+        article.innerHTML = '<div class="post-head"><span>' + esc(post.author) + '</span><span>' + esc(post.time) + '</span></div><div class="post-text">' + esc(post.text) + '</div><div class="post-actions"><span>讚 ' + formatCompact(post.likes || 0) + '</span><span>留言 ' + formatCompact(post.comments || 0) + '</span></div>';
         feedEl.appendChild(article);
     });
     return feedEl;
@@ -482,7 +483,7 @@ async function renderWeverse(params) {
             if (aiGenerated) {
                 finalText = aiGenerated;
             }
-        } else if (!isArtistMode && aiMode) {
+        } else if (!isArtistMode && aiMode && !text) { // 粉絲有打字就照原話送出（和輸入框的提示一致），留空才請 AI 寫
             const aiReply = await generateFanReply(currentGroup, text);
             if (aiReply) {
                 finalText = aiReply;

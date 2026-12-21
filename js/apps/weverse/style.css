@@ -492,7 +492,9 @@
 
 :where(body[data-app="weverse"]) .create-group-modal h3 { font-size: 18px; color: var(--wv-text); margin-bottom: 16px; text-align: center; }
 :where(body[data-app="weverse"]) .create-group-modal label { display: flex; flex-direction: column; gap: 6px; color: var(--wv-muted); font-size: 12px; margin-bottom: 12px; }
-:where(body[data-app="weverse"]) .create-group-modal input, :where(body[data-app="weverse"]) .create-group-modal select, :where(body[data-app="weverse"]) .create-group-modal textarea { width: 100%; border: 1px solid var(--wv-border); background: var(--wv-surface); color: var(--wv-text); border-radius: 10px; padding: 10px; font-size: 13px; }
+/* 深色頁面上的「AI 角色」下拉不能用瀏覽器預設的白底，淡色字會看不到 */
+:where(body[data-app="weverse"]) .character-selector select { background-color: var(--wv-surface); color: var(--wv-text); border: 1px solid var(--wv-border); border-radius: 10px; }
+:where(body[data-app="weverse"]) .create-group-modal input,:where(body[data-app="weverse"]) .create-group-modal select, :where(body[data-app="weverse"]) .create-group-modal textarea { width: 100%; border: 1px solid var(--wv-border); background: var(--wv-surface); color: var(--wv-text); border-radius: 10px; padding: 10px; font-size: 13px; }
 :where(body[data-app="weverse"]) .create-group-modal .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
 :where(body[data-app="weverse"]) .create-group-modal .modal-actions button { flex: 1; }
 
