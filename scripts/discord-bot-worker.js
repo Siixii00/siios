@@ -1408,7 +1408,7 @@ async function generateAIResponseWithContext(message, characterId, userId, userD
     const environ = await getDiscordEnvironment(message, env);
     const now = new Date();
     const timeDirective = `[Current Time & Platform]
-Current real-world date and time: ${now.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'full', timeStyle: 'long' })} (Asia/Taipei)
+Current real-world date and time: ${now.toLocaleString('zh-TW', { timeZone: 'Etc/GMT-8', dateStyle: 'full', timeStyle: 'long' })} (UTC+8)
 You are ${charName}, currently chatting with the user IN REAL TIME on Discord, like a friend talking casually.
 - Use the current time naturally in the conversation (e.g. greeting based on time of day, referencing today's date).
 - This conversation is happening on the Discord platform. Remember what is discussed here.

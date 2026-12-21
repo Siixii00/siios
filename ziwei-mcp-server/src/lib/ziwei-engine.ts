@@ -205,7 +205,7 @@ export function buildChart(b: NormalizedBirth): ZiweiChart & { ju: number; stars
     } as any;
 }
 
-// 以台北時間（UTC+8）取「今天」
+// 以 UTC+8 取「今天」
 function taipeiToday(now: Date) {
     const t = new Date(now.getTime() + 8 * 3600 * 1000);
     return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };

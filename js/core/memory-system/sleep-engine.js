@@ -12,7 +12,7 @@ export class SleepEngine {
             enabled: settings.sleepCycleEnabled ?? true,
             startTime: settings.sleepStartTime || '02:00',
             endTime: settings.sleepEndTime || '06:00',
-            timezone: settings.timezone || 'Asia/Taipei'
+            timezone: settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
         };
         
         this.sleepCallbacks = [];

@@ -30,7 +30,7 @@ export function toMin(str) {
 }
 export const fmt = min => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 
-// 某個時間點在某個時區的「日期＋分鐘＋星期」；offsetMin 是比 UTC 快幾分鐘（台北 480），沒給就用裝置時區
+// 某個時間點在某個時區的「日期＋分鐘＋星期」；offsetMin 是比 UTC 快幾分鐘（UTC+8 是 480），沒給就用裝置時區
 export function localParts(now, offsetMin = -new Date(now).getTimezoneOffset()) {
     const d = new Date(now + offsetMin * 60000);
     return { day: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`, min: d.getUTCHours() * 60 + d.getUTCMinutes(), dow: d.getUTCDay() };

@@ -65,7 +65,7 @@ async function geocodeLocation(query) {
                     name: place.name,
                     lat: place.latitude,
                     lon: place.longitude,
-                    timezone: place.timezone || 'Asia/Taipei'
+                    timezone: place.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
                 };
             }
         } catch {

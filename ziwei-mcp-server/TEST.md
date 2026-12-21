@@ -37,7 +37,7 @@
        "arguments": {
          "birth_date": "1990-05-15",
          "birth_time": "14:30",
-         "birth_location": "台北市",
+         "birth_location": "東京",
          "calendar_type": "solar",
          "gender": "male"
        }

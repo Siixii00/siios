@@ -93,7 +93,7 @@ async function generateTweetWithAI(content, character, settings) {
 2. 可以加入你的看法或情感
 3. 符合你的性格特點
 4. 自然、真實、有趣
-5. 台灣繁體中文
+5. 繁體中文
 
 直接輸出推文內容（不要加引號或其他符號）：`;
 
