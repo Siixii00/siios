@@ -139,6 +139,7 @@ async function registerRoutes() {
             app.routes.forEach(route => {
                 Router.on(route.path, async (params) => {
                     const appContainer = window.App.getAppContainer();
+                    const seq = Router.seq;
 
                     if (window.App.currentPageCleanup) {
                         window.App.currentPageCleanup();
@@ -158,6 +159,7 @@ async function registerRoutes() {
                         const result = isRestricted(app.id)
                             ? { element: lockedPageElement(app.name), cleanup: null }
                             : await route.render(params);
+                        if (seq !== Router.seq) { result.cleanup?.(); return; } // 畫到一半使用者已經換頁，不要蓋掉新頁面
                         appContainer.innerHTML = '';
                         appContainer.appendChild(result.element);
 
@@ -165,6 +167,7 @@ async function registerRoutes() {
                         window.App.currentPageCleanup = result.cleanup;
                     } catch (error) {
                         console.error(`Failed to render app ${app.id}:`, error);
+                        if (seq !== Router.seq) return;
                         appContainer.innerHTML = `
                             <div class="empty-state">
                                 <span class="material-symbols-outlined empty-state-icon">error</span>

@@ -112,6 +112,8 @@
 
 .chrome-mobile .panel::-webkit-scrollbar { display: none; }
 .chrome-mobile .panel[data-panel="home"] { display: block; }
+/* 下面各面板的 display: block 會蓋掉 hidden 屬性，一打開時三塊面板會一起出現 */
+.chrome-mobile .panel[data-panel][hidden] { display: none; }
 
 .chrome-mobile .google-mark {
     font-family: "Product Sans", "Segoe UI", sans-serif;
@@ -320,10 +322,12 @@
     font-weight: 700;
     color: var(--chrome-muted);
     font-size: 13px;
+    white-space: nowrap;
 }
 
 .chrome-mobile .history-controls select {
     flex: 1;
+    min-width: 0; /* 角色名很長時不把標籤擠扁、不超出畫面 */
     border: 1px solid var(--chrome-border);
     border-radius: 10px;
     padding: 8px 10px;

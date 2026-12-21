@@ -383,7 +383,7 @@ async function renderImportSettings() {
         render();
     };
     parseBtn.onclick = async () => {
-        if (!paste.value.trim()) return;
+        if (!paste.value.trim()) { createToast('請先在上面的框裡貼上文字'); return; }
         state.existing = await CharactersDB.getAll();
         await addSource({ name: '貼上的文字', text: paste.value });
         paste.value = '';

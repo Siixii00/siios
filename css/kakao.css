@@ -173,6 +173,9 @@ body.desktop-mode .kakao-bottom-nav {
     color: #111827;
     line-height: 27px;
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .kakao-chat-cell-time {

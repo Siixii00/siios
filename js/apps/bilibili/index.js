@@ -1728,11 +1728,16 @@ async function renderChat(params) {
         
         appState.chatData[chatId].push(userMsg);
         await saveChatData(appState.chatData);
-        
+
+        const sent = createElement('div', 'bili-chat-bubble sent');
+        sent.append(createElement('div', '', { textContent: text }), createElement('div', 'bili-chat-bubble-time', { textContent: userMsg.time }));
+        messages.appendChild(sent);
+        messages.scrollTop = messages.scrollHeight;
+
         input.value = '';
         input.disabled = true;
         sendBtn.disabled = true;
-        
+
         const aiResponse = await generateChatResponse(chatName, characterId, appState.chatData[chatId], text);
         
         const aiMsg = {
@@ -1747,8 +1752,9 @@ async function renderChat(params) {
         
         input.disabled = false;
         sendBtn.disabled = false;
-        
-        Router.navigate(`/bilibili/chat/${chatId}/${encodeURIComponent(chatName)}`);
+
+        // 等回覆的期間已經離開這個聊天室，就不要把使用者拉回來（訊息已經存好，下次進來看得到）
+        if (sendBtn.isConnected) Router.navigate(`/bilibili/chat/${chatId}/${encodeURIComponent(chatName)}`);
     };
     
     input.addEventListener('keypress', (e) => {
@@ -1758,7 +1764,8 @@ async function renderChat(params) {
     inputRow.appendChild(input);
     inputRow.appendChild(sendBtn);
     container.appendChild(inputRow);
-    
+    requestAnimationFrame(() => { messages.scrollTop = messages.scrollHeight; }); // 一打開就看最新的訊息
+
     return { element: container, cleanup: () => {} };
 }
 

@@ -12,6 +12,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    min-height: var(--app-h, 100dvh); /* #app 沒有高度時 100% 會縮成內容高，下半截露出白底 */
     padding-top: calc(45px + env(safe-area-inset-top, 0px)); /* 固定的標題列高度，內容才不會被蓋住 */
     box-sizing: border-box;
     background: var(--bili-bg);
@@ -527,6 +528,7 @@
 
 .bili-chat-app {
     padding-bottom: 0;
+    height: var(--app-h, 100dvh); /* 固定一個螢幕高：訊息自己捲，輸入列留在底部 */
 }
 
 .bili-chat-messages {

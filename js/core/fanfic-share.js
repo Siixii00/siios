@@ -40,6 +40,11 @@ async function chatForCharacter(char) {
 export async function shareFanficToCharacter(article) {
     const msg = buildFanficShare(article);
     if (!msg) { createToast('這篇還沒有內容可以分享'); return; }
+    await shareCardToCharacter(msg);
+}
+
+// 選一位角色，把卡片訊息送進聊天室（Instagram 貼文分享也用這個）
+export async function shareCardToCharacter(msg) {
     const chars = await CharactersDB.getAll();
     if (!chars.length) { createToast('還沒有角色，先到聊天室新增一位'); return; }
     const picked = await askForm({

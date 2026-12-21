@@ -238,9 +238,10 @@ const App = {
                 if (!this.isLocked) {
                     const app = this.getAppContainer();
                     app.innerHTML = '';
+                    const seq = Router.seq;
                     try {
                         this.homeScreenEl = await HomeScreen.create();
-                        if (this.homeScreenEl) {
+                        if (this.homeScreenEl && seq === Router.seq) {
                             app.appendChild(this.homeScreenEl);
                         }
                     } catch (err) {

@@ -112,3 +112,9 @@ test('檢查狀態：回報 Worker 有沒有開、有沒有被 Discord 擋下、
     const r = await checkDiscordPresence({ workerUrl: 'https://w.test', fetcher, now: NOW });
     assert.deepEqual([r.enabled, r.blocked, r.playing], [true, false, ['B']]);
 });
+
+test('檢查狀態：沒填 Worker 網址就直接說，不要誤報「Worker 是舊版」', async () => {
+    let called = false;
+    await assert.rejects(checkDiscordPresence({ workerUrl: '  ', fetcher: async () => { called = true; return jsonRes({}, 404); }, now: NOW }), /請先填 Worker 網址/);
+    assert.equal(called, false);
+});

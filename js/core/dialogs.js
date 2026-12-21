@@ -38,6 +38,7 @@ export function askForm({ title, fields, submitLabel = '確定', hint }) {
         const origClose = sheet.close;
         sheet.close = () => { finish(null); origClose(); };
         sheet.overlay.addEventListener('click', () => finish(null));
+        sheet.overlay.addEventListener('swept', () => finish(null)); // 視窗開著就換頁
 
         const submitNow = () => {
             const out = {};
@@ -76,6 +77,7 @@ export function askConfirm(message, { title = '請確認', confirmLabel = '確�
         const origClose = sheet.close;
         sheet.close = () => { finish(false); origClose(); };
         sheet.overlay.addEventListener('click', () => finish(false));
+        sheet.overlay.addEventListener('swept', () => finish(false)); // 視窗開著就換頁
         cancel.onclick = () => { finish(false); origClose(); };
         ok.onclick = () => { finish(true); origClose(); };
         sheet.open();

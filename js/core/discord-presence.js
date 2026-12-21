@@ -76,7 +76,9 @@ export async function setDiscordPresence(enabled, { workerUrl, settings = Settin
 
 // 目前狀態：Worker 有沒有開、有沒有被 Discord 擋下（沒打開 Presence Intent）、現在偵測到在玩什麼
 export async function checkDiscordPresence({ workerUrl, now = Date.now(), fetcher = workerFetch } = {}) {
-    const data = await getSessions(baseOf(workerUrl), now, fetcher);
+    const base = baseOf(workerUrl);
+    if (!base) throw new Error('請先填 Worker 網址');
+    const data = await getSessions(base, now, fetcher);
     const playing = presenceToActivities(data.sessions, now).filter(a => a.activity_type === 'playing').map(a => a.title);
     return { enabled: !!data.enabled, blocked: !!data.blocked, playing };
 }

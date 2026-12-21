@@ -6,7 +6,8 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { addOrder, newOrderId } from '../../core/orders.js';
-import { askConfirm } from '../../core/dialogs.js';
+import { askConfirm, askForm } from '../../core/dialogs.js';
+import { shareCardToCharacter } from '../../core/fanfic-share.js';
 import { burst } from '../../core/motion.js';
 import { compressImage } from '../../utils/image.js';
 
@@ -353,8 +354,8 @@ function createPostElement(post) {
         <div class="post-actions">
             <div>
                 <button class="like-btn"><i class="fa${post.liked ? '-solid' : '-regular'} fa-heart"></i></button>
-                <button><i class="fa-regular fa-comment"></i></button>
-                <button><i class="fa-regular fa-paper-plane"></i></button>
+                <button class="comment-btn" aria-label="留言"><i class="fa-regular fa-comment"></i></button>
+                <button class="share-btn" aria-label="分享給角色"><i class="fa-regular fa-paper-plane"></i></button>
             </div>
             <button class="bookmark-btn" data-post-id="${post.id}"><i class="fa-regular fa-bookmark"></i></button>
         </div>
@@ -412,6 +413,27 @@ async function bindPostInteractions(article, post) {
             bookmarkBtn.innerHTML = '<i class="fa-solid fa-bookmark"></i>';
         }
     });
+    article.querySelector('.share-btn').addEventListener('click', () => {
+        const title = `${post.user} 的貼文`;
+        shareCardToCharacter({ type: 'card', content: title, meta: { title, desc: post.caption || '', url: '', text: post.caption || '' } });
+    });
+
+    const comments = createElement('div', 'post-comments');
+    article.querySelector('.view-comments').before(comments);
+    const showComment = text => {
+        const line = createElement('div', 'caption');
+        line.append(createElement('strong', '', { textContent: '我' }), text);
+        comments.appendChild(line);
+    };
+    article.querySelector('.comment-btn').addEventListener('click', async () => {
+        const input = await askForm({ title: '留言', fields: [{ key: 'text', label: '想說什麼？', required: true }], submitLabel: '送出' });
+        if (!input) return;
+        const all = (await SettingsDB.get('instagram_comments')) || {};
+        all[post.id] = [...(all[post.id] || []), input.text];
+        await SettingsDB.set('instagram_comments', all);
+        showComment(input.text);
+    });
+    ((await SettingsDB.get('instagram_comments'))?.[post.id] || []).forEach(showComment);
 }
 
 async function renderFeed(container) {
@@ -689,7 +711,7 @@ async function renderInstagram(params) {
             <button class="nav-btn active" data-tab="home"><i class="fa-solid fa-house"></i></button>
             <button class="nav-btn" data-tab="search"><i class="fa-regular fa-compass"></i></button>
             <button class="nav-btn" data-tab="reels"><i class="fa-solid fa-clapperboard"></i></button>
-            <button class="nav-btn" data-tab="shop"><i class="fa-regular fa-bag-shopping"></i></button>
+            <button class="nav-btn" data-tab="shop"><i class="fa-solid fa-bag-shopping"></i></button>
             <button class="nav-btn" data-tab="profile" id="profile-btn">
                 <span class="nav-avatar"></span>
             </button>

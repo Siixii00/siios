@@ -10,7 +10,8 @@
 .ingredient-list li { padding: 6px 0; color: var(--recipe-text); border-bottom: 1px solid #ffe0b2; }
 .step-list { padding-left: 20px; }
 .step-list li { padding: 8px 0; color: var(--recipe-text); line-height: 1.5; }
-:where(body[data-app="daily-recipe"]) .recipe-app .page { flex-direction: column; align-items: center; gap: 12px; }
+/* justify-content 要靠上：置中的話，內容比畫面高時上半截會跑到標題列後面，而且捲不回去 */
+:where(body[data-app="daily-recipe"]) .recipe-app .page { flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; }
 .recipe-actions { display: flex; gap: 8px; width: 100%; max-width: 400px; }
 .r-btn { flex: 1; padding: 12px 8px; background: var(--recipe-card); border: 1px solid #ffccbc; border-radius: 10px; color: var(--recipe-text); font-size: 13px; cursor: pointer; }
 .r-ai { background: var(--recipe-accent); color: #fff; border-color: var(--recipe-accent); }
