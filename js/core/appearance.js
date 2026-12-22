@@ -28,6 +28,8 @@ export const SIZES = [{ id: 'small', name: '小', zoom: 0.92 }, { id: 'medium', 
 
 // 桌面風格：iOS（目前的樣子）或 Android（圓形圖示、搜尋列、App 抽屜、手勢列）
 export const UIS = [{ id: 'ios', name: 'iOS' }, { id: 'android', name: 'Android' }];
+// 真的安卓裝置（手機、平板）本來就有系統的狀態列和導覽列；Android 風格的假狀態列、假導覽列只畫在沒有的地方（iOS、電腦），不然會上下各兩條
+export const hasSystemBars = ua => /android/i.test(String(ua || ''));
 
 export const DEFAULT_COLOR = '#16A34A'; // 預設配色的主色：選這個就是不換色
 export const DEFAULTS = { ui: 'ios', mode: 'light', color: DEFAULT_COLOR, keepDanger: true, bg: '', ink: '', font: 'system', size: 'medium', saturation: 100, customCss: '', appCss: {}, appRules: {}, appOrders: {}, stickers: [] };
@@ -129,7 +131,7 @@ export function buildCss(settings, systemDark = false) {
         rules.push(`#app { zoom: ${zoom}; }`);
         // #app 放大／縮小後，用手機高度排版的畫面（--app-h）也要除以同一個倍數，不然「大」會超出手機、「小」會在底下留白。桌面外框的高度由 app.js 依倍數換算
         rules.push(`body:not(.desktop-mode) #app { --app-h: calc(100dvh / ${zoom}); }`);
-        rules.push(`body.sx-android:not(.desktop-mode) #app { --app-h: calc((100dvh - 46px) / ${zoom}); }`);
+        rules.push(`body.sx-bars:not(.desktop-mode) #app { --app-h: calc((100dvh - 46px) / ${zoom}); }`);
     }
     return rules.join('\n');
 }

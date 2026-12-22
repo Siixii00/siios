@@ -1,10 +1,11 @@
 // Android 桌面風格的「系統介面」：狀態列、下拉通知／快速設定、導覽列（返回／主畫面／最近使用）、點擊水波紋。
-// 只在外觀設定選了 Android 時才會出現（setAndroidChrome(true)）；樣式在 css/android.css。
+// 只在外觀設定選了 Android 時才會出現（setAndroidChrome(true)）；樣式在 css/android.css。真的安卓裝置本來就有系統的狀態列和導覽列，那邊只留點擊水波紋，不畫狀態列、導覽列、通知面板。
 import Router from '../router.js';
 import { createElement } from '../components.js';
 import { getAllApps } from '../apps/registry.js';
 import { currentAppearance, saveAppearance, pageIsDark } from './appearance-dom.js';
 import { loadRecents, saveRecents, recordVisit } from './recents.js';
+import { hasSystemBars } from './appearance.js';
 
 let active = false;
 let statusBar = null, navBar = null, shade = null, recentsEl = null, clockTimer = null, toneTimer = null, dotTimer = null, rippleHandler = null, hashHandler = null;
@@ -203,10 +204,14 @@ export function setAndroidChrome(on) {
     active = on;
     document.body.classList.toggle('sx-android', on);
     if (on) {
-        statusBar = buildStatusBar();
-        host().appendChild(statusBar);
-        navBar = buildNavBar();
-        (frame() || document.body).appendChild(navBar);
+        // 真的安卓裝置本來就有系統的狀態列和導覽列，不再畫假的（sx-bars 是「假列有畫」的記號，讓位的版面規則看它）
+        if (!hasSystemBars(navigator.userAgent)) {
+            document.body.classList.add('sx-bars');
+            statusBar = buildStatusBar();
+            host().appendChild(statusBar);
+            navBar = buildNavBar();
+            (frame() || document.body).appendChild(navBar);
+        }
         rippleHandler = onRipple;
         document.addEventListener('pointerdown', rippleHandler, true);
         hashHandler = () => { trackRecents(); tone(); closeRecents(); toggleShade(false); setTimeout(tone, 400); };
@@ -216,6 +221,7 @@ export function setAndroidChrome(on) {
         toneTimer = setInterval(tone, 1000); // 鎖定畫面／解鎖不會換網址，用定時檢查狀態列要用淺色還是深色
     } else {
         clearInterval(clockTimer); clearInterval(toneTimer); clearInterval(dotTimer);
+        document.body.classList.remove('sx-bars');
         statusBar?.remove(); navBar?.remove(); shade?.remove(); closeRecents();
         statusBar = navBar = shade = null;
         document.removeEventListener('pointerdown', rippleHandler, true);

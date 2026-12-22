@@ -114,8 +114,8 @@ body > .sx-navbar { position: fixed; left: 0; right: 0; bottom: 0; }
 .sx-nav-btn:active { background: rgba(255, 255, 255, 0.12); }
 
 /* 沒有手機外框（真的手機）時：App 區域是「整個螢幕扣掉導覽列」，裡面的 fixed 元素也以這個區域為準 */
-body.sx-android:not(.desktop-mode) { --app-h: calc(100dvh - 46px); }
-body.sx-android:not(.desktop-mode) #app { position: fixed; inset: 0 0 46px 0; contain: layout; overflow: hidden; }
+body.sx-bars:not(.desktop-mode) { --app-h: calc(100dvh - 46px); }
+body.sx-bars:not(.desktop-mode) #app { position: fixed; inset: 0 0 46px 0; contain: layout; overflow: hidden; }
 
 .sx-statusbar { position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 110; display: flex; justify-content: space-between; align-items: center; padding: 4px 18px 0; font-size: 12px; font-weight: 500; color: #202124; cursor: pointer; user-select: none; }
 html[data-sx-dark="1"] .sx-statusbar { color: #fff; }
@@ -215,8 +215,8 @@ html[data-sx-ui="android"] .ios-nav-bar-inner .ios-btn:first-child i { font-size
 html[data-sx-ui="android"] .ios-nav-bar-inner .ios-inline-title { position: static; transform: none; order: 1; margin-right: auto; font-size: 20px; font-weight: 500; pointer-events: auto; }
 html[data-sx-ui="android"] .ios-nav-bar-inner > *:last-child:not(.ios-inline-title):not(:first-child) { order: 2; }
 
-/* 固定的 .ios-nav-bar（Twitch、Bilibili、設定子頁等）要排在狀態列下面，否則返回鍵與右側按鈕被 26px 的狀態列蓋住、點不到；內容也要多讓出 26px */
-html[data-sx-ui="android"] .ios-nav-bar { top: 26px; }
-html[data-sx-ui="android"] .ios-nav-bar ~ main { margin-top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
-html[data-sx-ui="android"] .twitch-app,
-html[data-sx-ui="android"] .bili-app { padding-top: calc(71px + env(safe-area-inset-top, 0px)); }
+/* 固定的 .ios-nav-bar（Twitch、Bilibili、設定子頁等）要排在狀態列下面，否則返回鍵與右側按鈕被 26px 的狀態列蓋住、點不到；內容也要多讓出 26px。真安卓裝置沒有畫假狀態列（body.sx-bars 才有），就不讓 */
+html[data-sx-ui="android"] body.sx-bars .ios-nav-bar { top: 26px; }
+html[data-sx-ui="android"] body.sx-bars .ios-nav-bar ~ main { margin-top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+html[data-sx-ui="android"] body.sx-bars .twitch-app,
+html[data-sx-ui="android"] body.sx-bars .bili-app { padding-top: calc(71px + env(safe-area-inset-top, 0px)); }
