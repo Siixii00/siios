@@ -5,7 +5,7 @@ import { backupManager } from '../../core/backup-manager.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
 import { requestWipe } from '../../core/data-reset.js';
 
-const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '686589886326-qsjf4d0f2pat2t58d6g17u0fm8e92thl.apps.googleusercontent.com';
 // 只要 Drive 的「應用程式專用資料夾」：這個 App 看不到使用者 Drive 裡的其他檔案
 const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const GOOGLE_STATE_KEY = 'google_oauth_state';
@@ -487,11 +487,6 @@ function showGoogleDriveDialog(container) {
     dialog.querySelector('#google-cancel').onclick = () => overlay.remove();
     
     dialog.querySelector('#google-oauth-btn').onclick = () => {
-        // 還沒填真的用戶端 ID 時不要送去 Google（只會看到錯誤頁），改提示用下面「進階」手動貼 Token
-        if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-            createToast('這個版本還沒設定 Google 登入，請先用下面「進階」貼上 Access Token', 'error');
-            return;
-        }
         // state 是一次性的亂數：回來時要對得上，擋掉不是這次登入帶回來的網址
         const state = crypto.randomUUID();
         localStorage.setItem(GOOGLE_STATE_KEY, state);
