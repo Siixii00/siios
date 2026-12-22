@@ -2,9 +2,10 @@
 // 規則在 shop-core.js，這裡只負責「讀 → 套規則 → 存」，並把所有變動排成單一佇列，避免連點時互相覆蓋。
 import { SettingsDB } from '../../db.js';
 import { tickAllowance, DEFAULT_WEEKLY, KINDS } from './data.js';
-import { setListing, setDescription, applyCommission } from './shop-core.js';
+import { setListing, setDescription, setBonus, applyCommission } from './shop-core.js';
 import { setSupply, buyItem, recordMissed, settle } from './shop-orders.js';
 import { normalizeBoxes, saveBox, removeBox, buyBox, BOX_PREFIX } from './shop-fans.js';
+import { normalizePacks, savePack, removePack, buyPack, PACK_PREFIX } from './shop-packs.js';
 import { setSeries } from './album-core.js';
 import { normalizeShop, advanceKeeper, normalizeNotes, leaveNote, replyNote, markHeard, removeNote } from './shop-keeper.js';
 import { normalizeBoard, addComment, togglePin } from './shop-board.js';
@@ -17,6 +18,7 @@ const NOTES_KEY = 'guzi_counter'; // 櫃檯留言（看店的人是你自己時�
 const BOARD_KEY = 'guzi_board'; // 顧客留言板
 const ORDERS_KEY = 'guzi_orders'; // 預購訂單
 const BOXES_KEY = 'guzi_boxes'; // 盲盒組（同擔模式）
+const PACKS_KEY = 'guzi_packs'; // 套組（福袋）
 
 let queue = Promise.resolve();
 const serial = fn => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
@@ -72,6 +74,13 @@ export const seriesFor = (itemIds, name) => serial(async () => {
     return r;
 });
 
+// 設定購入特典（ids 空的就是取消）。成功回傳 { ok, bonus }，失敗回傳 { ok: false, reason }
+export const bonusFor = (itemId, ids) => serial(async () => {
+    const r = setBonus(await loadItems(), itemId, ids);
+    if (r.ok) await saveItems(r.items);
+    return r;
+});
+
 // 改敘述。成功回傳 { ok, desc }，失敗回傳 { ok: false, reason }
 export const describeItem = (itemId, desc) => serial(async () => {
     const r = setDescription(await loadItems(), itemId, desc);
@@ -80,9 +89,15 @@ export const describeItem = (itemId, desc) => serial(async () => {
 });
 
 // 角色買你上架的設計（不涉及金錢）。現貨：複製一份進她的收藏；預購：下一張訂單，等到貨日才收到；預購額滿：記下她來不及買。
-// 盲盒（id 帶 box: 前綴，只有同擔模式開著才賣）：抽一款複製進她的收藏。回傳 shop-orders 的 buyItem 或 shop-fans 的 buyBox 結果
+// 盲盒（id 帶 box: 前綴，只有同擔模式開著才賣）：抽一款複製進她的收藏。套組（id 帶 pack: 前綴，不用同擔模式）：整組複製進她的收藏。
+// 回傳 shop-orders 的 buyItem、shop-fans 的 buyBox 或 shop-packs 的 buyPack 結果
 export const sellTo = (charId, itemId, now = Date.now()) => serial(async () => {
     const [items, orders, shop] = [await loadItems(), await loadOrders(), await loadShop()];
+    if (String(itemId).startsWith(PACK_PREFIX)) {
+        const r = buyPack(items, await loadPacks(), itemId, charId, now);
+        if (r.ok) await saveItems(r.items);
+        return r;
+    }
     if (String(itemId).startsWith(BOX_PREFIX)) {
         const r = shop.fans.on ? buyBox(items, await loadBoxes(), itemId, charId, now) : { ok: false, reason: '這組盲盒已經不賣了' };
         if (r.ok) await saveItems(r.items);
@@ -180,3 +195,13 @@ export const saveBoxFor = (draft, now = Date.now()) => serial(async () => {
     return r;
 });
 export const deleteBox = id => serial(async () => { await SettingsDB.set(BOXES_KEY, removeBox(await loadBoxes(), id)); });
+
+// ───── 套組（福袋；規則在 shop-packs.js，不用開同擔模式）─────
+export async function loadPacks() { return normalizePacks(await SettingsDB.get(PACKS_KEY)); }
+// 新增或修改（draft 有 id 就是修改）。成功回傳 { ok, pack }，失敗回傳 { ok: false, reason }
+export const savePackFor = (draft, now = Date.now()) => serial(async () => {
+    const r = savePack(await loadPacks(), await loadItems(), draft, now);
+    if (r.ok) await SettingsDB.set(PACKS_KEY, r.packs);
+    return r;
+});
+export const deletePack = id => serial(async () => { await SettingsDB.set(PACKS_KEY, removePack(await loadPacks(), id)); });

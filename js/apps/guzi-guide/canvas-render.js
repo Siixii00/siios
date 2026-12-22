@@ -246,6 +246,34 @@ function sheet({ rect: [rx, ry, rw, rh], r = 0.02, inset = 0.03, art: artRect, f
     };
 }
 
+// 書：封面是印刷範圍，左邊是書脊，右邊與下面露出一點書頁。硬殼書（設定集、畫集）的書脊深一點、有摺線；平裝的同人誌在書脊上釘兩針騎馬釘
+function book({ rect, art, hard = false }) {
+    const [rx, ry, rw, rh] = rect, ink = hard ? 0.16 : 0.08;
+    return sheet({
+        rect, art, r: hard ? 0.018 : 0.008, glossA: hard ? 0.18 : 0.1, shadow: 0.28,
+        fill: bg => [mix(bg, '#3b2d24', ink), mix(bg, '#3b2d24', ink * 2)],
+        back(c, W, H) {
+            const d = W * 0.014;
+            c.beginPath(); roundRect(c, W * rx + d * 1.5, H * ry + d, W * rw, H * rh, W * 0.006);
+            c.fillStyle = '#f6f1e6'; c.fill(); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.lineWidth = Math.max(1, W * 0.003); c.stroke();
+        },
+        decor(c, W, H, bg, path) {
+            const x = W * rx, y = H * ry, w = W * 0.075, h = H * rh;
+            c.save(); path(0); c.clip();
+            c.fillStyle = hard ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.07)'; c.fillRect(x, y, w, h); // 書脊
+            c.beginPath(); c.moveTo(x + w, y); c.lineTo(x + w, y + h); c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke(); // 書脊旁的摺線
+            c.restore();
+            if (hard) return;
+            c.save(); c.lineCap = 'round'; c.lineWidth = Math.max(1.5, W * 0.01);
+            for (const t of [0.28, 0.72]) { // 騎馬釘
+                const sx = x + W * 0.03, sy = y + h * t;
+                c.beginPath(); c.moveTo(sx, sy - H * 0.02); c.lineTo(sx, sy + H * 0.02); c.strokeStyle = metal(c, sx - W * 0.005, 0, sx + W * 0.005, 0, SILVER); c.stroke();
+            }
+            c.restore();
+        }
+    });
+}
+
 // 沿著外框一圈虛線的縫線（滑鼠墊、桌墊），m 是離邊的距離（以寬計）
 const stitched = m => (c, W, H, bg, path) => {
     c.save(); path(m); c.setLineDash([W * 0.014, W * 0.01]); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = Math.max(1, W * 0.004); c.stroke(); c.restore();
@@ -1003,6 +1031,10 @@ const GEO = {
             c.restore();
         }
     }),
+    // 書籍：設定集與畫集是硬殼書（畫集是橫開本），同人誌是騎馬釘的平裝小冊子
+    setting_book: book({ rect: [0.06, 0.03, 0.86, 0.94], art: [0.15, 0.06, 0.74, 0.88], hard: true }),
+    art_book: book({ rect: [0.04, 0.05, 0.9, 0.9], art: [0.12, 0.09, 0.8, 0.82], hard: true }),
+    zine: book({ rect: [0.07, 0.03, 0.84, 0.94], art: [0.14, 0.06, 0.74, 0.88] }),
     // 紙袋：牛皮紙色的手提袋（底色會染到紙上），上緣有折邊與兩個提把孔，繩子從孔穿出去
     paperbag: sheet({
         rect: [0.12, 0.24, 0.76, 0.72], r: 0.012, art: [0.2, 0.42, 0.6, 0.44], slot: [0.2, 0.42, 0.8, 0.86], glossA: 0.1,

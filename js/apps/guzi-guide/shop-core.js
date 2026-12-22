@@ -19,9 +19,41 @@ export function setListing(items, itemId, price) {
     if (!item.design) return { ok: false, reason: '只有在「設計」做出來的谷子才能上架' };
     const set = patch => items.map(i => (i === item ? patch(i) : i));
     if (price === null) return { ok: true, items: set(({ listPrice, ...rest }) => rest), price: null };
+    const host = bonusHost(items, item);
+    if (host) return { ok: false, reason: `「${item.name}」是「${host.name}」的購入特典，不單賣（要單賣就先到「${host.name}」把它從特典拿掉）` };
     const [lo, hi] = priceRange(item.design), n = Math.round(Number(price));
     if (price === '' || !Number.isFinite(n) || n < lo || n > hi) return { ok: false, reason: `標價要在 $${lo}～$${hi} 之間（工藝成本的 ${PRICE_MULT[0]}～${PRICE_MULT[1]} 倍）` };
     return { ok: true, items: set(i => ({ ...i, listPrice: n })), price: n };
+}
+
+// 購入特典：買了某件上架的設計，就一起收到另外幾件你自己的設計（item.bonus 是特典的設計 id）。特典不單賣：
+// 只能選還沒上架的設計，選了之後也不能單獨上架（setListing 會擋）。特典本身不再附贈特典
+export const MAX_BONUS = 3;
+export const bonusHost = (items, item) => items.find(i => !i.owner && i !== item && (i.bonus || []).some(id => String(id) === String(item.id)));
+
+// 設定特典；ids 空的就是取消。成功回傳 { ok, items, bonus }（bonus 是存下來的設計 id）；失敗回傳 { ok: false, reason }。不改傳入的陣列
+export function setBonus(items, itemId, ids) {
+    const item = items.find(i => String(i.id) === String(itemId) && !i.owner);
+    if (!item?.design) return { ok: false, reason: '找不到這件設計' };
+    const picked = [...new Set((ids || []).map(String))].filter(id => id !== String(item.id));
+    const found = picked.map(id => items.find(i => String(i.id) === id && !i.owner && i.design));
+    if (found.some(f => !f)) return { ok: false, reason: '找不到選的那件特典' };
+    if (found.length > MAX_BONUS) return { ok: false, reason: `特典最多 ${MAX_BONUS} 件` };
+    const listed = found.find(isListed);
+    if (listed) return { ok: false, reason: `「${listed.name}」已經上架單賣，要先下架才能當特典` };
+    const bonus = found.map(f => f.id);
+    return { ok: true, bonus, items: items.map(i => { if (i !== item) return i; const { bonus: _old, ...rest } = i; return bonus.length ? { ...rest, bonus } : rest; }) };
+}
+
+// 買了有特典的設計：附贈的設計也放進她的收藏（她已經有的、設計已經被刪掉的就略過，不算失敗）。回傳 { items, names }（names 是這次附贈的）
+export function grantBonus(items, source, charId, now = Date.now()) {
+    let next = items;
+    const names = [];
+    for (const id of source.bonus || []) {
+        const r = applySale(next, id, charId, now, { delivery: true, via: `買「${source.name}」附贈的特典` });
+        if (r.ok) { next = r.items; names.push(r.item.name); }
+    }
+    return { items: next, names };
 }
 
 // 改敘述（這張圖畫的是什麼；角色逛店讀的是這句文字，不是圖）：只有你自己的、有設計稿的谷子。空字串是清掉。
@@ -37,8 +69,8 @@ export function setDescription(items, itemId, desc) {
 // 角色買你上架的設計：複製一份放進她的收藏（原本那件還是你的、還在架上）。同一個角色不重複買同一件。
 // 成功回傳 { ok, items, item, price }；失敗回傳 { ok: false, reason }
 // delivery：預購到貨（設計後來下架了也照樣送到；price 是下單當時的標價）
-// rarity、serial：同擔模式的盲盒隱藏款、限量品編號
-export function applySale(items, itemId, charId, now = Date.now(), { delivery = false, price, rarity, serial } = {}) {
+// rarity、serial：同擔模式的盲盒隱藏款、限量品編號；via：這一份是怎麼來的（套組、特典），詳情頁的「來源」會寫
+export function applySale(items, itemId, charId, now = Date.now(), { delivery = false, price, rarity, serial, via } = {}) {
     const source = items.find(i => String(i.id) === String(itemId));
     if (!(delivery ? source && !source.owner && source.design : isListed(source))) return { ok: false, reason: delivery ? '找不到這件設計' : '這件沒有上架' };
     if (items.some(i => i.owner === charId && String(i.fromId) === String(source.id))) return { ok: false, reason: '她已經有這一件了' };
@@ -47,7 +79,7 @@ export function applySale(items, itemId, charId, now = Date.now(), { delivery = 
         name: source.name, category: KINDS[source.kind]?.category || '其他',
         kind: source.kind, finish: source.finish, rarity: rarity || 'rare', source: 'user', owner: charId, price: price ?? source.listPrice,
         design: source.design, thumb: source.thumb || '', fromId: source.id, addedAt: new Date(now).toISOString(),
-        ...(serial ? { serial } : {})
+        ...(serial ? { serial } : {}), ...(via ? { via } : {})
     };
     return { ok: true, items: [...items, item], item, price: price ?? source.listPrice };
 }

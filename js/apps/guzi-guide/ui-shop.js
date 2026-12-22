@@ -3,9 +3,10 @@
 import { createElement, createToast } from '../../components.js';
 import { KINDS, FINISHES, RARITIES } from './data.js';
 import { askForm } from '../../core/dialogs.js';
-import { priceRange, listingsOf, isListed } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote, loadBoard, replyComment, pinComment, deleteComment, loadOrders, supplyFor, loadBoxes, saveBoxFor, deleteBox } from './store.js';
+import { priceRange, listingsOf, isListed, bonusHost, MAX_BONUS } from './shop-core.js';
+import { loadItems, loadCharMap, charStateOf, listFor, describeItem, loadShop, updateShop, loadNotes, replyCounterNote, deleteCounterNote, loadBoard, replyComment, pinComment, deleteComment, loadOrders, supplyFor, loadBoxes, saveBoxFor, deleteBox, loadPacks, savePackFor, deletePack, bonusFor } from './store.js';
 import { MAX_BOX_ITEMS, marketOf } from './shop-fans.js';
+import { MAX_PACK_ITEMS } from './shop-packs.js';
 import { isPreorder, supplyOf, pendingOrders, PREORDER_DAYS, MAX_PREORDER_DAYS, DAY } from './shop-orders.js';
 import { starsText, ratingOf, orderBoard } from './shop-board.js';
 import { isOpen, nextOpen, statusText, setHours, setKeeper, setFans, linesOf, pendingNotes, WEEKDAYS, PERSONAS, MAX_LINES, MAX_LINE, MAX_REPLY } from './shop-keeper.js';
@@ -59,7 +60,7 @@ export function visitCard(v, name) {
     const card = createElement('div', 'gz-card gz-visit');
     const parts = [];
     if (v.keeper) parts.push(`<div class="gz-line">🧑‍💼 ${esc(v.keeper.name)}：「${esc(v.keeper.line)}」</div>`);
-    if (v.bought?.length) parts.push(`<div class="gz-line">🛍 ${v.bought.map(b => `${b.until ? '預購了' : '買了'} <b>${esc(b.name)}</b>（標價 $${b.price}${b.until ? `・預計 ${md(b.until)} 到貨` : ''}）${b.drew ? ` → 抽到《${esc(b.drew.name)}》${b.drew.hidden ? '✨隱藏款！' : ''}` : ''}${b.why ? `<small>「${esc(b.why)}」</small>` : ''}`).join('<br>🛍 ')}</div>`);
+    if (v.bought?.length) parts.push(`<div class="gz-line">🛍 ${v.bought.map(b => `${b.until ? '預購了' : '買了'} <b>${esc(b.name)}</b>（標價 $${b.price}${b.until ? `・預計 ${md(b.until)} 到貨` : ''}）${b.drew ? ` → 抽到《${esc(b.drew.name)}》${b.drew.hidden ? '✨隱藏款！' : ''}` : ''}${b.got ? ` → 一次收到 ${b.got.map(n => `《${esc(n)}》`).join('')}` : ''}${b.bonus ? ` ＋附贈特典 ${b.bonus.map(n => `《${esc(n)}》`).join('')}` : ''}${b.why ? `<small>「${esc(b.why)}」</small>` : ''}`).join('<br>🛍 ')}</div>`);
     if (!v.bought?.length) parts.push(`<div class="gz-line gz-muted">這次什麼都沒買${v.skip ? '：' + esc(v.skip) : ''}</div>`);
     else if (v.skip) parts.push(`<div class="gz-line gz-muted">沒買：${esc(v.skip)}</div>`);
     (v.failed || []).forEach(f => parts.push(`<div class="gz-line gz-muted">想買「${esc(f.name)}」但${esc(f.reason)}</div>`));
@@ -326,6 +327,66 @@ async function editBox(ctx, items, box) {
     ctx.refresh();
 }
 
+// 套組（福袋）：把你自己設計的 2～6 件包成一份，角色買了整組都會收到（她已經有的那幾件略過）；不用開同擔模式
+function drawPacks(page, ctx, packs, items) {
+    page.appendChild(section('套組（福袋）', packs.length ? `${packs.length} 組・買了整組都會收到` : '還沒有'));
+    const nameOf = id => items.find(i => String(i.id) === String(id) && !i.owner)?.name;
+    packs.forEach(p => {
+        const names = p.itemIds.map(nameOf).filter(Boolean);
+        const card = createElement('div', 'gz-card');
+        card.innerHTML = `<div class="gz-visit-head"><strong>${esc(p.name)}</strong><small>$${p.price}・${names.length} 件</small></div>
+          <div class="gz-line gz-muted">${names.map(esc).join('、')}</div>`;
+        const row = createElement('div', 'gz-actions');
+        const edit = createElement('button', 'gz-btn gz-ghost', { textContent: '編輯' });
+        edit.onclick = () => editPack(ctx, items, p);
+        const del = createElement('button', 'gz-btn gz-ghost', { textContent: '刪除' });
+        del.onclick = async () => { await deletePack(p.id); ctx.refresh(); };
+        row.append(edit, del);
+        card.appendChild(row);
+        page.appendChild(card);
+    });
+    const add = createElement('button', 'gz-btn gz-ghost gz-big', { textContent: '＋新增套組' });
+    add.onclick = () => editPack(ctx, items, null);
+    page.appendChild(add);
+}
+
+// 新增或編輯套組：最多 6 件（用選單挑你自己的設計）、標價
+async function editPack(ctx, items, pack) {
+    const mine = items.filter(i => !i.owner && i.design);
+    if (mine.length < 2) { createToast('先設計至少 2 個谷子，才能組套組', 'error'); return; }
+    const pick = [{ value: '', label: '（不放）' }, ...mine.map(i => ({ value: String(i.id), label: i.name }))];
+    const form = await askForm({
+        title: pack ? `編輯「${pack.name}」` : '新增套組', submitLabel: '儲存',
+        hint: `把你自己設計的 2～${MAX_PACK_ITEMS} 件包成一份，角色買了整組都會收到（她已經有的那幾件略過）。標價是整組成本合計的 1～3 倍。`,
+        fields: [
+            { key: 'name', label: '套組名稱', value: pack?.name || '', required: true },
+            { key: 'price', label: '標價', type: 'number', value: pack?.price || '', required: true },
+            ...Array.from({ length: MAX_PACK_ITEMS }, (_, n) => ({ key: `s${n}`, label: `第 ${n + 1} 件`, type: 'select', options: pick, value: String(pack?.itemIds[n] ?? '') }))
+        ]
+    });
+    if (!form) return;
+    const r = await savePackFor({ id: pack?.id, name: form.name, price: form.price, itemIds: Array.from({ length: MAX_PACK_ITEMS }, (_, n) => form[`s${n}`]).filter(Boolean) });
+    if (r.ok) createToast(`已儲存「${r.pack.name}」`); else createToast(r.reason, 'error');
+    ctx.refresh();
+}
+
+// 購入特典：角色買了這件，就一起收到附贈的設計（最多 3 件）。特典不單賣，只能選還沒上架的設計
+async function editBonus(ctx, item, items) {
+    const pool = items.filter(i => !i.owner && i.design && !isListed(i) && String(i.id) !== String(item.id));
+    if (!pool.length) { createToast('先設計另一個還沒上架的谷子，才能當特典', 'error'); return; }
+    const chosen = (item.bonus || []).map(String);
+    const pick = [{ value: '', label: '（不放）' }, ...pool.map(i => ({ value: String(i.id), label: i.name }))];
+    const form = await askForm({
+        title: `「${item.name}」的購入特典`, submitLabel: '儲存',
+        hint: `角色買了「${item.name}」，會一起收到附贈的設計（最多 ${MAX_BONUS} 件）。特典不單賣：只能選還沒上架的設計，選了之後它也不能單獨上架。全部選「不放」就是取消特典。`,
+        fields: Array.from({ length: MAX_BONUS }, (_, n) => ({ key: `b${n}`, label: `特典 ${n + 1}`, type: 'select', options: pick, value: chosen[n] || '' }))
+    });
+    if (!form) return;
+    const r = await bonusFor(item.id, Array.from({ length: MAX_BONUS }, (_, n) => form[`b${n}`]).filter(Boolean));
+    if (r.ok) createToast(r.bonus.length ? `「${item.name}」附贈 ${r.bonus.length} 件特典` : `已取消「${item.name}」的特典`); else createToast(r.reason, 'error');
+    ctx.refresh();
+}
+
 // 預購訂單：還在等的（預計到貨日）與最近到貨的（她收到時說的話）
 function drawOrders(page, orders, items, nameOf, now) {
     if (!orders.length) return;
@@ -370,7 +431,7 @@ const noChars = page => { page.appendChild(createElement('div', 'empty-items', {
 export async function drawShop(page, ctx) {
     const char = ctx.char();
     if (!char) return noChars(page);
-    const [items, map, shop, notes, board, orders, boxes] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes(), await loadBoard(), await loadOrders(), await loadBoxes()];
+    const [items, map, shop, notes, board, orders, boxes, packs] = [await loadItems(), await loadCharMap(), await loadShop(), await loadNotes(), await loadBoard(), await loadOrders(), await loadBoxes(), await loadPacks()];
     const state = charStateOf(map, char.id);
     const open = listingsOf(items), idle = items.filter(i => !i.owner && i.design && !isListed(i));
     const nameOf = id => ctx.characters.find(c => c.id === id)?.name || '角色';
@@ -386,6 +447,7 @@ export async function drawShop(page, ctx) {
     if (shop.keeper.mode === 'self' || notes.length) notesSection(page, ctx, notes, nameOf);
     drawBoard(page, ctx, board, nameOf);
     drawOrders(page, orders, items, nameOf, now);
+    drawPacks(page, ctx, packs, items);
     if (shop.fans.on) drawBoxes(page, ctx, boxes, items);
 
     page.appendChild(section('架上的設計', open.length ? `${open.length} 件・她買了不用付錢，標價只是參考` : '還沒有上架'));
@@ -403,8 +465,12 @@ export async function drawShop(page, ctx) {
         off.onclick = () => takeDown(ctx, item);
         const sup = createElement('button', 'gz-btn gz-ghost', { textContent: '供貨' });
         sup.onclick = () => editSupply(ctx, item);
-        row.append(edit, sup, descButton(ctx, item), off);
+        const bon = createElement('button', 'gz-btn gz-ghost', { textContent: '特典' });
+        bon.onclick = () => editBonus(ctx, item, items);
+        row.append(edit, sup, descButton(ctx, item), bon, off);
         const tags = tile.querySelector('.gz-tags'), market = shop.fans.on ? marketOf(item) : null;
+        const bonusNames = (item.bonus || []).map(id => items.find(d => !d.owner && String(d.id) === String(id))?.name).filter(Boolean);
+        if (bonusNames.length) tags.insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">特典：${bonusNames.map(esc).join('、')}</span>`);
         if (supply) tags.insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">預購・${md(supply.until)} 到貨・已訂 ${supply.ordered}${supply.limit ? '/' + supply.limit : ''}${supply.fans ? `（同擔 ${supply.fans}）` : ''}</span>`);
         if (market) tags.insertAdjacentHTML('beforeend', `<span class="gz-tag gz-pre">完售・二手行情 $${market.price}</span>`);
         tile.appendChild(row);
@@ -415,12 +481,12 @@ export async function drawShop(page, ctx) {
     page.appendChild(section('還沒上架的設計', idle.length ? `${idle.length} 件` : ''));
     const stock = createElement('div', 'gz-grid');
     idle.forEach(item => {
-        const [lo, hi] = priceRange(item.design);
-        const tile = designTile(item, `<small>可標 $${lo}～$${hi}</small>${warn(item)}`);
+        const [lo, hi] = priceRange(item.design), host = bonusHost(items, item); // 特典不單賣：只能在主件那邊拿掉
+        const tile = designTile(item, `<small>${host ? `特典・附在「${esc(host.name)}」，不單賣` : `可標 $${lo}～$${hi}`}</small>${warn(item)}`);
         const up = createElement('button', 'gz-btn', { textContent: '上架' });
         up.onclick = () => setPrice(ctx, item);
         const row = createElement('div', 'gz-actions');
-        row.append(up, descButton(ctx, item));
+        row.append(...(host ? [] : [up]), descButton(ctx, item));
         tile.appendChild(row);
         stock.appendChild(tile);
     });

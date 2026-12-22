@@ -6,8 +6,9 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { getTransactions } from '../../core/wallet.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { listingsOf } from './shop-core.js';
-import { loadItems, loadCharMap, charStateOf, sellTo, patchChar, loadShop, loadNotes, leaveCounterNote, markNotesHeard, advanceKeeperLine, loadBoard, postComment, markCommentsHeard, loadOrders, settleOrders, loadBoxes } from './store.js';
+import { loadItems, loadCharMap, charStateOf, sellTo, patchChar, loadShop, loadNotes, leaveCounterNote, markNotesHeard, advanceKeeperLine, loadBoard, postComment, markCommentsHeard, loadOrders, settleOrders, loadBoxes, loadPacks } from './store.js';
 import { boxListing } from './shop-fans.js';
+import { packListing } from './shop-packs.js';
 import { supplyOf, arrivalMemoryText, regretMemoryText } from './shop-orders.js';
 import { recentOf } from './shop-board.js';
 import { isOpen, statusText, keeperGreeting, canLeaveNote, waitingOf, heardBy } from './shop-keeper.js';
@@ -34,8 +35,13 @@ export async function runVisit(charId, now = Date.now()) {
     const [items, map, orders] = [await loadItems(), await loadCharMap(), await loadOrders()];
     const fans = shop.fans.on; // 同擔模式：限量預購會被搶光、有盲盒、有二手行情與編號
     const boxes = fans ? await loadBoxes() : [];
-    // 預購中的設計帶著到貨日與額滿的狀況給她看；盲盒跟一般設計一起上架（id 有 box: 前綴）
-    const open = [...listingsOf(items).map(i => ({ ...i, supply: supplyOf(i, orders, charId, now, fans) })), ...boxes.map(b => boxListing(b, items, charId))];
+    // 預購中的設計帶著到貨日與額滿的狀況給她看；有購入特典的帶著特典的名字；套組與盲盒跟一般設計一起上架（id 有 pack:、box: 前綴）
+    const packs = await loadPacks();
+    const designName = id => items.find(d => !d.owner && String(d.id) === String(id))?.name;
+    const open = [
+        ...listingsOf(items).map(i => ({ ...i, supply: supplyOf(i, orders, charId, now, fans), bonusNames: (i.bonus || []).map(designName).filter(Boolean) })),
+        ...packs.map(p => packListing(p, items, charId)), ...boxes.map(b => boxListing(b, items, charId))
+    ];
     if (!open.length) throw new Error('店裡還沒有上架的谷子：先到「設計」做一個存進圖鑑，再到「我的店」上架');
     const state = charStateOf(map, charId, now);
     const collection = items.filter(i => i.owner === charId);
@@ -68,7 +74,7 @@ export async function runVisit(charId, now = Date.now()) {
     for (const b of parsed.buy) {
         const r = await sellTo(charId, b.id, now);
         // 盲盒：紀錄裡寫的是盲盒的名字（買了「春日盲盒」→ 抽到「小熊」），不是抽到的那款
-        if (r.ok) bought.push({ item: r.drew ? { name: open.find(i => String(i.id) === b.id)?.name || r.item.name, rarity: r.item.rarity } : r.item, price: r.price, why: b.why, until: r.until, drew: r.drew });
+        if (r.ok) bought.push({ item: r.drew ? { name: open.find(i => String(i.id) === b.id)?.name || r.item.name, rarity: r.item.rarity } : r.item, price: r.price, why: b.why, until: r.until, drew: r.drew, got: r.got, bonus: r.bonus });
         else failed.push({ name: open.find(i => String(i.id) === b.id)?.name || '設計', reason: r.reason });
     }
 

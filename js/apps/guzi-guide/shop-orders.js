@@ -1,7 +1,7 @@
 // 現貨與預購：你可以把上架的設計設成預購（等到某一天才到貨）。角色下單後要等到到貨日才會收到設計（現實的日子）；
 // 到貨日到了、下次打開谷子圖鑑或逛店時整理一次（settle）：把設計放進下過單的角色收藏。純函式，不碰資料庫與瀏覽器。
 // 與角色之間不涉及金錢：預購只是「等」，沒有付款；標價仍然只是心意。到貨的反應是固定的話（不呼叫 AI）。
-import { applySale, isListed } from './shop-core.js';
+import { applySale, isListed, grantBonus } from './shop-core.js';
 
 export const DAY = 86400000;
 export const PREORDER_DAYS = [14, 30, 90]; // 常用的等待天數：2 週、1 個月、3 個月
@@ -78,7 +78,9 @@ export function buyItem(items, orders, itemId, charId, now = Date.now(), { fans 
     const source = items.find(i => same(i.id, itemId));
     if (!isPreorder(source, now) || !isListed(source)) {
         const r = applySale(items, itemId, charId, now);
-        return r.ok ? { ...r, orders } : r;
+        if (!r.ok) return r;
+        const b = grantBonus(r.items, source, charId, now);
+        return { ...r, items: b.items, orders, ...(b.names.length ? { bonus: b.names } : {}) };
     }
     if (items.some(i => i.owner === charId && same(i.fromId, source.id))) return { ok: false, reason: '她已經有這一件了' };
     const pending = pendingOrders(orders).filter(o => same(o.itemId, source.id));
@@ -126,7 +128,7 @@ export function settle(items, orders, now = Date.now(), { fans = false } = {}) {
         const no = limit ? serialFor(order.id, limit, taken) : null;
         if (no) { taken.add(no); usedNo.set(String(source.id), taken); }
         const r = applySale(nextItems, order.itemId, order.charId, now, { delivery: true, price: order.price, ...(no ? { rarity: 'limited', serial: { no, of: limit } } : {}) });
-        if (r.ok) nextItems = r.items;
+        if (r.ok) nextItems = grantBonus(r.items, source, order.charId, now).items;
         const days = Math.max(1, Math.round(((source.preorder?.until ?? now) - order.at) / DAY));
         return { order, delivered: r.ok, days, reaction: arrivalLine(days, order.id) };
     });

@@ -18,7 +18,8 @@ export const ASPECT = {
     polaroid: 0.82, polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33, photostrip_2: 0.6, photostrip_3: 0.4,
     mug: 1.15, tumbler: 0.45, coaster: 1, plate: 1, magnet: 1, mirror: 1, keycap: 1, umbrella: 1, candle: 0.9, mousepad: 1.25, deskmat: 1.9, tin: 1.1, puzzle: 1.25, frame: 0.8, fan: 0.74, phonecase: 0.52,
     tote: 0.85, bag: 0.8, pouch: 1.25, drawstring: 0.85, pencilcase: 1.8, blanket: 1.3, tshirt: 0.95, towel: 0.5, bandana: 1, cushion: 1,
-    figure: 0.62, plush: 0.9, capsule: 0.85, acrylic_cube: 0.95, cotton_doll: 0.85, cd: 1.14, vinyl: 0.75, cassette: 1.57
+    figure: 0.62, plush: 0.9, capsule: 0.85, acrylic_cube: 0.95, cotton_doll: 0.85, cd: 1.14, vinyl: 0.75, cassette: 1.57,
+    setting_book: 0.74, art_book: 1.3, zine: 0.7
 };
 export const aspectOf = kind => ASPECT[kind] || 1;
 

@@ -33,9 +33,9 @@ const PLATES = [
     ['wood', 0.04, ['ema', 'coaster']],
     ['metal', 0.02, ['dogtag']],
     ['paper', 0.012, ['poster', 'postcard', 'envelope', 'ticket', 'bookmark', 'card', 'photocard', 'sticker', 'sticky', 'calendar', 'polaroid', 'polaroid_free', 'polaroid_collage', 'polaroid_4', 'photostrip', 'photostrip_2', 'photostrip_3', 'fan']],
-    ['paper', 0.02, ['shikishi', 'clearfile']],
+    ['paper', 0.02, ['shikishi', 'clearfile', 'zine']],
     ['paper', 0.03, ['puzzle']],
-    ['paper', 0.07, ['notebook']],
+    ['paper', 0.07, ['notebook', 'setting_book', 'art_book']],
     ['paper', 0.1, ['paperbag']],
     ['plastic', 0.04, ['magnet', 'phonecase']],
     ['plastic', 0.18, ['keycap']],
@@ -139,7 +139,8 @@ const SIZE_ROWS = [
     [400, 3, ['tote']], [300, 90, ['bag']], [120, 20, ['pouch']], [280, 30, ['drawstring']], [200, 40, ['pencilcase']],
     [1500, 5, ['blanket']], [700, 4, ['tshirt']], [750, 3, ['towel']], [550, 1, ['bandana']], [450, 120, ['cushion']],
     [110, null, ['mug']], [250, null, ['tumbler']], [90, null, ['candle']],
-    [150, null, ['figure']], [200, null, ['plush']], [65, null, ['capsule']], [60, null, ['acrylic_cube']], [200, null, ['cotton_doll']], [142, null, ['cd']], [315, null, ['vinyl']], [108, null, ['cassette']]
+    [150, null, ['figure']], [200, null, ['plush']], [65, null, ['capsule']], [60, null, ['acrylic_cube']], [200, null, ['cotton_doll']], [142, null, ['cd']], [315, null, ['vinyl']], [108, null, ['cassette']],
+    [285, 18, ['setting_book']], [260, 16, ['art_book']], [210, 4, ['zine']]
 ];
 const SIZES = {};
 for (const [long, thick, kinds] of SIZE_ROWS) for (const k of kinds) SIZES[k] = { long, thick };

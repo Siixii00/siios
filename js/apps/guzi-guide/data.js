@@ -5,7 +5,7 @@
 export const CATEGORIES = ['徽章', '立牌', '海報', '吊卡', '其他'];
 
 // 編輯器裡商品按鈕的分組（跟圖鑑的 category 分開：category 是收藏的分類，group 只是選商品時分組方便找）
-export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '拍立得', '生活雜貨', '布品包袋', '立體實物', '音樂周邊'];
+export const KIND_GROUPS = ['徽章', '立牌吊飾', '紙品', '書籍', '拍立得', '生活雜貨', '布品包袋', '立體實物', '音樂周邊'];
 // 新的設計能不能選這個種類：舊款（legacy）只有已經是這個種類的設計稿還看得到（才知道自己在哪、也才能切走）
 export const selectable = (id, current = '') => !KINDS[id].legacy || id === current;
 
@@ -87,7 +87,10 @@ export const KINDS = {
     cotton_doll: { name: '棉花娃娃', category: '其他', base: 120, group: '立體實物', icon: '🐻' },
     cd: { name: 'CD', category: '其他', base: 80, group: '音樂周邊', icon: '💿' },
     vinyl: { name: '黑膠唱片', category: '其他', base: 180, group: '音樂周邊', icon: '📀' },
-    cassette: { name: '卡帶', category: '其他', base: 70, group: '音樂周邊', icon: '📼' }
+    cassette: { name: '卡帶', category: '其他', base: 70, group: '音樂周邊', icon: '📼' },
+    setting_book: { name: '設定集', category: '其他', base: 88, group: '書籍', icon: '📘' },
+    art_book: { name: '畫集', category: '其他', base: 96, group: '書籍', icon: '📖' },
+    zine: { name: '同人誌', category: '其他', base: 40, group: '書籍', icon: '📒' }
 };
 
 // 工藝：同一張圖換工藝就是另一個「款」，價格倍率越高越有質感

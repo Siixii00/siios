@@ -129,6 +129,7 @@ export function detailRows(item, { all = [], nameOf = () => '角色', fans = fal
     if (market) add('二手行情', `約 $${market.price}（${market.mult} 倍；只是行情，不能買賣）`);
     add('系列', seriesOf(item, all) || '沒有');
     add('來源', mine ? (item.source === 'design' ? '你自己設計' : '你自己新增')
+        : item.via ? `${nameOf(item.owner)}${item.via}`
         : item.source === 'user' ? `${nameOf(item.owner)}買了你的設計` : item.source === 'design' ? `${nameOf(item.owner)}自己設計、訂製` : `${nameOf(item.owner)}的收藏`);
     add('入手', item.addedAt ? dateText(item.addedAt) : '');
     if (mine && isListed(item)) {
@@ -140,6 +141,8 @@ export function detailRows(item, { all = [], nameOf = () => '角色', fans = fal
             ...pendingOrders(orders).filter(o => same(o.itemId, item.id)).map(o => `${nameOf(o.charId)}（預購中）`)];
         add('買家', buyers.length ? buyers.join('、') : '還沒人買');
     }
+    const bonus = mine ? (item.bonus || []).map(id => all.find(i => !i.owner && same(i.id, id))?.name).filter(Boolean) : [];
+    if (bonus.length) add('購入特典', `${bonus.join('、')}（買了就附贈，不單賣）`);
     add('敘述', item.design?.desc);
     return rows;
 }
