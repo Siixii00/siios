@@ -1196,8 +1196,8 @@ function openSettingsModal(container) {
                 <div class="wiki-settings-field">
                     <label>API Token (Internal Integration Token)</label>
                     <input type="password" class="wiki-settings-input" id="notion-token" 
-                        placeholder="secret_xxxx..." value="${escapeHtml(notionConfig.token || '')}">
-                    <p class="wiki-settings-hint">從 Notion Integrations 頁面建立並複製 Token</p>
+                        placeholder="ntn_xxxx..." value="${escapeHtml(notionConfig.token || '')}">
+                    <p class="wiki-settings-hint">在 Notion「開發人員工具 → 開發人員連接」建立連接後，複製「API 權杖」（ntn_ 或 secret_ 開頭）</p>
                 </div>
                 <div class="wiki-settings-field">
                     <label>Database ID</label>
@@ -1315,6 +1315,9 @@ function extractDatabaseId(input) {
     if (/^[0-9a-f]{32}$/i.test(input.replace(/-/g, ''))) {
         return input.replace(/-/g, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
     }
+    // Notion 網址裡的 ID 是沒有橫線的 32 碼（…/頁面名稱-<32碼>?v=…），貼整個網址時從裡面取出來
+    const inUrl = input.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/i);
+    if (inUrl) return inUrl[0].replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
     return input;
 }
 

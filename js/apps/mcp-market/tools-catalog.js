@@ -404,7 +404,7 @@ export const TOOLS_CATALOG = [
         description: '在你的 Notion 資料庫新增一頁（標題、內容、標籤）',
         useCase: '「幫你記在 Notion 了」',
         difficulty: 'medium',
-        requires: ['NOTION_API_KEY（Notion 整合的 Internal Integration Token）', 'NOTION_DATABASE_ID（資料庫網址裡的那串 ID）'],
+        requires: ['NOTION_API_KEY（Notion 連接的 API 權杖）', 'NOTION_DATABASE_ID（資料庫網址裡的那串 ID）'],
         parameters: {
             type: 'object',
             properties: {

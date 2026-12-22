@@ -4,7 +4,7 @@
 // step 欄位：title、html（可含 <b>、<code>、<a>）、copy（一鍵複製的項目）、open（開外部網頁）、go（App 內頁面）
 
 export const CLOUDFLARE_URL = 'https://dash.cloudflare.com/?to=/:account/workers-and-pages/create';
-export const NOTION_INTEGRATIONS_URL = 'https://www.notion.so/profile/integrations';
+export const NOTION_INTEGRATIONS_URL = 'https://app.notion.com/developers/connections';
 export const GOOGLE_CLOUD_URL = 'https://console.cloud.google.com/projectcreate';
 
 export const GUIDE_SECTIONS = [
@@ -68,23 +68,23 @@ export const GUIDE_SECTIONS = [
     },
     {
         heading: '二、串聯 Notion',
-        intro: 'Notion 有兩種接法，用的是同一組「整合（Integration）」與資料庫，可以只做其中一種，也可以兩種都做。',
+        intro: 'Notion 有兩種接法，用的是同一組「連接」（Notion 以前叫整合）與資料庫，可以只做其中一種，也可以兩種都做。',
         steps: [
             {
-                title: '5. 先在 Notion 準備整合與資料庫（兩種接法都要）',
+                title: '5. 先在 Notion 準備連接與資料庫（兩種接法都要）',
                 html: [
-                    '開啟 Notion 的整合頁（下面的按鈕），<b>登入</b>後按 <b>New integration</b>（新增整合）：名稱隨便取（例如 <code>SIIOS</code>），Type 選 <b>Internal</b>，按儲存。',
-                    '進入整合的 <b>Configuration</b>（設定）頁，找到 <b>Internal Integration Secret</b>（內部整合密鑰），按 Show → Copy 複製。<b>這串像密碼，不要貼到公開的地方</b>。',
-                    '在 Notion 新增一個<b>資料庫</b>（新增頁面 → 選「表格」資料庫），名稱例如「SIIOS 筆記」。',
-                    '開啟那個資料庫，右上角 <b>…</b> → <b>Connections</b>（連結）→ 找到並選你剛建的整合 → 確認。<b>這一步一定要做</b>：沒連結過的資料庫，整合看不到，會顯示找不到。',
-                    '複製資料庫的網址（網址列整個複製）。網址裡那串 32 個英數字就是 Database ID，App 會自己從網址裡取出來。'
+                    '開啟 Notion 的<b>開發人員連接</b>頁（下面的按鈕），<b>登入</b>後按右上角 <b>新連接</b>：「連接名稱」隨便取（例如 <code>SIIOS</code>），「驗證方式」選 <b>API 權杖</b>，按<b>建立連接</b>。',
+                    '建立後會進到連接的<b>設定</b>頁，找到「整合權杖」裡的 <b>API 權杖</b>（平常是點點），按右邊的<b>複製</b>圖示。權杖以 <code>ntn_</code>（舊的是 <code>secret_</code>）開頭，<b>這串像密碼，不要貼到公開的地方</b>。',
+                    '在 Notion 新增一個<b>資料庫</b>（新增頁面 → 選「表格」資料庫），名稱例如「SIIOS 筆記」。標題欄位叫什麼都行（名稱、Name…），想要標籤就加一個<b>多選</b>欄位叫 <code>Tags</code>。',
+                    '回到連接頁，切到<b>內容存取權限</b>分頁 → <b>編輯存取權限</b>，在搜尋欄打資料庫的名稱，點一下選取（會顯示「已新增」）→ 按<b>儲存</b>。<b>這一步一定要做</b>：沒開放給連接的資料庫，它看不到，會顯示找不到。',
+                    '開啟那個資料庫，按右上角的<b>連結</b>圖示（或網址列）複製資料庫的網址。網址裡那串 32 個英數字就是 Database ID，App 會自己從網址裡取出來。'
                 ],
-                open: [{ label: '開啟 Notion 整合頁', url: NOTION_INTEGRATIONS_URL }]
+                open: [{ label: '開啟 Notion 開發人員連接頁', url: NOTION_INTEGRATIONS_URL }]
             },
             {
                 title: '6. 接法 A：App 內建同步（角色 Wiki ↔ Notion，不用部署）',
                 html: [
-                    '開啟 <b>角色 Wiki</b>，右上角按<b>設定</b>，找到「Notion API 整合」：<b>API Token</b> 貼整合密鑰、<b>Database ID</b> 貼資料庫網址，按<b>連接 Notion</b>。',
+                    '開啟 <b>角色 Wiki</b>，右上角按<b>設定</b>，找到「Notion API 整合」：<b>API Token</b> 貼 API 權杖、<b>Database ID</b> 貼資料庫網址，按<b>連接 Notion</b>。',
                     '連接後會多出兩個按鈕：<b>同步到 Notion</b>（把 Wiki 頁面送上去，標題欄位名稱不是 Name 也行，缺少的「WikiId」欄位會自動建立）、<b>從 Notion 拉取</b>。同一頁再同步一次會更新，不會重複。',
                     '<b>記憶管理</b>也能用同一組設定：在 Memory 頁的匯出區按<b>匯出到 Notion</b>，把記憶送到同一個資料庫。',
                     '這種接法的 Token 存在你這支 App 的資料庫裡，只在你按同步時直接送到 Notion。'
@@ -95,7 +95,7 @@ export const GUIDE_SECTIONS = [
                 title: '7. 接法 B：MCP 工具「建立 Notion 頁面」（讓角色聊天時自己記）',
                 html: [
                     '照第 1～3 章：神秘門勾選<b>建立 Notion 頁面</b>（學習工作類）→ 生成程式碼 → 部署。',
-                    '在 Cloudflare 的步驟 ④ 另外新增<b>兩個 Secret</b>：<code>NOTION_API_KEY</code> ＝ 整合密鑰、<code>NOTION_DATABASE_ID</code> ＝ 資料庫網址（整個網址或只有那 32 碼都可以）。',
+                    '在 Cloudflare 的步驟 ④ 另外新增<b>兩個 Secret</b>：<code>NOTION_API_KEY</code> ＝ API 權杖、<code>NOTION_DATABASE_ID</code> ＝ 資料庫網址（整個網址或只有那 32 碼都可以）。',
                     '加進 App 後，對角色說「把剛剛這段幫我記到 Notion」，角色會呼叫工具，在資料庫新增一頁（標題、內容、標籤）。如果資料庫沒有「多選」欄位，標籤就不會寫入，其他照常。',
                     '這個工具只會新增頁面，不會讀取或修改你已有的內容。'
                 ],
@@ -153,17 +153,17 @@ export const TROUBLESHOOTING = [
     ['說連不到這個網址', '檢查網址有沒有打錯（要是 .workers.dev 結尾）；剛部署完請等 10 秒再試。用瀏覽器開 <code>網址/health</code>：看到 <code>{"error":"Unauthorized"}</code> 代表 Worker 活著，只是沒帶金鑰，問題在金鑰；看到 Cloudflare 自己的錯誤頁，代表程式貼錯或有語法錯誤。'],
     ['連線成功了，但角色都不用工具', '① 聊天室設定的「MCP 工具」有開、而且勾了這個伺服器；② 角色綁定：伺服器若指定了別的角色就不會給這位角色用；③ 說得明確一點（「幫我查…」「幫我記到 Notion」）；④ 工具描述寫得越清楚，角色越知道什麼時候用。'],
     ['角色用了工具，但回說沒設定 NOTION_API_KEY 或 GOOGLE_SERVICE_ACCOUNT_JSON', '那個 Secret 還沒新增、名稱打錯，或新增後沒按 Deploy。名稱要一字不差，Type 選 Secret。'],
-    ['Notion 說找不到資料庫（object_not_found）', '最常見：還沒把資料庫「連結」給你的整合。開啟資料庫 → 右上 … → Connections（連結）→ 選你的整合。其次是 Database ID 複製到別的頁面的網址。'],
-    ['Notion 說金鑰無效（unauthorized）', '重新到整合的 Configuration 頁複製「Internal Integration Secret」，整串貼上（前後不要有空格）。'],
+    ['Notion 說找不到資料庫（object_not_found）', '最常見：還沒把資料庫開放給你的連接。到 Notion 開發人員連接 → 你的連接 → 內容存取權限 → 編輯存取權限，搜尋並選取資料庫後按儲存。其次是 Database ID 複製到別的頁面的網址。'],
+    ['Notion 說金鑰無效（unauthorized）', '重新到連接的設定頁，按 API 權杖右邊的複製圖示，整串貼上（前後不要有空格）。'],
     ['Google 說拒絕了服務帳戶金鑰', '<code>GOOGLE_SERVICE_ACCOUNT_JSON</code> 要貼 .json 檔的<b>整份內容</b>（從第一個 { 到最後一個 }）；如果金鑰在 Google Cloud 被刪除或停用，要重新建一把。'],
     ['角色搜尋 Drive 卻說沒有找到', '服務帳戶只看得到「有共用給它」的檔案：到 Drive 把資料夾共用給服務帳戶的電子郵件（檢視者）。共用後馬上就能搜到，不用重新部署。'],
     ['備份到 Google Drive 說登入已過期', 'Google 的登入約 1 小時就過期。到「設定 → 資料備份與還原」按「重新連接 Google Drive」再登入一次，再備份。'],
     ['想看 Worker 發生了什麼事', 'Cloudflare → 你的 Worker → <b>Observability</b>（可觀測性）頁，可以看每次呼叫的紀錄與錯誤訊息。'],
-    ['想換掉金鑰（懷疑外洩）', 'Cloudflare 改掉對應的 Secret 並 Deploy；App 的「MCP 工具整合」裡該伺服器的 API Key 也換成新的。Notion 到整合頁重新產生密鑰；Google 到服務帳戶的金鑰分頁刪掉舊金鑰、建新的。']
+    ['想換掉金鑰（懷疑外洩）', 'Cloudflare 改掉對應的 Secret 並 Deploy；App 的「MCP 工具整合」裡該伺服器的 API Key 也換成新的。Notion 到連接的設定頁重新產生 API 權杖；Google 到服務帳戶的金鑰分頁刪掉舊金鑰、建新的。']
 ];
 
 export const SECURITY_NOTES = [
-    '<b>金鑰都像密碼</b>：<code>MCP_API_KEY</code>、Notion 整合密鑰、Google 服務帳戶的 .json 檔，只貼在 Cloudflare 的 Secret 與這支 App 裡，不要貼到公開頻道、不要截圖分享。',
+    '<b>金鑰都像密碼</b>：<code>MCP_API_KEY</code>、Notion 的 API 權杖、Google 服務帳戶的 .json 檔，只貼在 Cloudflare 的 Secret 與這支 App 裡，不要貼到公開頻道、不要截圖分享。',
     '這些金鑰只放在<b>你自己的</b> Cloudflare 帳號與這台裝置，SIIOS 沒有任何伺服器收到它們。',
     '工具的權限是你決定的：Notion 只看得到你「連結」給整合的資料庫；Drive 工具是唯讀、只看得到你共用給服務帳戶的檔案；備份只用 Drive 的應用程式專用資料夾。',
     'Cloudflare Workers、Notion 整合、Google Cloud 服務帳戶、Google Drive 備份在個人使用的量都是免費方案。用量變大時請留意各家的額度說明。'
