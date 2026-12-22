@@ -40,7 +40,7 @@ export async function runVisit(charId, now = Date.now()) {
     const designName = id => items.find(d => !d.owner && String(d.id) === String(id))?.name;
     const open = [
         ...listingsOf(items).map(i => ({ ...i, supply: supplyOf(i, orders, charId, now, fans), bonusNames: (i.bonus || []).map(designName).filter(Boolean) })),
-        ...packs.map(p => packListing(p, items, charId)), ...boxes.map(b => boxListing(b, items, charId))
+        ...packs.map(p => packListing(p, items, charId)).filter(Boolean), ...boxes.map(b => boxListing(b, items, charId))
     ];
     if (!open.length) throw new Error('店裡還沒有上架的谷子：先到「設計」做一個存進圖鑑，再到「我的店」上架');
     const state = charStateOf(map, charId, now);

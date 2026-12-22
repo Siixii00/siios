@@ -199,6 +199,13 @@ test('packListing／packText：給 AI 看的套組——內含哪些、她還缺
     assert.match(packText({ count: 2, names: ['a', 'b'], left: 0 }), /你已經集滿了/);
 });
 
+test('packListing：套組裡的設計被刪到剩不到 2 件，就不成一組（回傳 null，不給角色看）', () => {
+    const items = shop().filter(i => i.id !== 3);
+    assert.equal(packListing({ id: 'p1', name: 'x', itemIds: [1, 3], price: 100 }, items, 'c1'), null, '剩 1 件');
+    assert.equal(packListing({ id: 'p2', name: 'x', itemIds: [98, 99], price: 100 }, items, 'c1'), null, '剩 0 件');
+    assert.equal(packListing({ id: 'p3', name: 'x', itemIds: [1, 2, 3], price: 100 }, items, 'c1').pack.count, 2, '剩 2 件還成一組');
+});
+
 // ───── 逛店提示詞、紀錄、詳情頁 ─────
 test('逛店提示詞：套組與購入特典寫進上架清單；有的時候才多一條規則', () => {
     const items = setBonus(shop(), 10, [1, 2]).items;

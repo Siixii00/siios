@@ -335,7 +335,7 @@ function drawPacks(page, ctx, packs, items) {
         const names = p.itemIds.map(nameOf).filter(Boolean);
         const card = createElement('div', 'gz-card');
         card.innerHTML = `<div class="gz-visit-head"><strong>${esc(p.name)}</strong><small>$${p.price}・${names.length} 件</small></div>
-          <div class="gz-line gz-muted">${names.map(esc).join('、')}</div>`;
+          <div class="gz-line gz-muted">${names.map(esc).join('、')}${names.length < 2 ? '<br>設計被刪掉了，剩不到 2 件，角色看不到這個套組：請編輯或刪除' : ''}</div>`;
         const row = createElement('div', 'gz-actions');
         const edit = createElement('button', 'gz-btn gz-ghost', { textContent: '編輯' });
         edit.onclick = () => editPack(ctx, items, p);
@@ -485,8 +485,10 @@ export async function drawShop(page, ctx) {
         const tile = designTile(item, `<small>${host ? `特典・附在「${esc(host.name)}」，不單賣` : `可標 $${lo}～$${hi}`}</small>${warn(item)}`);
         const up = createElement('button', 'gz-btn', { textContent: '上架' });
         up.onclick = () => setPrice(ctx, item);
+        const bon = createElement('button', 'gz-btn gz-ghost', { textContent: '特典' }); // 主件下架後也能在這裡改特典；特典本身不再附贈特典
+        bon.onclick = () => editBonus(ctx, item, items);
         const row = createElement('div', 'gz-actions');
-        row.append(...(host ? [] : [up]), descButton(ctx, item));
+        row.append(...(host ? [] : [up]), descButton(ctx, item), ...(host ? [] : [bon]));
         tile.appendChild(row);
         stock.appendChild(tile);
     });

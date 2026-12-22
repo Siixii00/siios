@@ -345,8 +345,8 @@ export function findStContent(pkg) {
 export const BOOK_CONSENT_LABEL = '這本書是我自己的，或已取得作者同意';
 export const BOOK_LOCK_NOTE = '依規則，匯入的世界書不能匯出或分享。';
 export const BOOK_RULE_SHORT = '請不要照搬別人的世界書與角色卡：匯入前要取得作者同意。匯入進來的書與卡會標示來源與作者，而且不能匯出或分享。';
-// 不是從 SXIOS 書庫取得的包（檔案、貼上碼）匯入前要先確認這句
-export const OFFSITE_NOTICE = '這個檔案不是從 SXIOS 書庫取得，SXIOS 不維護也不負責，任何問題由你自行承擔責任和風險';
+// 不是從 SIIOS 書庫取得的包（檔案、貼上碼）匯入前要先確認這句
+export const OFFSITE_NOTICE = '這個檔案不是從 SIIOS 書庫取得，SIIOS 不維護也不負責，任何問題由你自行承擔責任和風險';
 export const bookSourceKey = packageId => 'siiosbook:' + packageId;
 export const cardBookSourceKey = (packageId, cardId) => `siiosbook:${packageId}:${cardId}`;
 

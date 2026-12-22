@@ -38,10 +38,12 @@ export function savePack(packs, items, draft, now = Date.now()) {
 }
 export const removePack = (packs, id) => packs.filter(p => p.id !== String(id));
 
-// 給 AI 看的套組上架資料（跟一般上架的設計放在一起）：id 帶前綴；names 是現在還找得到的設計（名稱與種類），left 是她還沒有的件數
+// 給 AI 看的套組上架資料（跟一般上架的設計放在一起）：id 帶前綴；names 是現在還找得到的設計（名稱與種類），left 是她還沒有的件數。
+// 設計被刪到剩不到 2 件就不成一組，回傳 null（不給角色看）
 export function packListing(pack, items, charId) {
     const own = new Set(items.filter(i => i.owner === charId).map(i => String(i.fromId)));
     const members = pack.itemIds.map(id => designOf(items, id)).filter(Boolean);
+    if (members.length < 2) return null;
     return {
         id: PACK_PREFIX + pack.id, name: pack.name, listPrice: pack.price,
         pack: { count: members.length, names: members.map(m => `${m.name}（${KINDS[m.kind]?.name || '谷子'}）`), left: members.filter(m => !own.has(String(m.id))).length }

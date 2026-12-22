@@ -229,7 +229,7 @@ test('卡的來源紀錄與找「這張卡匯入過嗎」：用包 id＋卡 id�
     const s = buildBookSource({ id: 'pkg_aaaaaaaa', revision: 3, author: 'A', license: 'L' }, { now: 5, libraryKey: 'SC1-X', cardId: 'c1' });
     assert.deepEqual(s, { kind: 'siiosbook', package_id: 'pkg_aaaaaaaa', card_id: 'c1', revision: 3, author: 'A', license: 'L', imported_at: 5, consent: 'self-or-authorized', library_key: 'SC1-X' });
     assert.equal('library_key' in buildBookSource({ id: 'pkg_aaaaaaaa', revision: 1, author: '', license: '' }), false, '檔案匯入的不記金鑰');
-    assert.match(OFFSITE_NOTICE, /不是從 SXIOS 書庫取得，SXIOS 不維護也不負責，任何問題由你自行承擔責任和風險/);
+    assert.match(OFFSITE_NOTICE, /不是從 SIIOS 書庫取得，SIIOS 不維護也不負責，任何問題由你自行承擔責任和風險/);
 });
 
 // ───── 加密與解密 ─────
@@ -353,7 +353,7 @@ test('規則文字與匯入頁面接線：使用條款／隱私權政策／說�
     assert.match(page, /check\(`sbk-card-\$\{c\.id\}-book`, [^\n]+, false, v => \{ s\.book = v; \}\)/, '卡附帶的世界書預設不勾');
     assert.match(page, /check\(`sbk-card-\$\{c\.id\}`, '匯入這張卡', false,/, '卡預設不勾');
     assert.match(page, /check\('sbk-consent', BOOK_CONSENT_LABEL, false,/); assert.match(page, /check\(`sbk-card-\$\{c\.id\}-consent`, CONSENT_LABEL, false,/);
-    assert.match(page, /check\('sbk-offsite', OFFSITE_NOTICE, false,/, '檔案匯入要先確認「SXIOS 不維護也不負責」');
+    assert.match(page, /check\('sbk-offsite', OFFSITE_NOTICE, false,/, '檔案匯入要先確認「SIIOS 不維護也不負責」');
     assert.match(page, /if \(blocklist\.has\(await contentFingerprint\(result\.package\)\)\) throw new SiiosBookError\('blocked'/, '匯入時比對撤下名單');
     assert.doesNotMatch(page.match(/createElement\('input', '', \{ type: 'file'[^}]*\}\)/)[0], /accept/, '不設 accept，iOS 的檔案選擇器才不會反灰');
     assert.match(page, /installPackage\(pkg, deps, \{ libraryKey \}\)/); assert.match(page, /installCards\(pkg, selections, deps, \{ libraryKey \}\)/);

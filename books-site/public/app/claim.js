@@ -1,4 +1,4 @@
-// 原作者主張頁：用金鑰看到內容 → 確認是自己的作品 → 填「我是原作者」與原作出處 → 該包立刻停止新的下載，並出現聯絡 SXIOS 作者刪除的表單
+// 原作者主張頁：用金鑰看到內容 → 確認是自己的作品 → 填「我是原作者」與原作出處 → 該包立刻停止新的下載，並出現聯絡 SIIOS 作者刪除的表單
 import { $, h, box, cfg, api, apiError, navBar, turnstile, fmtDate, FOOTER } from './common.js';
 import { fetchPackage } from '../js/core/library-client.js';
 import { decryptPackage, contentFingerprint, lookupId, SiiosBookError } from '../js/core/siiosbook.js';
@@ -65,7 +65,7 @@ function showClaimForm() {
         h('div', { class: 'row' }, submit), msg);
 }
 
-// 「聯絡 SXIOS 作者刪除」：信寄到站長設定的信箱（地址不在頁面上），信裡附查詢碼
+// 「聯絡 SIIOS 作者刪除」：信寄到站長設定的信箱（地址不在頁面上），信裡附查詢碼
 function contactForm(intro) {
     const message = h('textarea', { id: 'contact-message', placeholder: '請說明你是誰、作品出處，以及希望怎麼處理' });
     const reply = h('input', { type: 'email', id: 'contact-reply', placeholder: '你的信箱（選填，不填就收不到回信）' });
@@ -84,7 +84,7 @@ function contactForm(intro) {
         } catch (e) { msg.replaceChildren(box('bad', e.message)); }
         send.disabled = false;
     });
-    return h('div', { id: 'contact-form' }, h('h2', { text: '聯絡 SXIOS 作者刪除' }), h('p', { text: intro }), message, reply, tsBox, h('div', { class: 'row' }, send), msg);
+    return h('div', { id: 'contact-form' }, h('h2', { text: '聯絡 SIIOS 作者刪除' }), h('p', { text: intro }), message, reply, tsBox, h('div', { class: 'row' }, send), msg);
 }
 
 keyIn.addEventListener('keydown', e => { if (e.key === 'Enter') load(keyIn.value); });
