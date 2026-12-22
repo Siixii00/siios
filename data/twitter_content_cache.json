@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-22T18:52:10.950636",
-    "total_items": 58
+    "last_updated": "2026-12-22T23:41:38.582884",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
+        "title": "Starship Caught",
+        "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+        "source": "Hacker News",
+        "score": 813
+      },
+      {
+        "title": "OpenRouter Introduces \"Verified ZDR\"",
+        "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+        "source": "Hacker News",
+        "score": 284
+      },
+      {
+        "title": "Tell HN: Upvote interesting stories on /newest",
+        "url": "https://news.ycombinator.com/item?id=51008888",
+        "source": "Hacker News",
+        "score": 333
+      },
+      {
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News",
-        "score": 671
+        "score": 1211
       },
       {
-        "title": "Rattle, Anthropic's new language: 70% from open source, under 6% net-new code?",
-        "url": "https://www.garygitton.com/notes/rattle-lineage-audit",
+        "title": "I do not consent to be governed by AI corporations",
+        "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
         "source": "Hacker News",
-        "score": 120
+        "score": 263
       },
       {
-        "title": "Endometriosis: A cancer-like phenomenon",
-        "url": "https://www.intechopen.com/chapters/1241764",
+        "title": "New York governor vetoes threat to the open web",
+        "url": "https://www.eff.org/deeplinks/2026/12/victory-ny-gov-hochul-vetoes-threat-open-web",
         "source": "Hacker News",
-        "score": 368
+        "score": 225
       },
       {
-        "title": "Cyberattack Forces Japan's Suntory to Halt Alcohol, Food Shipments",
-        "url": "https://japannews.yomiuri.co.jp/business/companies/20261211-363556/",
+        "title": "Google got Gemini back to the frontier",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
         "source": "Hacker News",
-        "score": 34
+        "score": 178
       },
       {
-        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
-        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
+        "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
+        "url": "https://mistral.ai/pricing/",
         "source": "Hacker News",
-        "score": 1522
+        "score": 58
       },
       {
-        "title": "Bosch launches official heat pump APIs for local and remote access",
-        "url": "https://developer.bosch-homecomfortgroup.com/",
+        "title": "VioletOS: Smartphone operating system built on the seL4 microkernel",
+        "url": "https://tellviolet.com/",
         "source": "Hacker News",
-        "score": 356
-      },
-      {
-        "title": "Claude Opus 5.6 requires data retention by default",
-        "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
-        "source": "Hacker News",
-        "score": 350
+        "score": 25
       },
       {
         "title": "Linux on Apple Silicon M1-M6",
         "url": "https://aurorasilicon.org/",
         "source": "Hacker News",
-        "score": 534
+        "score": 706
       },
       {
-        "title": "Ask HN: Are you going to stop using Claude at work?",
-        "url": "https://news.ycombinator.com/item?id=51010756",
+        "title": "An update on OpenAI's approach to safety cases",
+        "url": "https://openai.com/index/openai-safety-cases-update/",
         "source": "Hacker News",
-        "score": 43
+        "score": 20
       },
       {
-        "title": "Ruby 4.1 is the most memory efficient version of Ruby",
-        "url": "https://railsatscale.com/2026-12-19-ruby-4-1-is-the-most-memory-efficient-version-of-ruby/",
+        "title": "Anthropic's Crypto-Notes",
+        "url": "https://github.com/anthropics/crypto-notes",
         "source": "Hacker News",
-        "score": 136
+        "score": 129
       },
       {
-        "title": "W3C Security incident of 19–20 December 2026",
-        "url": "https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/",
+        "title": "Ask HN: Best book you read in 2026?",
+        "url": "https://news.ycombinator.com/item?id=51008021",
         "source": "Hacker News",
-        "score": 49
+        "score": 160
       },
       {
-        "title": "You probably want to train your own decision model",
-        "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
+        "title": "AI is worse for the climate than previously known",
+        "url": "https://skepticalscience.com/ai-worse-for-climate.html",
+        "source": "Hacker News",
+        "score": 198
+      },
+      {
+        "title": "Melbourne, One Tram Stop at a Time",
+        "url": "https://teddyaryono.dev/melbourne-one-tram-stop-at-a-time/",
         "source": "Hacker News",
         "score": 29
-      },
-      {
-        "title": "OpenWrt 25.12.7 fixes critical vulnerability",
-        "url": "https://lwn.net/Articles/1115634/",
-        "source": "Hacker News",
-        "score": 117
-      },
-      {
-        "title": "Show HN: Native macOS Immich App",
-        "url": "https://semblense.ricobeck.de",
-        "source": "Hacker News",
-        "score": 51
-      },
-      {
-        "title": "Typeface choice affects how quickly, accurately drivers read in-car screens",
-        "url": "https://www.ucf.edu/news/typeface-choice-affects-how-quickly-accurately-drivers-read-in-car-screens/",
-        "source": "Hacker News",
-        "score": 15
       }
     ],
     "ai": [
@@ -101,94 +101,109 @@
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News AI",
-        "score": 675
+        "score": 1211
       },
       {
-        "title": "Rattle, Anthropic's new language: 70% from open source, under 6% net-new code?",
-        "url": "https://www.garygitton.com/notes/rattle-lineage-audit",
+        "title": "I do not consent to be governed by AI corporations",
+        "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
         "source": "Hacker News AI",
-        "score": 121
+        "score": 263
       },
       {
-        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
-        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
+        "title": "Google got Gemini back to the frontier",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
         "source": "Hacker News AI",
-        "score": 1522
+        "score": 178
       },
       {
-        "title": "Claude Opus 5.6 requires data retention by default",
-        "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
+        "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
+        "url": "https://mistral.ai/pricing/",
         "source": "Hacker News AI",
-        "score": 350
+        "score": 58
       },
       {
-        "title": "Ask HN: Are you going to stop using Claude at work?",
-        "url": "https://news.ycombinator.com/item?id=51010756",
+        "title": "An update on OpenAI's approach to safety cases",
+        "url": "https://openai.com/index/openai-safety-cases-update/",
         "source": "Hacker News AI",
-        "score": 43
+        "score": 20
       },
       {
-        "title": "You probably want to train your own decision model",
-        "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
+        "title": "Anthropic's Crypto-Notes",
+        "url": "https://github.com/anthropics/crypto-notes",
         "source": "Hacker News AI",
-        "score": 29
+        "score": 129
       },
       {
-        "title": "Ask HN: Where did you move to from Claude Code",
-        "url": "https://news.ycombinator.com/item?id=51002896",
+        "title": "AI is worse for the climate than previously known",
+        "url": "https://skepticalscience.com/ai-worse-for-climate.html",
         "source": "Hacker News AI",
-        "score": 1010
+        "score": 198
       },
       {
-        "title": "DeepSeek prices may be causing Anthropic to influence government regulations",
-        "url": "https://mutable.cc/blog/deepseek-is-crushing-anthropic/",
+        "title": "Making AI represent knowledge more accurately using less space",
+        "url": "https://arxiv.org/abs/2612.32595",
         "source": "Hacker News AI",
-        "score": 1139
-      },
-      {
-        "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
-        "url": "https://news.ycombinator.com/item?id=51000903",
-        "source": "Hacker News AI",
-        "score": 806
-      },
-      {
-        "title": "Ask HN: Any way we could have an additional, non-AI frontpage?",
-        "url": "https://news.ycombinator.com/item?id=51004044",
-        "source": "Hacker News AI",
-        "score": 1154
-      },
-      {
-        "title": "Daniel64/lspf: Linux version of the IBM mainframe z/OS ISPF Dialogue Manager",
-        "url": "https://github.com/daniel64/lspf",
-        "source": "Hacker News AI",
-        "score": 13
-      },
-      {
-        "title": "26,435 numbers: how small a neural TTS can get",
-        "url": "https://ampixa.com/blog/26-435-numbers-how-small-a-neural-voice-can-get/",
-        "source": "Hacker News AI",
-        "score": 33
-      },
-      {
-        "title": "Does Software Architecture Still Matter When AI Writes All the Code",
-        "url": "https://rex.mindmeld360.com/blog/does-software-architecture-still-matter-when-ai-writes-all-the-code",
-        "source": "Hacker News AI",
-        "score": 54
-      },
-      {
-        "title": "Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you",
-        "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/",
-        "source": "Hacker News AI",
-        "score": 690
+        "score": 41
       },
       {
         "title": "Anthropic is speedrunning the \"trust\" problem",
         "url": "https://news.ycombinator.com/item?id=51010557",
         "source": "Hacker News AI",
-        "score": 6
+        "score": 249
+      },
+      {
+        "title": "You probably want to train your own decision model",
+        "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
+        "source": "Hacker News AI",
+        "score": 148
+      },
+      {
+        "title": "\"I Know Better Than You\": Evaluating Silent Instruction Overrides Across 15 LLMs",
+        "url": "https://arxiv.org/abs/2612.03914",
+        "source": "Hacker News AI",
+        "score": 9
+      },
+      {
+        "title": "Claude Opus 5.6 requires data retention by default",
+        "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
+        "source": "Hacker News AI",
+        "score": 608
+      },
+      {
+        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
+        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
+        "source": "Hacker News AI",
+        "score": 1670
+      },
+      {
+        "title": "Ask HN: Where did you move to from Claude Code",
+        "url": "https://news.ycombinator.com/item?id=51002896",
+        "source": "Hacker News AI",
+        "score": 1250
+      },
+      {
+        "title": "Ask HN: Are you going to stop using Claude at work?",
+        "url": "https://news.ycombinator.com/item?id=51010756",
+        "source": "Hacker News AI",
+        "score": 464
       }
     ],
     "news": [
+      {
+        "title": "Trump confirms deal to sell historic building near White House to his library foundation",
+        "url": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "SpaceX makes historic double catch of Starship rocket",
+        "url": "https://www.bbc.co.uk/news/videos/cq988yn96773o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "What we know about Ukraine's new ballistic missile",
+        "url": "https://www.bbc.co.uk/news/videos/c9lyylzgen4xo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
       {
         "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
         "url": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss",
@@ -200,28 +215,13 @@
         "source": "BBC World"
       },
       {
-        "title": "Serbia blast death toll rises to 20 as Russia continues to deny involvement",
-        "url": "https://www.bbc.co.uk/news/articles/cm5yy961lk41o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "China and EU criticise US move to restrict AI chip exports",
         "url": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "New Israeli PM Eisenkot to meet Trump for first time, with Iran high on agenda",
-        "url": "https://www.bbc.co.uk/news/articles/cmn003y2p407o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Spain's Supreme Court upholds Luis Rubiales conviction over World Cup kiss",
-        "url": "https://www.bbc.co.uk/news/articles/ck799nqplw8eo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Houthis and Yemen government trade blame after strike kills 17",
-        "url": "https://www.bbc.co.uk/news/articles/crz99pyd2xn3o?at_medium=RSS&at_campaign=rss",
+        "title": "Serbia blast death toll rises to 20 as Russia continues to deny involvement",
+        "url": "https://www.bbc.co.uk/news/articles/cm5yy961lk41o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -257,8 +257,8 @@
         "source": "Creative Bloq"
       },
       {
-        "title": " This artist captures Slavic fantasy and folklore in epic pencil sketches ",
-        "url": "https://www.creativebloq.com/features/this-artist-captures-slavic-fantasy-and-folklore-in-epic-pencil-sketches",
+        "title": " Lego and the Design Museum is a match made in heaven ",
+        "url": "https://www.creativebloq.com/news/lego-and-the-design-museum-is-a-match-made-in-heaven",
         "source": "Creative Bloq"
       }
     ],
@@ -299,7 +299,43 @@
         "source": "Science Daily"
       }
     ],
-    "gaming": [],
+    "gaming": [
+      {
+        "title": "6 Game Awards Reveals We’re Still Obsessed With 2 Weeks Later",
+        "url": "https://www.polygon.com/wishlister-dec-22/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Where to find the ghost cats and pet cemetary in GTA 6",
+        "url": "https://www.polygon.com/gta-6-ghost-cat-pet-sematery-cemetary-easter-egg/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Avengers: Doomsday Officially Spearheads the MCU’s Biggest Gaming Push Ever",
+        "url": "https://www.polygon.com/avengers-doomsday-mcu-gaming-collabs-fortnite-snap-rivals-monopoly-go/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The 11 Best Video Game Hidden Gems of 2026",
+        "url": "https://www.polygon.com/best-gaming-hidden-gems-2026/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Crusader Kings 3 Fans in Open Revolt as Studio Embraces AI",
+        "url": "https://www.polygon.com/crusader-kings-3-ai-use-dlc-fan-outcry/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The US Government Is Officially Suing Roblox",
+        "url": "https://www.polygon.com/roblox-lawsuit-ftc-child-safety-predators/",
+        "source": "Polygon"
+      },
+      {
+        "title": "58 Years Later, Captain Kirk's Best Star Trek Quote Is the Greatest Line in Sci-Fi History",
+        "url": "https://www.polygon.com/star-trek-best-captain-kirk-quote-original-series/",
+        "source": "Polygon"
+      }
+    ],
     "steam": [],
     "github": [
       {
