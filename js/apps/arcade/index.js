@@ -5,7 +5,7 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
 import { openWish } from './gacha-wish.js';
-import { PITY4, rate5At, rateInfo, pick5, upOf } from './gacha-rates.js';
+import { PITY4, rate5At, rateInfo, pick5, upOf, recentHistory } from './gacha-rates.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
 import { LEVEL_COUNT as LSNAKE } from './games/snake-core.js';
 import { LEVELS as LMEMORY } from './games/memory-core.js';
@@ -85,7 +85,7 @@ async function loadGachaState() {
 async function saveGachaState() {
   await SettingsDB.set('arcade_gacha', {
     ...gachaState,
-    history: gachaState.history.slice(0, 50)
+    history: recentHistory(gachaState.history)
   });
 }
 

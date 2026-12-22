@@ -30,7 +30,7 @@ test('機率說明的數字都來自設定：基礎機率、保底抽數、每�
 });
 
 test('抽卡程式與機率說明共用同一份規則（4★ 保底的抽數不能各寫各的）', () => {
-    assert.ok(index.includes("import { PITY4, rate5At, rateInfo, pick5, upOf } from './gacha-rates.js'"));
+    assert.ok(index.includes("import { PITY4, rate5At, rateInfo, pick5, upOf, recentHistory } from './gacha-rates.js'"));
     assert.ok(index.includes('rate5At(config.rates.rarity5, n)') && index.includes('getRandomRarity(config, gachaState.pity5 + 1)'), '5★ 軟保底：抽卡用同一個 rate5At，並傳入第幾抽');
     assert.ok(index.includes('gachaState.pity5 >= config.pity - 1'), '5★ 保底：第 pity 抽必出');
     assert.ok(index.includes('gachaState.pity4 >= PITY4 - 1'), '4★ 保底：用同一個常數');

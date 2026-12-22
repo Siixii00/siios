@@ -7,6 +7,10 @@ export const SOFT_PITY_START = 74; // 5★ 軟保底：從距離上一個 5★ �
 export const SOFT_PITY_STEP = 0.06; // 軟保底起，每多抽一次增加的 5★ 機率
 export const UP_RATE = 0.5; // 小保底：出 5★ 時有 50% 是 UP 限定角色，沒中就「歪」，下一個 5★ 一定是 UP（大保底）
 
+// 抽卡紀錄新的推在最後面，存檔只留最新的 HISTORY_KEEP 筆（祈願紀錄頁顯示最近 40 筆）；以前存的是最舊的 50 筆，超過 50 抽後重新載入，最近的紀錄就不見了
+export const HISTORY_KEEP = 50;
+export const recentHistory = history => history.slice(-HISTORY_KEEP);
+
 // 現在的 UP 角色：用玩家選的，沒選或選的不在名單裡就用名單最後一位
 export const upOf = (cfg, chosen) => cfg.pool.limited5.includes(chosen) ? chosen : cfg.pool.limited5[cfg.pool.limited5.length - 1];
 

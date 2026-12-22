@@ -70,6 +70,22 @@ async function renderSettings() {
             action: async () => { await (await import('../../core/onboarding.js')).startOnboarding({ replay: true }); }
         },
         {
+            icon: 'system_update',
+            iconBg: 'bg-teal-500',
+            title: '更新到最新版',
+            desc: '卡在舊版、畫面不對時按；資料不會動',
+            // 清掉這支手機上舊的程式檔、重新下載最新版；連不上線上就整個不動
+            action: async () => {
+                if (!await askConfirm('會清掉這支手機上舊的程式檔，重新下載最新版。\n你的角色、聊天、設定都不會動。需要連上網路。', { title: '更新到最新版', confirmLabel: '更新' })) return;
+                try {
+                    await clearAppCode();
+                    location.reload();
+                } catch (e) {
+                    createToast('更新失敗：' + (e?.message || e), 'error');
+                }
+            }
+        },
+        {
             icon: 'wallpaper',
             iconBg: 'bg-indigo-500',
             title: '更換桌布',
@@ -247,22 +263,6 @@ async function renderSettings() {
         const v = names.filter(n => /^sxios-v\d+$/.test(n)).sort((a, b) => parseInt(a.slice(7)) - parseInt(b.slice(7))).pop();
         cacheLine.textContent = '程式快取：' + (v || '尚未建立');
     }).catch(() => { cacheLine.textContent = '程式快取：無法讀取'; });
-    // 手機卡在舊版時用：清掉舊程式檔、重新下載最新版（角色、聊天、設定都不動）
-    const updateBtn = createElement('button', 'ios-btn w-full py-2', { textContent: '更新到最新版' });
-    updateBtn.onclick = async () => {
-        if (!await askConfirm('會清掉這支手機上舊的程式檔，重新下載最新版。\n你的角色、聊天、設定都不會動。需要連上網路。', { title: '更新到最新版', confirmLabel: '更新' })) return;
-        updateBtn.disabled = true;
-        updateBtn.textContent = '更新中…';
-        try {
-            await clearAppCode();
-            location.reload();
-        } catch (e) {
-            updateBtn.disabled = false;
-            updateBtn.textContent = '更新到最新版';
-            createToast('更新失敗：' + (e?.message || e), 'error');
-        }
-    };
-    devContent.appendChild(updateBtn);
     devPanel.appendChild(devContent);
     devSection.appendChild(devPanel);
 
