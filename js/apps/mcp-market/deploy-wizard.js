@@ -107,7 +107,7 @@ export function openDeployWizard({ files, toolNames = [], requires = [], parent,
             const r = await client.testConnection();
             if (!r.success) { result.className = 'mcpw-result err'; result.textContent = explainConnectError(r.error); return; }
             const cfg = await MCPConfigDB.create({ name: nameInput.value.trim() || 'MCP 工具', endpoint, apiKey: key, bound_character_id: null });
-            await MCPConfigDB.update(cfg.id, { tools: r.tools, status: 'connected', lastChecked: Date.now() });
+            await MCPConfigDB.update(cfg.id, { tools: r.tools, status: 'connected', enabled: true, lastChecked: Date.now() });
             result.className = 'mcpw-result ok';
             result.textContent = `完成！已連線，找到 ${r.toolCount} 個工具。角色現在可以使用它們了。`;
             createToast('已加入 MCP 設定', 'success');

@@ -70,3 +70,8 @@ test('Google Drive 備份：列出備份檔要指定 spaces=appDataFolder（沒�
     assert.equal(lists.length, 3);
     for (const l of lists) assert.ok(l.includes('spaces=appDataFolder'), '漏了 spaces：' + l);
 });
+
+test('三步驟精靈加進去的 MCP 設定預設就是啟用（精靈沒有開關，不然角色永遠用不到工具）', () => {
+    const src = readFileSync(join(root, 'js/apps/mcp-market/deploy-wizard.js'), 'utf8');
+    assert.match(src, /MCPConfigDB\.update\(cfg\.id, \{[^}]*enabled: true/);
+});
