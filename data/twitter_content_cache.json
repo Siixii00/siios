@@ -1,331 +1,353 @@
 {
   "metadata": {
-    "last_updated": "2026-12-20T07:41:50.843073",
-    "total_items": 63
+    "last_updated": "2026-12-22T11:04:14.184985",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
-        "title": "Cheapest/Fastest Uncensored DeepSeek v4.1 1214 Flash – 812 token/s",
-        "url": "https://compute.cheap/models/deepseek-v4-1-flash",
+        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
+        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
         "source": "Hacker News",
-        "score": 288
+        "score": 693
       },
       {
-        "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
-        "url": "https://news.ycombinator.com/item?id=50968353",
+        "title": "\"I can't give you that tokenizer\"",
+        "url": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1",
         "source": "Hacker News",
-        "score": 1363
+        "score": 2168
       },
       {
-        "title": "The rank conjecture of Birch and Swinnerton-Dyer for elliptic curves over Q",
-        "url": "https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture",
+        "title": "Ask HN: Any way we could have an additional, non-AI frontpage?",
+        "url": "https://news.ycombinator.com/item?id=51004044",
         "source": "Hacker News",
-        "score": 215
+        "score": 198
       },
       {
-        "title": "The reconstructed Simula 1986 standard is now available",
-        "url": "https://news.ycombinator.com/item?id=50929628",
+        "title": "DeepSeek prices may be causing Anthropic to influence government regulations",
+        "url": "https://mutable.cc/blog/deepseek-is-crushing-anthropic/",
         "source": "Hacker News",
-        "score": 9
+        "score": 734
       },
       {
-        "title": "Don't pay Claude API rates",
-        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+        "title": "Ask HN: Where did you move to from Claude Code",
+        "url": "https://news.ycombinator.com/item?id=51002896",
         "source": "Hacker News",
-        "score": 692
+        "score": 396
       },
       {
-        "title": "AMD's Venice SoC: Navigating the Data Canals",
-        "url": "https://chipsandcheese.com/p/amds-venice-soc-navigating-the-data",
+        "title": "Kimi K3.2 Flash",
+        "url": "https://www.kimi.ai/blog/kimi-k3-2-flash",
         "source": "Hacker News",
-        "score": 44
+        "score": 641
       },
       {
-        "title": "What code looks like when you're blind",
-        "url": "https://quin.fyi/posts/what-code-looks-like.html",
+        "title": "I'm canceling my Anthropic Max subscription",
+        "url": "https://news.ycombinator.com/item?id=51002983",
         "source": "Hacker News",
-        "score": 327
+        "score": 404
       },
       {
-        "title": "Woman experienced 'hibernation-like' state in winter for more than 30 years",
-        "url": "https://www.theguardian.com/science/2026/dec/18/woman-hibernation-syndrome-winter",
+        "title": "Opus 5.6 and Sonnet 5.6",
+        "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
         "source": "Hacker News",
-        "score": 301
+        "score": 1187
       },
       {
-        "title": "City Wikis could make the internet kinda fun again",
-        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
+        "title": "Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you",
+        "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/",
         "source": "Hacker News",
-        "score": 254
+        "score": 485
       },
       {
-        "title": "Notes from atop the A.I. summit",
-        "url": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
+        "title": "Upload your agent logs to accelerate open-source LLM research",
+        "url": "https://commontraces.org/",
         "source": "Hacker News",
-        "score": 254
+        "score": 770
       },
       {
-        "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
-        "url": "https://twitter.com/mark_k/status/2134189805395120497",
+        "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
+        "url": "https://news.ycombinator.com/item?id=51000903",
         "source": "Hacker News",
-        "score": 2316
+        "score": 488
       },
       {
-        "title": "Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip",
-        "url": "https://github.com/gianklug/esp-dect",
+        "title": "A simple shot shows promise to reverse osteoarthritis within weeks",
+        "url": "https://www.colorado.edu/today/2026/04/06/simple-shot-shows-promise-reverse-osteoarthritis-within-weeks",
         "source": "Hacker News",
-        "score": 50
+        "score": 84
       },
       {
-        "title": "FLAME: Modified LAME MP3 encoder",
-        "url": "https://github.com/marcoarment/flame",
+        "title": "Show HN: Free EU stock prices API thanks to EU reg. MiFID II",
+        "url": "https://sparcero.com/apis/eu-uk-exchanges/",
         "source": "Hacker News",
-        "score": 174
+        "score": 188
       },
       {
-        "title": "1Password to stop using Linux devices after fake job interview led to breach",
-        "url": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
+        "title": "I'm in Love with the Logo",
+        "url": "https://hitogata.neocities.org/Logo",
         "source": "Hacker News",
-        "score": 342
+        "score": 35
       },
       {
-        "title": "Claudnt: A chatbot that refuses every request",
-        "url": "https://www.daniellitt.com/research-preview/",
+        "title": "ASML Statement on Match Act",
+        "url": "https://investor.asml.com/news-releases/news-release-details/asml-statement-match-act",
         "source": "Hacker News",
-        "score": 258
+        "score": 113
       }
     ],
     "ai": [
       {
-        "title": "The reconstructed Simula 1986 standard is now available",
-        "url": "https://news.ycombinator.com/item?id=50929628",
+        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
+        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
         "source": "Hacker News AI",
-        "score": 9
+        "score": 693
       },
       {
-        "title": "Don't pay Claude API rates",
-        "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+        "title": "Ask HN: Any way we could have an additional, non-AI frontpage?",
+        "url": "https://news.ycombinator.com/item?id=51004044",
         "source": "Hacker News AI",
-        "score": 692
+        "score": 198
       },
       {
-        "title": "City Wikis could make the internet kinda fun again",
-        "url": "https://weirdgloop.org/blog/i-think-city-wikis-could-make-the-internet-kinda-fun-again",
+        "title": "DeepSeek prices may be causing Anthropic to influence government regulations",
+        "url": "https://mutable.cc/blog/deepseek-is-crushing-anthropic/",
         "source": "Hacker News AI",
-        "score": 254
+        "score": 734
       },
       {
-        "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
-        "url": "https://twitter.com/mark_k/status/2134189805395120497",
+        "title": "Ask HN: Where did you move to from Claude Code",
+        "url": "https://news.ycombinator.com/item?id=51002896",
         "source": "Hacker News AI",
-        "score": 2316
+        "score": 396
       },
       {
-        "title": "Claudnt: A chatbot that refuses every request",
-        "url": "https://www.daniellitt.com/research-preview/",
+        "title": "I'm canceling my Anthropic Max subscription",
+        "url": "https://news.ycombinator.com/item?id=51002983",
         "source": "Hacker News AI",
-        "score": 258
+        "score": 404
       },
       {
-        "title": "Evan Czaplicki: Dragging SQL into the '90s [video]",
-        "url": "https://www.youtube.com/watch?v=O9XRIgwDbMw",
+        "title": "Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you",
+        "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/",
         "source": "Hacker News AI",
-        "score": 20
+        "score": 485
       },
       {
-        "title": "Mateo Flórez, 90-year-old inventor creating paintings with X-ray and a scalpel",
-        "url": "https://en.ara.cat/sunday/mateo-florez-the-ninety-year-old-inventor-who-has-gone-viral-with-an-x-ray-and-scalpel_130_5935510.html",
+        "title": "Upload your agent logs to accelerate open-source LLM research",
+        "url": "https://commontraces.org/",
         "source": "Hacker News AI",
-        "score": 94
+        "score": 770
       },
       {
-        "title": "MIT + NO CLAUDE License (MITNC-1.0)",
-        "url": "https://github.com/the-shop/mitnc",
+        "title": "Anthropic and Opus 5.6 safeguards block researching your own family tree",
+        "url": "https://news.ycombinator.com/item?id=51000903",
         "source": "Hacker News AI",
-        "score": 1853
+        "score": 488
       },
       {
-        "title": "Signal Desktop Retains Contact Info After You Delete a Chat",
-        "url": "https://resident.ngo/lab/writeups/signals-of-contact-what-signal-desktop-keeps-after-you-delete-a-chat/",
+        "title": "Show HN: 600-1200x realtime TTS, 0.7 MB. Distilled KokoroTTS",
+        "url": "https://mesmer.tools/free-tools/tts-generator",
         "source": "Hacker News AI",
-        "score": 75
+        "score": 170
       },
       {
-        "title": "Manifold Open-Sources Chicane to Help Defend Against AI-Powered Attacks",
-        "url": "https://www.manifold.security/blog/chicane-open-source-web-decoy",
+        "title": "Apple Container (2025)",
+        "url": "https://github.com/apple/container",
         "source": "Hacker News AI",
-        "score": 79
+        "score": 219
       },
       {
-        "title": "Linux in the Land of LLMs [video]",
-        "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
+        "title": "Show HN: Pi, Claude Code and OpenCode plugin that switches when you hit refusals",
+        "url": "https://github.com/day50-dev/unrefuse",
         "source": "Hacker News AI",
-        "score": 77
+        "score": 84
       },
       {
-        "title": "Wix refunded my com domain transfer, locked my account, and now claims ownership",
-        "url": "https://news.ycombinator.com/item?id=50962809",
+        "title": "Opus 5.6 blocks any research in number theory and algebraic geometry",
+        "url": "https://twitter.com/littmath/status/2135122318204526837",
         "source": "Hacker News AI",
-        "score": 1125
+        "score": 582
       },
       {
-        "title": "Tektronix TDS3000(B) Rotary Encoder Repair",
-        "url": "https://tomverbeure.github.io/2026/11/28/TDS3000-Rotary-Encoder-Repair.html",
+        "title": "From Modern Alchemy to a New Renaissance – MCC (1986) [pdf]",
+        "url": "https://bucket.colo.to/mcc.pdf",
         "source": "Hacker News AI",
-        "score": 19
+        "score": 7
+      },
+      {
+        "title": "slean: A faster, drop-in Lean 4 toolchain that just works",
+        "url": "https://github.com/vjeux/slean",
+        "source": "Hacker News AI",
+        "score": 67
+      },
+      {
+        "title": "IACR Board Statement on AI and the Future of Open Cryptographic Research",
+        "url": "https://iacr.org/policy/ai_statement.html",
+        "source": "Hacker News AI",
+        "score": 92
       }
     ],
     "news": [
       {
-        "title": "Dozens injured as Israel anti-government protests turn violent",
-        "url": "https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o?at_medium=RSS&at_campaign=rss",
+        "title": "US Congress passes AI chip export restrictions in wake of Nvidia scandal",
+        "url": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Serbia seeks international help to investigate factory explosion ",
-        "url": "https://www.bbc.co.uk/news/articles/c8r4g4v691xgo?at_medium=RSS&at_campaign=rss",
+        "title": "'They want to traumatise a generation': Iranians tell of escalating torture and executions",
+        "url": "https://www.bbc.co.uk/news/articles/c9vg2rj3erdmo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Australia's Home Affairs department hit in latest wave of cyber-attacks",
-        "url": "https://www.bbc.co.uk/news/articles/cqp8686d0k52o?at_medium=RSS&at_campaign=rss",
+        "title": "Ukrainians in 'tormented city' see life upended by Russian strikes",
+        "url": "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Vance calls out hecklers as he's booed at conservative conference",
-        "url": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss",
+        "title": "India bans foreigners from joining anti-government protests",
+        "url": "https://www.bbc.co.uk/news/articles/cm9ddyl099qpo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Top Democrat 'outraged' by US plan to ship $6bn in arms to Israel",
-        "url": "https://www.bbc.co.uk/news/articles/cqy7r713k6m4o?at_medium=RSS&at_campaign=rss",
+        "title": "Israeli strikes in Gaza kill seven, health officials say, after Eisenkot meets Board of Peace",
+        "url": "https://www.bbc.co.uk/news/articles/cmlyy90dlxdvo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
-        "url": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss",
+        "title": "Singapore jails man who punched passenger for reclining seat on flight",
+        "url": "https://www.bbc.co.uk/news/articles/cq5yy0rmyyddo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Ukraine says it has identified suspect in Kyiv car bomb that killed senior general",
-        "url": "https://www.bbc.co.uk/news/articles/cm62p2r1109wo?at_medium=RSS&at_campaign=rss",
+        "title": "Large mosaic unearthed at school where Aristotle taught Alexander the Great",
+        "url": "https://www.bbc.co.uk/news/articles/c9j3356xl2rno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
-        "title": " I predicted 2026’s biggest graphic design trends. Here’s what I got wrong ",
-        "url": "https://www.creativebloq.com/news/i-predicted-2026s-biggest-graphic-design-trends-heres-what-i-got-wrong",
+        "title": " Inside FaceTypes, the free font site curated by a designer, for designers ",
+        "url": "https://www.creativebloq.com/features/inside-facetypes-the-free-font-site-curated-by-a-designer-for-designers",
         "source": "Creative Bloq"
       },
       {
-        "title": " 15 retro gift ideas for a nostalgic Christmas ",
-        "url": "https://www.creativebloq.com/deals/15-retro-gifts-that-will-guarantee-christmas-nostalgia",
+        "title": " Lego and the Design Museum is a match made in heaven ",
+        "url": "https://www.creativebloq.com/news/lego-and-the-design-museum-is-a-match-made-in-heaven",
         "source": "Creative Bloq"
       },
       {
-        "title": " Ikea's ingenious wardrobe jacket has Ryan Air trembling ",
-        "url": "https://www.creativebloq.com/news/ikeas-ingenious-wardrobe-jacket-has-ryan-air-trembling",
+        "title": " This artist captures Slavic fantasy and folklore in epic pencil sketches ",
+        "url": "https://www.creativebloq.com/features/this-artist-captures-slavic-fantasy-and-folklore-in-epic-pencil-sketches",
         "source": "Creative Bloq"
       },
       {
-        "title": " What is Frutiger Jolly, the tacky Y2K trend we love to hate ",
-        "url": "https://www.creativebloq.com/news/what-is-frutiger-jolly-the-tacky-y2k-trend-we-love-to-hate",
+        "title": " Former Disney artist’s free animation app could be a game changer for beginners ",
+        "url": "https://www.creativebloq.com/news/former-disney-artists-free-animation-app-could-be-a-game-changer-for-beginners",
         "source": "Creative Bloq"
       },
       {
-        "title": " Netflix viewer numbers could fall off a cliff in 2027 – here's why ",
-        "url": "https://www.creativebloq.com/news/netflix-viewer-numbers-could-fall-off-a-cliff-in-2027-heres-why",
+        "title": " Adobe listened – NYT lifts Photoshop ban after addition of 'AI-off switch' ",
+        "url": "https://www.creativebloq.com/news/adobe-listened-nyt-lifts-photoshop-ban-after-addition-of-ai-off-switch",
         "source": "Creative Bloq"
       },
       {
-        "title": " From Alien to The Witcher, this artist's pencil sketches capture movie and game characters in a different light ",
-        "url": "https://www.creativebloq.com/features/from-alien-to-the-witcher-this-artists-pencil-sketches-capture-movie-and-game-characters-in-a-different-light",
+        "title": " Laptops made for creators: keep the creativity flowing with ProArt ",
+        "url": "https://www.creativebloq.com/features/laptops-made-for-creators-keep-the-creativity-flowing-with-proart",
         "source": "Creative Bloq"
       },
       {
-        "title": " Disconnect this Christmas with these inspirational analogue gift ideas ",
-        "url": "https://www.creativebloq.com/deals/disconnect-this-christmas-with-these-inspirational-analogue-gift-ideas",
+        "title": " Even the London Eye is getting AI slop allegations ",
+        "url": "https://www.creativebloq.com/news/even-the-london-eye-is-getting-ai-slop-allegations",
         "source": "Creative Bloq"
       }
     ],
     "science": [
       {
-        "title": "Engineers create revolutionary new sound technology that could transform music",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261217005658.htm",
+        "title": "Scientists found the missing nutrients bees need, boosting colonies up to 15-fold",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220203223.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Honeybee semen contains a secret weapon against a deadly parasite",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261217005639.htm",
+        "title": "These 3 common sleep habits may be quietly aging your brain",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220024145.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Ancient “penis worms” hold genetic secrets from the dawn of animal life",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261217005629.htm",
+        "title": "One of the biggest ozone holes in nearly 50 years has formed over Antarctica",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220024128.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Astronomers accidentally discover the most chemically pristine galaxy ever seen",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261217005624.htm",
+        "title": "James Webb’s mysterious Little Red Dots may not be what we thought",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261219225145.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Scientists discover a strange Arctic microbe that eats like an animal and captures carbon like a plant",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261216074049.htm",
+        "title": "A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland’s ice",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261219011221.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Scientists reveal the hidden cost of losing weight too quickly",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261216074037.htm",
+        "title": "Two natural molecules could rival Ozempic with fewer side effects",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261219011213.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Goodbye plastic? Scientists grow a supermaterial that rivals metal in strength",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261216061907.htm",
+        "title": "Japanese scientists discover a powerful anti-aging compound in aged garlic",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261218015847.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "8 Near-Perfect Fantasy Miniseries That Hook You in the First Episode",
-        "url": "https://www.polygon.com/fantasy-miniseries-that-hook-you-in-the-first-episode/",
+        "title": "James McAvoy’s 3-Episode Dune Sequel Is a Stealth Sci-Fi Masterpiece",
+        "url": "https://www.polygon.com/james-mcavoy-dune-sequel-sci-fi-masterpiece/",
         "source": "Polygon"
       },
       {
-        "title": "10 Greatest Biographies That Read Like Page-Turning Novels",
-        "url": "https://www.polygon.com/best-biographies-page-turners/",
+        "title": "'Avengers: Doomsday' Proves Marvel Still Can’t Move On From 'Endgame'",
+        "url": "https://www.polygon.com/avengers-doomsday-marvel-cant-move-on-from-endgame/",
         "source": "Polygon"
       },
       {
-        "title": "Pokémon Free-To-Play Game Officially Shutting Down in 2027",
-        "url": "https://www.polygon.com/pokemon-unite-shutting-down-2027/",
+        "title": "8 Miniseries That Can Be Called Masterpieces, Ranked",
+        "url": "https://www.polygon.com/best-miniseries-masterpieces-ranked/",
         "source": "Polygon"
       },
       {
-        "title": "Phantom Blade Zero Officially Getting Physical Release on PS5 in 2027",
-        "url": "https://www.polygon.com/phantom-blade-zero-physical-release-ps5-2027/",
+        "title": "Bioware’s Best Fantasy RPG Is Officially Under $10 on Steam",
+        "url": "https://www.polygon.com/dragon-age-origins-ultimate-edition-steam-sale/",
         "source": "Polygon"
       },
       {
-        "title": "'Avengers: Doomsday's 3 Best Fights Are Masterpieces, but the 3 Worst Are a Letdown",
-        "url": "https://www.polygon.com/avengers-doomsday-best-worst-fights/",
+        "title": "Arknights: Endfield’s major new update is the right amount of bonkers",
+        "url": "https://www.polygon.com/arknights-endfields-major-new-update-bonkers/",
         "source": "Polygon"
       },
       {
-        "title": "Dear CD Projekt Red: Put Chappell Roan in the Cyberpunk 2077 Sequel",
-        "url": "https://www.polygon.com/cd-projekt-red-cyberpunk-2077-sequel-chappell-roan/",
+        "title": "18 Years Later, One Sci-Fi Mystery Episode Is Still TV's Most Unexpected Christmas Masterpiece",
+        "url": "https://www.polygon.com/lost-the-constant-christmas-episode/",
         "source": "Polygon"
       },
       {
-        "title": "Megabonk Creator Finally Reveals Their Secret Identity",
-        "url": "https://www.polygon.com/megabonk-vedinad-creator-dani-revealed/",
+        "title": "'Avengers: Doomsday’s 5 Most Heartbreaking Deaths, Ranked",
+        "url": "https://www.polygon.com/avengers-doomsday-who-dies-most-heartbreaking-deaths/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "Highlights from Git 2.98",
+        "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+        "source": "GitHub Blog"
+      },
+      {
+        "title": "These are the Copilot skills GitHub employees use every day",
+        "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "Adding custom CodeQL queries to Code Scanning",
         "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
@@ -349,16 +371,6 @@
       {
         "title": "Update on the May 2026 GitHub security incident",
         "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "GitHub availability report: November 2026",
-        "url": "https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "Creative coding from algoraves to quantum computing",
-        "url": "https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/",
         "source": "GitHub Blog"
       }
     ]
