@@ -87,6 +87,7 @@ async function loadApps() {
         import('./mcp-market/index.js'),
         import('./help/index.js'),
         import('./settings/mcp-settings.js'),
+        import('./settings/mcp-guide.js'),
         import('./activity/index.js'),
         import('./settings/backup-settings.js'),
         import('./legal/index.js'),

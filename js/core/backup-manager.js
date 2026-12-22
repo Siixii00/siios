@@ -529,6 +529,11 @@ class BackupManager {
 
     // ==================== Google Drive 備份 ====================
 
+    // Google 的權杖約 1 小時就過期，過期時回 401：告訴使用者重新登入，而不是只說「失敗」
+    driveFailure(res, message) {
+        return new Error(res.status === 401 ? 'Google 登入已過期（約 1 小時），請到備份頁按「重新連接 Google Drive」再登入一次' : message);
+    }
+
     async connectGoogleDrive(accessToken) {
         try {
             // 驗證 Token
@@ -537,7 +542,7 @@ class BackupManager {
             });
 
             if (!userRes.ok) {
-                throw new Error('Google Drive Token 無效');
+                throw this.driveFailure(userRes, 'Google Drive Token 無效');
             }
 
             const userData = await userRes.json();
@@ -567,9 +572,9 @@ class BackupManager {
         const content = JSON.stringify(data, null, 2);
         const blob = new Blob([content], { type: 'application/json' });
 
-        // 檢查是否已存在備份檔案
+        // 檢查是否已存在備份檔案（應用程式專用資料夾的檔案要加 spaces=appDataFolder 才列得出來，不然每次都會多建一份）
         const listRes = await fetch(
-            'https://www.googleapis.com/drive/v3/files?q=' + 
+            'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + 
             encodeURIComponent("name='siios-backup.json' and trashed=false"),
             {
                 headers: { 'Authorization': `Bearer ${this.googleAccessToken}` }
@@ -607,7 +612,7 @@ class BackupManager {
             );
 
             if (!updateRes.ok) {
-                throw new Error('更新 Google Drive 檔案失敗');
+                throw this.driveFailure(updateRes, '更新 Google Drive 檔案失敗');
             }
 
             await SettingsDB.set('last_google_drive_backup_time', Date.now());
@@ -627,7 +632,7 @@ class BackupManager {
             );
 
             if (!createRes.ok) {
-                throw new Error('上傳到 Google Drive 失敗');
+                throw this.driveFailure(createRes, '上傳到 Google Drive 失敗');
             }
 
             const result = await createRes.json();
@@ -647,7 +652,7 @@ class BackupManager {
 
         // 取得檔案列表
         const listRes = await fetch(
-            'https://www.googleapis.com/drive/v3/files?q=' + 
+            'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + 
             encodeURIComponent("name='siios-backup.json' and trashed=false"),
             {
                 headers: { 'Authorization': `Bearer ${this.googleAccessToken}` }
@@ -655,7 +660,7 @@ class BackupManager {
         );
 
         if (!listRes.ok) {
-            throw new Error('無法取得 Google Drive 檔案列表');
+            throw this.driveFailure(listRes, '無法取得 Google Drive 檔案列表');
         }
 
         const listData = await listRes.json();
@@ -674,7 +679,7 @@ class BackupManager {
         );
 
         if (!fileRes.ok) {
-            throw new Error('下載備份檔案失敗');
+            throw this.driveFailure(fileRes, '下載備份檔案失敗');
         }
 
         const content = await fileRes.text();
@@ -701,7 +706,7 @@ class BackupManager {
 
         try {
             const listRes = await fetch(
-'https://www.googleapis.com/drive/v3/files?q=' + 
+'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + 
             encodeURIComponent("name='siios-backup.json' and trashed=false") + 
             '&fields=files(id,name,size,modifiedTime)',
                 {
@@ -710,7 +715,7 @@ class BackupManager {
             );
 
             if (!listRes.ok) {
-                return { connected: true, hasBackup: false };
+                return { connected: true, hasBackup: false, expired: listRes.status === 401 };
             }
 
             const listData = await listRes.json();

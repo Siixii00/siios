@@ -1,6 +1,7 @@
 import { TOOLS_CATALOG } from './tools-catalog.js';
 import { initDB } from '../../db.js';
 import { ZIWEI_ENGINE_JS } from './ziwei-engine-template.js';
+import { TOOL_HELPER_SOURCES } from './tool-helpers.js';
 
 const CUSTOM_TOOLS_STORE = 'customMCPTools';
 
@@ -32,6 +33,8 @@ const WORKER_TOOLS = {
     entertainment_music_search: { keyless: false },
     smart_music: { keyless: false },
     work_notion: { keyless: false },
+    work_drive_search: { keyless: false },
+    work_drive_read: { keyless: false },
     // 紫微斗數：排盤引擎隨 Worker 一起產生（src/ziwei-engine.js），需要 npm 套件 lunar-javascript
     fortune_ziwei: { keyless: true, dependencies: { 'lunar-javascript': '^1.7.7' }, files: { 'src/ziwei-engine.js': ZIWEI_ENGINE_JS } }
 };
@@ -57,6 +60,9 @@ export async function generateWorkerCode(selectedTools) {
 
     const toolDefinitions = tools.map(t => generateToolDefinition(t)).join(',\n');
     const executeCases = tools.map(t => generateExecuteCase(t)).join('\n');
+
+    // 需要較多程式的工具（Notion、Google Drive）的輔助函式，同一段不重複放
+    const helpers = [...new Set(tools.map(t => TOOL_HELPER_SOURCES[t.id]).filter(Boolean))].join('\n\n');
 
     const imports = tools.some(t => t.id === 'fortune_ziwei') ? "import { analyzeBirth } from './ziwei-engine.js';\n\n" : '';
 
@@ -124,6 +130,8 @@ function safeEqual(a, b) {
     for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
     return diff === 0;
 }
+
+${helpers}
 
 function getTools() {
     return [
@@ -526,34 +534,13 @@ try {
             }`;
 
         case 'work_notion':
-            return `// 需要設定 NOTION_API_KEY 和 NOTION_DATABASE_ID
-            if (!env.NOTION_API_KEY || !env.NOTION_DATABASE_ID) {
-                return { success: false, error: '尚未設定 NOTION_API_KEY 或 NOTION_DATABASE_ID' };
-            }
-            try {
-                const notionRes = await fetch('https://api.notion.com/v1/pages', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': \`Bearer \${env.NOTION_API_KEY}\`,
-                        'Content-Type': 'application/json',
-                        'Notion-Version': '2022-06-28'
-                    },
-                    body: JSON.stringify({
-                        parent: { database_id: env.NOTION_DATABASE_ID },
-                        properties: {
-                            Title: { title: [{ text: { content: args.title || '' } }] },
-                            Tags: { multi_select: (args.tags || []).map(t => ({ name: t })) }
-                        }
-                    })
-                });
-                const notionData = await notionRes.json();
-                if (!notionRes.ok) {
-                    return { success: false, error: notionData.message || 'Notion 寫入失敗' };
-                }
-                return { success: true, pageId: notionData.id, url: notionData.url };
-            } catch (error) {
-                return { success: false, error: error.message || 'Notion 服務暫時無法使用' };
-            }`;
+            return `return await createNotionPage(env, args);`;
+
+        case 'work_drive_search':
+            return `return await searchDriveFiles(env, args);`;
+
+        case 'work_drive_read':
+            return `return await readDriveFile(env, args);`;
 
         case 'fortune_ziwei':
             return `// 排盤引擎在 src/ziwei-engine.js（以 iztro 交叉驗證過的真實計算，沒有任何假資料）

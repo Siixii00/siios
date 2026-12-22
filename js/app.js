@@ -318,7 +318,9 @@ const App = {
             console.error('Failed to create home screen:', err);
         }
 
-        window.location.hash = '/home';
+        // 從外部網站（例如 Google 登入）回來時，解鎖後回到原本要去的頁面，不是一律回主畫面
+        window.location.hash = this.returnTo || '/home';
+        this.returnTo = null;
     },
 
     lock() {

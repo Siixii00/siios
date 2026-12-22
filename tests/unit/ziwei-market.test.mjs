@@ -15,7 +15,8 @@ async function loadTemplates() {
     let src = readFileSync(join(root, 'js/apps/mcp-market/code-templates.js'), 'utf8');
     src = src.replace("import { initDB } from '../../db.js';", 'const initDB = async () => ({ objectStoreNames: { contains: () => false } });')
         .replace("'./tools-catalog.js'", JSON.stringify(pathToFileURL(join(root, 'js/apps/mcp-market/tools-catalog.js')).href))
-        .replace("'./ziwei-engine-template.js'", JSON.stringify(pathToFileURL(join(root, 'js/apps/mcp-market/ziwei-engine-template.js')).href));
+        .replace("'./ziwei-engine-template.js'", JSON.stringify(pathToFileURL(join(root, 'js/apps/mcp-market/ziwei-engine-template.js')).href))
+        .replace("'./tool-helpers.js'", JSON.stringify(pathToFileURL(join(root, 'js/apps/mcp-market/tool-helpers.js')).href));
     const file = join(dir, 'code-templates.mjs');
     writeFileSync(file, src);
     return { dir, mod: await import(pathToFileURL(file).href) };

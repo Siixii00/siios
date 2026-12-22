@@ -401,10 +401,10 @@ export const TOOLS_CATALOG = [
         categoryIcon: 'school',
         name: 'create_notion_page',
         displayName: '建立 Notion 頁面',
-        description: '在 Notion 中建立筆記頁面',
+        description: '在你的 Notion 資料庫新增一頁（標題、內容、標籤）',
         useCase: '「幫你記在 Notion 了」',
         difficulty: 'medium',
-        requires: ['Notion API Token 和 Database ID'],
+        requires: ['NOTION_API_KEY（Notion 整合的 Internal Integration Token）', 'NOTION_DATABASE_ID（資料庫網址裡的那串 ID）'],
         parameters: {
             type: 'object',
             properties: {
@@ -413,6 +413,43 @@ export const TOOLS_CATALOG = [
                 tags: { type: 'array', items: { type: 'string' } }
             },
             required: ['title']
+        }
+    },
+    {
+        id: 'work_drive_search',
+        category: '學習工作',
+        categoryIcon: 'school',
+        name: 'search_drive_files',
+        displayName: '搜尋 Google Drive 檔案',
+        description: '在你共用給「服務帳戶」的 Google Drive 檔案與資料夾裡，用檔名關鍵字搜尋（唯讀）',
+        useCase: '「我翻了一下你的雲端硬碟，企劃書在這裡」',
+        difficulty: 'hard',
+        requires: ['GOOGLE_SERVICE_ACCOUNT_JSON（Google 服務帳戶的 JSON 金鑰，整份貼上）'],
+        parameters: {
+            type: 'object',
+            properties: {
+                query: { type: 'string', description: '檔名裡的關鍵字' },
+                limit: { type: 'number', description: '最多幾筆（1～20，預設 10）' }
+            },
+            required: ['query']
+        }
+    },
+    {
+        id: 'work_drive_read',
+        category: '學習工作',
+        categoryIcon: 'school',
+        name: 'read_drive_file',
+        displayName: '讀取 Google Drive 檔案',
+        description: '讀取一個 Google 文件、試算表、純文字或 Markdown 檔的內容（唯讀，最多前 12000 字）',
+        useCase: '「我看了你寫的日記，那天真的很辛苦吧」',
+        difficulty: 'hard',
+        requires: ['GOOGLE_SERVICE_ACCOUNT_JSON（Google 服務帳戶的 JSON 金鑰，整份貼上）'],
+        parameters: {
+            type: 'object',
+            properties: {
+                file_id: { type: 'string', description: '檔案 ID（先用 search_drive_files 找到）' }
+            },
+            required: ['file_id']
         }
     },
     {

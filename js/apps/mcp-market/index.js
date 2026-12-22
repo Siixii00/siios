@@ -131,6 +131,11 @@ async function renderMCPMarket() {
         </p>
     `;
     introContent.appendChild(tip);
+
+    const guideLink = createElement('button', 'text-xs text-blue-600 font-medium py-2');
+    guideLink.textContent = '完整圖文教學（含串聯 Notion、Google Drive）→';
+    guideLink.onclick = () => Router.navigate('/settings/mcp/guide');
+    introContent.appendChild(guideLink);
     
     introSection.appendChild(introContent);
     main.appendChild(introSection);

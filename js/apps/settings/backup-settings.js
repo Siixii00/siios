@@ -6,6 +6,9 @@ import { askConfirm, askForm } from '../../core/dialogs.js';
 import { requestWipe } from '../../core/data-reset.js';
 
 const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+// 只要 Drive 的「應用程式專用資料夾」：這個 App 看不到使用者 Drive 裡的其他檔案
+const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const GOOGLE_STATE_KEY = 'google_oauth_state';
 
 async function renderBackupSettings() {
     const container = createElement('div', 'app-container bg-ios-bg');
@@ -45,7 +48,7 @@ async function renderBackupSettings() {
             <div>
                 <div class="text-2xl">${status.googleDrive.connected ? '✓' : '○'}</div>
                 <div class="text-xs mt-1">GDrive</div>
-                <div class="text-xs opacity-80">${status.googleDrive.hasBackup ? '已備份' : (status.googleDrive.connected ? '未備份' : '未連接')}</div>
+                <div class="text-xs opacity-80">${status.googleDrive.expired ? '登入過期' : status.googleDrive.hasBackup ? '已備份' : (status.googleDrive.connected ? '未備份' : '未連接')}</div>
             </div>
         </div>
     `;
@@ -465,21 +468,17 @@ function showGoogleDriveDialog(container) {
     dialog.innerHTML = `
         <h3 class="font-bold text-lg mb-4">連接 Google Drive</h3>
         <p class="text-sm text-ios-muted mb-4">
-            請先在 
-            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-blue-500 underline">Google Cloud Console</a> 
-            建立 OAuth 2.0 用戶端 ID，並輸入存取權杖。
+            按下面的按鈕用 Google 帳戶登入並按「允許」。App 只會用到 Drive 的「應用程式專用資料夾」，看不到你 Drive 裡的其他檔案。登入約 1 小時後會過期，到時候再按一次就好。
         </p>
-        <input type="password" placeholder="輸入 Google Access Token" class="w-full p-3 border rounded-lg mb-4" id="google-token-input">
-        <div class="text-xs text-ios-muted mb-4">
-            或點擊下方按鈕直接取得 Token
-        </div>
-        <button class="ios-btn ios-btn-secondary w-full mb-4" id="google-oauth-btn">
+        <button class="ios-btn ios-btn-primary w-full mb-4" id="google-oauth-btn">
             使用 Google 帳戶登入
         </button>
-        <div class="flex gap-2">
-            <button class="ios-btn ios-btn-secondary flex-1" id="google-cancel">取消</button>
-            <button class="ios-btn ios-btn-primary flex-1" id="google-connect">連接</button>
-        </div>
+        <details class="mb-4">
+            <summary class="text-xs text-ios-muted cursor-pointer">進階：手動貼上 Access Token</summary>
+            <input type="password" placeholder="輸入 Google Access Token" class="w-full p-3 border rounded-lg mt-2 mb-2" id="google-token-input">
+            <button class="ios-btn ios-btn-secondary w-full" id="google-connect">連接</button>
+        </details>
+        <button class="ios-btn ios-btn-secondary w-full" id="google-cancel">取消</button>
     `;
 
     overlay.appendChild(dialog);
@@ -488,10 +487,21 @@ function showGoogleDriveDialog(container) {
     dialog.querySelector('#google-cancel').onclick = () => overlay.remove();
     
     dialog.querySelector('#google-oauth-btn').onclick = () => {
-        const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
-        const scope = encodeURIComponent('https://www.googleapis.com/auth/drive.appdata');
-        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=token&scope=${scope}`;
-        window.location.href = authUrl;
+        // 還沒填真的用戶端 ID 時不要送去 Google（只會看到錯誤頁），改提示用下面「進階」手動貼 Token
+        if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
+            createToast('這個版本還沒設定 Google 登入，請先用下面「進階」貼上 Access Token', 'error');
+            return;
+        }
+        // state 是一次性的亂數：回來時要對得上，擋掉不是這次登入帶回來的網址
+        const state = crypto.randomUUID();
+        localStorage.setItem(GOOGLE_STATE_KEY, state);
+        window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+            client_id: GOOGLE_CLIENT_ID,
+            redirect_uri: window.location.origin + window.location.pathname,
+            response_type: 'token',
+            scope: GOOGLE_SCOPE,
+            state
+        });
     };
 
     dialog.querySelector('#google-connect').onclick = async () => {
@@ -514,24 +524,31 @@ function showGoogleDriveDialog(container) {
     };
 }
 
-// 處理 Google OAuth 回調
+// 處理 Google OAuth 回調：回來的網址是 ...#access_token=...&state=...。App 用 # 做路由，所以要馬上（在路由啟動前）
+// 把網址清乾淨、記下解鎖後要回備份頁，再慢慢驗證並連接
 async function handleGoogleOAuthCallback() {
     const hash = window.location.hash;
-    if (hash && hash.includes('access_token')) {
-        const params = new URLSearchParams(hash.substring(1));
-        const accessToken = params.get('access_token');
-        
-        if (accessToken) {
-            const result = await backupManager.connectGoogleDrive(accessToken);
-            if (result.success) {
-                createToast('已連接 Google Drive', 'success');
-            } else {
-                createToast('連接失敗：' + result.error, 'error');
-            }
-        }
-        
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (!hash.includes('access_token') && !hash.includes('error=')) return;
+    const params = new URLSearchParams(hash.substring(1));
+    const expected = localStorage.getItem(GOOGLE_STATE_KEY);
+    localStorage.removeItem(GOOGLE_STATE_KEY);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (window.App) window.App.returnTo = '/settings/backup';
+
+    if (!expected || params.get('state') !== expected) return;
+    const accessToken = params.get('access_token');
+    if (!accessToken) {
+        createToast(params.get('error') === 'access_denied' ? '你取消了 Google 登入' : '連接失敗：' + (params.get('error') || '沒有拿到權杖'), 'error');
+        return;
     }
+    const result = await backupManager.connectGoogleDrive(accessToken);
+    if (result.success) {
+        createToast('已連接 Google Drive', 'success');
+    } else {
+        createToast('連接失敗：' + result.error, 'error');
+    }
+    // 還沒解鎖就讓解鎖時帶他回來；已經解鎖了（returnTo 被用掉了）就直接重畫備份頁，狀態才會更新
+    if (window.App && !window.App.returnTo) Router.navigate('/settings/backup');
 }
 
 // 在頁面載入時檢查 OAuth 回調

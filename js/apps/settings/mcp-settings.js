@@ -116,7 +116,7 @@ async function renderMCPSettings() {
         if (guideLink) {
             guideLink.onclick = (e) => {
                 e.preventDefault();
-                showGuideSheet();
+                Router.navigate('/settings/mcp/guide');
             };
         }
     }, 100);
@@ -420,61 +420,6 @@ async function refreshAllTools(container) {
 
     refreshList(container);
     return results;
-}
-
-function showGuideSheet() {
-    const overlay = createElement('div', 'fixed inset-0 bg-black/50 z-50 flex items-end');
-    const sheet = createElement('div', 'bg-ios-bg w-full rounded-t-2xl p-4 max-h-[80vh] overflow-y-auto');
-
-    const header = createElement('div', 'flex items-center justify-between mb-4');
-    header.appendChild(createElement('h2', 'text-lg font-semibold', { textContent: 'MCP Worker 架設教學' }));
-    const closeBtn = createElement('button', 'text-ios-muted');
-    closeBtn.appendChild(createIcon('close'));
-    closeBtn.onclick = () => overlay.remove();
-    header.appendChild(closeBtn);
-    sheet.appendChild(header);
-
-    const content = createElement('div', 'text-sm space-y-4');
-    content.innerHTML = `
-        <div class="p-3 bg-blue-50 rounded-lg">
-            <p class="font-medium text-blue-800">快速開始</p>
-            <p class="text-ios-muted mt-1">複製 Worker 範本到你的 Cloudflare 帳戶</p>
-        </div>
-
-        <div class="space-y-2">
-            <p class="font-medium">第一步：準備環境</p>
-            <code class="block p-2 bg-gray-100 rounded text-xs">npm install -g wrangler</code>
-        </div>
-
-        <div class="space-y-2">
-            <p class="font-medium">第二步：建立 Worker</p>
-            <p class="text-ios-muted">在專案根目錄建立 <code>mcp-worker/</code> 資料夾</p>
-        </div>
-
-        <div class="space-y-2">
-            <p class="font-medium">第三步：部署</p>
-            <code class="block p-2 bg-gray-100 rounded text-xs">wrangler deploy</code>
-        </div>
-
-        <div class="space-y-2">
-            <p class="font-medium">第四步：設定</p>
-            <p class="text-ios-muted">將 Worker URL 填入上方的新增表單</p>
-        </div>
-
-        <div class="mt-4 p-3 bg-yellow-50 rounded-lg">
-            <p class="text-yellow-800">詳細範本程式碼請參考：</p>
-            <code class="text-xs">docs/MCP_WORKER_TEMPLATE.md</code>
-        </div>
-    `;
-    sheet.appendChild(content);
-
-    const closeBottomBtn = createElement('button', 'ios-btn ios-btn-primary w-full mt-4');
-    closeBottomBtn.textContent = '關閉';
-    closeBottomBtn.onclick = () => overlay.remove();
-    sheet.appendChild(closeBottomBtn);
-
-    overlay.appendChild(sheet);
-    document.querySelector('.app-container').appendChild(overlay);
 }
 
 export default {

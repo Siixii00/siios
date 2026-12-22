@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v359';
+const CACHE_NAME = 'sxios-v360';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -166,6 +166,7 @@ const APP_ASSETS = [
   '/siios/js/apps/mcp-market/index.js',
   '/siios/js/apps/mcp-market/style.css',
   '/siios/js/apps/mcp-market/test-worker-syntax.js',
+  '/siios/js/apps/mcp-market/tool-helpers.js',
   '/siios/js/apps/mcp-market/tools-catalog.js',
   '/siios/js/apps/mcp-market/ziwei-engine-template.js',
   '/siios/js/apps/memory/index.js',
@@ -209,6 +210,8 @@ const APP_ASSETS = [
   '/siios/js/apps/settings/github-settings.js',
   '/siios/js/apps/settings/import-settings.js',
   '/siios/js/apps/settings/index.js',
+  '/siios/js/apps/settings/mcp-guide-data.js',
+  '/siios/js/apps/settings/mcp-guide.js',
   '/siios/js/apps/settings/mcp-settings.js',
   '/siios/js/apps/settings/memory-settings.js',
   '/siios/js/apps/settings/research-settings.js',
