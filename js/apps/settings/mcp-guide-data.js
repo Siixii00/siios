@@ -68,7 +68,7 @@ export const GUIDE_SECTIONS = [
     },
     {
         heading: '二、串聯 Notion',
-        intro: 'Notion 有兩種接法，用的是同一組「連接」（Notion 以前叫整合）與資料庫，可以只做其中一種，也可以兩種都做。',
+        intro: 'Notion 有兩種接法，用的是同一組「連接」（Notion 以前叫整合）與資料庫，可以只做其中一種，也可以兩種都做。接法 A 最簡單：連好之後，角色會自己把你們的事寫成 Wiki 並放上 Notion，不用你開口。',
         steps: [
             {
                 title: '5. 先在 Notion 準備連接與資料庫（兩種接法都要）',
@@ -82,12 +82,12 @@ export const GUIDE_SECTIONS = [
                 open: [{ label: '開啟 Notion 開發人員連接頁', url: NOTION_INTEGRATIONS_URL }]
             },
             {
-                title: '6. 接法 A：App 內建同步（角色 Wiki ↔ Notion，不用部署）',
+                title: '6. 接法 A：角色自己寫 Wiki，自動放上 Notion（App 內建，不用部署）',
                 html: [
                     '開啟 <b>角色 Wiki</b>，右上角按<b>設定</b>，找到「Notion API 整合」：<b>API Token</b> 貼 API 權杖、<b>Database ID</b> 貼資料庫網址，按<b>連接 Notion</b>。',
-                    '連接後會多出兩個按鈕：<b>同步到 Notion</b>（把 Wiki 頁面送上去，標題欄位名稱不是 Name 也行，缺少的「WikiId」欄位會自動建立）、<b>從 Notion 拉取</b>。同一頁再同步一次會更新，不會重複。',
+                    '接著，在同一個設定視窗的「角色自己寫 Wiki」打開開關，勾選要寫的角色。之後<b>不用你開口</b>：聊滿你設定的則數（預設 30 則，可調 10～200），角色就會自己寫一篇條目放進她的 Wiki（自己、眼中的你、你們一起經歷的事、世界與人物，輪流寫），並自動出現在 Notion 的資料庫。每天最多寫幾篇也能設（預設 3 篇）。每篇會呼叫一次 AI、用你的 API 額度，所以預設關閉；App 要開著才會寫。',
+                    '另外，連接後也有兩個手動按鈕：<b>同步到 Notion</b>（把 Wiki 頁面送上去，標題欄位名稱不是 Name 也行，缺少的「WikiId」欄位會自動建立）、<b>從 Notion 拉取</b>。同一頁再同步一次會更新，不會重複。',
                     '<b>記憶管理</b>也能用同一組設定：在 Memory 頁的匯出區按<b>匯出到 Notion</b>，把記憶送到同一個資料庫。',
-                    '想讓角色<b>自己寫</b> Wiki（不是你叫她才寫）：在同一個設定視窗的「角色自己寫 Wiki」打開並勾選角色。聊滿你設定的則數（預設 30 則，可調 10～200）、每天最多幾篇（預設 3 篇）時，角色會自己寫一篇條目放進 Wiki，並自動同步到 Notion。每篇會呼叫一次 AI、用你的 API 額度，所以預設關閉；App 要開著才會寫。',
                     '這種接法的 Token 存在你這支 App 的資料庫裡，只在你按同步、或角色寫完一篇自動同步時，直接送到 Notion。'
                 ],
                 go: [{ label: '開啟角色 Wiki', path: '/personal-wiki' }]
@@ -97,7 +97,7 @@ export const GUIDE_SECTIONS = [
                 html: [
                     '照第 1～3 章：神秘門勾選<b>建立 Notion 頁面</b>（學習工作類）→ 生成程式碼 → 部署。',
                     '在 Cloudflare 的步驟 ④ 另外新增<b>兩個 Secret</b>：<code>NOTION_API_KEY</code> ＝ API 權杖、<code>NOTION_DATABASE_ID</code> ＝ 資料庫網址（整個網址或只有那 32 碼都可以）。',
-                    '加進 App 後，對角色說「把剛剛這段幫我記到 Notion」，角色會呼叫工具，在資料庫新增一頁（標題、內容、標籤）。如果資料庫沒有「多選」欄位，標籤就不會寫入，其他照常。',
+                    '加進 App 後照常聊天就好：角色自己判斷這段值得記時，會呼叫工具，在資料庫新增一頁（標題、內容、標籤）。如果資料庫沒有「多選」欄位，標籤就不會寫入，其他照常。',
                     '這個工具只會新增頁面，不會讀取或修改你已有的內容。'
                 ],
                 copy: [{ label: 'Secret 名稱：NOTION_API_KEY', text: 'NOTION_API_KEY' }, { label: 'Secret 名稱：NOTION_DATABASE_ID', text: 'NOTION_DATABASE_ID' }],

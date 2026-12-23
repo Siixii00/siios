@@ -75,3 +75,13 @@ test('三步驟精靈加進去的 MCP 設定預設就是啟用（精靈沒有開
     const src = readFileSync(join(root, 'js/apps/mcp-market/deploy-wizard.js'), 'utf8');
     assert.match(src, /MCPConfigDB\.update\(cfg\.id, \{[^}]*enabled: true/);
 });
+
+test('Notion 教學的主角是「角色自己寫 Wiki」：接法 A 標題與連接後的第一件事就是它；接法 B 不再教使用者下指令', () => {
+    const a = steps.find(s => s.title.includes('接法 A'));
+    const b = steps.find(s => s.title.includes('接法 B'));
+    assert.ok(a.title.includes('角色自己寫'), '接法 A 標題沒提到角色自己寫 Wiki');
+    assert.ok(a.html[1].includes('角色自己寫 Wiki') && a.html[1].includes('不用你開口'), '連接之後的第一件事應該是讓角色自己寫');
+    const bText = b.html.join('');
+    assert.ok(!bText.includes('對角色說'), '接法 B 不該要使用者對角色下指令');
+    assert.ok(bText.includes('自己判斷'), '接法 B 應說明是角色自己判斷要不要記');
+});
