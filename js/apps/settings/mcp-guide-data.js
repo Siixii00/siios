@@ -87,7 +87,8 @@ export const GUIDE_SECTIONS = [
                     '開啟 <b>角色 Wiki</b>，右上角按<b>設定</b>，找到「Notion API 整合」：<b>API Token</b> 貼 API 權杖、<b>Database ID</b> 貼資料庫網址，按<b>連接 Notion</b>。',
                     '連接後會多出兩個按鈕：<b>同步到 Notion</b>（把 Wiki 頁面送上去，標題欄位名稱不是 Name 也行，缺少的「WikiId」欄位會自動建立）、<b>從 Notion 拉取</b>。同一頁再同步一次會更新，不會重複。',
                     '<b>記憶管理</b>也能用同一組設定：在 Memory 頁的匯出區按<b>匯出到 Notion</b>，把記憶送到同一個資料庫。',
-                    '這種接法的 Token 存在你這支 App 的資料庫裡，只在你按同步時直接送到 Notion。'
+                    '想讓角色<b>自己寫</b> Wiki（不是你叫她才寫）：在同一個設定視窗的「角色自己寫 Wiki」打開並勾選角色。聊滿你設定的則數（預設 30 則，可調 10～200）、每天最多幾篇（預設 3 篇）時，角色會自己寫一篇條目放進 Wiki，並自動同步到 Notion。每篇會呼叫一次 AI、用你的 API 額度，所以預設關閉；App 要開著才會寫。',
+                    '這種接法的 Token 存在你這支 App 的資料庫裡，只在你按同步、或角色寫完一篇自動同步時，直接送到 Notion。'
                 ],
                 go: [{ label: '開啟角色 Wiki', path: '/personal-wiki' }]
             },

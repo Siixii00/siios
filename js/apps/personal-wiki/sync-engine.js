@@ -62,7 +62,7 @@ async function syncCharacters(existingRecords, charactersMap) {
     return results;
 }
 
-function buildCharacterAutoBlocks(char) {
+export function buildCharacterAutoBlocks(char) {
     const blocks = [];
     blocks.push(createBlock('heading1', char.name || 'Untitled'));
 

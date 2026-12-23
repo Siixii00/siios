@@ -752,6 +752,8 @@
   border-radius: var(--nt-r-lg);
   box-shadow: var(--nt-shadow-2);
   padding: var(--nt-s-lg);
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 .wiki-settings-card h3 {
@@ -876,6 +878,15 @@
   font-size: 12px;
   color: var(--nt-ink-faint);
   margin-top: var(--nt-s-xs);
+}
+
+.wiki-settings-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--nt-ink);
 }
 
 .wiki-settings-actions {

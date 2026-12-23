@@ -1155,7 +1155,17 @@ async function renderChat(params) {
                     
                     messages = await MessagesDB.getByChatId(chatId);
                     messageCount = messages.length;
-                    
+
+                    // 角色自己寫 Wiki（預設關閉）：「角色 Wiki」設定裡開了、勾了這個角色才會載入；背景進行，失敗安靜
+                    if (!currentChat.is_group && currentChat.character_id) {
+                        const wikiCharId = currentChat.character_id;
+                        SettingsDB.get('char_wiki_auto').then(async cfg => {
+                            if (cfg?.enabled !== true || cfg.chars?.[wikiCharId] !== true) return;
+                            const char = await CharactersDB.getById(wikiCharId);
+                            if (char) await (await import('../../core/char-wiki-live.js')).charWiki.maybeWrite(char);
+                        }).catch(e => console.warn('[Chat] 角色自己寫 Wiki 失敗（略過）：', e));
+                    }
+
                     activeResponseCount = 0;
                     awaitingResponse = false;
                     updateInputDisabled();

@@ -10,6 +10,8 @@ import { createBlock, createNotePage, createTopicPage } from './templates.js';
 import { HistoryManager } from './history-manager.js';
 import { SaveManager } from './operation-queue.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
+import { normalizeConfig, EVERY_MIN, EVERY_MAX, CAP_MIN, CAP_MAX } from '../../core/char-wiki.js';
+import { KEY_CONFIG as CHAR_WIKI_KEY } from '../../core/char-wiki-store.js';
 
 const BLOCK_TYPES = [
   { type: 'text', label: 'Text', icon: 'T', desc: 'Plain text' },
@@ -1180,6 +1182,41 @@ async function handleSync(container) {
     }
 }
 
+// 「角色自己寫 Wiki」的設定：改了就存（預設全部關閉）
+async function bindCharWikiSettings(modal) {
+    const box = modal.querySelector('#cw-box');
+    const [saved, chars] = await Promise.all([SettingsDB.get(CHAR_WIKI_KEY), CharactersDB.getAll()]);
+    let cfg = normalizeConfig(saved);
+    box.innerHTML = `
+        <label class="wiki-settings-check"><input type="checkbox" id="cw-enabled"${cfg.enabled ? ' checked' : ''}> 讓角色自己寫 Wiki</label>
+        <div class="wiki-settings-field">
+            <label>每聊幾則寫一篇（${EVERY_MIN}～${EVERY_MAX}）</label>
+            <input type="number" class="wiki-settings-input" id="cw-every" min="${EVERY_MIN}" max="${EVERY_MAX}" value="${cfg.every}">
+        </div>
+        <div class="wiki-settings-field">
+            <label>每天最多寫幾篇（所有角色合計，${CAP_MIN}～${CAP_MAX}）</label>
+            <input type="number" class="wiki-settings-input" id="cw-cap" min="${CAP_MIN}" max="${CAP_MAX}" value="${cfg.dailyCap}">
+        </div>
+        <div class="wiki-settings-field">
+            <label>哪些角色要寫</label>
+            ${chars.length ? chars.map(c => `<label class="wiki-settings-check"><input type="checkbox" data-cw-char="${escapeHtml(c.id)}"${cfg.chars[c.id] ? ' checked' : ''}> ${escapeHtml(c.name || '未命名')}</label>`).join('') : '<p class="wiki-settings-hint">還沒有角色</p>'}
+        </div>`;
+    box.onchange = async () => {
+        const picked = {};
+        box.querySelectorAll('[data-cw-char]').forEach(el => { if (el.checked) picked[el.dataset.cwChar] = true; });
+        cfg = normalizeConfig({
+            enabled: box.querySelector('#cw-enabled').checked,
+            every: box.querySelector('#cw-every').value,
+            dailyCap: box.querySelector('#cw-cap').value,
+            chars: picked
+        });
+        await SettingsDB.set(CHAR_WIKI_KEY, cfg);
+        box.querySelector('#cw-every').value = cfg.every;
+        box.querySelector('#cw-cap').value = cfg.dailyCap;
+        createToast('已儲存');
+    };
+}
+
 function openSettingsModal(container) {
     let modal = container.querySelector('.wiki-settings-modal');
     if (modal) modal.remove();
@@ -1215,6 +1252,12 @@ function openSettingsModal(container) {
             </div>
             
             <div class="wiki-settings-section">
+                <h4>角色自己寫 Wiki</h4>
+                <p class="wiki-settings-hint">開了之後，聊滿一定則數，角色會自己寫一篇條目放進這本 Wiki（自己、眼中的你、你們一起經歷的事、世界與人物，輪流寫）；有連 Notion 就一起同步上去。每寫一篇會呼叫一次 AI（讀最近的對話、寫約 300～600 字），用的是你的 API 額度，所以預設關閉。App 要開著才會寫。</p>
+                <div id="cw-box"></div>
+            </div>
+
+            <div class="wiki-settings-section">
                 <h4>MCP 整合（進階）</h4>
                 <div class="wiki-settings-field">
                     <label>MCP Server URL</label>
@@ -1237,6 +1280,7 @@ function openSettingsModal(container) {
     `;
 
     container.appendChild(modal);
+    bindCharWikiSettings(modal).catch(err => console.warn('[Wiki] 角色自己寫 Wiki 的設定載入失敗：', err));
 
     const tokenInput = modal.querySelector('#notion-token');
     const databaseInput = modal.querySelector('#notion-database-id');
@@ -1463,30 +1507,42 @@ async function createNotionPage(record, properties, children) {
     await appendNotionChildren(newPage.id, children);
 }
 
+async function pushRecordToNotion(record, titleKey) {
+    const properties = {
+        [titleKey]: { title: toRichText(record.title || 'Untitled') }
+    };
+    const children = record.blocks.map(block => blockToNotionBlock(block)).filter(Boolean);
+
+    const existingPage = await findNotionPage(record.id);
+    if (!existingPage) {
+        await createNotionPage(record, properties, children);
+        return;
+    }
+
+    const oldBlocks = await listNotionChildren(existingPage.id);
+    if (oldBlocks.length > NOTION_REPLACE_IN_PLACE_MAX) {
+        await notionRequest(`/pages/${existingPage.id}`, { archived: true }, 0, 'PATCH');
+        await createNotionPage(record, properties, children);
+    } else {
+        await notionRequest(`/pages/${existingPage.id}`, { properties, archived: false }, 0, 'PATCH');
+        for (const old of oldBlocks) await notionRequest(`/blocks/${old.id}`, undefined, 0, 'DELETE');
+        await appendNotionChildren(existingPage.id, children);
+    }
+}
+
 async function syncToNotion(container) {
     const { titleKey } = await ensureNotionSchema();
-    for (const record of records) {
-        const properties = {
-            [titleKey]: { title: toRichText(record.title || 'Untitled') }
-        };
-        const children = record.blocks.map(block => blockToNotionBlock(block)).filter(Boolean);
+    for (const record of records) await pushRecordToNotion(record, titleKey);
+}
 
-        const existingPage = await findNotionPage(record.id);
-        if (!existingPage) {
-            await createNotionPage(record, properties, children);
-            continue;
-        }
-
-        const oldBlocks = await listNotionChildren(existingPage.id);
-        if (oldBlocks.length > NOTION_REPLACE_IN_PLACE_MAX) {
-            await notionRequest(`/pages/${existingPage.id}`, { archived: true }, 0, 'PATCH');
-            await createNotionPage(record, properties, children);
-        } else {
-            await notionRequest(`/pages/${existingPage.id}`, { properties, archived: false }, 0, 'PATCH');
-            for (const old of oldBlocks) await notionRequest(`/blocks/${old.id}`, undefined, 0, 'DELETE');
-            await appendNotionChildren(existingPage.id, children);
-        }
-    }
+// 角色自己寫完一頁後，只把這一頁推上 Notion（不用開著 Wiki 畫面）。沒連 Notion 回傳 false
+export async function syncRecordToNotion(record) {
+    const saved = await SettingsDB.get('wiki_notion_config');
+    if (!saved?.token || !saved?.databaseId) return false;
+    notionConfig = saved;
+    const { titleKey } = await ensureNotionSchema();
+    await pushRecordToNotion(record, titleKey);
+    return true;
 }
 
 async function pullFromNotion(container) {
