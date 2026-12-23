@@ -1,177 +1,194 @@
 {
   "metadata": {
-    "last_updated": "2026-12-23T13:15:09.365384",
-    "total_items": 60
+    "last_updated": "2026-12-23T19:48:05.323582",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
-        "title": "Tell HN: Claude Is Stopping My Everything",
-        "url": "https://news.ycombinator.com/item?id=51019938",
+        "title": "Shellvetica",
+        "url": "https://eieio.games/shellvetica/",
         "source": "Hacker News",
-        "score": 646
+        "score": 485
+      },
+      {
+        "title": "Show HN: Tracking HN sentiment on AI labs and their models",
+        "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
+        "source": "Hacker News",
+        "score": 128
+      },
+      {
+        "title": "Beating optimized CUDA with ordinary Rust",
+        "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/",
+        "source": "Hacker News",
+        "score": 183
+      },
+      {
+        "title": "No human or AI has collected our security bounty yet",
+        "url": "https://blog.okturtles.org/2026/12/chelonia-bounty/",
+        "source": "Hacker News",
+        "score": 41
+      },
+      {
+        "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
+        "url": "https://github.com/erfanzar/inferrex",
+        "source": "Hacker News",
+        "score": 261
+      },
+      {
+        "title": "What happened to SkyMall's IP addresses?",
+        "url": "https://quin.fyi/posts/skymall.html",
+        "source": "Hacker News",
+        "score": 48
+      },
+      {
+        "title": "Inference Engineering for Decision Models",
+        "url": "https://www.baseten.co/blog/inference-engineering-for-decision-models/",
+        "source": "Hacker News",
+        "score": 53
+      },
+      {
+        "title": "Show HN: Dardo, a super fast open source Rust reimplementation of Skydive",
+        "url": "https://github.com/manurueda/dardo",
+        "source": "Hacker News",
+        "score": 16
+      },
+      {
+        "title": "Auditors Got a Peek Inside Anthropic. They Came Away Spooked",
+        "url": "https://www.theatlantic.com/technology/2026/12/metr-anthropic-audit/689943/",
+        "source": "Hacker News",
+        "score": 45
+      },
+      {
+        "title": "Is the booming of 2nd hand GPU market a sign that AI demand is stalling?",
+        "url": "https://gpumart.com/listings",
+        "source": "Hacker News",
+        "score": 3
+      },
+      {
+        "title": "Undocumented Hacker News Features",
+        "url": "https://github.com/minimaxir/hacker-news-undocumented",
+        "source": "Hacker News",
+        "score": 447
       },
       {
         "title": "Moonshot Kimi 3.2 Flash",
         "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
         "source": "Hacker News",
-        "score": 245
-      },
-      {
-        "title": "Ask HN: Will \"AI Safety and Guardrails\" ultimately lead us to a dystopia?",
-        "url": "https://news.ycombinator.com/item?id=51020354",
-        "source": "Hacker News",
-        "score": 198
-      },
-      {
-        "title": "UTM 5 brings snapshots and disposable VMs to Apple Virtualization",
-        "url": "https://github.com/utmapp/UTM/releases/tag/v5.0.8",
-        "source": "Hacker News",
-        "score": 250
-      },
-      {
-        "title": "The PhD System in Mathematics",
-        "url": "https://xenaproject.wordpress.com/2026/12/22/the-langlands-lab/",
-        "source": "Hacker News",
-        "score": 72
-      },
-      {
-        "title": "Baldur's Gate II",
-        "url": "https://www.filfre.net/2026/12/baldurs-gate-ii/",
-        "source": "Hacker News",
-        "score": 148
-      },
-      {
-        "title": "Ask HN: What is your experience with DeepSeek harness?",
-        "url": "https://news.ycombinator.com/item?id=51021542",
-        "source": "Hacker News",
-        "score": 41
-      },
-      {
-        "title": "Microsoft's 1.4B Buildings",
-        "url": "https://tech.marksblogg.com/ms-buildings-2026-11.html",
-        "source": "Hacker News",
-        "score": 111
+        "score": 414
       },
       {
         "title": "Companies Race to Make Their Cochlear Implants Invisible",
         "url": "https://spectrum.ieee.org/fully-implantable-cochlear-implant-device",
         "source": "Hacker News",
-        "score": 4
+        "score": 94
       },
       {
         "title": "The UK Web Archive: continuing our work behind the scenes",
         "url": "https://www.bl.uk/stories/blogs/posts/the-uk-web-archive-continuing-our-work-behind-the-scenes",
         "source": "Hacker News",
-        "score": 8
+        "score": 97
       },
       {
-        "title": "Merkle Trees: One Key for Many Signatures (Hash-based signatures, part 2)",
-        "url": "https://upcoder.com/24/merkle-trees-one-key-for-many-signatures/",
+        "title": "Air Force shoots down probable drone suspected of violating Finnish airspace",
+        "url": "https://yle.fi/a/74-20263893",
         "source": "Hacker News",
-        "score": 31
-      },
-      {
-        "title": "Using GitHub from IPv6-only hosts",
-        "url": "https://bitblueten.de/posts/2026-01-24-github-ipv6/",
-        "source": "Hacker News",
-        "score": 100
-      },
-      {
-        "title": "Verified ZDR",
-        "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
-        "source": "Hacker News",
-        "score": 501
-      },
-      {
-        "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
-        "url": "https://news.ycombinator.com/item?id=51016411",
-        "source": "Hacker News",
-        "score": 625
-      },
-      {
-        "title": "We found two security vulnerabilities in PewDiePie's Odysseus AI workspace",
-        "url": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace",
-        "source": "Hacker News",
-        "score": 26
+        "score": 195
       }
     ],
     "ai": [
       {
-        "title": "Tell HN: Claude Is Stopping My Everything",
-        "url": "https://news.ycombinator.com/item?id=51019938",
+        "title": "Show HN: Tracking HN sentiment on AI labs and their models",
+        "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
         "source": "Hacker News AI",
-        "score": 651
+        "score": 128
       },
       {
-        "title": "Ask HN: Will \"AI Safety and Guardrails\" ultimately lead us to a dystopia?",
-        "url": "https://news.ycombinator.com/item?id=51020354",
+        "title": "No human or AI has collected our security bounty yet",
+        "url": "https://blog.okturtles.org/2026/12/chelonia-bounty/",
         "source": "Hacker News AI",
-        "score": 199
+        "score": 41
       },
       {
-        "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
-        "url": "https://news.ycombinator.com/item?id=51016411",
+        "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
+        "url": "https://github.com/erfanzar/inferrex",
         "source": "Hacker News AI",
-        "score": 625
+        "score": 261
       },
       {
-        "title": "We found two security vulnerabilities in PewDiePie's Odysseus AI workspace",
-        "url": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace",
+        "title": "Auditors Got a Peek Inside Anthropic. They Came Away Spooked",
+        "url": "https://www.theatlantic.com/technology/2026/12/metr-anthropic-audit/689943/",
         "source": "Hacker News AI",
-        "score": 26
+        "score": 45
       },
       {
-        "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
-        "url": "https://mistral.ai/pricing/",
+        "title": "Is the booming of 2nd hand GPU market a sign that AI demand is stalling?",
+        "url": "https://gpumart.com/listings",
         "source": "Hacker News AI",
-        "score": 368
+        "score": 3
+      },
+      {
+        "title": "Air Force shoots down probable drone suspected of violating Finnish airspace",
+        "url": "https://yle.fi/a/74-20263893",
+        "source": "Hacker News AI",
+        "score": 195
+      },
+      {
+        "title": "How New York City Was Mapped by Air in 1924",
+        "url": "https://www.bloomberg.com/news/features/2024-06-29/how-new-york-city-was-mapped-by-air-in-1924",
+        "source": "Hacker News AI",
+        "score": 29
+      },
+      {
+        "title": "Making sense of Anthropic's crypto dump",
+        "url": "https://symbolic.software/blog/2026-12-23-anthropic-crypto-dump/",
+        "source": "Hacker News AI",
+        "score": 97
       },
       {
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News AI",
-        "score": 1524
+        "score": 1552
       },
       {
-        "title": "Independent Assessment of Anthropic’s Agent Control and Monitoring Systems",
-        "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+        "title": "The great AI freakout is coming",
+        "url": "https://www.fortressofdoors.com/the-great-ai-freakout-is-coming/",
         "source": "Hacker News AI",
-        "score": 157
+        "score": 129
       },
       {
-        "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
-        "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
+        "title": "Anthropic removed criticism of the company from Claude's pretraining data [pdf]",
+        "url": "https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf#page=149",
         "source": "Hacker News AI",
-        "score": 1714
+        "score": 21
       },
       {
-        "title": "Anthropic's Crypto-Notes",
-        "url": "https://github.com/anthropics/crypto-notes",
+        "title": "What Claude 3D Builds produces",
+        "url": "https://compilecad.com/claude-3d-builds",
         "source": "Hacker News AI",
-        "score": 208
-      },
-      {
-        "title": "Google got Gemini back to the frontier",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
-        "source": "Hacker News AI",
-        "score": 454
+        "score": 32
       }
     ],
     "news": [
       {
-        "title": "Trump confirms deal to sell historic property near White House to his library foundation",
-        "url": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
-        "url": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Russian strikes kill at least 10 in Ukraine on eve of Christmas ceasefire ",
+        "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches ",
         "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Hollywood remembers 'extraordinary' Clint Eastwood after death aged 96",
+        "url": "https://www.bbc.co.uk/news/articles/cmeww1742pv7o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Hezbollah supporters disrupt Beirut airport access as protests intensify",
+        "url": "https://www.bbc.co.uk/news/articles/cme33zrnk2ero?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Anthropic's internal AI agents could cheat safety controls, report says",
+        "url": "https://www.bbc.co.uk/news/articles/cq622mjrxxrdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -180,29 +197,44 @@
         "source": "BBC World"
       },
       {
-        "title": "Dozens killed in second deadly mudslide in Peru in a week",
-        "url": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss",
+        "title": "Finland says unmanned object shot down after crossing eastern border with Russia",
+        "url": "https://www.bbc.co.uk/news/articles/cw200m0pekdro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Kenya declares itself free of Ebola after 42 days with no new cases",
-        "url": "https://www.bbc.co.uk/news/articles/cqm22902kn23o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "India-Bangladesh tensions simmer as Hasina signals bid to return",
-        "url": "https://www.bbc.co.uk/news/articles/cx622r8r0mqqo?at_medium=RSS&at_campaign=rss",
+        "title": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
+        "url": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " 6 things to consider before building a website with AI ",
+        "url": "https://www.creativebloq.com/features/6-things-to-consider-before-building-a-website-with-ai",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Still need a gift? 6 digital presents for film buffs, font nerds and art lovers ",
+        "url": "https://www.creativebloq.com/deals/still-need-a-gift-6-digital-presents-for-film-buffs-font-nerds-and-art-lovers",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " \"Cold and muted\" Zelda trailer leaves fans divided ",
+        "url": "https://www.creativebloq.com/news/cold-and-muted-zelda-trailer-leaves-fans-divided",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " What 2026 got wrong (and what it got right), according to creatives ",
+        "url": "https://www.creativebloq.com/features/what-2026-got-wrong-and-what-it-got-right-according-to-creatives",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Not done the Christmas shopping yet? We've got you covered with these gift cards and vouchers that are ready NOW! ",
         "url": "https://www.creativebloq.com/deals/not-done-the-christmas-shopping-yet-weve-got-you-covered-with-these-gift-cards-and-vouchers-that-are-ready-now",
         "source": "Creative Bloq"
       },
       {
-        "title": " Thankfully, 2027's creative tech trends won’t just be about AI ",
+        "title": " 2027's creative tech trends won’t just be about AI ",
         "url": "https://www.creativebloq.com/news/thankfully-2027s-creative-tech-trends-wont-just-be-about-ai",
         "source": "Creative Bloq"
       },
@@ -210,32 +242,27 @@
         "title": " How to make origami stars (just in time for Christmas!) ",
         "url": "https://www.creativebloq.com/how-to/how-to-make-origami-stars",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " 2026 was the year the logo took a back seat in brand design ",
-        "url": "https://www.creativebloq.com/news/2026-was-the-year-the-logo-took-a-back-seat-in-brand-design",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " How Lord of the Rings: The Rings of Power brought Middle-earth to life ",
-        "url": "https://www.creativebloq.com/features/how-dneg-brought-middle-earth-to-life-in-lord-of-the-rings-the-rings-of-power",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Pizza Hut, Cracker Barrel and Sprite show us why food brands shouldn't chase trends ",
-        "url": "https://www.creativebloq.com/inspiration/pizza-hut-cracker-barrel-and-sprite-show-us-why-food-brands-shouldnt-chase-trends",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 6 benefits of building a website with WordPress ",
-        "url": "https://www.creativebloq.com/features/6-benefits-of-building-a-website-with-wordpress",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
       {
+        "title": "Are we starting statins too late? A study of nearly 20,000 young adults offers clues",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261223070714.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth",
         "url": "https://www.sciencedaily.com/releases/2026/12/261222065140.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A bizarre contagious cancer is spreading from fish to fish",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222065129.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "This simple upgrade to the Mediterranean diet cuts diabetes risk by 31%",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222034052.htm",
         "source": "Science Daily"
       },
       {
@@ -252,57 +279,42 @@
         "title": "Scientists found the missing nutrients bees need, boosting colonies up to 15-fold",
         "url": "https://www.sciencedaily.com/releases/2026/12/261220203223.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "These 3 common sleep habits may be quietly aging your brain",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261220024145.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "One of the biggest ozone holes in nearly 50 years has formed over Antarctica",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261220024128.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "James Webb’s mysterious Little Red Dots may not be what we thought",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261219225145.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Stanley Kubrick’s 159-Minute Erotic Christmas Thriller Is Officially Free to Stream",
-        "url": "https://www.polygon.com/stanley-kubrick-eyes-wide-shut-christmas-movie/",
+        "title": "Four horses mystery walkthrough in GTA 6",
+        "url": "https://www.polygon.com/gta-6-four-horses-mystery-monument-leonidan-supremacy/",
         "source": "Polygon"
       },
       {
-        "title": "Hollow Knight: Silksong Closes out the Year with a New Free DLC Reveal",
-        "url": "https://www.polygon.com/hollow-knight-silksong-steelslayer-announcement/",
+        "title": "Avengers: Doomsday Directors Officially Address Worries Secret Wars Could Be Delayed",
+        "url": "https://www.polygon.com/avengers-secret-wars-2027-release-date-delay-russo-brothers/",
         "source": "Polygon"
       },
       {
-        "title": "10 Most Valuable Magic: The Gathering Cards of 2026",
-        "url": "https://www.polygon.com/magic-the-gathering-most-valuable-cards-2026/",
+        "title": "The 'Zelda' Movie Could Finally Settle a 20-Year-Old Debate About Twilight Princess",
+        "url": "https://www.polygon.com/zelda-movie-trailer-heros-shade-master-sword-fight-twilight-princess/",
         "source": "Polygon"
       },
       {
-        "title": "Marvel’s Wolverine Star Reveals How Ending Sets the Stage for Insomniac’s Rumored X-Men Game",
-        "url": "https://www.polygon.com/wolverine-kiss/",
+        "title": "Cooking recipes list and ingredients in Petit Planet",
+        "url": "https://www.polygon.com/petit-planet-cooking-recipe-list-ingredients-unlock-how-to/",
         "source": "Polygon"
       },
       {
-        "title": "Forget ‘Avengers: Doomsday,’ These 4 Marvel Comics Get Doctor Doom Right",
-        "url": "https://www.polygon.com/best-doctor-doom-marvel-comics/",
+        "title": "Netflix’s Sci-Fi Blockbuster Officially Returns With Massive Time Skip in Season 2 Trailer",
+        "url": "https://www.polygon.com/3-body-problem-season-2-full-trailer/",
         "source": "Polygon"
       },
       {
-        "title": "Hollywood Icon Clint Eastwood Dies at 96",
-        "url": "https://www.polygon.com/clint-eastwood-dies-at-96/",
+        "title": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
+        "url": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/",
         "source": "Polygon"
       },
       {
-        "title": "26 Years Later, Nic Cage’s 125-Minute Alt-Reality Christmas Movie Still Hits Hard",
-        "url": "https://www.polygon.com/the-family-man-nicolas-cage-christmas-movie/",
+        "title": "13 Biggest Canceled Live-Service Games in 2026",
+        "url": "https://www.polygon.com/live-service-games-canceled-in-2026/",
         "source": "Polygon"
       }
     ],
