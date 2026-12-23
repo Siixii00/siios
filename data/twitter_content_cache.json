@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "last_updated": "2026-12-22T23:41:38.582884",
+    "last_updated": "2026-12-23T05:05:21.933781",
     "total_items": 65
   },
   "content": {
@@ -9,91 +9,91 @@
         "title": "Starship Caught",
         "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
         "source": "Hacker News",
-        "score": 813
-      },
-      {
-        "title": "OpenRouter Introduces \"Verified ZDR\"",
-        "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
-        "source": "Hacker News",
-        "score": 284
+        "score": 1250
       },
       {
         "title": "Tell HN: Upvote interesting stories on /newest",
         "url": "https://news.ycombinator.com/item?id=51008888",
         "source": "Hacker News",
-        "score": 333
+        "score": 637
       },
       {
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News",
-        "score": 1211
+        "score": 1393
       },
       {
-        "title": "I do not consent to be governed by AI corporations",
-        "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
+        "title": "OpenRouter Introduces \"Verified ZDR\"",
+        "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
         "source": "Hacker News",
-        "score": 263
+        "score": 411
       },
       {
-        "title": "New York governor vetoes threat to the open web",
-        "url": "https://www.eff.org/deeplinks/2026/12/victory-ny-gov-hochul-vetoes-threat-open-web",
+        "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
+        "url": "https://news.ycombinator.com/item?id=51016411",
         "source": "Hacker News",
-        "score": 225
-      },
-      {
-        "title": "Google got Gemini back to the frontier",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
-        "source": "Hacker News",
-        "score": 178
+        "score": 287
       },
       {
         "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
         "url": "https://mistral.ai/pricing/",
         "source": "Hacker News",
-        "score": 58
+        "score": 216
       },
       {
-        "title": "VioletOS: Smartphone operating system built on the seL4 microkernel",
-        "url": "https://tellviolet.com/",
+        "title": "New York governor vetoes threat to the open web",
+        "url": "https://www.eff.org/deeplinks/2026/12/victory-ny-gov-hochul-vetoes-threat-open-web",
         "source": "Hacker News",
-        "score": 25
+        "score": 372
+      },
+      {
+        "title": "Clint Eastwood Dead at 96",
+        "url": "https://www.nytimes.com/2026/12/22/movies/clint-eastwood-dead.html",
+        "source": "Hacker News",
+        "score": 385
+      },
+      {
+        "title": "Can decoding dog DNA explain how genes influence personality?",
+        "url": "https://news.arizona.edu/news/can-decoding-doggie-dna-explain-how-genes-influence-personality",
+        "source": "Hacker News",
+        "score": 12
+      },
+      {
+        "title": "WLBR is born: help us fund GIMP",
+        "url": "https://www.gimp.org/news/2026/12/22/gimp-non-profit-birth-donation-drive/",
+        "source": "Hacker News",
+        "score": 8
+      },
+      {
+        "title": "Google got Gemini back to the frontier",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
+        "source": "Hacker News",
+        "score": 328
+      },
+      {
+        "title": "A woman who mapped the moon",
+        "url": "https://www.themarginalian.org/2026/12/20/annabel-olson-usgs/",
+        "source": "Hacker News",
+        "score": 79
+      },
+      {
+        "title": "Tiny Hat Linux – the new distro for old computers",
+        "url": "https://github.com/xyproto/tinyhat",
+        "source": "Hacker News",
+        "score": 44
       },
       {
         "title": "Linux on Apple Silicon M1-M6",
         "url": "https://aurorasilicon.org/",
         "source": "Hacker News",
-        "score": 706
+        "score": 803
       },
       {
-        "title": "An update on OpenAI's approach to safety cases",
-        "url": "https://openai.com/index/openai-safety-cases-update/",
+        "title": "The Blood programming language",
+        "url": "https://github.com/anomalyco/blood",
         "source": "Hacker News",
-        "score": 20
-      },
-      {
-        "title": "Anthropic's Crypto-Notes",
-        "url": "https://github.com/anthropics/crypto-notes",
-        "source": "Hacker News",
-        "score": 129
-      },
-      {
-        "title": "Ask HN: Best book you read in 2026?",
-        "url": "https://news.ycombinator.com/item?id=51008021",
-        "source": "Hacker News",
-        "score": 160
-      },
-      {
-        "title": "AI is worse for the climate than previously known",
-        "url": "https://skepticalscience.com/ai-worse-for-climate.html",
-        "source": "Hacker News",
-        "score": 198
-      },
-      {
-        "title": "Melbourne, One Tram Stop at a Time",
-        "url": "https://teddyaryono.dev/melbourne-one-tram-stop-at-a-time/",
-        "source": "Hacker News",
-        "score": 29
+        "score": 396
       }
     ],
     "ai": [
@@ -101,96 +101,96 @@
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News AI",
-        "score": 1211
+        "score": 1393
       },
       {
-        "title": "I do not consent to be governed by AI corporations",
-        "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
+        "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
+        "url": "https://news.ycombinator.com/item?id=51016411",
         "source": "Hacker News AI",
-        "score": 263
-      },
-      {
-        "title": "Google got Gemini back to the frontier",
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
-        "source": "Hacker News AI",
-        "score": 178
+        "score": 287
       },
       {
         "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
         "url": "https://mistral.ai/pricing/",
         "source": "Hacker News AI",
-        "score": 58
+        "score": 216
       },
       {
-        "title": "An update on OpenAI's approach to safety cases",
-        "url": "https://openai.com/index/openai-safety-cases-update/",
+        "title": "Can decoding dog DNA explain how genes influence personality?",
+        "url": "https://news.arizona.edu/news/can-decoding-doggie-dna-explain-how-genes-influence-personality",
         "source": "Hacker News AI",
-        "score": 20
+        "score": 12
+      },
+      {
+        "title": "Google got Gemini back to the frontier",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
+        "source": "Hacker News AI",
+        "score": 328
+      },
+      {
+        "title": "Ask HN: AI Labs, are there adults in the room?",
+        "url": "https://news.ycombinator.com/item?id=51017485",
+        "source": "Hacker News AI",
+        "score": 61
+      },
+      {
+        "title": "Claude's constitution – Our vision for Claude's character",
+        "url": "https://www.anthropic.com/constitution",
+        "source": "Hacker News AI",
+        "score": 3
       },
       {
         "title": "Anthropic's Crypto-Notes",
         "url": "https://github.com/anthropics/crypto-notes",
         "source": "Hacker News AI",
-        "score": 129
+        "score": 181
       },
       {
-        "title": "AI is worse for the climate than previously known",
-        "url": "https://skepticalscience.com/ai-worse-for-climate.html",
+        "title": "An update on OpenAI's approach to safety cases",
+        "url": "https://openai.com/index/openai-safety-cases-update/",
         "source": "Hacker News AI",
-        "score": 198
-      },
-      {
-        "title": "Making AI represent knowledge more accurately using less space",
-        "url": "https://arxiv.org/abs/2612.32595",
-        "source": "Hacker News AI",
-        "score": 41
-      },
-      {
-        "title": "Anthropic is speedrunning the \"trust\" problem",
-        "url": "https://news.ycombinator.com/item?id=51010557",
-        "source": "Hacker News AI",
-        "score": 249
-      },
-      {
-        "title": "You probably want to train your own decision model",
-        "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
-        "source": "Hacker News AI",
-        "score": 148
-      },
-      {
-        "title": "\"I Know Better Than You\": Evaluating Silent Instruction Overrides Across 15 LLMs",
-        "url": "https://arxiv.org/abs/2612.03914",
-        "source": "Hacker News AI",
-        "score": 9
-      },
-      {
-        "title": "Claude Opus 5.6 requires data retention by default",
-        "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
-        "source": "Hacker News AI",
-        "score": 608
+        "score": 68
       },
       {
         "title": "Claude won't finish an XSS audit on my own website without “Defense Access”",
         "url": "https://www.comentr.com/aiml/01MAE52ZVHW781P059B8JC3B27",
         "source": "Hacker News AI",
-        "score": 1670
+        "score": 1699
+      },
+      {
+        "title": "You probably want to train your own decision model",
+        "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
+        "source": "Hacker News AI",
+        "score": 169
+      },
+      {
+        "title": "Anthropic is speedrunning the \"trust\" problem",
+        "url": "https://news.ycombinator.com/item?id=51010557",
+        "source": "Hacker News AI",
+        "score": 309
+      },
+      {
+        "title": "I do not consent to be governed by AI corporations",
+        "url": "https://humanparadox.org/i-do-not-consent-to-be-governed-by-ai-corporations/",
+        "source": "Hacker News AI",
+        "score": 424
+      },
+      {
+        "title": "Making AI represent knowledge more accurately using less space",
+        "url": "https://arxiv.org/abs/2612.32595",
+        "source": "Hacker News AI",
+        "score": 64
       },
       {
         "title": "Ask HN: Where did you move to from Claude Code",
         "url": "https://news.ycombinator.com/item?id=51002896",
         "source": "Hacker News AI",
-        "score": 1250
-      },
-      {
-        "title": "Ask HN: Are you going to stop using Claude at work?",
-        "url": "https://news.ycombinator.com/item?id=51010756",
-        "source": "Hacker News AI",
-        "score": 464
+        "score": 1302
       }
     ],
     "news": [
       {
-        "title": "Trump confirms deal to sell historic building near White House to his library foundation",
+        "title": "Trump confirms deal to sell historic property near White House to his library foundation",
         "url": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -301,6 +301,11 @@
     ],
     "gaming": [
       {
+        "title": "5 Most Pointless Marvel Character Deaths in ‘Avengers: Doomsday,’ Ranked From Bad to Worst",
+        "url": "https://www.polygon.com/avengers-doomsday-who-dies-most-pointless-marvel-deaths/",
+        "source": "Polygon"
+      },
+      {
         "title": "6 Game Awards Reveals We’re Still Obsessed With 2 Weeks Later",
         "url": "https://www.polygon.com/wishlister-dec-22/",
         "source": "Polygon"
@@ -328,11 +333,6 @@
       {
         "title": "The US Government Is Officially Suing Roblox",
         "url": "https://www.polygon.com/roblox-lawsuit-ftc-child-safety-predators/",
-        "source": "Polygon"
-      },
-      {
-        "title": "58 Years Later, Captain Kirk's Best Star Trek Quote Is the Greatest Line in Sci-Fi History",
-        "url": "https://www.polygon.com/star-trek-best-captain-kirk-quote-original-series/",
         "source": "Polygon"
       }
     ],
