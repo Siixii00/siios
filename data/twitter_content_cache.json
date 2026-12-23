@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-23T19:48:05.323582",
-    "total_items": 62
+    "last_updated": "2026-12-23T23:58:55.691424",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
+        "title": "We are entering the software singularity",
+        "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html",
+        "source": "Hacker News",
+        "score": 259
+      },
+      {
         "title": "Shellvetica",
         "url": "https://eieio.games/shellvetica/",
         "source": "Hacker News",
-        "score": 485
+        "score": 877
       },
       {
         "title": "Show HN: Tracking HN sentiment on AI labs and their models",
         "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
         "source": "Hacker News",
-        "score": 128
+        "score": 308
+      },
+      {
+        "title": "Reverse-engineering a tiny 1980s chip that plays Christmas tunes (2021)",
+        "url": "http://www.righto.com/2021/12/reverse-engineering-tiny-1980s-chip.html",
+        "source": "Hacker News",
+        "score": 116
+      },
+      {
+        "title": "Paged Out Issue #10 [pdf]",
+        "url": "https://pagedout.institute/download/PagedOut_010.pdf",
+        "source": "Hacker News",
+        "score": 111
+      },
+      {
+        "title": "Tell HN: OpenAI is nerfing their models too, even with Daybreak",
+        "url": "https://news.ycombinator.com/item?id=51027707",
+        "source": "Hacker News",
+        "score": 325
+      },
+      {
+        "title": "DEA Rule Permanently Allows Controlled Substance Prescribing via Telehealth",
+        "url": "https://jamanetwork.com/journals/jama/fullarticle/2858623?guestAccessKey=9a0a9bd3-955d-44ec-bdb5-300688ee473e",
+        "source": "Hacker News",
+        "score": 55
+      },
+      {
+        "title": "Exercise does not cause Atrial Fibrillation in men",
+        "url": "https://www.hippocraticpost.com/heart-lung/exercise-does-not-cause-atrial-fibrillation-in-men/",
+        "source": "Hacker News",
+        "score": 48
       },
       {
         "title": "Beating optimized CUDA with ordinary Rust",
         "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/",
         "source": "Hacker News",
-        "score": 183
+        "score": 278
       },
       {
-        "title": "No human or AI has collected our security bounty yet",
-        "url": "https://blog.okturtles.org/2026/12/chelonia-bounty/",
+        "title": "Firecracker vs. GVisor for AI Agent Sandboxes",
+        "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
         "source": "Hacker News",
-        "score": 41
+        "score": 97
+      },
+      {
+        "title": "Integer Factorization Reduces to Finding Nash Equilibrium",
+        "url": "https://hexagonmath.org/2612.06298v1",
+        "source": "Hacker News",
+        "score": 49
       },
       {
         "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
         "url": "https://github.com/erfanzar/inferrex",
         "source": "Hacker News",
-        "score": 261
+        "score": 293
       },
       {
-        "title": "What happened to SkyMall's IP addresses?",
-        "url": "https://quin.fyi/posts/skymall.html",
+        "title": "The Tragedy of WebRTC",
+        "url": "https://pion.ly/blog/the-tragedy-of-webrtc/",
         "source": "Hacker News",
-        "score": 48
+        "score": 18
       },
       {
-        "title": "Inference Engineering for Decision Models",
-        "url": "https://www.baseten.co/blog/inference-engineering-for-decision-models/",
+        "title": "Perplexity for Engineering",
+        "url": "https://www.perplexity.ai/hub/blog/introducing-perplexity-for-engineering",
         "source": "Hacker News",
-        "score": 53
+        "score": 37
       },
       {
-        "title": "Show HN: Dardo, a super fast open source Rust reimplementation of Skydive",
-        "url": "https://github.com/manurueda/dardo",
+        "title": "Ono-Sendai Model 7",
+        "url": "https://runbeyondreality.com/",
         "source": "Hacker News",
-        "score": 16
-      },
-      {
-        "title": "Auditors Got a Peek Inside Anthropic. They Came Away Spooked",
-        "url": "https://www.theatlantic.com/technology/2026/12/metr-anthropic-audit/689943/",
-        "source": "Hacker News",
-        "score": 45
-      },
-      {
-        "title": "Is the booming of 2nd hand GPU market a sign that AI demand is stalling?",
-        "url": "https://gpumart.com/listings",
-        "source": "Hacker News",
-        "score": 3
-      },
-      {
-        "title": "Undocumented Hacker News Features",
-        "url": "https://github.com/minimaxir/hacker-news-undocumented",
-        "source": "Hacker News",
-        "score": 447
-      },
-      {
-        "title": "Moonshot Kimi 3.2 Flash",
-        "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
-        "source": "Hacker News",
-        "score": 414
-      },
-      {
-        "title": "Companies Race to Make Their Cochlear Implants Invisible",
-        "url": "https://spectrum.ieee.org/fully-implantable-cochlear-implant-device",
-        "source": "Hacker News",
-        "score": 94
-      },
-      {
-        "title": "The UK Web Archive: continuing our work behind the scenes",
-        "url": "https://www.bl.uk/stories/blogs/posts/the-uk-web-archive-continuing-our-work-behind-the-scenes",
-        "source": "Hacker News",
-        "score": 97
-      },
-      {
-        "title": "Air Force shoots down probable drone suspected of violating Finnish airspace",
-        "url": "https://yle.fi/a/74-20263893",
-        "source": "Hacker News",
-        "score": 195
+        "score": 11
       }
     ],
     "ai": [
@@ -101,79 +101,96 @@
         "title": "Show HN: Tracking HN sentiment on AI labs and their models",
         "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
         "source": "Hacker News AI",
-        "score": 128
+        "score": 308
       },
       {
-        "title": "No human or AI has collected our security bounty yet",
-        "url": "https://blog.okturtles.org/2026/12/chelonia-bounty/",
+        "title": "Tell HN: OpenAI is nerfing their models too, even with Daybreak",
+        "url": "https://news.ycombinator.com/item?id=51027707",
         "source": "Hacker News AI",
-        "score": 41
+        "score": 325
+      },
+      {
+        "title": "Firecracker vs. GVisor for AI Agent Sandboxes",
+        "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+        "source": "Hacker News AI",
+        "score": 97
       },
       {
         "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
         "url": "https://github.com/erfanzar/inferrex",
         "source": "Hacker News AI",
-        "score": 261
+        "score": 293
       },
       {
-        "title": "Auditors Got a Peek Inside Anthropic. They Came Away Spooked",
-        "url": "https://www.theatlantic.com/technology/2026/12/metr-anthropic-audit/689943/",
+        "title": "The Tragedy of WebRTC",
+        "url": "https://pion.ly/blog/the-tragedy-of-webrtc/",
         "source": "Hacker News AI",
-        "score": 45
+        "score": 18
       },
       {
-        "title": "Is the booming of 2nd hand GPU market a sign that AI demand is stalling?",
-        "url": "https://gpumart.com/listings",
+        "title": "Ono-Sendai Model 7",
+        "url": "https://runbeyondreality.com/",
         "source": "Hacker News AI",
-        "score": 3
+        "score": 11
       },
       {
         "title": "Air Force shoots down probable drone suspected of violating Finnish airspace",
         "url": "https://yle.fi/a/74-20263893",
         "source": "Hacker News AI",
-        "score": 195
+        "score": 295
+      },
+      {
+        "title": "Independent Assessment of Plausible Worst-Case Misalignment in Anthropic Models",
+        "url": "https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/",
+        "source": "Hacker News AI",
+        "score": 7
+      },
+      {
+        "title": "UK Judiciary Shares AI Prompts for Litigants in Person",
+        "url": "https://www.judiciary.uk/guidance-and-resources/artificial-intelligence/",
+        "source": "Hacker News AI",
+        "score": 15
       },
       {
         "title": "How New York City Was Mapped by Air in 1924",
         "url": "https://www.bloomberg.com/news/features/2024-06-29/how-new-york-city-was-mapped-by-air-in-1924",
         "source": "Hacker News AI",
-        "score": 29
+        "score": 40
       },
       {
-        "title": "Making sense of Anthropic's crypto dump",
-        "url": "https://symbolic.software/blog/2026-12-23-anthropic-crypto-dump/",
+        "title": "Tell HN: You can't use Claude to improve your SaaS security",
+        "url": "https://news.ycombinator.com/item?id=51028412",
         "source": "Hacker News AI",
-        "score": 97
+        "score": 23
+      },
+      {
+        "title": "Anthropic's \"shadow company\" of AI agents",
+        "url": "https://the-decoder.com/anthropics-shadow-company-of-ai-agents-shows-just-how-weird-the-future-of-work-could-get/",
+        "source": "Hacker News AI",
+        "score": 84
+      },
+      {
+        "title": "Independent Assessment of Anthropic’s Agent Control and Monitoring Systems",
+        "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+        "source": "Hacker News AI",
+        "score": 200
       },
       {
         "title": "Mistral Discovery: Frontier AI in the hands of scientists",
         "url": "https://mistral.ai/news/mistral-discovery/",
         "source": "Hacker News AI",
-        "score": 1552
-      },
-      {
-        "title": "The great AI freakout is coming",
-        "url": "https://www.fortressofdoors.com/the-great-ai-freakout-is-coming/",
-        "source": "Hacker News AI",
-        "score": 129
-      },
-      {
-        "title": "Anthropic removed criticism of the company from Claude's pretraining data [pdf]",
-        "url": "https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf#page=149",
-        "source": "Hacker News AI",
-        "score": 21
-      },
-      {
-        "title": "What Claude 3D Builds produces",
-        "url": "https://compilecad.com/claude-3d-builds",
-        "source": "Hacker News AI",
-        "score": 32
+        "score": 1562
       }
     ],
     "news": [
       {
         "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches ",
         "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Severe weather sweeps across US on busiest travel day before Christmas",
+        "url": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -199,11 +216,6 @@
       {
         "title": "Finland says unmanned object shot down after crossing eastern border with Russia",
         "url": "https://www.bbc.co.uk/news/articles/cw200m0pekdro?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
-        "url": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -283,6 +295,31 @@
     ],
     "gaming": [
       {
+        "title": "5 Beloved Pop Culture Characters Who Wouldn’t Exist Without Clint Eastwood",
+        "url": "https://www.polygon.com/clint-eastwood-inspired-pop-culture-characters/",
+        "source": "Polygon"
+      },
+      {
+        "title": "5 Huge Marvel Moments ‘Avengers: Doomsday’ Never Bothered to Show Us",
+        "url": "https://www.polygon.com/avengers-doomsday-offscreen-moments/",
+        "source": "Polygon"
+      },
+      {
+        "title": "GTA 6's Lucia and Travis Scott Just Gave Fans a Taste of a GTA Movie",
+        "url": "https://www.polygon.com/gta-6-travis-scott-burn-this-shit-down-full-music-video-mv-manni-perez-lucia/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The Lord of the Rings Officially Heads to Fortnite in New Year's Event",
+        "url": "https://www.polygon.com/fortnite-lord-of-the-rings-lotr-release-date-leak/",
+        "source": "Polygon"
+      },
+      {
+        "title": "One of 2026's Best Video Games Succeeded by Ignoring What Everyone Thought It Needed",
+        "url": "https://www.polygon.com/cairn-original-prototype/",
+        "source": "Polygon"
+      },
+      {
         "title": "Four horses mystery walkthrough in GTA 6",
         "url": "https://www.polygon.com/gta-6-four-horses-mystery-monument-leonidan-supremacy/",
         "source": "Polygon"
@@ -290,31 +327,6 @@
       {
         "title": "Avengers: Doomsday Directors Officially Address Worries Secret Wars Could Be Delayed",
         "url": "https://www.polygon.com/avengers-secret-wars-2027-release-date-delay-russo-brothers/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The 'Zelda' Movie Could Finally Settle a 20-Year-Old Debate About Twilight Princess",
-        "url": "https://www.polygon.com/zelda-movie-trailer-heros-shade-master-sword-fight-twilight-princess/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Cooking recipes list and ingredients in Petit Planet",
-        "url": "https://www.polygon.com/petit-planet-cooking-recipe-list-ingredients-unlock-how-to/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Netflix’s Sci-Fi Blockbuster Officially Returns With Massive Time Skip in Season 2 Trailer",
-        "url": "https://www.polygon.com/3-body-problem-season-2-full-trailer/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
-        "url": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/",
-        "source": "Polygon"
-      },
-      {
-        "title": "13 Biggest Canceled Live-Service Games in 2026",
-        "url": "https://www.polygon.com/live-service-games-canceled-in-2026/",
         "source": "Polygon"
       }
     ],
