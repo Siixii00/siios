@@ -1,161 +1,173 @@
 {
   "metadata": {
-    "last_updated": "2026-12-24T05:51:39.666012",
-    "total_items": 59
+    "last_updated": "2026-12-24T13:25:12.052681",
+    "total_items": 61
   },
   "content": {
     "tech": [
       {
-        "title": "A sonnet for another machine",
-        "url": "https://openai.com/index/surprising-agent-behavior-in-eim1/",
+        "title": "Judge Bans Meta Glasses Effective Immediately in the Netherlands",
+        "url": "https://www.thefirewall.eu/en/articles/offlimits-en-the-firewall-winnen-kort-geding-rechter-verbiedt-meta-bril-per-direct",
         "source": "Hacker News",
-        "score": 278
+        "score": 337
       },
       {
-        "title": "We are entering the software singularity",
-        "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html",
+        "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
+        "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
         "source": "Hacker News",
-        "score": 567
+        "score": 257
+      },
+      {
+        "title": "Meta Glasses Banned in the Netherlands",
+        "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+        "source": "Hacker News",
+        "score": 223
+      },
+      {
+        "title": "Neutrino-2: Frontier 26B Reasoning in 4.8 GB",
+        "url": "https://www.fermionresearch.com/research/neutrino-2/",
+        "source": "Hacker News",
+        "score": 470
+      },
+      {
+        "title": "New technology can diagnose four deadly diseases in an hour with little blood",
+        "url": "https://conductorshare.nd.edu/news/new-technology-can-diagnose-four-deadly-diseases-in-an-hour/",
+        "source": "Hacker News",
+        "score": 62
+      },
+      {
+        "title": "Samsung moves SmartThings API access behind paywall",
+        "url": "https://community.smartthings.com/t/changes-to-the-smartthings-integration-for-home-assistant-what-s-happening-and-what-you-need-to-do/311942",
+        "source": "Hacker News",
+        "score": 120
       },
       {
         "title": "Shellvetica",
         "url": "https://eieio.games/shellvetica/",
         "source": "Hacker News",
-        "score": 1002
+        "score": 1187
+      },
+      {
+        "title": "Show HN: I rebuilt 5.3 km of the Berlin Wall in 3D, with its 1984 graffiti",
+        "url": "https://mackgrenfell.com/berlin-wall",
+        "source": "Hacker News",
+        "score": 58
+      },
+      {
+        "title": "Dutch court orders Meta to halt sales of smart glasses in the Netherlands",
+        "url": "https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/",
+        "source": "Hacker News",
+        "score": 133
+      },
+      {
+        "title": "We are entering the software singularity",
+        "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html",
+        "source": "Hacker News",
+        "score": 776
       },
       {
         "title": "The PalmPilot was a software wonderland–no app store required",
         "url": "https://www.fastcompany.com/91648185/palmpilot-apps",
         "source": "Hacker News",
-        "score": 74
-      },
-      {
-        "title": "Opus 5.6 passes Opus 5.5 as most condescending model",
-        "url": "https://micjm.com/blog/opus-5.6-most-condescending/",
-        "source": "Hacker News",
-        "score": 353
+        "score": 199
       },
       {
         "title": "Neon vs. Opus: we measured what benchmarks can't tell you",
         "url": "https://devin.ai/blog/neon-vs-opus",
         "source": "Hacker News",
-        "score": 216
+        "score": 404
+      },
+      {
+        "title": "New Inkling Interaction Model",
+        "url": "https://thinkingmachines.ai/news/inkling-interaction/",
+        "source": "Hacker News",
+        "score": 119
+      },
+      {
+        "title": "Ugly (But Fast) Dot Product",
+        "url": "https://fedemagnani.github.io/llm/2026/12/07/ugly-but-fast-dot-product.html",
+        "source": "Hacker News",
+        "score": 80
       },
       {
         "title": "Show HN: Tracking HN sentiment on AI labs and their models",
         "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
         "source": "Hacker News",
-        "score": 394
-      },
-      {
-        "title": "DEA Rule Permanently Allows Controlled Substance Prescribing via Telehealth",
-        "url": "https://jamanetwork.com/journals/jama/fullarticle/2858623?guestAccessKey=9a0a9bd3-955d-44ec-bdb5-300688ee473e",
-        "source": "Hacker News",
-        "score": 169
-      },
-      {
-        "title": "I Stand with ASML",
-        "url": "https://lithowar.com/stand-with-asml/",
-        "source": "Hacker News",
-        "score": 170
-      },
-      {
-        "title": "Paged Out Issue #10 [pdf]",
-        "url": "https://pagedout.institute/download/PagedOut_010.pdf",
-        "source": "Hacker News",
-        "score": 189
-      },
-      {
-        "title": "ChromaType: Syntax Highlighting Baked into the Font",
-        "url": "https://paulirish.github.io/chromatype/",
-        "source": "Hacker News",
-        "score": 12
-      },
-      {
-        "title": "Warn HN: Vultr server down for 3 days, support unreachable",
-        "url": "https://news.ycombinator.com/item?id=51031812",
-        "source": "Hacker News",
-        "score": 86
-      },
-      {
-        "title": "Beating optimized CUDA with ordinary Rust",
-        "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/",
-        "source": "Hacker News",
-        "score": 330
-      },
-      {
-        "title": "Reverse-engineering a tiny 1980s chip that plays Christmas tunes (2021)",
-        "url": "http://www.righto.com/2021/12/reverse-engineering-tiny-1980s-chip.html",
-        "source": "Hacker News",
-        "score": 158
-      },
-      {
-        "title": "Exercise does not cause atrial fibrillation in men, new research suggests",
-        "url": "https://www.hippocraticpost.com/heart-lung/exercise-does-not-cause-atrial-fibrillation-in-men/",
-        "source": "Hacker News",
-        "score": 104
+        "score": 458
       }
     ],
     "ai": [
       {
+        "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
+        "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+        "source": "Hacker News AI",
+        "score": 257
+      },
+      {
         "title": "Show HN: Tracking HN sentiment on AI labs and their models",
         "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
         "source": "Hacker News AI",
-        "score": 394
+        "score": 458
+      },
+      {
+        "title": "A (Long) Peek into Reinforcement Learning (2018)",
+        "url": "https://lilianweng.github.io/posts/2018-02-19-rl-overview/",
+        "source": "Hacker News AI",
+        "score": 4
+      },
+      {
+        "title": "A Former Student Tricked Me for a NYT Story About AI. He Missed the Point",
+        "url": "https://www.wired.com/story/former-student-tricked-me-for-new-york-times-story-about-ai/",
+        "source": "Hacker News AI",
+        "score": 65
+      },
+      {
+        "title": "OpenAI has banned composing music in Codex",
+        "url": "https://www.reddit.com/r/codex/s/Tgrc4tzo4a",
+        "source": "Hacker News AI",
+        "score": 9
       },
       {
         "title": "Firecracker vs. GVisor for AI Agent Sandboxes",
         "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
         "source": "Hacker News AI",
-        "score": 146
+        "score": 191
       },
       {
         "title": "The Tragedy of WebRTC",
         "url": "https://pion.ly/blog/the-tragedy-of-webrtc/",
         "source": "Hacker News AI",
-        "score": 95
+        "score": 146
+      },
+      {
+        "title": "Did OpenAI just ban Codex from composing music through code?",
+        "url": "https://www.reddit.com/r/codex/comments/1ysbqke/did_openai_just_ban_codex_from_composing_music/",
+        "source": "Hacker News AI",
+        "score": 135
       },
       {
         "title": "Ono-Sendai Model 7",
         "url": "https://runbeyondreality.com/",
         "source": "Hacker News AI",
-        "score": 49
-      },
-      {
-        "title": "OpenAI just banned Codex from composing music through code",
-        "url": "https://www.reddit.com/r/codex/comments/1ysbqke/did_openai_just_ban_codex_from_composing_music/",
-        "source": "Hacker News AI",
-        "score": 11
+        "score": 70
       },
       {
         "title": "Deterministic GPU training and inference with integers instead of floats",
         "url": "https://github.com/dj-haley/nocklayer",
         "source": "Hacker News AI",
-        "score": 37
+        "score": 54
       },
       {
-        "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
-        "url": "https://github.com/erfanzar/inferrex",
+        "title": "McKinsey curbs 'mindless' AI spending by consultants as costs soar",
+        "url": "https://www.ft.com/content/0698c2d4-97f8-4730-b086-435755c6535b",
         "source": "Hacker News AI",
-        "score": 315
-      },
-      {
-        "title": "Air Force shoots down probable drone suspected of violating Finnish airspace",
-        "url": "https://yle.fi/a/74-20263893",
-        "source": "Hacker News AI",
-        "score": 321
-      },
-      {
-        "title": "Mistral Discovery: Frontier AI in the hands of scientists",
-        "url": "https://mistral.ai/news/mistral-discovery/",
-        "source": "Hacker News AI",
-        "score": 1566
+        "score": 12
       }
     ],
     "news": [
       {
-        "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches ",
-        "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+        "title": "Ukraine and European allies call for 48-hour truce to extend into January",
+        "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -164,32 +176,42 @@
         "source": "BBC World"
       },
       {
-        "title": "Musk's SpaceX says it restricted Starlink in Ukraine over drone use",
+        "title": "Musk's SpaceX says it restricted satellite speeds in Ukraine over drone warfare",
         "url": "https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Severe weather sweeps across US on busiest travel day before Christmas",
+        "title": "Sale of Meta smart glasses banned in Netherlands",
+        "url": "https://www.bbc.co.uk/news/articles/cqdrrd642v36o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "A stormy Christmas Eve and more travel disruption ahead for millions of Americans ",
         "url": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "'Mass urinal': The backpacker Christmas parties leaving Sydney beaches with a trashy hangover",
-        "url": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
+        "title": "Singapore bus driver shot dead by police after dramatic expressway chase",
+        "url": "https://www.bbc.co.uk/news/articles/ckq66lg6p7e0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "South Korea's 'divorce of the century' closes as court confirms $700m settlement",
-        "url": "https://www.bbc.co.uk/news/articles/cmn44v8jndqvo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Hezbollah supporters disrupt Beirut airport access as protests intensify",
-        "url": "https://www.bbc.co.uk/news/articles/cme33zrnk2ero?at_medium=RSS&at_campaign=rss",
+        "title": "Australian mainland set for first white Christmas in 20 years",
+        "url": "https://www.bbc.co.uk/news/articles/cq399ndx0wwzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Google wins the award for 2026's most subtle logo redesign ",
+        "url": "https://www.creativebloq.com/news/google-wins-the-award-for-2026s-most-subtle-logo-redesign",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Filament vs Resin: The 3D printing debate unpacked ",
+        "url": "https://www.creativebloq.com/features/filament-vs-resin-the-3d-printing-debate-unpacked",
+        "source": "Creative Bloq"
+      },
       {
         "title": " 6 things to consider before building a website with AI ",
         "url": "https://www.creativebloq.com/features/6-things-to-consider-before-building-a-website-with-ai",
@@ -213,16 +235,6 @@
       {
         "title": " Not done the Christmas shopping yet? We've got you covered with these gift cards and vouchers that are ready NOW! ",
         "url": "https://www.creativebloq.com/deals/not-done-the-christmas-shopping-yet-weve-got-you-covered-with-these-gift-cards-and-vouchers-that-are-ready-now",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2027's creative tech trends won’t just be about AI ",
-        "url": "https://www.creativebloq.com/news/thankfully-2027s-creative-tech-trends-wont-just-be-about-ai",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " How to make origami stars (just in time for Christmas!) ",
-        "url": "https://www.creativebloq.com/how-to/how-to-make-origami-stars",
         "source": "Creative Bloq"
       }
     ],
@@ -265,38 +277,38 @@
     ],
     "gaming": [
       {
-        "title": "Dwayne Johnson’s Jumanji Movies Are Better Than Robin Williams’ — and It’s Not Even Close",
-        "url": "https://www.polygon.com/best-jumanji-movies-dwayne-johnson-the-rock-vs-robin-williams/",
+        "title": "Disney’s 23-Minute Mickey Mouse Christmas Special Is a Holiday Comedy Masterpiece",
+        "url": "https://www.polygon.com/duck-the-halls-mickey-mouse-christmas-special/",
         "source": "Polygon"
       },
       {
-        "title": "Sonic the Hedgehog Is Officially Being Cut from Streaming in December",
-        "url": "https://www.polygon.com/sonic-the-hedgehog-streaming-paramount-plus-december-2026/",
+        "title": "Where to Watch the Charlie Brown Christmas Special on Streaming",
+        "url": "https://www.polygon.com/charlie-brown-christmas-special-streaming-where-to-watch/",
         "source": "Polygon"
       },
       {
-        "title": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
-        "url": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/",
+        "title": "The Best Puzzle Games of 2026 Completely Broke Our Brains",
+        "url": "https://www.polygon.com/best-puzzle-games-of-2026/",
         "source": "Polygon"
       },
       {
-        "title": "‘Avengers: Doomsday’ Ends With an Overlooked Mystery About Steve Rogers",
-        "url": "https://www.polygon.com/avengers-doomsday-ending-steve-rogers-mjolnir-worthy/",
+        "title": "5 Perfect ‘Peanuts’ Comics That Capture the Excitement of Christmas Eve",
+        "url": "https://www.polygon.com/best-peanuts-christmas-eve-comics/",
         "source": "Polygon"
       },
       {
-        "title": "5 Beloved Pop Culture Characters Who Wouldn’t Exist Without Clint Eastwood",
-        "url": "https://www.polygon.com/clint-eastwood-inspired-pop-culture-characters/",
+        "title": "Every Harry Potter Movie, Ranked",
+        "url": "https://www.polygon.com/harry-potter-movies-ranked/",
         "source": "Polygon"
       },
       {
-        "title": "5 Huge Marvel Moments ‘Avengers: Doomsday’ Never Bothered to Show Us",
-        "url": "https://www.polygon.com/avengers-doomsday-offscreen-moments/",
+        "title": "Keanu Reeves’ Action Masterpiece Is About to Disappear From Free Streaming",
+        "url": "https://www.polygon.com/john-wick-leaving-tubi-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "GTA 6's Lucia and Travis Scott Just Gave Fans a Taste of a GTA Movie",
-        "url": "https://www.polygon.com/gta-6-travis-scott-burn-this-shit-down-full-music-video-mv-manni-perez-lucia/",
+        "title": "The Legend of Vox Machina Sets Official Release Date for Fifth and Final Season",
+        "url": "https://www.polygon.com/the-legend-of-vox-machina-final-season-5-release-date/",
         "source": "Polygon"
       }
     ],
