@@ -18,7 +18,7 @@ function toggle(on, onChange) {
     return btn;
 }
 
-function switchRow(title, desc, on, onChange) {
+export function switchRow(title, desc, on, onChange) {
     const row = createElement('div', 'flex items-center justify-between gap-3');
     const text = createElement('div', 'min-w-0');
     text.appendChild(createElement('div', 'text-sm font-medium', { textContent: title }));

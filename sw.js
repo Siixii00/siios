@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v367';
+const CACHE_NAME = 'sxios-v368';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -200,6 +200,7 @@ const APP_ASSETS = [
   '/siios/js/apps/settings/api-config.js',
   '/siios/js/apps/settings/backup-settings.js',
   '/siios/js/apps/settings/char-from-text.js',
+  '/siios/js/apps/settings/char-ping-settings.js',
   '/siios/js/apps/settings/char-settings.js',
   '/siios/js/apps/settings/char-work-settings.js',
   '/siios/js/apps/settings/cross-device-settings.js',
@@ -293,6 +294,9 @@ const APP_ASSETS = [
   '/siios/js/core/card-source.js',
   '/siios/js/core/char-income-store.js',
   '/siios/js/core/char-income.js',
+  '/siios/js/core/char-ping-live.js',
+  '/siios/js/core/char-ping-store.js',
+  '/siios/js/core/char-ping.js',
   '/siios/js/core/char-schedule-live.js',
   '/siios/js/core/char-schedule-store.js',
   '/siios/js/core/char-schedule.js',

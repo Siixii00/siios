@@ -222,6 +222,10 @@ const App = {
             setTimeout(pullPresence, 9000);
             setInterval(pullPresence, 5 * 60 * 1000);
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullPresence(); });
+            // 角色主動找你（Char 設定，預設關閉）：啟動後、回到前景時檢查一次；沒有角色開啟就不會呼叫 AI，10 分鐘內不重複
+            const pingTick = () => import('./core/char-ping-live.js').then(m => m.pingTick()).catch(() => {});
+            setTimeout(pingTick, 18000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pingTick(); });
 
             console.log('[App] 註冊路由...');
             await registerRoutes();

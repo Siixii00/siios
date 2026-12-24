@@ -4,6 +4,7 @@ import { CharactersDB, SettingsDB, UsersDB } from '../../db.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { workerFetch } from '../../core/discord-worker-client.js';
 import { buildWorkSection } from './char-work-settings.js';
+import { buildPingSection } from './char-ping-settings.js';
 import { loadPlans, settleChar } from '../../core/char-income-store.js';
 import { normalizeIncome, normalizeOccupation, planRows, monthKey } from '../../core/char-income.js';
 import { INCOME_TIERS } from '../../core/allowance.js';
@@ -375,6 +376,10 @@ async function renderCharEdit(params) {
     const workCtl = buildWorkSection(char);
     main.appendChild(workCtl.element);
 
+    // 主動找你：預設關閉，沒開的角色完全不變（每傳一則會花一次 API）
+    const pingCtl = buildPingSection(char);
+    main.appendChild(pingCtl.element);
+
     const birthSection = createElement('div', 'mb-2 ml-8 mt-4');
     birthSection.appendChild(createElement('p', 'ios-section-header', { textContent: '出生資訊（紫微斗數分析）' }));
     const birthGroup = createElement('div', 'ios-grouped-list mx-4');
@@ -514,6 +519,7 @@ async function renderCharEdit(params) {
         const discordChannelId = discordChannelInput.value.trim();
         let work;
         try { work = workCtl.read(); } catch (e) { createToast(e.message); return; }
+        const ping = pingCtl.read();
 
         await CharactersDB.update(params.id, {
             avatar: avatarInput.value.trim(),
@@ -538,6 +544,7 @@ async function renderCharEdit(params) {
             birth_calendar_type: calendarSelect.value,
             gender: genderSelect.value || null,
             ...(work ? { work } : {}),
+            ...(ping ? { ping } : {}),
             discord_enabled: discordEnabled,
             discord_channel_id: discordChannelId || null
         });

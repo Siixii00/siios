@@ -91,7 +91,9 @@ async function renderChat(params) {
             return { element: createElement('div'), cleanup: null };
         }
         console.log('[Chat] 聊天數據載入成功:', currentChat.character_name);
-        
+        // 進來看了（例如角色主動傳來的訊息）：聊天列表的未讀紅點歸零
+        if (currentChat.unread > 0) { ChatsDB.update(chatId, { unread: 0 }).catch(() => {}); currentChat.unread = 0; }
+
         console.log('[Chat] 載入訊息...');
         messages = await MessagesDB.getByChatId(chatId);
         console.log('[Chat] 訊息載入成功，共', messages.length, '條');
