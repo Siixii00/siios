@@ -1,178 +1,149 @@
 {
   "metadata": {
-    "last_updated": "2026-12-24T13:25:12.052681",
-    "total_items": 61
+    "last_updated": "2026-12-24T19:49:26.679406",
+    "total_items": 55
   },
   "content": {
     "tech": [
       {
-        "title": "Judge Bans Meta Glasses Effective Immediately in the Netherlands",
-        "url": "https://www.thefirewall.eu/en/articles/offlimits-en-the-firewall-winnen-kort-geding-rechter-verbiedt-meta-bril-per-direct",
+        "title": "Open-source AI backers are organizing for a Washington fight",
+        "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
         "source": "Hacker News",
-        "score": 337
+        "score": 284
       },
       {
-        "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
-        "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+        "title": "An Arm Hackintosh with a Metal driver for AMD RDNA3 GPUs",
+        "url": "https://www.jeffgeerling.com/blog/2026/thelio-astra-hackintosh-with-amd-gpu/",
         "source": "Hacker News",
-        "score": 257
+        "score": 283
       },
       {
-        "title": "Meta Glasses Banned in the Netherlands",
-        "url": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+        "title": "An Ode to Header Files",
+        "url": "https://blog.reverberate.org/2025/01/27/an-ode-to-header-files.html",
         "source": "Hacker News",
-        "score": 223
+        "score": 42
       },
       {
-        "title": "Neutrino-2: Frontier 26B Reasoning in 4.8 GB",
-        "url": "https://www.fermionresearch.com/research/neutrino-2/",
+        "title": "Getting Started with Open Models",
+        "url": "https://gist.github.com/abalashov/8d0dcc9f036381b235c0e229541b78c0",
         "source": "Hacker News",
-        "score": 470
+        "score": 115
       },
       {
-        "title": "New technology can diagnose four deadly diseases in an hour with little blood",
-        "url": "https://conductorshare.nd.edu/news/new-technology-can-diagnose-four-deadly-diseases-in-an-hour/",
+        "title": "The CIA Station in Mexico: The Last JFK Assassination Records Secrets",
+        "url": "https://nsarchive.gwu.edu/briefing-book/intelligence-mexico/2026-10-01/cia-station-mexico-last-jfk-assassination-records",
         "source": "Hacker News",
-        "score": 62
+        "score": 93
       },
       {
-        "title": "Samsung moves SmartThings API access behind paywall",
-        "url": "https://community.smartthings.com/t/changes-to-the-smartthings-integration-for-home-assistant-what-s-happening-and-what-you-need-to-do/311942",
+        "title": "The App Store and the end of software scarcity",
+        "url": "https://www.manton.org/2026/12/24/the-app-store-and-the.html",
         "source": "Hacker News",
-        "score": 120
-      },
-      {
-        "title": "Shellvetica",
-        "url": "https://eieio.games/shellvetica/",
-        "source": "Hacker News",
-        "score": 1187
-      },
-      {
-        "title": "Show HN: I rebuilt 5.3 km of the Berlin Wall in 3D, with its 1984 graffiti",
-        "url": "https://mackgrenfell.com/berlin-wall",
-        "source": "Hacker News",
-        "score": 58
+        "score": 42
       },
       {
         "title": "Dutch court orders Meta to halt sales of smart glasses in the Netherlands",
         "url": "https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/",
         "source": "Hacker News",
-        "score": 133
+        "score": 444
       },
       {
-        "title": "We are entering the software singularity",
-        "url": "https://borischerny.com/ai/2026/12/21/software-singularity.html",
+        "title": "Show HN: Say Sans – see how English sounds",
+        "url": "https://adam.am/saysans/",
         "source": "Hacker News",
-        "score": 776
+        "score": 52
       },
       {
-        "title": "The PalmPilot was a software wonderland–no app store required",
-        "url": "https://www.fastcompany.com/91648185/palmpilot-apps",
+        "title": "For decades, he unclogged Mexico City's sewers. No one wants to replace him",
+        "url": "https://www.nytimes.com/2026/12/23/world/americas/mexico-city-sewer-drains-diver.html",
         "source": "Hacker News",
-        "score": 199
+        "score": 40
       },
       {
-        "title": "Neon vs. Opus: we measured what benchmarks can't tell you",
-        "url": "https://devin.ai/blog/neon-vs-opus",
+        "title": "The IBM mainframe: How it runs and why it survives (2023)",
+        "url": "https://arstechnica.com/information-technology/2023/07/the-ibm-mainframe-how-it-runs-and-why-it-survives/",
         "source": "Hacker News",
-        "score": 404
+        "score": 27
       },
       {
-        "title": "New Inkling Interaction Model",
-        "url": "https://thinkingmachines.ai/news/inkling-interaction/",
+        "title": "A surgery could help prosthetics feel like a natural extension of the body",
+        "url": "https://www.statnews.com/2026/12/23/muscle-surgery-prosthetic-limb-embodiment-hugh-herr-mit-lab/",
         "source": "Hacker News",
-        "score": 119
+        "score": 17
       },
       {
-        "title": "Ugly (But Fast) Dot Product",
-        "url": "https://fedemagnani.github.io/llm/2026/12/07/ugly-but-fast-dot-product.html",
+        "title": "NitroUI builds native iOS and Android apps with React and TypeScript",
+        "url": "https://github.com/margelo/nitro-ui",
         "source": "Hacker News",
-        "score": 80
+        "score": 20
       },
       {
-        "title": "Show HN: Tracking HN sentiment on AI labs and their models",
-        "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
+        "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
+        "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
         "source": "Hacker News",
-        "score": 458
+        "score": 924
+      },
+      {
+        "title": "Shellvetica",
+        "url": "https://eieio.games/shellvetica/",
+        "source": "Hacker News",
+        "score": 1285
+      },
+      {
+        "title": "Tell HN: Merry Christmas",
+        "url": "https://news.ycombinator.com/item?id=51039205",
+        "source": "Hacker News",
+        "score": 498
       }
     ],
     "ai": [
       {
+        "title": "Open-source AI backers are organizing for a Washington fight",
+        "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
+        "source": "Hacker News AI",
+        "score": 287
+      },
+      {
+        "title": "The IBM mainframe: How it runs and why it survives (2023)",
+        "url": "https://arstechnica.com/information-technology/2023/07/the-ibm-mainframe-how-it-runs-and-why-it-survives/",
+        "source": "Hacker News AI",
+        "score": 27
+      },
+      {
         "title": "Jensen Huang says Nvidia will now be a frontier AI model company",
         "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
         "source": "Hacker News AI",
-        "score": 257
+        "score": 924
       },
       {
-        "title": "Show HN: Tracking HN sentiment on AI labs and their models",
-        "url": "https://www.adriankrebs.ch/hn-lab-sentiment/",
+        "title": "White-tailed deer glow under UV light, generating photoluminescence",
+        "url": "https://news.uga.edu/glowing-deer/",
         "source": "Hacker News AI",
-        "score": 458
+        "score": 45
       },
       {
-        "title": "A (Long) Peek into Reinforcement Learning (2018)",
-        "url": "https://lilianweng.github.io/posts/2018-02-19-rl-overview/",
+        "title": "Community Sans: an average of crowdsourced handwriting",
+        "url": "https://communitysans.com/",
         "source": "Hacker News AI",
-        "score": 4
+        "score": 77
       },
       {
-        "title": "A Former Student Tricked Me for a NYT Story About AI. He Missed the Point",
-        "url": "https://www.wired.com/story/former-student-tricked-me-for-new-york-times-story-about-ai/",
+        "title": "Meta Has Created a Circular Dead Internet of AI Advertising Hell",
+        "url": "https://www.404media.co/meta-has-created-a-circular-dead-internet-of-ai-advertising-hell/",
         "source": "Hacker News AI",
-        "score": 65
+        "score": 33
       },
       {
-        "title": "OpenAI has banned composing music in Codex",
-        "url": "https://www.reddit.com/r/codex/s/Tgrc4tzo4a",
+        "title": "Silicon Valley Is Debating Whether AI Should Rule Us",
+        "url": "https://www.theatlantic.com/technology/2026/12/ai-handover-coevolution/689797/",
         "source": "Hacker News AI",
-        "score": 9
-      },
-      {
-        "title": "Firecracker vs. GVisor for AI Agent Sandboxes",
-        "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
-        "source": "Hacker News AI",
-        "score": 191
-      },
-      {
-        "title": "The Tragedy of WebRTC",
-        "url": "https://pion.ly/blog/the-tragedy-of-webrtc/",
-        "source": "Hacker News AI",
-        "score": 146
-      },
-      {
-        "title": "Did OpenAI just ban Codex from composing music through code?",
-        "url": "https://www.reddit.com/r/codex/comments/1ysbqke/did_openai_just_ban_codex_from_composing_music/",
-        "source": "Hacker News AI",
-        "score": 135
-      },
-      {
-        "title": "Ono-Sendai Model 7",
-        "url": "https://runbeyondreality.com/",
-        "source": "Hacker News AI",
-        "score": 70
-      },
-      {
-        "title": "Deterministic GPU training and inference with integers instead of floats",
-        "url": "https://github.com/dj-haley/nocklayer",
-        "source": "Hacker News AI",
-        "score": 54
-      },
-      {
-        "title": "McKinsey curbs 'mindless' AI spending by consultants as costs soar",
-        "url": "https://www.ft.com/content/0698c2d4-97f8-4730-b086-435755c6535b",
-        "source": "Hacker News AI",
-        "score": 12
+        "score": 16
       }
     ],
     "news": [
       {
-        "title": "Ukraine and European allies call for 48-hour truce to extend into January",
+        "title": "Zelensky and Putin say truce largely holding as Ukraine and allies call for extension",
         "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "US and China agree to extend trade truce by six months",
-        "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -186,13 +157,8 @@
         "source": "BBC World"
       },
       {
-        "title": "A stormy Christmas Eve and more travel disruption ahead for millions of Americans ",
-        "url": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Singapore bus driver shot dead by police after dramatic expressway chase",
-        "url": "https://www.bbc.co.uk/news/articles/ckq66lg6p7e0o?at_medium=RSS&at_campaign=rss",
+        "title": "Nasa shares image of 'Christmas Tree' star cluster on holiday eve",
+        "url": "https://www.bbc.co.uk/news/articles/cr200g58l81yo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -202,6 +168,21 @@
       }
     ],
     "art": [
+      {
+        "title": " What Santa Claus can teach brands about staying true without standing still ",
+        "url": "https://www.creativebloq.com/features/what-santa-claus-can-teach-brands-about-staying-true-without-standing-still",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The Christmas supermoon is the perfect chance to see a weird optical illusion ",
+        "url": "https://www.creativebloq.com/news/the-christmas-supermoon-is-perfect-chance-to-witness-a-weird-optical-illusion",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The worst AI slop of 2026, from Colgate to Samsung ",
+        "url": "https://www.creativebloq.com/news/the-worst-ai-slop-of-2026-from-colgate-to-samsung",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Google wins the award for 2026's most subtle logo redesign ",
         "url": "https://www.creativebloq.com/news/google-wins-the-award-for-2026s-most-subtle-logo-redesign",
@@ -221,24 +202,14 @@
         "title": " Still need a gift? 6 digital presents for film buffs, font nerds and art lovers ",
         "url": "https://www.creativebloq.com/deals/still-need-a-gift-6-digital-presents-for-film-buffs-font-nerds-and-art-lovers",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " \"Cold and muted\" Zelda trailer leaves fans divided ",
-        "url": "https://www.creativebloq.com/news/cold-and-muted-zelda-trailer-leaves-fans-divided",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " What 2026 got wrong (and what it got right), according to creatives ",
-        "url": "https://www.creativebloq.com/features/what-2026-got-wrong-and-what-it-got-right-according-to-creatives",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Not done the Christmas shopping yet? We've got you covered with these gift cards and vouchers that are ready NOW! ",
-        "url": "https://www.creativebloq.com/deals/not-done-the-christmas-shopping-yet-weve-got-you-covered-with-these-gift-cards-and-vouchers-that-are-ready-now",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "Just 5 minutes with AI changed nearly 1 in 3 people’s minds",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261223070758.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Are we starting statins too late? A study of nearly 20,000 young adults offers clues",
         "url": "https://www.sciencedaily.com/releases/2026/12/261223070714.htm",
@@ -255,60 +226,55 @@
         "source": "Science Daily"
       },
       {
+        "title": "Scientists discover a surprisingly human trait in baboons",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222065115.htm",
+        "source": "Science Daily"
+      },
+      {
         "title": "This simple upgrade to the Mediterranean diet cuts diabetes risk by 31%",
         "url": "https://www.sciencedaily.com/releases/2026/12/261222034052.htm",
         "source": "Science Daily"
       },
       {
-        "title": "Boosting one protein helps the brain clear its own Alzheimer’s plaques",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261221073127.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Stanford scientists discover a surprising seafood that may reverse signs of aging",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261221061308.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Scientists found the missing nutrients bees need, boosting colonies up to 15-fold",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261220203223.htm",
+        "title": "UNESCO warns that a Mediterranean tsunami is inevitable",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261221073211.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Disney’s 23-Minute Mickey Mouse Christmas Special Is a Holiday Comedy Masterpiece",
-        "url": "https://www.polygon.com/duck-the-halls-mickey-mouse-christmas-special/",
+        "title": "What time are the Infinite Hours in Fortnite Infinite Season 1?",
+        "url": "https://www.polygon.com/fortnite-infinite-season-1-hours-start-time/",
         "source": "Polygon"
       },
       {
-        "title": "Where to Watch the Charlie Brown Christmas Special on Streaming",
-        "url": "https://www.polygon.com/charlie-brown-christmas-special-streaming-where-to-watch/",
+        "title": "Is Die Hard a Christmas Movie? Streaming News",
+        "url": "https://www.polygon.com/bruce-willis-action-film-die-hard-leaving-hulu/",
         "source": "Polygon"
       },
       {
-        "title": "The Best Puzzle Games of 2026 Completely Broke Our Brains",
-        "url": "https://www.polygon.com/best-puzzle-games-of-2026/",
+        "title": "Overwatch Had Its Boldest Year in 2026 — Its Creators Explain How",
+        "url": "https://www.polygon.com/overwatch-2026-blizzard-interview-aaron-keller-alec-dawson/",
         "source": "Polygon"
       },
       {
-        "title": "5 Perfect ‘Peanuts’ Comics That Capture the Excitement of Christmas Eve",
-        "url": "https://www.polygon.com/best-peanuts-christmas-eve-comics/",
+        "title": "When HBO's New Harry Potter Series Officially Arrives on Christmas Day",
+        "url": "https://www.polygon.com/harry-potter-tv-series-hbo-release-date-time/",
         "source": "Polygon"
       },
       {
-        "title": "Every Harry Potter Movie, Ranked",
-        "url": "https://www.polygon.com/harry-potter-movies-ranked/",
+        "title": "The Best Video Game Vampires of 2026, Ranked",
+        "url": "https://www.polygon.com/best-video-game-vampires-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Keanu Reeves’ Action Masterpiece Is About to Disappear From Free Streaming",
-        "url": "https://www.polygon.com/john-wick-leaving-tubi-december-2026/",
+        "title": "The 25 Best PS5 Games in 2026",
+        "url": "https://www.polygon.com/best-ps5-playstation-5-games-dec-2026/",
         "source": "Polygon"
       },
       {
-        "title": "The Legend of Vox Machina Sets Official Release Date for Fifth and Final Season",
-        "url": "https://www.polygon.com/the-legend-of-vox-machina-final-season-5-release-date/",
+        "title": "26 Years Later, ‘Avengers: Doomsday’ Finally Does James Marsden’s Cyclops Justice",
+        "url": "https://www.polygon.com/avengers-doomsday-james-marsden-cyclops/",
         "source": "Polygon"
       }
     ],
