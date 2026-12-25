@@ -693,6 +693,8 @@
 
 .diary-color-swatch.active { border-color: var(--nt-ink); }
 
+.diary-profile-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; opacity: 0.65; }
+
 .diary-profile-actions {
   display: flex;
   justify-content: flex-end;

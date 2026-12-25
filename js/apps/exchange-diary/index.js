@@ -42,6 +42,13 @@ let docListeners = [];
 const debouncedSaveEntries = debounce(async () => { await SettingsDB.set('diary_entries', entries); }, 300);
 const debouncedSaveProfiles = debounce(async () => { await SettingsDB.set('diary_profiles', profiles); }, 300);
 
+// 代筆的角色脈絡：寫手名字（或暱稱）對得到角色就用那個角色的，對不到就只帶不限角色的世界書
+async function writerContext(name, replyText) {
+  const [{ buildAppContext }, { CharactersDB }] = await Promise.all([import('../../core/app-context-builder.js'), import('../../db.js')]);
+  const char = (await CharactersDB.getAll()).find(c => c.name === name || (c.nicknames || []).includes(name));
+  return (await buildAppContext({ characterId: char?.id || null, keywordText: replyText })).systemPrompt;
+}
+
 async function loadData() {
   const [p, e, w] = await Promise.all([
     SettingsDB.get('diary_profiles'),
@@ -415,7 +422,8 @@ function openEditor(container, dateStr, replyTo = null) {
         const prompt = `你是交換日記裡名叫「${writer.name}」的作者。請以第一人稱寫一篇約 100～200 字的日記，心情：${mood}。` +
           (replyEntry ? `這篇是回覆對方寫的日記：「${String(replyEntry.content).replace(/<[^>]+>/g, '').slice(0, 300)}」。` : '') +
           '只輸出日記內文，不要標題或說明。';
-        APIClient.complete([{ role: 'user', content: prompt }], { temperature: 0.9, maxTokens: 600 })
+        writerContext(writer.name, replyEntry ? String(replyEntry.content).replace(/<[^>]+>/g, ' ') : '')
+          .then(system => APIClient.complete([...(system ? [{ role: 'system', content: system }] : []), { role: 'user', content: prompt }], { temperature: 0.9, maxTokens: 600 }))
           .then(text => { textarea.value = (textarea.value ? textarea.value + '\n' : '') + text.trim(); })
           .catch(err => alert('AI 代筆失敗：' + err.message))
           .finally(() => { btn.disabled = false; btn.textContent = '✨'; });
@@ -528,6 +536,7 @@ function openProfileModal(container) {
           </div>
         `).join('')}
       </div>
+      <p class="diary-profile-hint">寫手名字跟角色一樣時，✨ 代筆會讀那個角色的設定、世界書和記憶。</p>
       <div class="diary-profile-actions">
         <button class="diary-profile-btn secondary" id="diary-add-profile">+ 新增寫手</button>
         <button class="diary-profile-btn primary" id="diary-save-profiles">完成</button>

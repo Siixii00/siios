@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB, ChatsDB, MemoryDB } from '../../db.js';
+import { rememberActivity } from '../../core/activity-memory.js';
 import APIClient from '../../api.js';
 import { extractArray } from '../../core/json-extract.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -964,6 +965,7 @@ async function addTweet(content, replyTo = null) {
     if (replyTo) await adjustStat({ ...replyTo }, 'reply', 1);
     
     scheduleReactionsForTweet(tweet);
+    rememberActivity({ sourceApp: 'twitter', content: `用戶在推特${replyTo ? `回覆 ${replyTo.handle || replyTo.author || ''}` : '發了推文'}：「${trimmed.slice(0, 120)}」`, importance: 0.4 });
     
     createToast(replyTo ? '回覆已發布' : '推文已發布');
     if (reloadFeed) await reloadFeed();
@@ -1175,7 +1177,7 @@ async function generateReplyWithAI(tweet, characterId = null) {
             return null;
         }
         
-        const context = await buildAppContext({ characterId });
+        const context = await buildAppContext({ characterId, keywordText: tweet.content });
         
         const systemPrompt = context.systemPrompt
             ? `${context.systemPrompt}\n\n請對以下推文寫一條簡短回覆（50字以內）。保持你的性格特點。直接輸出回覆內容。`

@@ -172,7 +172,7 @@ async function generateStreamerResponse(character, viewerMessage) {
         return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
     }
 
-    const context = await buildAppContext({ characterId: character?.id });
+    const context = await buildAppContext({ characterId: character?.id, userMessage: viewerMessage });
     const systemPrompt = context.systemPrompt + `\n\n你是正在直播的主播。根據角色設定回應觀眾的留言。
 返回格式（純文字，只要一則回應）：
 一則簡短自然的直播回應（50字以內）`;

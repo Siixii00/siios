@@ -2,6 +2,7 @@
 import Router from './router.js';
 import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } from './db.js';
 import { loadWorldInfoContext } from './core/world-info-loader.js';
+import { characterSheet } from './core/character-sheet.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
@@ -194,6 +195,8 @@ const APIClient = {
         
         let promptContent = '';
         if (characterData) {
+            const sheet = characterSheet(characterData);
+            if (sheet) promptContent += sheet + '\n\n';
             if (characterData.personality) {
                 promptContent += characterData.personality;
             }

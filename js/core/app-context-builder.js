@@ -1,4 +1,5 @@
 ﻿import { minorSafetyPrompt } from './age-gate.js';
+import { characterSheet, worldTriggerText } from './character-sheet.js';
 import { CharactersDB, UsersDB, SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, KeywordSettingsDB } from '../db.js';
 import { listBooks } from './worldbook-store.js';
 import { filterEntries } from './worldbooks.js';
@@ -64,8 +65,8 @@ async function buildAppContext(options = {}) {
         }
     }
 
-    // 世界書的「關鍵字」條目：訊息或額外文字裡出現關鍵字才會帶入（聊天室一直是這樣，各個 App 之前沒有讀）
-    const triggerText = [userMessage, keywordText].filter(Boolean).join('\n');
+    // 世界書的「關鍵字」條目：訊息、額外文字、角色名或場景裡出現關鍵字才會帶入
+    const triggerText = worldTriggerText({ character: context.character, userMessage, keywordText });
     if (triggerText) {
         try {
             for (const entry of inBooks(await KeywordSettingsDB.matchKeywords(triggerText))) {
@@ -121,6 +122,8 @@ function buildSystemPrompt(context) {
 `;
         prompt += `名稱: ${context.character.name || '未知'}
 `;
+        const sheet = characterSheet(context.character);
+        if (sheet) prompt += sheet + '\n';
         if (context.character.personality) {
             prompt += `性格: ${context.character.personality}
 `;

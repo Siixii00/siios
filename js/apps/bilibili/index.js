@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
+import { rememberActivity } from '../../core/activity-memory.js';
 import APIClient from '../../api.js';
 import { extractArray } from '../../core/json-extract.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -1008,7 +1009,7 @@ async function generateNPCComments(videoTitle, characterId) {
         ];
     }
 
-    const context = await buildAppContext({ characterId });
+    const context = await buildAppContext({ characterId, keywordText: videoTitle });
     const systemPrompt = context.systemPrompt + `\n\n你是一個Bilibili評論生成系統。根據角色性格生成真實的評論。
 返回格式（JSON陣列）：
 [{"name":"評論者暱稱","comment":"評論內容"}]
@@ -1059,7 +1060,7 @@ async function generateChatResponse(chatName, characterId, messageHistory, userM
         return randomPick(['好喔！', '了解', '收到', '哈哈', '真的嗎']);
     }
 
-    const context = await buildAppContext({ characterId });
+    const context = await buildAppContext({ characterId, userMessage });
     const systemPrompt = context.systemPrompt + `\n\n你是一個Bilibili聊天系統中的角色。根據角色設定與用戶自然對話。
 保持對話簡短、口語化，像Bilibili用戶的聊天風格。可以使用網路用語。`;
 
@@ -1728,6 +1729,7 @@ async function renderChat(params) {
         
         appState.chatData[chatId].push(userMsg);
         await saveChatData(appState.chatData);
+        rememberActivity({ sourceApp: 'bilibili', characterId: characterId || '', content: `用戶在 Bilibili 私訊 ${chatName}：「${text.slice(0, 120)}」`, importance: 0.3 });
 
         const sent = createElement('div', 'bili-chat-bubble sent');
         sent.append(createElement('div', '', { textContent: text }), createElement('div', 'bili-chat-bubble-time', { textContent: userMsg.time }));

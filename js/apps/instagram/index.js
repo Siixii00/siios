@@ -1,6 +1,7 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
+import { rememberActivity } from '../../core/activity-memory.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
@@ -432,6 +433,7 @@ async function bindPostInteractions(article, post) {
         all[post.id] = [...(all[post.id] || []), input.text];
         await SettingsDB.set('instagram_comments', all);
         showComment(input.text);
+        rememberActivity({ sourceApp: 'instagram', content: `用戶在 Instagram 回覆了 ${post.user} 的貼文「${String(post.caption || '').slice(0, 40)}」：「${input.text.slice(0, 80)}」`, importance: 0.3 });
     });
     ((await SettingsDB.get('instagram_comments'))?.[post.id] || []).forEach(showComment);
 }
