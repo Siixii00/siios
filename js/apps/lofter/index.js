@@ -8,6 +8,7 @@ import { SELF, selfUserId, selfPairRule, usablePairs, makeNpcCp, npcPairs, npcPa
 import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
 import { shareFanficToCharacter } from '../../core/fanfic-share.js';
 import { startCoRead, stopCoRead } from '../../core/co-read.js';
+import { filterPosts, togglePost, hasPost, likeState, sortLatest, coverTone, pairCharacterName } from './feed.js';
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -18,7 +19,8 @@ const STORAGE_KEYS = {
     content_length: 'lofter_content_length',
     bookmarks: 'lofter_bookmarks',
     cp_bodytypes: 'lofter_cp_bodytypes',
-    generated_posts: 'lofter_generated_posts'
+    generated_posts: 'lofter_generated_posts',
+    coread: 'lofter_coread_mode'
 };
 
 const AUTHOR_NAMES = [
@@ -44,19 +46,15 @@ const interactionTropes = [
     { title: '身體互換', desc: '因意外或詛咒交換靈魂/身體。', tags: ['#身體互換', '#靈魂'] }
 ];
 
-let currentPage = 'home';
-let currentTab = 'recommend';
-let postData = { recommend: [], follow: [], latest: [] };
-let characters = [];
+// 版面照 LOFTER App 的習慣：頂部文字分頁、雙欄瀑布卡片、點開看全文、底部中間「＋」寫文
+const PAGES = ['home', 'discover', 'likes', 'follow', 'profile'];
+const PAGE_TITLES = { discover: '發現', likes: '寫一篇', follow: '追蹤', profile: '我的' };
+const HOME_TABS = [['follow', '關注'], ['recommend', '推薦'], ['latest', '最新']];
 
-function escapeHTML(str = '') {
-    return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+let currentTab = 'recommend';
+let searchText = '';
+let characters = [];
+let appEl = null;
 
 function getRandomAuthorName() {
     return AUTHOR_NAMES[Math.floor(Math.random() * AUTHOR_NAMES.length)];
@@ -71,15 +69,25 @@ async function setStorageItem(key, value) {
     await SettingsDB.set(key, value);
 }
 
-async function loadGeneratedPosts() {
-    const data = await getStorageItem(STORAGE_KEYS.generated_posts);
+async function loadList(key) {
+    const data = await getStorageItem(key);
     return Array.isArray(data) ? data : [];
 }
+
+const loadGeneratedPosts = () => loadList(STORAGE_KEYS.generated_posts);
 
 async function saveGeneratedPost(post) {
     const posts = await loadGeneratedPosts();
     posts.unshift(post);
     await setStorageItem(STORAGE_KEYS.generated_posts, posts.slice(0, 50));
+}
+
+// 同一篇可能同時在推薦、追蹤、收藏三份清單裡，愛心要一起改
+async function updateStored(id, patch) {
+    for (const key of [STORAGE_KEYS.generated_posts, STORAGE_KEYS.follow_posts, STORAGE_KEYS.bookmarks]) {
+        const list = await loadList(key);
+        if (list.some(p => p.id === id)) await setStorageItem(key, list.map(p => (p.id === id ? { ...p, ...patch } : p)));
+    }
 }
 
 async function loadCharacters() {
@@ -89,100 +97,84 @@ async function loadCharacters() {
 
 async function renderLofterApp() {
     await loadCharacters();
-    const generatedPosts = await loadGeneratedPosts();
-    postData.recommend = [...generatedPosts];
-    postData.follow = [...generatedPosts];
+    currentTab = 'recommend';
+    searchText = '';
 
     const container = createElement('div', 'lofter-app');
-    
-    const header = createHeader();
-    container.appendChild(header);
-    
+    appEl = container;
+
+    container.appendChild(createHeader());
+
     const main = createElement('main', 'lofter-content');
     main.appendChild(createHomePage());
     main.appendChild(createDiscoverPage());
     main.appendChild(createLikesPage());
     main.appendChild(createFollowPage());
-    main.appendChild(createProfilePage());
+    main.appendChild(await createProfilePage());
     container.appendChild(main);
-    
-    const nav = createBottomNav();
-    container.appendChild(nav);
-    
-    bindEvents(container);
-    
-    return { element: container, cleanup: stopCoRead };
+
+    container.appendChild(createBottomNav());
+    await refreshFeeds();
+
+    return { element: container, cleanup: () => { stopCoRead(); appEl = null; } };
 }
 
 function createHeader() {
     const header = createElement('header', 'lofter-topbar');
-    
-    const backBtn = createElement('button', 'icon-btn', {
-        onClick: () => Router.back()
-    });
-    backBtn.appendChild(createIcon('chevron_left', 'text-white'));
+
+    const backBtn = createElement('button', 'icon-btn', { onClick: () => Router.back(), 'aria-label': '返回' });
+    backBtn.appendChild(createIcon('chevron_left'));
     header.appendChild(backBtn);
-    
-    const brand = createElement('div', 'brand');
-    const logoMark = createElement('span', 'logo-mark', { textContent: 'L' });
-    const logoText = createElement('span', 'logo-text', { textContent: 'LOFTER' });
-    brand.appendChild(logoMark);
-    brand.appendChild(logoText);
-    header.appendChild(brand);
-    
-    const publishBtn = createElement('button', 'publish-btn', {
-        textContent: '發佈',
-        onClick: handlePublish
+
+    const tabList = createElement('div', 'tab-list');
+    HOME_TABS.forEach(([tab, label]) => {
+        tabList.appendChild(createElement('button', `tab-btn ${tab === 'recommend' ? 'active' : ''}`, {
+            textContent: label,
+            dataTab: tab,
+            onClick: () => switchTab(tab)
+        }));
     });
-    header.appendChild(publishBtn);
-    
+    header.appendChild(tabList);
+    header.appendChild(createElement('h1', 'lf-page-title', { hidden: true }));
+
+    const viewToggle = createElement('button', 'icon-btn view-toggle', { onClick: toggleView, 'aria-label': '切換單欄／雙欄' });
+    viewToggle.appendChild(createIcon('view_agenda'));
+    header.appendChild(viewToggle);
+
     return header;
 }
 
 function createHomePage() {
     const page = createElement('section', 'page page-home is-active');
     page.dataset.page = 'home';
-    
-    const tabStrip = createElement('div', 'tab-strip');
-    const tabList = createElement('div', 'tab-list');
-    
-    ['recommend', 'follow', 'latest'].forEach(tab => {
-        const btn = createElement('button', `tab-btn ${tab === 'recommend' ? 'active' : ''}`, {
-            textContent: tab === 'recommend' ? '推薦' : tab === 'follow' ? '關注' : '最新',
-            dataTab: tab,
-            onClick: () => switchTab(tab, page)
-        });
-        tabList.appendChild(btn);
-    });
-    
-    tabStrip.appendChild(tabList);
-    
-    const viewToggle = createElement('button', 'view-toggle', {
-        textContent: '瀑布流',
-        onClick: () => toggleView(page)
-    });
-    tabStrip.appendChild(viewToggle);
-    page.appendChild(tabStrip);
-    
-    const feed = createElement('section', 'feed');
+
+    const search = createElement('label', 'lf-search');
+    search.appendChild(createIcon('search'));
+    search.appendChild(createElement('input', '', {
+        type: 'search',
+        placeholder: '搜尋標題、CP、標籤',
+        'aria-label': '搜尋文章',
+        onInput: e => { searchText = e.target.value; refreshFeeds(); }
+    }));
+    page.appendChild(search);
+
+    const feed = createElement('section', 'feed waterfall');
     feed.id = 'lofter-feed';
     page.appendChild(feed);
-    
-    renderFeed(feed);
-    
+
     return page;
 }
 
 function createDiscoverPage() {
     const page = createElement('section', 'page page-discover');
     page.dataset.page = 'discover';
-    
+
     const grid = createElement('section', 'discover-grid');
-    
-    grid.appendChild(createWorldBookCard());
+
     grid.appendChild(createCpSetupCard());
     grid.appendChild(createIdeaCard());
-    
+    grid.appendChild(createWorldBookCard());
+
     page.appendChild(grid);
     return page;
 }
@@ -191,17 +183,17 @@ function createWorldBookCard() {
     const card = createElement('article', 'discover-card');
     card.appendChild(createElement('h3', '', { textContent: '世界書管理' }));
     card.appendChild(createElement('p', '', { textContent: '分類主題與時間線，集中管理角色、地點與事件條目。' }));
-    
+
     const list = createElement('div', 'worldbook-list');
     list.id = 'lofter-worldbook-list';
     card.appendChild(list);
-    
+
     const btn = createElement('button', 'discover-action', {
         textContent: '開啟世界書',
         onClick: () => Router.navigate('/world-info')
     });
     card.appendChild(btn);
-    
+
     return card;
 }
 
@@ -259,13 +251,13 @@ function createIdeaCard() {
     const card = createElement('article', 'discover-card');
     card.appendChild(createElement('h3', '', { textContent: '梗集便利貼' }));
     card.appendChild(createElement('p', '', { textContent: '快速收錄「如果…」的靈感。' }));
-    
+
     const btn = createElement('button', 'discover-action', {
         textContent: '進入梗集',
-        onClick: () => switchPage('idea')
+        onClick: () => switchPage('likes')
     });
     card.appendChild(btn);
-    
+
     return card;
 }
 
@@ -279,12 +271,12 @@ function createLabel(text, input) {
 function createLikesPage() {
     const page = createElement('section', 'page page-likes');
     page.dataset.page = 'likes';
-    
+
     const panel = createElement('section', 'likes-panel');
-    
+
     panel.appendChild(createCpSelectSection());
     panel.appendChild(createContentSettings());
-    
+
     const worldSection = createElement('section', 'trope-section');
     worldSection.appendChild(createElement('h3', 'trope-section-title', { textContent: '世界觀設定' }));
     const worldGrid = createElement('section', 'idea-grid');
@@ -292,7 +284,7 @@ function createLikesPage() {
     renderIdeaGrid(worldGrid, worldSettings);
     worldSection.appendChild(worldGrid);
     panel.appendChild(worldSection);
-    
+
     const interactionSection = createElement('section', 'trope-section');
     interactionSection.appendChild(createElement('h3', 'trope-section-title', { textContent: '互動梗' }));
     const interactionGrid = createElement('section', 'idea-grid');
@@ -300,27 +292,27 @@ function createLikesPage() {
     renderIdeaGrid(interactionGrid, interactionTropes);
     interactionSection.appendChild(interactionGrid);
     panel.appendChild(interactionSection);
-    
+
     page.appendChild(panel);
     return page;
 }
 
 function createCpSelectSection() {
     const section = createElement('div', '');
-    
+
     const cpList = createElement('div', 'cp-checkbox-list');
     cpList.id = 'lofter-cp-checkbox-list';
     renderCpCheckboxList(cpList);
-    
+
     const label = createLabel('選擇 CP', cpList);
     section.appendChild(label);
-    
+
     return section;
 }
 
 function createContentSettings() {
     const container = createElement('div', '');
-    
+
     const ratingLabel = createElement('label', 'cp-field');
     ratingLabel.appendChild(createElement('span', '', { textContent: '內容分級' }));
     const ratingBtns = createElement('div', 'rating-buttons');
@@ -338,7 +330,7 @@ function createContentSettings() {
     });
     ratingLabel.appendChild(ratingBtns);
     container.appendChild(ratingLabel);
-    
+
     const lengthLabel = createElement('label', 'cp-field');
     lengthLabel.appendChild(createElement('span', '', { textContent: '文章長度' }));
     const lengthBtns = createElement('div', 'length-buttons');
@@ -356,181 +348,274 @@ function createContentSettings() {
     });
     lengthLabel.appendChild(lengthBtns);
     container.appendChild(lengthLabel);
-    
+
+    // 按鈕要顯示上次存的選擇：畫面寫「一般向」、實際卻照存著的 R18 生成會很意外
+    Promise.all([getStorageItem(STORAGE_KEYS.content_rating), getStorageItem(STORAGE_KEYS.content_length)]).then(([rating, length]) => {
+        if (rating) ratingBtns.querySelectorAll('.rating-btn').forEach(b => b.classList.toggle('active', b.dataset.rating === rating));
+        if (length) lengthBtns.querySelectorAll('.length-btn').forEach(b => b.classList.toggle('active', b.dataset.length === length));
+    });
+
     const generateBtn = createElement('button', 'idea-primary', {
         textContent: '生成同人文',
         onClick: handleGenerate
     });
     container.appendChild(generateBtn);
-    
+
     return container;
 }
 
 function createFollowPage() {
     const page = createElement('section', 'page page-follow');
     page.dataset.page = 'follow';
-    
-    const header = createElement('header', 'discover-header');
-    header.appendChild(createElement('h2', '', { textContent: '追蹤' }));
-    page.appendChild(header);
-    
-    const feed = createElement('section', 'feed');
+
+    const feed = createElement('section', 'feed waterfall');
     feed.id = 'follow-feed';
     page.appendChild(feed);
-    
-    renderFollowFeed(feed);
-    
+
     return page;
 }
 
-function createProfilePage() {
+async function createProfilePage() {
     const page = createElement('section', 'page page-profile');
     page.dataset.page = 'profile';
-    
-    const card = createElement('article', 'post-card');
-    const postHead = createElement('header', 'post-head');
-    postHead.appendChild(createElement('div', 'avatar'));
-    
-    const info = createElement('div', '');
-    info.appendChild(createElement('div', 'author', { textContent: '霧夜寫手' }));
-    info.appendChild(createElement('div', 'meta', { textContent: 'ID：sx-0413' }));
-    postHead.appendChild(info);
-    card.appendChild(postHead);
-    
-    card.appendChild(createElement('p', 'post-text', { textContent: '偏好：長篇連載 · 角色獨白 · AU' }));
-    page.appendChild(card);
-    
+
+    const name = (await UsersDB.getAll())[0]?.name || '我';
+    const head = createElement('header', 'lf-profile');
+    head.appendChild(avatar(name, 'big'));
+    head.appendChild(createElement('div', 'lf-profile-name', { textContent: name }));
+    const stats = createElement('div', 'lf-stats');
+    [['posts', '文章'], ['followed', '追蹤'], ['saved', '收藏']].forEach(([key, label]) => {
+        const item = createElement('div', '');
+        item.appendChild(createElement('b', '', { textContent: '0', dataStat: key }));
+        item.appendChild(createElement('span', '', { textContent: label }));
+        stats.appendChild(item);
+    });
+    head.appendChild(stats);
+    page.appendChild(head);
+
+    page.appendChild(createElement('h3', 'trope-section-title', { textContent: '我的收藏' }));
+    const feed = createElement('section', 'feed waterfall');
+    feed.id = 'bookmark-feed';
+    page.appendChild(feed);
+
     return page;
 }
 
 function createBottomNav() {
     const nav = createElement('nav', 'bottom-nav');
-    
+
     const items = [
         { page: 'home', icon: 'home', label: '首頁' },
         { page: 'discover', icon: 'explore', label: '發現' },
-        { page: 'likes', icon: 'favorite', label: '喜歡' },
+        { page: 'likes', icon: 'add', label: '寫一篇' },
         { page: 'follow', icon: 'star', label: '追蹤' },
         { page: 'profile', icon: 'person', label: '我的' }
     ];
-    
+
     items.forEach(item => {
-        const btn = createElement('button', `nav-item ${item.page === 'home' ? 'active' : ''}`, {
-            onClick: () => switchPage(item.page)
+        const plus = item.page === 'likes';
+        const btn = createElement('button', `nav-item${plus ? ' nav-plus' : ''}${item.page === 'home' ? ' active' : ''}`, {
+            onClick: () => switchPage(item.page),
+            dataNav: item.page,
+            'aria-label': item.label
         });
-        btn.appendChild(createIcon(item.icon, ''));
-        btn.appendChild(createElement('span', '', { textContent: item.label }));
+        btn.appendChild(createIcon(item.icon));
+        if (!plus) btn.appendChild(createElement('span', '', { textContent: item.label }));
         nav.appendChild(btn);
     });
-    
+
     return nav;
 }
 
 function switchPage(pageName) {
-    currentPage = pageName;
-    const container = document.querySelector('.lofter-app');
-    if (!container) return;
-    
+    const container = appEl;
+    if (!container || !PAGES.includes(pageName)) return;
+
     container.querySelectorAll('.page').forEach(page => {
         page.classList.toggle('is-active', page.dataset.page === pageName);
     });
-    
     container.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('active');
+        item.classList.toggle('active', item.dataset.nav === pageName);
     });
-    const activeNav = container.querySelector(`.nav-item:nth-child(${['home', 'discover', 'likes', 'follow', 'profile'].indexOf(pageName) + 1})`);
-    if (activeNav) activeNav.classList.add('active');
+
+    const home = pageName === 'home';
+    container.querySelector('.tab-list').hidden = !home;
+    container.querySelector('.view-toggle').style.visibility = home ? '' : 'hidden';
+    const title = container.querySelector('.lf-page-title');
+    title.hidden = home;
+    title.textContent = PAGE_TITLES[pageName] || '';
+    container.querySelector('.lofter-content').scrollTop = 0;
 }
 
-function switchTab(tab, page) {
+function switchTab(tab) {
     currentTab = tab;
-    const tabList = page.querySelector('.tab-list');
-    if (!tabList) return;
-    
-    tabList.querySelectorAll('.tab-btn').forEach(btn => {
+    appEl?.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
     });
-    
-    const feed = page.querySelector('#lofter-feed');
-    if (feed) renderFeed(feed);
+    refreshFeeds();
 }
 
-function toggleView(page) {
-    const feed = page.querySelector('#lofter-feed');
+function toggleView() {
+    const feed = appEl?.querySelector('#lofter-feed');
     if (!feed) return;
     feed.classList.toggle('waterfall');
+    appEl.querySelector('.view-toggle span').textContent = feed.classList.contains('waterfall') ? 'view_agenda' : 'grid_view';
 }
 
-async function renderFeed(feed) {
+function renderFeed(feed, posts, empty) {
     if (!feed) return;
-    
-    const posts = postData[currentTab] || [];
-    
-    if (posts.length === 0) {
-        feed.innerHTML = '';
-        const empty = createEmptyState('article', '尚無文章', '點右上角「發佈」，選好 CP 後按「生成同人文」，文章就會出現在這裡');
-        feed.appendChild(empty);
-        return;
-    }
-    
-    feed.innerHTML = '';
-    posts.forEach((post, index) => {
-        const card = createPostCard(post, index);
-        feed.appendChild(card);
-    });
+    feed.replaceChildren();
+    if (!posts.length) { feed.appendChild(createEmptyState(...empty)); return; }
+    posts.forEach(post => feed.appendChild(createPostCard(post)));
 }
 
-function createPostCard(post, index) {
-    const card = createElement('article', 'post-card post-card-compact');
-    card.dataset.index = index;
-    
-    const header = createElement('div', 'post-card-header', {
-        onClick: () => card.classList.toggle('is-expanded')
+async function refreshFeeds() {
+    const root = appEl;
+    if (!root) return;
+    const [generated, followed, saved] = await Promise.all([loadGeneratedPosts(), loadList(STORAGE_KEYS.follow_posts), loadList(STORAGE_KEYS.bookmarks)]);
+
+    const source = currentTab === 'follow' ? followed : currentTab === 'latest' ? sortLatest(generated) : generated;
+    const followEmpty = ['star', '還沒有追蹤的文章', '打開文章按右上角的「追蹤」'];
+    const homeEmpty = searchText.trim() ? ['search', '找不到符合的文章', '換個關鍵字試試']
+        : currentTab === 'follow' ? followEmpty
+        : ['article', '尚無文章', '按下面的「＋」，選好 CP 後按「生成同人文」'];
+
+    renderFeed(root.querySelector('#lofter-feed'), filterPosts(source, searchText), homeEmpty);
+    renderFeed(root.querySelector('#follow-feed'), followed, followEmpty);
+    renderFeed(root.querySelector('#bookmark-feed'), saved, ['bookmark', '還沒有收藏', '打開文章按下面的書籤']);
+
+    const counts = { posts: generated.length, followed: followed.length, saved: saved.length };
+    root.querySelectorAll('[data-stat]').forEach(el => { el.textContent = counts[el.dataset.stat]; });
+}
+
+function avatar(name, size = '') {
+    return createElement('span', `lf-avatar ${size}`.trim(), { textContent: [...String(name || '?')][0] });
+}
+
+function createPostCard(post) {
+    const open = () => openReader(post);
+    const card = createElement('article', 'lf-card', {
+        tabindex: '0',
+        role: 'button',
+        onClick: open,
+        onKeydown: e => { if (e.key === 'Enter') open(); }
     });
-    header.appendChild(createElement('h2', 'post-title', { textContent: post.title }));
-    header.appendChild(createElement('p', 'post-summary', { textContent: post.summary || post.text?.slice(0, 100) }));
-    
-    const meta = createElement('div', 'post-card-meta');
-    meta.appendChild(createElement('span', 'post-author', { textContent: post.author }));
-    meta.appendChild(createElement('span', 'post-time', { textContent: post.time }));
-    header.appendChild(meta);
-    
-    card.appendChild(header);
-    
-    const content = createElement('div', 'post-card-content');
-    const body = createElement('div', 'post-full-content', { textContent: post.fullContent || post.text });
-    // 陪讀的入口要在文章前面：放在底下的按鈕列的話，得先捲到文末才按得到，那時已經讀完了
-    const readBtn = createElement('button', 'action', {
-        textContent: '👀 陪我讀',
-        onClick: () => startCoRead({ platform: 'lofter', title: post.title, author: post.author, getText: () => post.fullContent || post.text, textEl: body, host: card })
-    });
-    readBtn.style.cssText = 'padding:0 14px;margin-bottom:10px';
-    content.append(readBtn, body);
-    
-    const tags = createElement('div', 'post-tags');
-    (post.tags || []).forEach(tag => {
-        tags.appendChild(createElement('span', 'post-tag', { textContent: tag }));
-    });
-    content.appendChild(tags);
-    
-    const actions = createElement('footer', 'post-actions');
-    actions.appendChild(createElement('button', 'action', { textContent: '♥ ' + (post.likes || 0) }));
-    actions.appendChild(createElement('button', 'action', { textContent: '💬 ' + (post.comments || 0) }));
-    actions.appendChild(createElement('button', 'action', {
-        textContent: '📨 分享給角色',
-        onClick: () => shareFanficToCharacter({ title: post.title, author: post.author, source: 'LOFTER', text: post.fullContent || post.text })
-    }));
-    actions.appendChild(createElement('button', 'action', {
-        textContent: '🔖 書籤',
-        onClick: async () => {
-            await saveBookmark(post);
-            createToast('已加入書籤');
-        }
-    }));
-    content.appendChild(actions);
-    
-    card.appendChild(content);
+
+    const cover = createElement('div', `lf-cover tone-${coverTone(post)}`);
+    cover.appendChild(createElement('p', '', { textContent: String(post.fullContent || post.text || '').replace(/[#*>]/g, '').trim().slice(0, 90) }));
+    card.appendChild(cover);
+    card.appendChild(createElement('h2', 'lf-title', { textContent: post.title }));
+
+    const meta = createElement('div', 'lf-meta');
+    meta.appendChild(avatar(post.author));
+    meta.appendChild(createElement('span', 'lf-author', { textContent: post.author }));
+    const heart = createElement('span', `lf-heart${post.liked ? ' on' : ''}`);
+    heart.append(createIcon('favorite', '', !!post.liked), createElement('span', '', { textContent: String(post.likes || 0) }));
+    meta.appendChild(heart);
+    card.appendChild(meta);
+
     return card;
+}
+
+function closeReader() {
+    stopCoRead();
+    appEl?.querySelector('.lf-reader')?.remove();
+}
+
+function iconButton(icon, label, onClick, className = 'icon-btn') {
+    const btn = createElement('button', className, { onClick, 'aria-label': label });
+    btn.appendChild(createIcon(icon));
+    return btn;
+}
+
+// 全螢幕閱讀頁：上面作者列、中間全文、下面陪讀／愛心／收藏
+async function openReader(post) {
+    closeReader();
+    const root = appEl;
+    if (!root) return;
+    const [followed, saved, coread] = await Promise.all([loadList(STORAGE_KEYS.follow_posts), loadList(STORAGE_KEYS.bookmarks), getStorageItem(STORAGE_KEYS.coread)]);
+    if (appEl !== root) return; // 讀資料的時候已經離開了
+
+    const reader = createElement('section', 'lf-reader');
+    const text = post.fullContent || post.text || '';
+
+    const head = createElement('header', 'lf-reader-head');
+    head.appendChild(iconButton('chevron_left', '回到列表', () => { closeReader(); refreshFeeds(); }));
+    head.appendChild(avatar(post.author));
+    head.appendChild(createElement('span', 'lf-author', { textContent: post.author }));
+    const followBtn = createElement('button', 'lf-follow');
+    const paintFollow = on => { followBtn.textContent = on ? '已追蹤' : '追蹤'; followBtn.classList.toggle('on', on); };
+    paintFollow(hasPost(followed, post));
+    followBtn.onclick = async () => {
+        const next = togglePost(await loadList(STORAGE_KEYS.follow_posts), post);
+        await setStorageItem(STORAGE_KEYS.follow_posts, next.slice(0, 100));
+        paintFollow(hasPost(next, post));
+    };
+    head.appendChild(followBtn);
+    head.appendChild(iconButton('send', '分享給角色', () => shareFanficToCharacter({ title: post.title, author: post.author, source: 'LOFTER', text })));
+    reader.appendChild(head);
+
+    const scroll = createElement('div', 'lf-reader-body');
+    scroll.dataset.readViewport = '1'; // 陪讀算「讀到哪」用這個框的底，不是整個畫面
+    scroll.appendChild(createElement('h1', 'lf-reader-title', { textContent: post.title }));
+    const tags = createElement('div', 'post-tags');
+    (post.tags || []).forEach(tag => tags.appendChild(createElement('span', 'post-tag', { textContent: tag })));
+    scroll.appendChild(tags);
+    const body = createElement('div', 'post-full-content', { textContent: text });
+    scroll.appendChild(body);
+    scroll.appendChild(createElement('div', 'lf-reader-end', { textContent: `${post.time || ''}　AI 生成的虛構內容` }));
+    reader.appendChild(scroll);
+
+    const startRead = open => startCoRead({
+        platform: 'lofter', title: post.title, author: post.author, getText: () => text, textEl: body, host: reader, open,
+        characterId: post.npc ? '' : post.characterId || characters.find(c => c.name === pairCharacterName(post))?.id || ''
+    });
+
+    const bar = createElement('footer', 'lf-reader-bar');
+    let reading = !!coread;
+    const readBtn = createElement('button', 'lf-coread');
+    const paintRead = () => { readBtn.textContent = reading ? '👀 陪讀中（按一下關閉）' : '👀 陪讀模式'; readBtn.classList.toggle('on', reading); };
+    paintRead();
+    readBtn.onclick = async () => {
+        reading = !reading;
+        paintRead();
+        await setStorageItem(STORAGE_KEYS.coread, reading);
+        if (reading) await startRead(true); else stopCoRead();
+    };
+    bar.appendChild(readBtn);
+
+    const likeBtn = createElement('button', 'lf-like');
+    const paintLike = () => {
+        likeBtn.classList.toggle('on', !!post.liked);
+        likeBtn.replaceChildren(createIcon('favorite', '', !!post.liked), createElement('span', '', { textContent: String(post.likes || 0) }));
+        likeBtn.setAttribute('aria-label', post.liked ? '取消愛心' : '愛心');
+    };
+    paintLike();
+    likeBtn.onclick = async () => {
+        Object.assign(post, likeState(post));
+        paintLike();
+        await updateStored(post.id, { liked: post.liked, likes: post.likes });
+    };
+    bar.appendChild(likeBtn);
+
+    const markBtn = createElement('button', 'lf-like');
+    const paintMark = on => {
+        markBtn.classList.toggle('on', on);
+        markBtn.replaceChildren(createIcon('bookmark', '', on), createElement('span', '', { textContent: on ? '已收藏' : '收藏' }));
+    };
+    paintMark(hasPost(saved, post));
+    markBtn.onclick = async () => {
+        const next = togglePost(await loadList(STORAGE_KEYS.bookmarks), { ...post, bookmarkedAt: Date.now() });
+        await setStorageItem(STORAGE_KEYS.bookmarks, next.slice(0, 100));
+        paintMark(hasPost(next, post));
+        createToast(hasPost(next, post) ? '已加入收藏' : '已取消收藏');
+    };
+    bar.appendChild(markBtn);
+    reader.appendChild(bar);
+
+    root.appendChild(reader);
+    // 陪讀模式開著：每篇打開就帶上陪讀按鈕（視窗收著，不擋文章；按「開始一起讀」才會呼叫 AI）
+    if (reading) await startRead(false);
 }
 
 function renderIdeaGrid(grid, items) {
@@ -542,13 +627,13 @@ function renderIdeaGrid(grid, items) {
         card.dataset.index = index;
         card.appendChild(createElement('h3', '', { textContent: item.title }));
         card.appendChild(createElement('p', '', { textContent: item.desc }));
-        
+
         const tags = createElement('div', 'idea-tags');
         item.tags.forEach(tag => {
             tags.appendChild(createElement('span', 'idea-tag', { textContent: tag }));
         });
         card.appendChild(tags);
-        
+
         grid.appendChild(card);
     });
 }
@@ -561,29 +646,29 @@ async function renderCpCheckboxList(container) {
         container.appendChild(createElement('div', 'cp-empty', { textContent: '尚未設定關注 CP' }));
         return;
     }
-    
+
     const selectedCp = await getStorageItem(STORAGE_KEYS.selected_cp) || [];
     const selectedSet = new Set(selectedCp);
-    
+
     container.innerHTML = '';
     cpList.forEach((item, index) => {
         const cpName = `${item.top} × ${item.bottom}`;
         const isSelected = selectedSet.has(cpName);
-        
+
         const itemDiv = createElement('div', `cp-checkbox-item ${isSelected ? 'selected' : ''}`);
         itemDiv.dataset.cp = cpName;
-        
+
         const checkbox = createElement('input', '');
         checkbox.type = 'radio'; // 一篇只寫一對
         checkbox.name = 'lofter-cp';
         checkbox.id = `cp-${index}`;
         checkbox.checked = isSelected;
         checkbox.addEventListener('change', () => saveCpSelection(container));
-        
+
         const label = createElement('label', '');
         label.htmlFor = checkbox.id;
         label.textContent = cpName;
-        
+
         itemDiv.appendChild(checkbox);
         itemDiv.appendChild(label);
         container.appendChild(itemDiv);
@@ -597,25 +682,6 @@ async function saveCpSelection(container) {
         if (item?.dataset?.cp) selected.push(item.dataset.cp);
     });
     await setStorageItem(STORAGE_KEYS.selected_cp, selected);
-}
-
-async function renderFollowFeed(feed) {
-    if (!feed) return;
-    
-    const followPosts = await getStorageItem(STORAGE_KEYS.follow_posts) || [];
-    
-    if (followPosts.length === 0) {
-        feed.innerHTML = '';
-        const empty = createEmptyState('star', '尚未追蹤任何文章', '在文章中點擊「追蹤」按鈕即可追蹤');
-        feed.appendChild(empty);
-        return;
-    }
-    
-    feed.innerHTML = '';
-    followPosts.forEach((post, index) => {
-        const card = createPostCard(post, index);
-        feed.appendChild(card);
-    });
 }
 
 async function handleAddCp() {
@@ -634,10 +700,10 @@ async function handleAddCp() {
 
     const cpListEl = document.getElementById('lofter-cp-list');
     if (cpListEl) renderCpListElement(cpListEl);
-    
+
     const cpCheckboxList = document.getElementById('lofter-cp-checkbox-list');
     if (cpCheckboxList) renderCpCheckboxList(cpCheckboxList);
-    
+
     createToast('已加入關注');
 }
 
@@ -688,16 +754,6 @@ async function renderCpListElement(container) {
     });
 }
 
-async function handlePublish() {
-    const selectedCp = await getStorageItem(STORAGE_KEYS.selected_cp) || [];
-    if (selectedCp.length === 0) {
-        createToast('請先選擇要生成的 CP');
-        switchPage('likes');
-        return;
-    }
-    await handleGenerate();
-}
-
 async function handleGenerate() {
     const selectedCp = await getStorageItem(STORAGE_KEYS.selected_cp) || [];
     const cp = usablePairs(await getStorageItem(STORAGE_KEYS.cp_follow))
@@ -721,25 +777,25 @@ async function handleGenerate() {
         const index = parseInt(card.dataset.index);
         if (worldSettings[index]) selectedWorldSettings.push(worldSettings[index]);
     });
-    
+
     const selectedInteractions = [];
     interactionGrid?.querySelectorAll('.idea-card.selected').forEach(card => {
         const index = parseInt(card.dataset.index);
         if (interactionTropes[index]) selectedInteractions.push(interactionTropes[index]);
     });
-    
+
     const rating = await getStorageItem(STORAGE_KEYS.content_rating) || 'general';
     const length = await getStorageItem(STORAGE_KEYS.content_length) || 'medium';
-    
+
     createToast('正在生成同人文...');
-    
+
     const settings = await APIClient.getSettings();
-    
+
     if (!settings.api_url || !settings.api_key) {
         createToast('請先設定 API URL 和 API Key');
         return;
     }
-    
+
     // 自訂 NPC × NPC：不帶任何角色或面具的設定，也不寫進角色的記憶
     const context = cp.npc ? {} : await buildAppContext({ characterId: char.id, userId: selfUserId(char, await UsersDB.getAll()) });
 
@@ -762,7 +818,7 @@ async function handleGenerate() {
         });
         prompt += '\n';
     }
-    
+
     if (selectedInteractions.length > 0) {
         prompt += '互動梗：\n';
         selectedInteractions.forEach(inter => {
@@ -770,26 +826,26 @@ async function handleGenerate() {
         });
         prompt += '\n';
     }
-    
+
     const lengthMap = { short: '短篇（約500-1000字）', medium: '長篇（約2000-3000字）', series: '連載風格（開放式結局）' };
     prompt += `文章長度：${lengthMap[length] || '長篇（約2000-3000字）'}\n\n`;
-    
+
     if (rating === 'r18') {
         prompt += '內容分級：R18 成人向（可包含成人內容）\n\n';
     } else {
         prompt += '內容分級：一般向（適合所有年齡層）\n\n';
     }
-    
+
     prompt += '請以流暢的中文撰寫，包含完整的劇情發展、角色互動和情感描寫。注意保持角色性格的一致性。';
-    
+
     const messages = [];
-    
+
     if (context.systemPrompt) {
         messages.push({ role: 'system', content: context.systemPrompt });
     }
-    
+
     messages.push({ role: 'user', content: prompt });
-    
+
     try {
         const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
             method: 'POST',
@@ -805,28 +861,28 @@ async function handleGenerate() {
                 stream: false
             })
         });
-        
+
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
             throw new Error(errorData.error?.message || `API 錯誤: ${response.status}`);
         }
-        
+
         const data = await response.json();
         const generatedContent = data.choices?.[0]?.message?.content || '';
-        
+
         if (!generatedContent) {
             throw new Error('無法生成內容');
         }
-        
+
         const summary = generatedContent.slice(0, 150) + '...';
-        const title = selectedInteractions.length > 0 
+        const title = selectedInteractions.length > 0
             ? `${cpName} - ${selectedInteractions[0].title}`
             : `${cpName} - 同人文`;
 
         const allTags = [cpName, '#同人文', '#AI生成'];
         selectedWorldSettings.forEach(ws => allTags.push(...ws.tags));
         selectedInteractions.forEach(inter => allTags.push(...inter.tags));
-        
+
         const post = {
             id: Date.now().toString(),
             title: title,
@@ -841,13 +897,13 @@ async function handleGenerate() {
             comments: 0,
             isR18: rating === 'r18',
             contentLength: length,
-            generatedAt: Date.now()
+            generatedAt: Date.now(),
+            characterId: char?.id || '', // 陪讀時預選這位角色
+            npc: !!cp.npc
         };
-        
+
         await saveGeneratedPost(post);
-        postData.recommend.unshift(post);
-        postData.follow.unshift(post);
-        
+
         if (char) await saveInteractionMemory({
             characterId: char.id,
             sourceApp: 'lofter',
@@ -856,13 +912,11 @@ async function handleGenerate() {
             content: `標題：${title}\n${summary}`,
             importance: 0.5
         });
-        
-        const feed = document.getElementById('lofter-feed');
-        if (feed) renderFeed(feed);
-        
+
         createToast('同人文生成完成');
         switchPage('home');
-        
+        switchTab('recommend');
+
     } catch (error) {
         if (window.showError) {
             window.showError({
@@ -874,22 +928,6 @@ async function handleGenerate() {
             createToast('生成失敗: ' + (error.message || '未知錯誤'));
         }
     }
-}
-
-async function saveBookmark(post) {
-    const bookmarks = await getStorageItem(STORAGE_KEYS.bookmarks) || [];
-    bookmarks.unshift({ ...post, bookmarkedAt: Date.now() });
-    await setStorageItem(STORAGE_KEYS.bookmarks, bookmarks.slice(0, 100));
-}
-
-function bindEvents(container) {
-    container.querySelectorAll('.nav-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const pageIndex = Array.from(container.querySelectorAll('.nav-item')).indexOf(item);
-            const pages = ['home', 'discover', 'likes', 'follow', 'profile'];
-            if (pages[pageIndex]) switchPage(pages[pageIndex]);
-        });
-    });
 }
 
 export default {
