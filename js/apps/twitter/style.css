@@ -23,8 +23,8 @@
     display: grid;
     grid-template-columns: 80px 1fr 80px;
     align-items: center;
-    height: 96px;
-    padding: 40px 12px 0;
+    height: calc(var(--sx-top) + 52px);
+    padding: var(--sx-top) 12px 0;
     border-bottom: 1px solid var(--twitter-border);
     background: rgba(15, 20, 25, 0.9);
     backdrop-filter: blur(10px);
@@ -71,7 +71,7 @@
     display: block;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 80px;
-    max-height: calc(var(--app-h, 100vh) - 96px);
+    max-height: calc(var(--app-h, 100vh) - var(--sx-top) - 52px);
     position: relative;
 }
 

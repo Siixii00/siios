@@ -3,6 +3,7 @@ import { SettingsDB, initDB, GlobalForbiddenDB, ActivitySettingsDB } from './db.
 import { createElement, createIcon, createToast, createErrorModal } from './components.js';
 import LockScreen from './lockscreen.js';
 import { loadBirthdate, hasBirthdate, showAgeGate } from './core/age-gate.js';
+import { isHandheld } from './core/device.js';
 import HomeScreen from './homescreen.js';
 import { registerRoutes } from './apps/registry.js';
 import { MemorySystem, memorySettingsFrom } from './core/memory-system/index.js';
@@ -50,10 +51,7 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 function isMobileDevice() {
-    const ua = navigator.userAgent.toLowerCase();
-    const isMobileUA = /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua);
-    const isSmallScreen = window.innerWidth < 768;
-    return isMobileUA && isSmallScreen;
+    return isHandheld({ ua: navigator.userAgent, width: window.innerWidth, coarse: !!window.matchMedia?.('(pointer: coarse)').matches });
 }
 
 const App = {

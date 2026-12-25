@@ -15,7 +15,7 @@
 }
 
 .weather-app .ios-header {
-    padding: 46px 16px 16px;
+    padding: var(--sx-top) 16px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;

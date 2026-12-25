@@ -24,7 +24,7 @@
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 10px;
-    padding: 48px 14px 12px;
+    padding: var(--sx-top) 14px 12px;
     border-bottom: 1px solid var(--wv-border);
     background: var(--wv-surface);
     backdrop-filter: blur(14px);
@@ -501,7 +501,7 @@
 :where(body[data-app="weverse"]) .primary-btn { width: 100%; border: none; border-radius: 10px; height: 38px; background: var(--wv-accent); color: var(--wv-surface); font-weight: 700; cursor: pointer; }
 :where(body[data-app="weverse"]) .secondary-btn { border: 1px solid var(--wv-border); border-radius: 10px; height: 38px; background: var(--wv-surface); color: var(--wv-text); font-weight: 700; padding: 0 14px; cursor: pointer; }
 
-:where(body[data-app="weverse"]) .settings-header { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 10px; padding: 48px 14px 12px; border-bottom: 1px solid var(--wv-border); background: var(--wv-surface); }
+:where(body[data-app="weverse"]) .settings-header { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 10px; padding: var(--sx-top) 14px 12px; border-bottom: 1px solid var(--wv-border); background: var(--wv-surface); }
 :where(body[data-app="weverse"]) .settings-header h3 { font-size: 18px; color: var(--wv-text); }
 :where(body[data-app="weverse"]) .settings-body { flex: 1; overflow-y: auto; padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
 :where(body[data-app="weverse"]) .settings-body::-webkit-scrollbar { display: none; }

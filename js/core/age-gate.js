@@ -1,6 +1,7 @@
 import { SettingsDB } from '../db.js';
 import { ageOf as ageOfBirth, isAdultOn, unlockDateOf, fmtDate, toBirthString } from './age-core.js';
 import { DISCLAIMER, FIRST_RUN_NOTICE, URL_RE } from './legal-text.js';
+import { UIS, hasSystemBars } from './appearance.js';
 
 export { fmtDate, toBirthString };
 
@@ -80,7 +81,16 @@ function disclaimerHtml() {
     </div>`;
 }
 
-// 第一次開啟時顯示的全螢幕確認畫面（免責聲明＋出生日期），填完才會關閉；內容比一個畫面長時整個畫面可以捲動
+// 外觀：iOS 或 Android（之後在「外觀」可以改）；安卓裝置預先選 Android，其他預先選 iOS
+function uiPickerHtml() {
+    const preset = hasSystemBars(navigator.userAgent) ? 'android' : 'ios';
+    return `<fieldset style="width:100%;margin:0;padding:0;border:none">
+        <legend style="width:100%;text-align:center;font-size:12px;color:#6b6b70;margin-bottom:4px">外觀（之後可以在「外觀」裡切換）</legend>
+        <div style="display:flex;gap:8px">${UIS.map(({ id, name }) => `<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:1px solid #d1d1d6;border-radius:12px;background:#fff;font-size:15px;cursor:pointer"><input type="radio" name="ag-ui" value="${id}"${id === preset ? ' checked' : ''} style="accent-color:#1c1c1e"> ${name} 風格</label>`).join('')}</div>
+    </fieldset>`;
+}
+
+// 第一次開啟時顯示的全螢幕確認畫面（免責聲明＋出生日期＋外觀），填完才會關閉；內容比一個畫面長時整個畫面可以捲動
 export function showAgeGate() {
     return new Promise(resolve => {
         const overlay = document.createElement('div');
@@ -93,6 +103,7 @@ export function showAgeGate() {
             ${disclaimerHtml()}
             <p style="margin:0;color:#6b6b70;line-height:1.6;font-size:14px">為了提供適合你的內容，請選擇你的出生日期。資料只會存在這台裝置上。<br>未滿 18 歲時，部分內容會先鎖起來，等你滿 18 歲當天就會自動開放。</p>
             ${pickerHtml(new Date().getFullYear())}
+            ${uiPickerHtml()}
             <p id="ag-err" style="margin:0;color:#d33;font-size:13px;min-height:1.2em"></p>
             <p style="margin:0;color:#6b6b70;line-height:1.5;font-size:12px">按下「確認」，代表你已閱讀以上說明與免責聲明。完整的使用條款、隱私權政策與免責聲明可以在「設定」裡查看（也有簡體中文版）。</p>
             <button id="ag-ok" style="width:100%;padding:14px;border:none;border-radius:100px;background:#1c1c1e;color:#fff;font-weight:700;font-size:16px;cursor:pointer">確認</button>
@@ -105,6 +116,13 @@ export function showAgeGate() {
             try {
                 await saveBirthdate(toBirthString(y, m, d));
             } catch (e) { err.textContent = e.message; return; }
+            const ui = overlay.querySelector('input[name="ag-ui"]:checked')?.value;
+            if (ui) {
+                try {
+                    const { loadAppearance, saveAppearance } = await import('./appearance-dom.js');
+                    await saveAppearance({ ...await loadAppearance(), ui });
+                } catch (e) { console.warn('[AgeGate] 外觀沒存成功（之後可在「外觀」改）：', e); }
+            }
             overlay.remove();
             resolve();
         };

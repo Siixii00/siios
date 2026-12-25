@@ -21,7 +21,7 @@
 .fb-app * { box-sizing: border-box; }
 .fb-top {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 46px 12px 10px; background: var(--fb-canvas); border-bottom: 1px solid var(--fb-hairline);
+    padding: var(--sx-top) 12px 10px; background: var(--fb-canvas); border-bottom: 1px solid var(--fb-hairline);
 }
 .fb-top h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--fb-blue); letter-spacing: -0.5px; }
 .fb-icon-btn {

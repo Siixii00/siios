@@ -22,7 +22,7 @@ async function renderWorldInfo() {
     const header = createElement('header', 'ios-nav-bar');
     header.style.position = 'relative';
     header.style.zIndex = '5';
-    header.style.paddingTop = '46px';
+    header.style.paddingTop = 'var(--sx-top)';
     header.style.borderBottom = '1px solid rgba(20, 20, 19, 0.12)';
     header.style.background = 'rgba(250, 249, 246, 0.92)';
     

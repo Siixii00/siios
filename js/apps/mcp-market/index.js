@@ -65,7 +65,7 @@ async function renderMCPMarket() {
     container.appendChild(header);
 
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar');
-    main.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 44px + 16px)';
+    main.style.paddingTop = 'calc(env(safe-area-inset-top, 0px) + 44px + 16px)'; // 標題列是固定的，內容要讓開
     main.style.paddingBottom = '24px';
 
     const introSection = createElement('div', 'mx-4 mb-6 bg-white rounded-lg shadow-sm overflow-hidden');

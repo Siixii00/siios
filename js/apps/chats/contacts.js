@@ -7,9 +7,9 @@ async function renderContacts() {
     const container = createElement('div', 'app-container');
 
     const header = createElement('header', 'sticky top-0 z-50 bg-white');
-    header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
+    header.style.paddingTop = 'var(--sx-top)';
 
-    const headerInner = createElement('div', 'flex justify-between items-center h-[86px] px-4');
+    const headerInner = createElement('div', 'flex justify-between items-center h-14 px-4');
 
     const title = createElement('h1', 'text-[32px] font-bold text-black leading-[31px]');
     title.textContent = '建立聯絡';

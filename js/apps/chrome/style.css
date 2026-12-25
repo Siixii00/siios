@@ -23,7 +23,7 @@
 .chrome-mobile * { box-sizing: border-box; margin: 0; padding: 0; }
 
 .chrome-mobile .topbar {
-    padding: 46px 12px 16px;
+    padding: var(--sx-top) 12px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -394,7 +394,7 @@
 .chrome-mobile .history-detail-panel { padding: 0; }
 
 .chrome-mobile .detail-nav {
-    padding: 46px 16px 12px;
+    padding: var(--sx-top) 16px 12px;
     background: var(--chrome-card);
     border-bottom: 1px solid var(--chrome-border);
 }

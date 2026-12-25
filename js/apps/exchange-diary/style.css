@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--nt-s-sm) var(--nt-s-md);
+  padding: var(--sx-top) var(--nt-s-md) var(--nt-s-sm);
   background: var(--nt-canvas);
   border-bottom: 1px solid var(--nt-hairline);
   min-height: 48px;

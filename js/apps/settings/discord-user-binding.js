@@ -22,7 +22,7 @@ async function renderDiscordUserBinding() {
     container.appendChild(header);
     
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar');
-    main.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 44px + 16px)';
+    main.style.paddingTop = '16px';
     
     // 說明卡片
     const introCard = createElement('div', 'mx-4 mb-4 p-4 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-xl text-white');

@@ -27,7 +27,7 @@ async function renderMCPGuide() {
     container.appendChild(header);
 
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-24');
-    main.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 44px + 16px)';
+    main.style.paddingTop = '16px';
 
     const intro = createElement('div', 'mx-4 mb-4 p-4 rounded-xl text-white');
     intro.style.background = 'linear-gradient(135deg,#374151,#6B7280)';

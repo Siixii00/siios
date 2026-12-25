@@ -18,8 +18,8 @@
 }
 
 .yt-topbar {
-    height: 90px;
-    padding: 42px 12px 10px;
+    height: calc(var(--sx-top) + 48px);
+    padding: var(--sx-top) 12px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -215,8 +215,8 @@
 }
 
 .yt-collections-topbar {
-    height: 90px;
-    padding: 42px 12px 10px;
+    height: calc(var(--sx-top) + 48px);
+    padding: var(--sx-top) 12px 10px;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -301,8 +301,8 @@
 }
 
 .yt-me-topbar {
-    height: 90px;
-    padding: 42px 12px 10px;
+    height: calc(var(--sx-top) + 48px);
+    padding: var(--sx-top) 12px 10px;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -424,8 +424,8 @@
 }
 
 .yt-player-topbar {
-    height: 90px;
-    padding: 42px 12px 10px;
+    height: calc(var(--sx-top) + 48px);
+    padding: var(--sx-top) 12px 10px;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;

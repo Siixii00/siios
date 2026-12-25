@@ -132,29 +132,36 @@ body {
     overflow: hidden;
 }
 
-/* 手機端滑動優化 */
-@media (max-width: 767px) {
-    .app-container {
-        height: var(--app-h, 100vh);
-        height: var(--app-h, 100dvh);
-    }
-    
-    .app-container main {
-        flex: 1;
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-y: contain;
-    }
-    
-    /* 確保頁面內容可以滑動 */
-    .app-container > main,
-    .app-container > .flex-1 {
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-    }
+/* 手機端滑動優化：全螢幕版面都要（摺疊機展開比 767px 寬，也算手機）。:where 讓權重和原本一樣 */
+:where(body:not(.desktop-mode)) .app-container {
+    height: var(--app-h, 100vh);
+    height: var(--app-h, 100dvh);
 }
+
+:where(body:not(.desktop-mode)) .app-container main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+
+/* 確保頁面內容可以滑動 */
+:where(body:not(.desktop-mode)) .app-container > main,
+:where(body:not(.desktop-mode)) .app-container > .flex-1 {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 畫面最上面要讓出的高度。手機：系統回報的安全區域（瀏海、動態島、挖孔；系統自己畫狀態列時是 0，留 12px）。
+   選了 Android 風格而畫了 26px 的假狀態列：至少 36px。電腦的手機外框：46px 給假狀態列 */
+:root { --sx-top: max(12px, env(safe-area-inset-top, 0px)); }
+body.sx-bars { --sx-top: max(36px, env(safe-area-inset-top, 0px)); }
+body.desktop-mode { --sx-top: 46px; }
+
+/* 手機橫放：瀏海在側邊時內容不要被蓋住（直向時是 0） */
+body:not(.desktop-mode) #app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 
 body.desktop-mode .app-container {
     min-height: 100%;
@@ -1055,7 +1062,7 @@ body .app-container > .page {
 .home-screen.editing .home-tray { display: flex; }
 .home-tray-label { width: 100%; text-align: center; opacity: 0.85; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
 .home-tray-chip { border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.2); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-.home-edit-done { display: none; position: absolute; top: 46px; right: 14px; z-index: 12; border: none; border-radius: 999px; padding: 6px 16px; background: rgba(255, 255, 255, 0.9); color: #111; font-weight: 600; font-size: 13px; cursor: pointer; }
+.home-edit-done { display: none; position: absolute; top: var(--sx-top); right: 14px; z-index: 12; border: none; border-radius: 999px; padding: 6px 16px; background: rgba(255, 255, 255, 0.9); color: #111; font-weight: 600; font-size: 13px; cursor: pointer; }
 .home-screen.editing .home-edit-done { display: block; }
 
 /* 活動同步的總開關：打開後軌道是白色，圓鈕要換成深綠才看得到 */

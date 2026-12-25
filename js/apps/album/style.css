@@ -19,7 +19,7 @@
 
 .album-app .ios-header {
     z-index: 10;
-    padding: 46px 16px 16px;
+    padding: var(--sx-top) 16px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;

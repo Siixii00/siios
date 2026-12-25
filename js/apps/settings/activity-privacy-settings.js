@@ -126,7 +126,7 @@ async function renderActivityPrivacySettings() {
     container.appendChild(header);
     
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar');
-    main.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 44px + 16px)';
+    main.style.paddingTop = '16px';
     
     const savedSettings = await ActivitySettingsDB.get() || {
         global_enabled: false,

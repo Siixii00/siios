@@ -7,7 +7,7 @@
 }
 .iv-app * { box-sizing: border-box; }
 .iv-app .up { color: var(--iv-up); } .iv-app .down { color: var(--iv-down); }
-.iv-top { display: flex; align-items: center; justify-content: space-between; padding: 46px 12px 10px; background: var(--iv-card); }
+.iv-top { display: flex; align-items: center; justify-content: space-between; padding: var(--sx-top) 12px 10px; background: var(--iv-card); }
 .iv-top h1 { margin: 0; font-size: 20px; font-weight: 800; }
 .iv-icon { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--iv-bg); font-size: 20px; cursor: pointer; color: var(--iv-ink); }
 .iv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; background: var(--iv-card); border-bottom: 1px solid var(--iv-line); }
