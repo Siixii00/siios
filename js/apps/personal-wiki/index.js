@@ -7,6 +7,7 @@ import { migrateFromSettingsDB } from './migration.js';
 import { runFullSync, incrementalSync } from './sync-engine.js';
 import { parseLinks, getBacklinks, renderLinksInContent, showLinkPicker, updateLinks, setRecordsCache } from './link-system.js';
 import { createBlock, createNotePage, createTopicPage } from './templates.js';
+import { isTitleHeading, tocFromBlocks, infoboxRows, categoriesOf, formatRevision, leadText, typeLabel } from './article.js';
 import { HistoryManager } from './history-manager.js';
 import { SaveManager } from './operation-queue.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
@@ -204,7 +205,7 @@ function renderSidebar(container) {
                 return `
                     <div class="wiki-page-item${childActive ? ' active' : ''} child" data-page-id="${child.id}" style="padding-left:40px">
                         <span style="width:18px"></span>
-                        <span class="wiki-page-icon">${child.icon || '📄'}</span>
+                        <span class="wiki-page-icon">${(child.title || '').startsWith(child.icon) ? '' : child.icon || '📄'}</span>
                         <span class="wiki-page-name">${escapeHtml(child.title || 'Untitled')}</span>
                     </div>
                 `;
@@ -276,7 +277,8 @@ function renderSidebar(container) {
 
 function renderEditor(container) {
     cancelPendingSave();
-    const editorArea = container.querySelector('.wiki-editor-area');
+    // 只重畫條目本身：上方的「☰／返回」列要留著，手機才打得開側欄
+    const editorArea = container.querySelector('.wiki-article-scroll');
     if (!editorArea) return;
 
     const record = getRecord(activePageId);
@@ -286,39 +288,87 @@ function renderEditor(container) {
     }
 
     const breadcrumbs = getBreadcrumbs(activePageId);
+    const owner = record.character_id ? records.find(r => r.page_type === 'character' && r.character_id === record.character_id) : null;
+    const image = record.cover_image || owner?.cover_image || null;
+    const toc = tocFromBlocks(record.blocks, record.title);
+    const lead = leadText(record);
 
     editorArea.innerHTML = `
-        <div class="wiki-breadcrumb">
-            ${breadcrumbs.map((b, i) => `
-                <span class="wiki-breadcrumb-item${i === breadcrumbs.length - 1 ? ' wiki-breadcrumb-current' : ''}" data-nav-page="${b.id}">${b.icon || '📄'} ${escapeHtml(b.title || 'Untitled')}</span>
-                ${i < breadcrumbs.length - 1 ? '<span class="wiki-breadcrumb-sep">/</span>' : ''}
-            `).join('')}
-        </div>
-        ${record.cover_image
-            ? `<img class="wiki-cover" src="${escapeHtml(record.cover_image)}" alt="">`
-            : `<div class="wiki-cover-placeholder" data-action="add-cover">+ Add cover</div>`
-        }
-        <div class="wiki-page-header">
-            <div class="wiki-page-icon-title">
-                <span class="wiki-page-emoji" data-action="change-icon">${record.icon || '📄'}</span>
-                <input class="wiki-page-title-input" value="${escapeHtml(record.title)}" placeholder="Untitled" data-field="title">
+        <article class="wiki-article">
+            ${breadcrumbs.length > 1 ? `<nav class="wiki-breadcrumb">
+                ${breadcrumbs.map((b, i) => `
+                    <span class="wiki-breadcrumb-item${i === breadcrumbs.length - 1 ? ' wiki-breadcrumb-current' : ''}" data-nav-page="${b.id}">${escapeHtml(b.title || 'Untitled')}</span>
+                    ${i < breadcrumbs.length - 1 ? '<span class="wiki-breadcrumb-sep">›</span>' : ''}
+                `).join('')}
+            </nav>` : ''}
+            <header class="wiki-page-header">
+                <div class="wiki-page-icon-title">
+                    <span class="wiki-page-emoji" data-action="change-icon"${(record.title || '').startsWith(record.icon) ? ' hidden' : ''}>${record.icon || '📄'}</span>
+                    <input class="wiki-page-title-input" value="${escapeHtml(record.title)}" placeholder="Untitled" data-field="title">
+                </div>
+            </header>
+            <div class="wiki-tagline">角色 Wiki${typeLabel(record) ? '・' + typeLabel(record) : ''}${record.source_type === 'auto' ? '（自動生成）' : ''}</div>
+            <aside class="wiki-infobox">
+                <div class="wiki-infobox-title">${escapeHtml(record.title || 'Untitled')}</div>
+                ${image
+                    ? `<img class="wiki-cover" src="${escapeHtml(image)}" alt="">`
+                    : `<div class="wiki-cover-placeholder" data-action="add-cover">＋ 加入圖片</div>`
+                }
+                <table>${infoboxRows(record, { records, charName: owner?.title || '' }).map(([k, v]) => `<tr><th>${k}</th><td>${escapeHtml(v)}</td></tr>`).join('')}</table>
+            </aside>
+            ${lead ? `<p class="wiki-lead"><b>${escapeHtml(record.title || '')}</b>，${escapeHtml(lead)}</p>` : ''}
+            ${toc.length >= 2 ? `<nav class="wiki-toc">
+                <div class="wiki-toc-head">目次 <button type="button" class="wiki-toc-toggle">[隱藏]</button></div>
+                <ul>${toc.map(t => `<li class="wiki-toc-item level-${t.level}" data-toc="${t.id}"><span class="wiki-toc-num">${t.number}</span><span class="wiki-toc-text">${escapeHtml(t.text)}</span></li>`).join('')}</ul>
+            </nav>` : ''}
+            <div class="wiki-blocks" data-page-id="${record.id}">
+                ${renderBlocks(record.blocks, record.id)}
             </div>
-            ${record.source_type === 'auto' ? `<div class="wiki-page-meta">自動生成 · ${record.page_type}</div>` : ''}
-        </div>
-        <div class="wiki-blocks" data-page-id="${record.id}">
-            ${renderBlocks(record.blocks, record.id)}
-        </div>
-        <div class="wiki-ziwei-area" data-page-id="${record.id}"></div>
-        <div class="wiki-backlinks-area" data-page-id="${record.id}"></div>
+            <div class="wiki-ziwei-area" data-page-id="${record.id}"></div>
+            <div class="wiki-backlinks-area" data-page-id="${record.id}"></div>
+            <div class="wiki-categories">分類：${categoriesOf(record, owner?.title || '').map(c => `<span>${escapeHtml(c)}</span>`).join('')}</div>
+            ${record.updated_at ? `<div class="wiki-revision">本頁面最後修訂於 ${formatRevision(record.updated_at)}。</div>` : ''}
+        </article>
     `;
 
     setupUndoRedoShortcuts(container);
 
+    // 開頭和標題一樣的大標題不重複顯示（改標題時一起改，才不會又冒出舊名字）
+    if (isTitleHeading(record.blocks[0], record.title)) {
+        editorArea.querySelector(`.wiki-block[data-block-id="${record.blocks[0].id}"]`)?.classList.add('wiki-block-dup');
+    }
+
+    // 和維基百科一樣：前言在目次前面，目次放在第一個章節標題上方
+    const tocEl = editorArea.querySelector('.wiki-toc');
+    if (tocEl) editorArea.querySelector(`.wiki-blocks [data-block-id="${toc[0].id}"]`)?.before(tocEl);
+
+    const tocToggle = editorArea.querySelector('.wiki-toc-toggle');
+    if (tocToggle) tocToggle.onclick = () => {
+        const hidden = tocToggle.closest('.wiki-toc').classList.toggle('collapsed');
+        tocToggle.textContent = hidden ? '[顯示]' : '[隱藏]';
+    };
+    editorArea.querySelectorAll('[data-toc]').forEach(el => {
+        el.onclick = () => {
+            const target = editorArea.querySelector(`.wiki-blocks [data-block-id="${el.dataset.toc}"]`);
+            if (target) editorArea.scrollTo({ top: editorArea.scrollTop + target.getBoundingClientRect().top - editorArea.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        };
+    });
+    // 在內文改章節標題時，目次跟著改
+    editorArea.querySelector('.wiki-blocks').addEventListener('input', e => {
+        const block = e.target.closest('[data-block-id]');
+        const entry = block && editorArea.querySelector(`[data-toc="${block.dataset.blockId}"] .wiki-toc-text`);
+        if (entry) entry.textContent = block.textContent.trim();
+    });
+
     const titleInput = editorArea.querySelector('.wiki-page-title-input');
     titleInput.oninput = debounce(async () => {
         saveStateForUndo(record, '標題修改');
+        const hadTitleHeading = isTitleHeading(record.blocks[0], record.title);
         record.title = titleInput.value;
+        if (hadTitleHeading) record.blocks[0].content = escapeHtml(record.title);
         record.updated_at = Date.now();
+        const infoTitle = editorArea.querySelector('.wiki-infobox-title');
+        if (infoTitle) infoTitle.textContent = record.title || 'Untitled';
         await debouncedSaveRecord(record.id);
         renderSidebar(container);
     }, 200);
@@ -1088,6 +1138,8 @@ function navigateToPage(container, pageId) {
     addRecentPage(pageId);
     renderSidebar(container);
     renderEditor(container);
+    const article = container.querySelector('.wiki-article-scroll');
+    if (article) article.scrollTop = 0; // 換頁從標題開始看
     closeSidebar(container);
 }
 
@@ -1732,7 +1784,6 @@ async function renderPersonalWiki(params) {
         <div class="wiki-sidebar-overlay"></div>
         <div class="wiki-sidebar">
             <div class="wiki-sidebar-header">
-                <button class="wiki-sidebar-toggle"><i class="fas fa-chevron-left"></i></button>
                 <span class="wiki-sidebar-title">角色 Wiki</span>
                 <button class="wiki-sidebar-back"><i class="fas fa-chevron-left"></i> 返回</button>
             </div>
@@ -1745,14 +1796,15 @@ async function renderPersonalWiki(params) {
                 <button class="wiki-settings-btn"><i class="fas fa-cog"></i> 設定</button>
             </div>
         </div>
-        <button class="wiki-editor-toggle"><i class="fas fa-chevron-right"></i></button>
         <div class="wiki-editor-area">
             <div class="wiki-mobile-header">
                 <button class="wiki-mobile-menu-btn">☰</button>
                 <span class="wiki-mobile-title">角色 Wiki</span>
                 <button class="wiki-mobile-back"><i class="fas fa-chevron-left"></i> 返回</button>
             </div>
-            <div class="wiki-editor-empty">選擇或建立一個頁面</div>
+            <div class="wiki-article-scroll">
+                <div class="wiki-editor-empty">選擇或建立一個頁面</div>
+            </div>
         </div>
         <button class="wiki-fab"><i class="fas fa-plus"></i></button>
     `;
@@ -1760,14 +1812,6 @@ async function renderPersonalWiki(params) {
     container.querySelector('.wiki-sidebar-back').onclick = () => Router.back();
     container.querySelector('.wiki-mobile-back').onclick = () => Router.back();
 
-    container.querySelector('.wiki-sidebar-toggle').onclick = () => {
-        const sidebar = container.querySelector('.wiki-sidebar');
-        if (sidebar) sidebar.classList.add('collapsed');
-    };
-    container.querySelector('.wiki-editor-toggle').onclick = () => {
-        const sidebar = container.querySelector('.wiki-sidebar');
-        if (sidebar) sidebar.classList.remove('collapsed');
-    };
     container.querySelector('.wiki-mobile-menu-btn').onclick = () => toggleSidebar(container);
     container.querySelector('.wiki-sidebar-overlay').onclick = () => closeSidebar(container);
     container.querySelector('.wiki-settings-btn').onclick = () => openSettingsModal(container);
