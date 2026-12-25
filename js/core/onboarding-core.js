@@ -67,7 +67,7 @@ export function hintLines({ hasCharacters = false, hasApi = false } = {}) {
     if (!hasCharacters) out.push('還沒有角色：到「設定 → Char 設定」新增一個；想讓他用你的面具認識你，在角色頁的「綁定 User 面具」選它。');
     out.push('忘了某個功能怎麼用：「設定 → 使用說明」可以搜尋，還能直接開啟那個 App。');
     out.push('想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。');
-    out.push('想問問題、回報問題或和其他使用者聊聊：「設定 → 開發者社群」（繁體中文、简体中文各一個社群）。');
+    out.push('想問問題、回報問題或和其他使用者聊聊：「設定 → 開發者社群」（Discord 分繁體中文、简体中文、English 區，另有小紅書和 X）。');
     out.push('這些都能隨時到「設定 → 新手引導」重新來過。');
     return out;
 }

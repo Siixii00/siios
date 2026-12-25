@@ -1,15 +1,15 @@
 import Router from '../../router.js';
 import { createElement, createIOSNavBar } from '../../components.js';
 import { ISSUES_URL, LEGAL_SITE_URL } from '../../core/legal-text.js';
-import { COMMUNITY_DISCORD } from '../../core/community-config.js';
+import { COMMUNITY_DISCORD, COMMUNITY_SOCIAL } from '../../core/community-config.js';
 
-// 開發者社群：繁體中文（/community）與简体中文（/community/sc）各一頁，兩個社群分開管理。
+// 開發者社群：繁體中文（/community）與简体中文（/community/sc）各一頁，同一個 Discord 伺服器裡分區。
 // 這裡只放簡短的守則與防詐騙提醒；完整的社群守則與防詐騙說明在獨立的法律網站（LEGAL_SITE_URL），文字只在那邊維護。
 const PAGES = {
     tc: {
         title: '開發者社群', other: { label: '简体中文', lang: 'zh-Hans', path: '/community/sc' },
         intro: '想問問題、提建議，或和其他使用者聊聊 SIIOS，可以來這裡。社群由開發者與志願管理員維護，不是客服，回覆沒有時效保證。',
-        discord: '加入繁體中文社群（Discord）', issues: '回報問題或提出建議（GitHub）',
+        discord: '加入 Discord（繁體中文、簡體中文、English 分區）', issues: '回報問題或提出建議（GitHub）',
         issuesNote: '不用註冊 Discord 也能回報：到 GitHub 開一個 Issue。',
         rulesTitle: '社群守則', rules: ['以聊 SIIOS 與創作為主，友善交流。', '不人身攻擊、不討論政治、不針對任何地區、語言或族群。', '不要貼 API 金鑰、備份檔（備份檔裡也有金鑰）或任何人的個人資料。'],
         scamTitle: '防詐騙提醒', scam: ['開發者與管理員不會私訊你要錢、API 金鑰或備份檔，也不會請你掃碼、點不明連結或安裝不明檔案；有人這樣做，就是詐騙。', '遇到可疑訊息請不要回應，截圖並向該平台檢舉。'],
@@ -18,7 +18,7 @@ const PAGES = {
     sc: {
         title: '开发者社区', other: { label: '繁體中文', lang: 'zh-Hant', path: '/community' },
         intro: '想问问题、提建议，或和其他用户聊聊 SIIOS，可以来这里。社区由开发者与志愿管理员维护，不是客服，回复没有时效保证。',
-        discord: '加入简体中文社区（Discord）', issues: '反馈问题或提出建议（GitHub）',
+        discord: '加入 Discord（繁体中文、简体中文、English 分区）', issues: '反馈问题或提出建议（GitHub）',
         issuesNote: '不用注册 Discord 也能反馈：到 GitHub 开一个 Issue。',
         rulesTitle: '社区守则', rules: ['以聊 SIIOS 与创作为主，友善交流。', '不人身攻击、不讨论政治、不针对任何地区、语言或族群。', '不要贴 API 密钥、备份文件（备份文件里也有密钥）或任何人的个人信息。'],
         scamTitle: '防诈骗提醒', scam: ['开发者与管理员不会私信你要钱、API 密钥或备份文件，也不会请你扫码、点不明链接或安装不明文件；有人这样做，就是诈骗。', '遇到可疑消息请不要回应，截图并向该平台举报。'],
@@ -66,6 +66,7 @@ function renderCommunity(lang) {
     const box = createElement('section', '');
     box.style.cssText = 'margin:12px 0 4px;padding:4px 16px 16px;border-radius:12px;background:#fff;border:1px solid #e5e5ea;';
     if (COMMUNITY_DISCORD[lang]) box.appendChild(linkButton(p.discord, COMMUNITY_DISCORD[lang], true));
+    for (const s of COMMUNITY_SOCIAL) box.appendChild(linkButton(s[lang], s.url, false));
     box.appendChild(linkButton(p.issues, ISSUES_URL, false));
     const note = createElement('p', 'text-sm text-ios-muted', { textContent: p.issuesNote });
     note.style.cssText = 'margin:10px 0 0;line-height:1.6;';

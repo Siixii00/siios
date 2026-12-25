@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COMMUNITY_DISCORD, DISCORD_INVITE_RE } from '../../js/core/community-config.js';
+import { COMMUNITY_DISCORD, COMMUNITY_SOCIAL, DISCORD_INVITE_RE } from '../../js/core/community-config.js';
 import { ISSUES_URL, LEGAL_SITE_URL } from '../../js/core/legal-text.js';
 import { ENTRIES } from '../../js/apps/help/help-data.js';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-test('Discord 邀請連結：繁體、簡體各一個，空字串＝還沒開放，填了就一定要是 discord 的邀請網址', () => {
+test('Discord 邀請連結：只開一個伺服器（裡面分區），繁簡兩頁指向同一個邀請網址', () => {
     assert.deepEqual(Object.keys(COMMUNITY_DISCORD).sort(), ['sc', 'tc']);
-    for (const [lang, url] of Object.entries(COMMUNITY_DISCORD)) assert.ok(url === '' || DISCORD_INVITE_RE.test(url), `${lang} 的連結格式不對：${url}`);
+    for (const [lang, url] of Object.entries(COMMUNITY_DISCORD)) assert.ok(DISCORD_INVITE_RE.test(url), `${lang} 的連結格式不對：${url}`);
+    assert.equal(COMMUNITY_DISCORD.tc, COMMUNITY_DISCORD.sc);
     for (const ok of ['https://discord.gg/abc-123', 'https://discord.com/invite/AbC123']) assert.ok(DISCORD_INVITE_RE.test(ok), ok);
     for (const bad of ['http://discord.gg/abc', 'https://discord.gg/', 'https://discord.gg/abc/def', 'https://evil.example/discord.gg/abc', 'javascript:alert(1)']) assert.ok(!DISCORD_INVITE_RE.test(bad), bad);
 });
@@ -21,6 +22,12 @@ test('社群頁：繁體 /community、簡體 /community/sc 兩個路由；沒填
     assert.ok(page.includes("window.open(url, '_blank', 'noopener,noreferrer')"));
     assert.ok(read('js/apps/registry.js').includes("import('./community/index.js')"));
     assert.ok(ISSUES_URL.startsWith('https://github.com/') && LEGAL_SITE_URL.endsWith('/'));
+});
+
+test('小紅書與 X：兩頁都有按鈕，網址是各自官方網域、不帶分享追蹤參數', () => {
+    assert.deepEqual(COMMUNITY_SOCIAL.map(s => new URL(s.url).host), ['r.rednote.com', 'x.com']);
+    for (const s of COMMUNITY_SOCIAL) assert.ok(s.url.startsWith('https://') && !s.url.includes('?') && s.tc && s.sc, s.url);
+    assert.ok(read('js/apps/community/index.js').includes('for (const s of COMMUNITY_SOCIAL) box.appendChild(linkButton(s[lang], s.url, false));'));
 });
 
 test('社群頁文字：繁簡分開撰寫、不含政治或所在地字句，有守則與防詐騙提醒，連到獨立網站的 #community', () => {

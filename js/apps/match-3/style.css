@@ -28,6 +28,8 @@
 .match3-app .ios-header { background: linear-gradient(180deg, #ff86bb, #ff5c9a); border-bottom: 3px solid rgba(255, 255, 255, .6); box-shadow: 0 3px 0 rgba(160, 30, 90, .25); }
 .match3-app .ios-header .menu-title { color: #fff !important; font-weight: 900; text-shadow: 0 2px 0 rgba(160, 30, 90, .5); }
 .match3-app .ios-header .ios-back-btn { color: #fff !important; font-weight: 800; }
+/* 手機的狀態列是系統畫的（有重疊時看安全區），共用的 46px 上留白在這裡是空的：收成一般標題列高度。電腦的手機外框模式照舊 */
+body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
 
 /* 上方三個數字：白色的小膠囊 */
 .game-info { display: flex; gap: 10px; }
