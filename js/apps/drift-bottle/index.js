@@ -1,10 +1,11 @@
 ﻿import Router from '../../router.js';
-import { createElement } from '../../components.js';
+import { createElement, createToast } from '../../components.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
-import { extractJson } from '../../core/json-extract.js';
+import { apiErrorMessage } from '../../core/api-url.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { CARDS, cardReading, readingFromReply, userPromptFor } from './tarot.js';
 
 let lastCard = null;
 let selectedCharacterId = null;
@@ -22,38 +23,25 @@ async function saveLastCard() {
 
 async function generateDivinationReading(cardName, isUpright, characterId) {
   const settings = await APIClient.getSettings();
-  
+
   if (!settings.api_url || !settings.api_key) {
-    return {
-      meaning: isUpright ? '能量順暢，建議順勢而為' : '能量受阻，建議反思內在障礙',
-      advice: isUpright 
-        ? '此牌正位，能量順暢，建議順勢而為。'
-        : '此牌逆位，能量受阻，建議反思內在障礙。'
-    };
+    return cardReading(cardName, isUpright);
   }
-  
-  const position = isUpright ? '正位' : '逆位';
-  
-  const context = await buildAppContext({
-    characterId: characterId,
-    userMessage: ''
-  });
-  
+
   const tarotSystemPrompt = `
 你是一位專業的塔羅牌占卜師。請根據抽到的牌、牌位，以及角色的性格特質，提供個人化的占卜解讀。
 請用溫和、神秘且富有啟發性的語氣回應。
 回覆格式必須是JSON：
 {"meaning": "牌義解讀（一句話）", "advice": "具體建議（1-2句話）"}`;
-  
-  const fullSystemPrompt = context.systemPrompt + tarotSystemPrompt;
-  
-  const characterName = context.character?.name || '神秘人物';
-  
-  const userPrompt = `抽到了「${cardName}」牌，${position}。
-角色名稱：${characterName}
-請為此角色提供個人化的占卜解讀。`;
-  
+
   try {
+    const context = await buildAppContext({
+      characterId: characterId,
+      userMessage: ''
+    });
+    const fullSystemPrompt = context.systemPrompt + tarotSystemPrompt;
+    const userPrompt = userPromptFor(cardName, isUpright, context.character?.name);
+
     const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
       method: 'POST',
       headers: {
@@ -67,53 +55,35 @@ async function generateDivinationReading(cardName, isUpright, characterId) {
           { role: 'user', content: userPrompt }
         ],
         temperature: 0.8,
-        max_tokens: 200
+        max_tokens: 1000 // 會先思考的模型把思考也算在裡面，200 常常只夠思考、答案被截掉
       })
     });
-    
+
     if (!response.ok) {
-      throw new Error('API請求失敗');
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`, errorData.error?.metadata));
     }
-    
+
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-    
-    if (content) {
-      // 模型常用 ``` 包起來或前後加說明，用寬鬆的方式取出 JSON；取不到就當作整段文字是建議
-      const parsed = extractJson(content) || { advice: content.trim().slice(0, 200) };
-      return {
-        meaning: parsed.meaning || (isUpright ? '能量順暢' : '能量受阻'),
-        advice: parsed.advice || (isUpright ? '順勢而為。' : '反思內在障礙。')
-      };
-    }
+    const reading = readingFromReply(data.choices?.[0]?.message?.content, cardName, isUpright);
+    if (reading) return reading;
+    createToast('AI 沒有給出可用的解讀，這次用這張牌的內建牌義', 'error');
   } catch (error) {
     console.error('生成占卜解讀失敗:', error);
     if (window.showError) {
       window.showError({
         title: '占卜解讀失敗',
         message: error.message,
-        details: '生成塔羅牌解讀時發生錯誤'
+        details: '生成塔羅牌解讀時發生錯誤，這次改用這張牌的內建牌義'
       });
     }
   }
-  
-  return {
-    meaning: isUpright ? '能量順暢，建議順勢而為' : '能量受阻，建議反思內在障礙',
-    advice: isUpright 
-      ? '此牌正位，能量順暢，建議順勢而為。'
-      : '此牌逆位，能量受阻，建議反思內在障礙。'
-  };
+
+  return cardReading(cardName, isUpright);
 }
 
-const TAROT_CARD_NAMES = [
-  '愚者', '魔術師', '女祭司', '皇后', '皇帝', '教皇', '戀人', '戰車',
-  '力量', '隱者', '命運之輪', '正義', '倒吊人', '死神', '節制', '惡魔',
-  '高塔', '星星', '月亮', '太陽', '審判', '世界'
-];
-
 async function drawCard(characterId) {
-  const idx = Math.floor(Math.random() * TAROT_CARD_NAMES.length);
-  const cardName = TAROT_CARD_NAMES[idx];
+  const cardName = CARDS[Math.floor(Math.random() * CARDS.length)].name;
   const upright = Math.random() > 0.5;
   
   const reading = await generateDivinationReading(cardName, upright, characterId);
@@ -132,33 +102,22 @@ function renderCard(container, card) {
   const display = container.querySelector('.card-display');
   if (!display) return;
   
-  display.innerHTML = card ? `
-    <div class="tarot-card ${card.upright ? 'upright' : 'reversed'}">
-      <div class="card-name">${card.name}</div>
-      <div class="card-position">${card.upright ? '正位' : '逆位'}</div>
-      <div class="card-meaning">${card.meaning}</div>
-      <div class="card-advice">${card.advice}</div>
-    </div>
-  ` : `
-    <div class="card-placeholder">
-      <i class="fas fa-water"></i>
-      <p>點擊下方按鈕撿起漂流瓶</p>
-    </div>
-  `;
-}
+  if (!card) {
+    display.innerHTML = `
+      <div class="card-placeholder">
+        <i class="fas fa-water"></i>
+        <p>點擊下方按鈕撿起漂流瓶</p>
+      </div>
+    `;
+    return;
+  }
 
-function renderCharacterSelector(characters) {
-  return `
-    <div class="character-selector">
-      <label class="selector-label">選擇角色</label>
-      <select id="character-select" class="character-select">
-        <option value="">-- 不指定角色 --</option>
-        ${characters.map(char => `
-          <option value="${char.id}" ${selectedCharacterId === char.id ? 'selected' : ''}>${char.name}</option>
-        `).join('')}
-      </select>
-    </div>
-  `;
+  // 解讀是 AI 寫的文字：一律用 textContent，不能當成 HTML
+  const el = createElement('div', `tarot-card ${card.upright ? 'upright' : 'reversed'}`);
+  for (const [cls, text] of [['card-name', card.name], ['card-position', card.upright ? '正位' : '逆位'], ['card-meaning', card.meaning], ['card-advice', card.advice]]) {
+    el.appendChild(createElement('div', cls, { textContent: String(text ?? '') }));
+  }
+  display.replaceChildren(el);
 }
 
 async function renderDriftBottle(params) {
@@ -166,11 +125,10 @@ async function renderDriftBottle(params) {
   
   const characters = await CharactersDB.getAll();
   
+  // 選過的角色可能已經刪掉了：清單裡沒有就當作不指定
   const savedCharId = await SettingsDB.get('drift_selected_character');
-  if (savedCharId) {
-    selectedCharacterId = savedCharId;
-  }
-  
+  selectedCharacterId = characters.some(c => c.id === savedCharId) ? savedCharId : null;
+
   const container = createElement('div', 'app-container drift-app');
   
   container.innerHTML = `
@@ -184,12 +142,17 @@ async function renderDriftBottle(params) {
     <div class="page">
       <div class="ocean-bg"></div>
       
-      ${renderCharacterSelector(characters)}
-      
+      <div class="character-selector">
+        <label class="selector-label">選擇角色</label>
+        <select id="character-select" class="character-select">
+          <option value="">-- 不指定角色 --</option>
+        </select>
+      </div>
+
       <div class="card-display"></div>
-      
+
       <button class="draw-btn">
-        <i class="fas fa-water_bottle"></i>
+        <i class="fas fa-bottle-water"></i>
         撿起漂流瓶
       </button>
       
@@ -205,37 +168,47 @@ async function renderDriftBottle(params) {
   
   const charSelect = container.querySelector('#character-select');
   if (charSelect) {
+    for (const char of characters) {
+      charSelect.appendChild(createElement('option', '', { value: char.id, textContent: char.name || '未命名' }));
+    }
+    charSelect.value = selectedCharacterId || '';
     charSelect.onchange = async (e) => {
       selectedCharacterId = e.target.value || null;
       await SettingsDB.set('drift_selected_character', selectedCharacterId);
     };
   }
-  
+
   const drawBtn = container.querySelector('.draw-btn');
-  
+
   if (drawBtn) {
     drawBtn.onclick = async () => {
       drawBtn.disabled = true;
       drawBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 占卜中...';
-      
-      const card = await drawCard(selectedCharacterId);
-      renderCard(container, card);
-      await saveLastCard();
-      
-      if (selectedCharacterId) {
-        await saveInteractionMemory({
-          characterId: selectedCharacterId,
-          userId: '',
-          sourceApp: 'drift-bottle',
-          sourceType: 'interaction',
-          sourceSubtype: 'tarot-reading',
-          content: `卡牌: ${card.name} (${card.upright ? '正位' : '逆位'})\n解讀: ${card.meaning}`,
-          importance: 0.5
-        });
+      // 按下的當下是誰就是幫誰占卜：等 AI 的時候換選單，不能把記憶寫給別人
+      const characterId = selectedCharacterId;
+
+      try {
+        const card = await drawCard(characterId);
+        renderCard(container, card);
+        await saveLastCard();
+
+        if (characterId) {
+          const position = card.upright ? '正位' : '逆位';
+          await saveInteractionMemory({
+            characterId,
+            userId: '',
+            sourceApp: 'drift-bottle',
+            sourceType: 'interaction',
+            sourceSubtype: 'tarot-reading',
+            content: `卡牌: ${card.name} (${position})\n解讀: ${card.meaning}`,
+            metaContent: `在漂流瓶抽到「${card.name}」（${position}）`,
+            importance: 0.5
+          });
+        }
+      } finally {
+        drawBtn.disabled = false;
+        drawBtn.innerHTML = '<i class="fas fa-bottle-water"></i> 撿起漂流瓶';
       }
-      
-      drawBtn.disabled = false;
-      drawBtn.innerHTML = '<i class="fas fa-water_bottle"></i> 撿起漂流瓶';
     };
   }
   

@@ -21,7 +21,9 @@
 :where(body[data-app="drift-bottle"]) .ocean-bg {
   position: absolute;
   inset: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,0.03)" d="M0 50 Q25 45 50 50 T100 50 V100 H0Z"/></svg>');
+  right: -100%; /* 兩倍寬、波浪剛好重複兩次，往左移一半時接得起來，不會露出邊 */
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="rgba(255,255,255,0.03)" d="M0 50 Q25 45 50 50 T100 50 V100 H0Z"/></svg>') repeat-x;
+  background-size: 50% 100%;
   animation: wave 10s linear infinite;
   pointer-events: none;
 }
@@ -66,7 +68,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-:where(body[data-app="drift-bottle"]) .tarot-card.reversed {
+/* 逆位只把牌名倒過來：整張卡轉 180 度的話，解讀也會倒著、讀不了 */
+:where(body[data-app="drift-bottle"]) .tarot-card.reversed .card-name {
   transform: rotate(180deg);
 }
 

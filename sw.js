@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v372';
+const CACHE_NAME = 'sxios-v373';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -85,6 +85,7 @@ const APP_ASSETS = [
   '/siios/js/apps/delivery/style.css',
   '/siios/js/apps/drift-bottle/index.js',
   '/siios/js/apps/drift-bottle/style.css',
+  '/siios/js/apps/drift-bottle/tarot.js',
   '/siios/js/apps/emoji-shop/index.js',
   '/siios/js/apps/emoji-shop/style.css',
   '/siios/js/apps/exchange-diary/index.js',
