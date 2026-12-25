@@ -1,16 +1,24 @@
-// 介面語言。程式裡的字是繁體中文；英文用對照表（js/i18n/en/），畫面上的字出現時整段比對換掉，各個 App 不用改。
-// 沒收錄的字照原樣顯示。使用者和角色寫的內容不翻（見 SKIP），存進資料庫的東西完全不受影響。
+// 介面語言。程式裡的字是繁體中文，畫面上的字出現時換掉，各個 App 不用改：
+// 英文用對照表（js/i18n/en/），沒收錄的字照原樣顯示；簡體用 OpenCC 自動轉換（js/vendor/opencc-t2cn.js）。
+// 使用者和角色寫的內容不動（見 SKIP），存進資料庫的東西完全不受影響。所以程式不可以「從畫面上讀字再存起來」。
 export const LANG_KEY = 'sx_ui_lang';
 const CJK = /[\u3400-\u9fff]/;
 
+// zh＝繁體（原文）。名稱各用自己的文字寫，選語言的地方不轉換
+export const LANGS = [['zh', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English']];
+const known = lang => (LANGS.some(([id]) => id === lang) ? lang : 'zh');
 export function getLang() {
-    try { return globalThis.localStorage?.getItem(LANG_KEY) === 'en' ? 'en' : 'zh'; } catch { return 'zh'; }
+    try { return known(globalThis.localStorage?.getItem(LANG_KEY)); } catch { return 'zh'; }
 }
 export function setLang(lang) {
-    try { localStorage.setItem(LANG_KEY, lang === 'en' ? 'en' : 'zh'); } catch { /* 私密模式存不了就算了 */ }
+    try { localStorage.setItem(LANG_KEY, known(lang)); } catch { /* 私密模式存不了就算了 */ }
 }
-// 還沒選過的新使用者：裝置語言不是中文就用英文
-export const langForNewUser = navLang => (!navLang || /^zh\b/i.test(navLang) ? 'zh' : 'en');
+// 還沒選過的新使用者：裝置語言不是中文就用英文；中國、新加坡、馬來西亞或標明簡體的用簡體
+export function langForNewUser(navLang) {
+    if (!navLang) return 'zh';
+    if (!/^zh\b/i.test(navLang)) return 'en';
+    return /hans/i.test(navLang) || (/-(cn|sg|my)\b/i.test(navLang) && !/hant/i.test(navLang)) ? 'zh-Hans' : 'zh';
+}
 
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -43,24 +51,40 @@ export function makeTranslator(dict) {
     return translate;
 }
 
+// OpenCC 的台灣用語→大陸用語；大陸不這樣說、它又沒換的幾個詞，轉換前先換掉（只放不會跨詞誤傷的）
+const FIXES = [['帳號', '账号'], ['轉帳', '转账'], ['記帳', '记账'], ['暱', '昵'], ['儲值', '充值'], ['捲動', '滚动'], ['主畫面', '主屏幕']];
+// 整句沒有繁體字時不轉（本來就是簡體的內容再轉一次會走樣，例如「文件」變「文档」）；這幾個台灣詞繁簡同形，另外認
+const TW_WORDS = /影片|程式|滑鼠|支援/;
+export function makeSimplifier(OpenCC) {
+    const chars = OpenCC.Converter({ from: 't', to: 'cn' });
+    const phrases = OpenCC.Converter({ from: 'twp', to: 'cn' });
+    return text => {
+        if (!CJK.test(text) || (chars(text) === text && !TW_WORDS.test(text))) return null;
+        return phrases(FIXES.reduce((s, [a, b]) => s.split(a).join(b), text));
+    };
+}
+
 // ───── 畫面 ─────
 // 使用者／角色的內容與輸入框：不翻裡面的字
 const SKIP = '[data-no-i18n], .kakao-bubble-text, .kakao-chat-cell-name, .kakao-message-name, [contenteditable="true"]';
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 
+// 記下自己寫進去的值：畫面監看看到自己改的東西時不再處理一次
+const written = new WeakMap();
 function textNode(node, tr) {
     const p = node.parentElement;
     if (!p || p.closest(SKIP) || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return;
+    if (written.get(node) === node.nodeValue) return;
     const out = tr(node.nodeValue);
-    if (out !== null && out !== node.nodeValue) node.nodeValue = out;
+    if (out !== null && out !== node.nodeValue) { written.set(node, out); node.nodeValue = out; }
 }
 function attributes(el, tr) {
     if (el.closest(SKIP)) return;
     for (const a of ATTRS) {
         const v = el.getAttribute(a);
-        if (v === null) continue;
+        if (v === null || written.get(el)?.[a] === v) continue;
         const out = tr(v);
-        if (out !== null && out !== v) el.setAttribute(a, out);
+        if (out !== null && out !== v) { written.set(el, { ...written.get(el), [a]: out }); el.setAttribute(a, out); }
     }
 }
 function tree(node, tr) {
@@ -83,15 +107,22 @@ export function translatePage(tr, doc = document) {
     }).observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
 }
 
-// 開啟 App 時呼叫一次。中文介面什麼都不做（對照表也不載入）
+let translator = null;
+// 把程式內建的字換成目前介面語言（搜尋內建資料、或要存起來又顯示在不轉換區域的預設名稱用）
+export const localText = text => translator?.(String(text)) ?? String(text);
+
+// 開啟 App 時呼叫一次。繁體介面什麼都不做（對照表與轉換檔都不載入）
 export async function initI18n({ newUser = false } = {}) {
     try {
         if (newUser && localStorage.getItem(LANG_KEY) === null) setLang(langForNewUser(navigator.language));
     } catch { /* 沒有 localStorage 就維持中文 */ }
-    if (getLang() !== 'en') return;
-    const { default: dict } = await import('../i18n/en/index.js');
-    const tr = makeTranslator(dict);
-    document.documentElement.lang = 'en';
+    const lang = getLang();
+    if (lang === 'zh') return;
+    let tr;
+    if (lang === 'en') tr = makeTranslator((await import('../i18n/en/index.js')).default);
+    else { await import('../vendor/opencc-t2cn.js'); tr = makeSimplifier(globalThis.OpenCC); }
+    translator = tr;
+    document.documentElement.lang = lang;
     translatePage(tr);
     for (const name of ['alert', 'confirm', 'prompt']) {
         const native = window[name].bind(window);
@@ -100,14 +131,18 @@ export async function initI18n({ newUser = false } = {}) {
 }
 
 // ───── AI ─────
-const REPLY_EN = '\n\n[Reply language: English. Write all natural-language text in English, even if the instructions above are in Chinese or ask for Chinese. Keep required JSON keys, tags, fixed option values and output formats exactly as specified.]';
+const REPLY = {
+    en: '\n\n[Reply language: English. Write natural-language text in English, even if the instructions above are in Chinese or ask for Chinese; if the user explicitly asks for another language, follow the user. Keep required JSON keys, tags, fixed option values and output formats exactly as specified.]',
+    'zh-Hans': '\n\n[回复语言：简体中文。即使上面的指示是繁体中文或要求用繁体中文，自然语言内容也请用简体中文书写；用户明确要求其他语言时照用户的。JSON 键名、标签、指定清单里的固定选项值和输出格式照原样保留，不要转换字形。]'
+};
 
-// 送給 AI 之前套上：英文介面時要求用英文回。回傳新的陣列，原本的訊息（會存檔的）不動
+// 送給 AI 之前套上：英文／簡體介面時要求用該語言回。回傳新的陣列，原本的訊息（會存檔的）不動
 export function withReplyLanguage(messages, lang = getLang()) {
-    if (lang !== 'en' || !Array.isArray(messages)) return messages;
+    const note = REPLY[lang];
+    if (!note || !Array.isArray(messages)) return messages;
     const i = messages.map(m => m.role).lastIndexOf('user');
-    if (i < 0) return [...messages, { role: 'system', content: REPLY_EN.trim() }];
+    if (i < 0) return [...messages, { role: 'system', content: note.trim() }];
     const m = messages[i];
-    const content = Array.isArray(m.content) ? [...m.content, { type: 'text', text: REPLY_EN.trim() }] : (m.content ?? '') + REPLY_EN;
+    const content = Array.isArray(m.content) ? [...m.content, { type: 'text', text: note.trim() }] : (m.content ?? '') + note;
     return messages.map((x, k) => (k === i ? { ...m, content } : x));
 }

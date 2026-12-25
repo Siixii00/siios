@@ -68,3 +68,10 @@ test('授權與來源：授權文字放在 assets/vendor/licenses，說明與致
     for (const f of ['credits.html', 'legal-site/public/index.html', 'legal-site/public/legal-sc.html']) assert.ok(!/jsDelivr/i.test(read(f)), `${f} 要重新產生（node scripts/build-legal-pages.mjs）`);
     assert.ok(existsSync(join(root, 'assets/vendor/licenses/three.js-MIT-LICENSE.txt')));
 });
+
+test('簡體轉換用的 opencc-js：檔案、授權文字、致謝頁都在', () => {
+    assert.ok(existsSync(join(root, 'js/vendor/opencc-t2cn.js')));
+    assert.ok(/MIT License[\s\S]*nk2028/.test(read('assets/vendor/licenses/opencc-js-MIT-LICENSE.txt')));
+    assert.ok(/Apache License/.test(read('assets/vendor/licenses/opencc-data-Apache-2.0.md')));
+    assert.ok(read('credits.html').includes('opencc-js 1.4.2'));
+});

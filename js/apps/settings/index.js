@@ -1,5 +1,5 @@
 import Router from '../../router.js';
-import { createElement, createIcon, createIOSNavBar } from '../../components.js';
+import { createElement, createIcon, createIOSNavBar, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import { isAdult, ageOf, getBirthdate, unlockDate, fmtDate, toBirthString, saveBirthdate } from '../../core/age-gate.js';
 import { createToast } from '../../components.js';
@@ -8,7 +8,20 @@ import { clearAppCode } from '../../core/force-update.js';
 import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
 import { APP_VERSION } from '../../core/app-version.js';
 import { LEGAL_SITE_URL } from '../../core/legal-text.js';
-import { getLang, setLang } from '../../core/i18n.js';
+import { LANGS, getLang, setLang } from '../../core/i18n.js';
+
+// 選介面語言：三個名稱各用自己的文字寫，不翻不轉；選了就重新載入
+function chooseLanguage() {
+    const content = createElement('div', 'p-4 flex flex-col gap-2');
+    content.setAttribute('data-no-i18n', '');
+    LANGS.forEach(([id, name]) => {
+        const b = createElement('button', 'w-full px-4 py-3 rounded-lg', { textContent: name + (id === getLang() ? ' ✓' : '') });
+        b.style.cssText = id === getLang() ? 'background:#1c1c1e;color:#fff' : 'background:#F3F4F6;color:#374151';
+        b.onclick = () => { setLang(id); location.reload(); };
+        content.appendChild(b);
+    });
+    createKakaoBottomSheet([], { title: '語言 Language', customContent: content }).open();
+}
 
 async function renderSettings() {
     const githubUser = await SettingsDB.get('github_user') || null;
@@ -59,10 +72,10 @@ async function renderSettings() {
         {
             icon: 'translate',
             iconBg: 'bg-slate-600',
-            title: '語言 Language',
-            desc: getLang() === 'en' ? 'English · 切換中文' : '中文 · Switch to English',
+            title: getLang() === 'zh-Hans' ? '语言 Language' : '語言 Language',
+            desc: LANGS.map(([, name]) => name).join('／'),
             noTranslate: true,
-            action: async () => { setLang(getLang() === 'en' ? 'zh' : 'en'); location.reload(); }
+            action: async () => chooseLanguage()
         },
         {
             icon: 'help',

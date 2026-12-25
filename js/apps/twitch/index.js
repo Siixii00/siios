@@ -694,6 +694,9 @@ async function renderProfile() {
     const saved = (await SettingsDB.get('twitch_profile')) || {};
     const nameEl = createElement('div', 'font-bold text-lg', { textContent: saved.name || 'Twitch用戶' });
     const handleEl = createElement('div', 'text-ios-muted text-sm', { textContent: '@' + (saved.handle || 'twitch_user') });
+    // 使用者自己打的名字：不翻不轉（下面的編輯視窗直接讀這兩格的字）
+    nameEl.setAttribute('data-no-i18n', '');
+    handleEl.setAttribute('data-no-i18n', '');
     info.appendChild(nameEl);
     info.appendChild(handleEl);
     headerCard.appendChild(avatar);

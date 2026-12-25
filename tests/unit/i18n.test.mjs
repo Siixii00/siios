@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeTranslator, langForNewUser, withReplyLanguage } from '../../js/core/i18n.js';
+import { createRequire } from 'node:module';
+import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage } from '../../js/core/i18n.js';
 
 const tr = makeTranslator({
     '返回': 'Back',
@@ -35,7 +36,7 @@ test('句型裡的括號、問號當一般文字', () => {
 });
 
 test('新使用者的預設語言看裝置', () => {
-    for (const l of ['zh-TW', 'zh-CN', 'zh', 'zh-Hant-HK']) assert.equal(langForNewUser(l), 'zh', l);
+    for (const l of ['zh-TW', 'zh', 'zh-Hant-HK']) assert.equal(langForNewUser(l), 'zh', l);
     for (const l of ['en-US', 'ja-JP', 'ko', '', undefined]) assert.equal(langForNewUser(l), l ? 'en' : 'zh', String(l));
 });
 
@@ -95,4 +96,42 @@ test('英文版第一次開啟畫面和中文版同樣的段落', async () => {
     const en = await import('../../js/core/legal-text-en.js');
     assert.equal(en.DISCLAIMER.sections.length, zh.DISCLAIMER.sections.length);
     assert.equal(en.FIRST_RUN_NOTICE.items.length, zh.FIRST_RUN_NOTICE.items.length);
+});
+
+test('AO3 的生成語言由它自己的選單決定，介面語言不蓋過去', () => {
+    const src = fs.readFileSync(new URL('../../js/apps/ao3/index.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const calls = src.match(/messages: withReplyLanguage\(\[[\s\S]*?\][^)]*\)/g);
+    assert.equal(calls.length, 2);
+    for (const c of calls) assert.match(c, /\], 'zh'\)$/);
+});
+
+const simplify = () => makeSimplifier(createRequire(import.meta.url)('../../js/vendor/opencc-t2cn.js'));
+
+test('簡體介面：新使用者依裝置語言分繁簡', () => {
+    for (const l of ['zh-CN', 'zh-SG', 'zh-MY', 'zh-Hans', 'zh-Hans-HK']) assert.equal(langForNewUser(l), 'zh-Hans', l);
+    for (const l of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant-CN', 'zh', '']) assert.equal(langForNewUser(l), 'zh', l);
+});
+
+test('簡體轉換用大陸用語，沒有中文的字不動', () => {
+    const tr = simplify();
+    assert.equal(tr('設定裡的軟體與伺服器'), '设置里的软件与服务器');
+    assert.equal(tr('帳號、暱稱、轉帳、儲值'), '账号、昵称、转账、充值');
+    assert.equal(tr('貼上文字、張貼文章、當機器人'), '粘贴文字、张贴文章、当机器人'); // 修正表不可以跨詞誤傷
+    assert.equal(tr('影片'), '视频');
+    assert.equal(tr('选文件、粘贴文字'), null); // 本來就是簡體的不再轉
+    assert.equal(tr('Settings'), null);
+});
+
+test('簡體轉換轉兩次結果不變（畫面監看不會一直改）', async () => {
+    const tr = simplify();
+    const { chineseHelp } = await import('../../js/apps/help/help-data-en.js');
+    const legal = await import('../../js/core/legal-text.js');
+    const all = JSON.stringify([chineseHelp(), legal.DISCLAIMER, legal.FIRST_RUN_NOTICE]).split('","');
+    for (const s of all) { const once = tr(s) ?? s; assert.equal(tr(once) ?? once, once, s.slice(0, 40)); }
+});
+
+test('簡體介面：送給 AI 的請求要求用簡體回覆', () => {
+    const out = withReplyLanguage([{ role: 'user', content: '你好' }], 'zh-Hans');
+    assert.match(out[0].content, /回复语言：简体中文/);
+    assert.match(out[0].content, /其他语言时照用户的/);
 });

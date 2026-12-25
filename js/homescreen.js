@@ -5,7 +5,7 @@ import { applyWallpaper } from './core/wallpapers.js';
 import { loadWidgetCards, buildWidgetStrip, watchWidgetOverflow, setActiveWidgetIds, setWidgetFree, createWidgetElement, WIDGETS } from './core/widgets.js';
 import { placeFree, autoPlace } from './core/widget-layout.js';
 import { SettingsDB } from './db.js';
-import { getLang } from './core/i18n.js';
+import { getLang, localText } from './core/i18n.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
 
 const APPS_PER_PAGE = 8;
@@ -124,7 +124,7 @@ const HomeScreen = {
         const draw = () => {
             const q = input.value.trim().toLowerCase();
             list.replaceChildren();
-            sorted.filter(a => !q || String(a.label).toLowerCase().includes(q)).forEach(app => {
+            sorted.filter(a => !q || localText(a.label).toLowerCase().includes(localText(q))).forEach(app => {
                 const item = createElement('div', 'home-app-icon');
                 const bg = createElement('div', 'home-app-icon-bg');
                 bg.appendChild(createIcon(app.icon, 'text-white text-3xl', true));

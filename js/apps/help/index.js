@@ -3,13 +3,14 @@ import { createElement } from '../../components.js';
 import { searchHelp } from './help-data.js';
 import { findQuizAnswer } from './deploy-quiz.js';
 import { englishHelp, chineseHelp, NOTE } from './help-data-en.js';
-import { getLang } from '../../core/i18n.js';
+import { getLang, localText } from '../../core/i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function renderHelp() {
   const en = getLang() === 'en';
-  const data = en ? englishHelp() : chineseHelp();
+  // 簡體介面搜尋的是轉換過的資料，打簡體或繁體都找得到
+  const data = en ? englishHelp() : JSON.parse(localText(JSON.stringify(chineseHelp())));
   const { CATEGORIES, DEPLOY_QUIZ } = data;
   const container = createElement('div', 'app-container help-app');
   container.innerHTML = `
@@ -44,7 +45,7 @@ async function renderHelp() {
 
   const draw = () => {
     const q = input.value.trim();
-    const r = searchHelp(q, data);
+    const r = searchHelp(localText(q), data);
     const parts = [];
     if (en && !q) parts.push(`<p class="hp-a">${esc(NOTE)}</p>`);
     if (!q) parts.push(quizHtml());

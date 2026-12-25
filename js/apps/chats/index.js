@@ -1,5 +1,5 @@
 import Router from '../../router.js';
-import { getLang } from '../../core/i18n.js';
+import { getLang, localText } from '../../core/i18n.js';
 import { createElement, createIcon, createKakaoBottomNav, createKakaoChatCell, createEmptyState, createToast, createKakaoBottomSheet } from '../../components.js';
 import { ChatsDB, CharactersDB } from '../../db.js';
 import { CHATS_TABS } from './chats-nav.js';
@@ -151,7 +151,7 @@ async function openGroupSheet() {
                 is_group: true,
                 member_ids: [...selectedGroupMemberIds],
                 character_id: primaryCharId,
-                character_name: getLang() === 'en' ? 'Group chat' : '群組聊天',
+                character_name: getLang() === 'en' ? 'Group chat' : localText('群組聊天'),
                 character_avatar: '',
                 bound_user_id: primaryChar?.bound_user_id || null
             });

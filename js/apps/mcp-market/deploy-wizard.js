@@ -101,6 +101,7 @@ export function openDeployWizard({ files, toolNames = [], requires = [], parent,
     const add = btn('測試並加入', 'primary', async () => {
         const endpoint = normalizeWorkerUrl(urlInput.value);
         if (!endpoint) { result.className = 'mcpw-result err'; result.textContent = '請貼上 Worker 的網址（例如 https://xxx.workers.dev）'; return; }
+        let added = false; // 不看按鈕上的字判斷：介面語言會把字換掉
         add.disabled = true; add.textContent = '連線中…'; result.className = 'mcpw-result'; result.textContent = '';
         try {
             const client = new MCPClient({ endpoint, apiKey: key });
@@ -112,12 +113,13 @@ export function openDeployWizard({ files, toolNames = [], requires = [], parent,
             result.textContent = `完成！已連線，找到 ${r.toolCount} 個工具。角色現在可以使用它們了。`;
             createToast('已加入 MCP 設定', 'success');
             onDone?.(cfg);
+            added = true;
             add.textContent = '已加入';
             return;
         } catch (e) {
             result.className = 'mcpw-result err'; result.textContent = explainConnectError(e?.message);
         } finally {
-            if (add.textContent === '連線中…') { add.disabled = false; add.textContent = '測試並加入'; }
+            if (!added) { add.disabled = false; add.textContent = '測試並加入'; }
         }
     });
     s3.append(urlInput, nameInput, add, result);

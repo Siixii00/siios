@@ -136,12 +136,12 @@ async function renderHealth(params) {
 
         const symptoms = [];
         container.querySelectorAll('#symptom-tags .tag.active').forEach(tag => {
-            symptoms.push(tag.textContent);
+            symptoms.push(tag.dataset.value);
         });
 
         const moods = [];
         container.querySelectorAll('#mood-tags .tag.active').forEach(tag => {
-            moods.push(tag.textContent);
+            moods.push(tag.dataset.value);
         });
 
         await HealthDB.saveMemoryTemplate({
@@ -175,6 +175,7 @@ function renderSymptomTags(container) {
     SYMPTOM_TAGS.forEach(tag => {
         const el = createElement('span', 'tag' + (selected.includes(tag) ? ' active' : ''));
         el.textContent = tag;
+        el.dataset.value = tag; // 存這個，不存畫面上的字（簡體／英文介面會把畫面上的字換掉）
         el.onclick = () => el.classList.toggle('active');
         tagContainer.appendChild(el);
     });
@@ -188,6 +189,7 @@ function renderMoodTags(container) {
     MOOD_TAGS.forEach(tag => {
         const el = createElement('span', 'tag' + (selected.includes(tag) ? ' active' : ''));
         el.textContent = tag;
+        el.dataset.value = tag;
         el.onclick = () => el.classList.toggle('active');
         tagContainer.appendChild(el);
     });

@@ -2,7 +2,7 @@ import { SettingsDB } from '../db.js';
 import { ageOf as ageOfBirth, isAdultOn, unlockDateOf, fmtDate, toBirthString } from './age-core.js';
 import { DISCLAIMER, FIRST_RUN_NOTICE, URL_RE } from './legal-text.js';
 import * as EN from './legal-text-en.js';
-import { getLang, setLang } from './i18n.js';
+import { LANGS, getLang, setLang } from './i18n.js';
 import { UIS, hasSystemBars } from './appearance.js';
 
 export { fmtDate, toBirthString };
@@ -94,10 +94,10 @@ function uiPickerHtml() {
     </fieldset>`;
 }
 
-// 介面語言：中文／English（之後在「設定 → 語言 Language」可以改）。切換就重新載入，還沒填的資料本來就沒存
+// 介面語言：繁體／簡體／English（之後在「設定 → 語言 Language」可以改）。切換就重新載入，還沒填的資料本來就沒存
 function langPickerHtml() {
     const btn = (id, name) => `<button type="button" data-lang="${id}" style="padding:6px 16px;border-radius:100px;border:1px solid #d1d1d6;font-size:13px;cursor:pointer;${getLang() === id ? 'background:#1c1c1e;color:#fff' : 'background:#fff;color:#1c1c1e'}">${name}</button>`;
-    return `<div data-no-i18n style="display:flex;gap:8px">${btn('zh', '中文')}${btn('en', 'English')}</div>`;
+    return `<div data-no-i18n style="display:flex;gap:8px">${LANGS.map(([id, name]) => btn(id, name)).join('')}</div>`;
 }
 
 // 第一次開啟時顯示的全螢幕確認畫面（免責聲明＋出生日期＋外觀），填完才會關閉；內容比一個畫面長時整個畫面可以捲動

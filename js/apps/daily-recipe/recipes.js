@@ -1,3 +1,5 @@
+import { localText } from '../../core/i18n.js';
+
 // 內建食譜（家常做法，份量大約兩人份）與挑選用的純函式。
 // 一行一道：名稱|分鐘|難度 1～3|食材（、分開）|步驟（；分開）
 
@@ -213,8 +215,8 @@ export function filterRecipes(list, { category = '', query = '' } = {}) {
     const words = String(query).split(/[\s、,，]+/).filter(Boolean);
     return list.filter(r => {
         if (category && r.category !== category) return false;
-        const hay = [r.name, ...r.ingredients].join(' ');
-        return words.every(w => hay.includes(w));
+        const hay = localText([r.name, ...r.ingredients].join(' '));
+        return words.every(w => hay.includes(localText(w)));
     });
 }
 

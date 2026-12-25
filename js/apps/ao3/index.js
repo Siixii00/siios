@@ -590,10 +590,11 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
+                    // 這裡用什麼語言寫由上面的「主要語言」選單決定，介面語言不蓋過去
                     messages: withReplyLanguage([
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: prompt }
-                    ]),
+                    ], 'zh'),
                     temperature: 0.85,
                     max_tokens: 800
                 })
@@ -1135,10 +1136,11 @@ ${pair.rule}
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
+                    // 這裡用什麼語言寫由上面的「主要語言」選單決定，介面語言不蓋過去
                     messages: withReplyLanguage([
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: prompt }
-                    ]),
+                    ], 'zh'),
                     temperature: 0.85,
                     max_tokens: 4000
                 })

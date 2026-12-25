@@ -6,6 +6,7 @@ import { loadOrders, addOrder, statusAt, newOrderId } from '../../core/orders.js
 import { askConfirm } from '../../core/dialogs.js';
 import { RESTAURANTS } from './restaurants.js';
 import { SERVICES, guessServices, serviceLink, sanitizeChoice } from './services.js';
+import { localText } from '../../core/i18n.js';
 
 const CART_KEY = 'delivery_cart';
 const ORDERS_KEY = 'delivery_orders';
@@ -110,7 +111,7 @@ async function renderDelivery() {
 
   function drawRestaurants() {
     list.replaceChildren();
-    const hit = RESTAURANTS.filter(r => (!cuisine || r.cuisine === cuisine) && (!query || r.name.includes(query) || r.menu.some(m => m.name.includes(query))));
+    const hit = RESTAURANTS.filter(r => (!cuisine || r.cuisine === cuisine) && (!query || [r.name, ...r.menu.map(m => m.name)].some(n => localText(n).includes(localText(query)))));
     if (!hit.length) list.appendChild(createElement('div', 'dl-empty', { textContent: '沒有符合的餐廳。可以到「真實外送」分頁找' }));
     hit.forEach(r => {
       const card = createElement('div', 'restaurant-card');
