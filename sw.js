@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v376';
+const CACHE_NAME = 'sxios-v377';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -357,6 +357,7 @@ const APP_ASSETS = [
   '/siios/js/core/memory-system/sensory-extractor.js',
   '/siios/js/core/memory-system/sleep-engine.js',
   '/siios/js/core/memory-system/spatiotemporal-tagger.js',
+  '/siios/js/core/model-identity.js',
   '/siios/js/core/motion.js',
   '/siios/js/core/music-compose.js',
   '/siios/js/core/music-library.js',

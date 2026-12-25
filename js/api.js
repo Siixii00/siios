@@ -3,6 +3,7 @@ import Router from './router.js';
 import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } from './db.js';
 import { loadWorldInfoContext } from './core/world-info-loader.js';
 import { characterSheet } from './core/character-sheet.js';
+import { modelPrompt } from './core/model-identity.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
@@ -294,7 +295,8 @@ const APIClient = {
         // 用戶討厭的事：不靠檢索，每次都帶，放在最後
         const dislikeText = await getDislikePrompt();
         if (dislikeText) backMessages.push({ role: 'system', content: dislikeText });
-        
+        backMessages.push({ role: 'system', content: modelPrompt(settings.model) });
+
         return [
             ...systemMessages,
             ...conversationMessages,

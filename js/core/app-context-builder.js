@@ -1,5 +1,6 @@
 ﻿import { minorSafetyPrompt } from './age-gate.js';
 import { characterSheet, worldTriggerText } from './character-sheet.js';
+import { modelPrompt } from './model-identity.js';
 import { CharactersDB, UsersDB, SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, KeywordSettingsDB } from '../db.js';
 import { listBooks } from './worldbook-store.js';
 import { filterEntries } from './worldbooks.js';
@@ -110,6 +111,7 @@ async function buildAppContext(options = {}) {
     if (dislikeText) context.systemPrompt += '\n\n' + dislikeText;
     const minorPrompt = minorSafetyPrompt();
     if (minorPrompt) context.systemPrompt += '\n\n' + minorPrompt;
+    context.systemPrompt += '\n\n' + modelPrompt(settings.model);
 
     return context;
 }
