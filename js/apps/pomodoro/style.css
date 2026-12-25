@@ -19,8 +19,11 @@
     padding-top: 0;
     gap: 16px;
     overflow-y: auto;
-    padding-bottom: 24px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
 }
+
+/* 內容比一個畫面長就捲動，不要把場景、對話紀錄壓扁 */
+:where(body[data-app="pomodoro"]) .pomodoro-app .page > * { flex-shrink: 0; }
 
 :where(body[data-app="pomodoro"]) .pomodoro-app .page::-webkit-scrollbar { display: none; }
 
@@ -234,79 +237,6 @@
 
 .pomodoro-app .companion-select-name { font-size: 14px; font-weight: 600; }
 
-.pomodoro-app .companion-dialog-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.pomodoro-app .companion-dialog-overlay.show { opacity: 1; }
-.pomodoro-app .companion-dialog-overlay.hidden { display: none; }
-
-.pomodoro-app .companion-dialog {
-    background: var(--card-bg);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 20px;
-    padding: 20px;
-    max-width: 320px;
-    width: 90%;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-    transform: scale(0.9);
-    transition: transform 0.3s;
-}
-
-.pomodoro-app .companion-dialog-overlay.show .companion-dialog { transform: scale(1); }
-
-.pomodoro-app .companion-dialog-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.pomodoro-app .companion-dialog-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background-size: cover;
-    background-position: center;
-    border: 2px solid rgba(255,255,255,0.3);
-}
-
-.pomodoro-app .companion-dialog-name { font-size: 16px; font-weight: 700; }
-
-.pomodoro-app .companion-dialog-text {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #fff;
-    margin-bottom: 14px;
-    min-height: 40px;
-}
-
-.pomodoro-app .companion-dialog-input {
-    width: 100%;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.3);
-    color: #fff;
-    font-size: 14px;
-}
-
-.pomodoro-app .companion-dialog-input:focus {
-    outline: none;
-    border-color: var(--accent);
-}
-
 .pomodoro-app .panel {
     margin: 0 16px 24px;
     background: rgba(255,255,255,0.06);
@@ -370,3 +300,46 @@
 .pomodoro-app .ios-header .ios-back-btn {
     color: var(--text-main) !important;
 }
+
+/* 陪伴場景：角色坐在書桌前 */
+.pomodoro-app .pm-scene { position: relative; margin: 0 16px; flex-shrink: 0; }
+.pomodoro-app .pm-room { position: relative; height: 232px; border-radius: 18px; overflow: hidden; background: linear-gradient(#f3e6d6, #ead7c2); }
+.pomodoro-app .pm-window { position: absolute; left: 18px; top: 18px; width: 76px; height: 64px; border: 5px solid #fff; border-radius: 8px; background: linear-gradient(#2b3a63, #55679a); }
+.pomodoro-app .pm-window::before { content: ''; position: absolute; right: 10px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: #ffe9a8; }
+.pomodoro-app .pm-window::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; }
+.pomodoro-app .pm-room.state-break .pm-window { background: linear-gradient(#9fd2f5, #dff1fb); }
+.pomodoro-app .pm-lamp { position: absolute; right: 30px; bottom: 58px; width: 6px; height: 62px; background: #7a6256; border-radius: 3px; }
+.pomodoro-app .pm-lamp::before { content: ''; position: absolute; top: -18px; left: -22px; width: 50px; height: 24px; border-radius: 26px 26px 4px 4px; background: #e9937a; }
+.pomodoro-app .pm-room.state-focus .pm-lamp::after { content: ''; position: absolute; top: 4px; left: -52px; width: 110px; height: 80px; background: radial-gradient(ellipse at top, rgba(255,222,140,.75), transparent 70%); pointer-events: none; }
+.pomodoro-app .pm-who { position: absolute; left: 50%; bottom: 26px; width: 128px; height: 176px; margin-left: -64px; cursor: pointer; animation: pm-breathe 3.6s ease-in-out infinite; }
+.pomodoro-app .pm-sprite { position: absolute; inset: 0; background-size: 200% 100%; background-position: 0 0; background-repeat: no-repeat; image-rendering: pixelated; }
+.pomodoro-app .pm-sprite.shut { opacity: 0; animation: pm-blink 4.8s steps(1) infinite; }
+.pomodoro-app .pm-room.portrait .pm-who { width: 190px; height: 214px; margin-left: -95px; bottom: 0; }
+.pomodoro-app .pm-portrait { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.pomodoro-app .pm-broken { position: absolute; inset: 40px 0 auto; text-align: center; font-size: 12px; color: #7a6256; }
+.pomodoro-app .pm-desk { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: linear-gradient(#c49a74 0 8px, #a97d58 8px); pointer-events: none; }
+.pomodoro-app .pm-book { position: absolute; left: 50%; top: -12px; width: 92px; height: 30px; margin-left: -46px; }
+.pomodoro-app .pm-book i { position: absolute; top: 0; width: 46px; height: 28px; background: repeating-linear-gradient(#fffdf7 0 5px, #d9cfc0 5px 6px); border: 2px solid #6c8fb0; }
+.pomodoro-app .pm-book i:first-child { left: 0; border-radius: 6px 0 0 4px; transform: skewY(6deg); }
+.pomodoro-app .pm-book i:nth-child(2) { right: 0; border-radius: 0 6px 4px 0; transform: skewY(-6deg); }
+.pomodoro-app .pm-book b { position: absolute; left: 46px; top: 2px; width: 42px; height: 24px; background: #fffdf7; border-radius: 0 4px 4px 0; transform-origin: left center; opacity: 0; }
+.pomodoro-app .pm-room.state-focus .pm-book b { animation: pm-page 6s ease-in-out infinite; }
+.pomodoro-app .pm-room.state-break .pm-book i { background: #6c8fb0; height: 14px; top: 10px; transform: none; }
+.pomodoro-app .pm-cup { position: absolute; left: 34px; top: -16px; width: 24px; height: 26px; border-radius: 3px 3px 10px 10px; background: #fff; }
+.pomodoro-app .pm-cup::after { content: ''; position: absolute; right: -9px; top: 6px; width: 9px; height: 11px; border: 3px solid #fff; border-left: none; border-radius: 0 8px 8px 0; }
+.pomodoro-app .pm-cup i { position: absolute; left: 8px; top: -18px; width: 6px; height: 14px; border-radius: 6px; background: rgba(255,255,255,.85); opacity: 0; }
+.pomodoro-app .pm-room.state-break .pm-cup i { animation: pm-steam 2.4s ease-in-out infinite; }
+.pomodoro-app .pm-heart { position: absolute; left: 62%; top: 56px; color: #ff5b77; font-size: 22px; pointer-events: none; animation: pm-float 1.2s ease-out forwards; }
+.pomodoro-app .pm-bubble { position: absolute; right: 12px; top: 12px; max-width: 46%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: #3c332e; font-size: 13px; line-height: 1.5; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.pomodoro-app .pm-bubble[hidden] { display: none; }
+.pomodoro-app .pm-card-btns { display: flex; gap: 6px; }
+.pomodoro-app .pm-card-btns .ghost { font-size: 12px; padding: 6px 10px; }
+.pomodoro-app .pm-reply { display: flex; gap: 8px; margin: 0 16px; flex-shrink: 0; }
+.pomodoro-app .pm-reply input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; font-size: 14px; }
+.pomodoro-app .panel label.pm-ai { flex-direction: row; align-items: flex-start; gap: 8px; margin-top: 10px; line-height: 1.5; }
+@keyframes pm-breathe { 50% { transform: translateY(-2px); } }
+@keyframes pm-blink { 0%, 100% { opacity: 0; } 94% { opacity: 1; } 97% { opacity: 0; } }
+@keyframes pm-page { 0%, 70% { opacity: 0; transform: scaleX(1); } 72% { opacity: 1; } 84% { opacity: 1; transform: scaleX(-1); } 86%, 100% { opacity: 0; } }
+@keyframes pm-steam { 0% { opacity: 0; transform: translateY(6px); } 50% { opacity: .9; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes pm-float { to { opacity: 0; transform: translateY(-36px); } }
+@media (prefers-reduced-motion: reduce) { .pomodoro-app .pm-who, .pomodoro-app .pm-sprite.shut, .pomodoro-app .pm-book b, .pomodoro-app .pm-cup i { animation: none; } }

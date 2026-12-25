@@ -3,6 +3,9 @@ import { createElement, createToast } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { askForm } from '../../core/dialogs.js';
+import { okUrl } from '../dating/portrait.js';
+import { companionArt, sceneHtml, sceneState, tapLine } from './scene.js';
 
 const CONFIG_KEY = 'pomodoro_config';
 const COMPLETED_KEY = 'pomodoro_completed';
@@ -13,7 +16,9 @@ const defaultConfig = {
     long: 15,
     longGap: 4,
     companionInterval: 5,
-    companionCharId: null
+    companionCharId: null,
+    aiLines: false, // 定時鼓勵要不要用 AI（會花 token），預設關
+    portraits: {} // { [角色 id]: 立繪圖片網址 }
 };
 
 let config = { ...defaultConfig };
@@ -156,7 +161,7 @@ async function generateAIEncouragement(charConfig, userConfig, phase, elapsedMin
     const context = await buildAppContext({ characterId: charConfig.id });
 
     const systemPrompt = (context.systemPrompt ? context.systemPrompt + '\n\n' : '') + `# 番茄鐘角色扮演
-你現在扮演 ${charName}，正在険伴 ${userName} 使用番茄鐘專注工作/休息。
+你現在扮演 ${charName}，正在陪伴 ${userName} 使用番茄鐘專注工作/休息。
 請完全沉浸在角色中，用角色的視角、語氣和方式生成鼓勵訊息。
 
 # 回應規則
@@ -243,6 +248,8 @@ function format(sec) {
     return `${m}:${s}`;
 }
 
+const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 function clampNum(v, min, max) {
     const n = Number(v) || min;
     return Math.min(max, Math.max(min, n));
@@ -292,6 +299,11 @@ async function renderPomodoro() {
         </header>
 
         <div class="page">
+            <div class="pm-scene" id="pm-scene">
+                <div id="pm-stage"></div>
+                <div class="pm-bubble" id="pm-bubble" hidden></div>
+            </div>
+
             <div class="pomodoro-panel">
                 <div class="mode-tabs">
                     <button class="tab active" data-mode="focus">專注</button>
@@ -319,13 +331,20 @@ async function renderPomodoro() {
             <div class="companion-card" id="companion-card">
                 <div class="companion-avatar" id="companion-avatar" style="${currentCompanion.avatar ? `background-image: url('${currentCompanion.avatar}')` : 'background: linear-gradient(135deg, #4f8bff, #8ec5ff)'}"></div>
                 <div class="companion-body">
-                    <div class="companion-name" id="companion-name">${currentCompanion.name}</div>
+                    <div class="companion-name" id="companion-name">${escapeHtml(currentCompanion.name)}</div>
                     <div class="companion-line" id="companion-line">開始後將定時送上鼓勵</div>
                 </div>
-                <button class="ghost" id="select-companion-btn" style="font-size: 12px; padding: 6px 10px;">選擇</button>
+                <div class="pm-card-btns">
+                    <button class="ghost" id="select-companion-btn">選擇</button>
+                    <button class="ghost" id="portrait-btn">立繪</button>
+                </div>
             </div>
 
             <div class="companion-chat" id="companion-chat"></div>
+            <form class="pm-reply" id="pm-reply">
+                <input type="text" id="companion-input" placeholder="跟夥伴說句話…" aria-label="跟夥伴說句話">
+                <button type="submit" class="ghost">送出</button>
+            </form>
         </div>
 
         <div class="panel hidden" id="settings-panel">
@@ -350,6 +369,7 @@ async function renderPomodoro() {
                     <input type="number" id="companion-interval" value="${config.companionInterval}" min="1" max="30">
                 </label>
             </div>
+            <label class="pm-ai"><input type="checkbox" id="ai-lines" ${config.aiLines ? 'checked' : ''}> 定時鼓勵用 AI 寫（每次提醒呼叫一次 AI、會花 token；關閉時用固定台詞）</label>
             <div class="panel-actions">
                 <button class="primary" id="save-settings">儲存</button>
             </div>
@@ -363,16 +383,6 @@ async function renderPomodoro() {
             <div class="companion-list" id="companion-list"></div>
         </div>
 
-        <div class="companion-dialog-overlay hidden" id="companion-dialog-overlay">
-            <div class="companion-dialog">
-                <div class="companion-dialog-header">
-                    <div class="companion-dialog-avatar" id="companion-dialog-avatar"></div>
-                    <div class="companion-dialog-name" id="companion-dialog-name"></div>
-                </div>
-                <div class="companion-dialog-text" id="companion-dialog-text"></div>
-                <input type="text" class="companion-dialog-input" id="companion-dialog-input" placeholder="回覆...">
-            </div>
-        </div>
     `;
 
     const timeDisplay = container.querySelector('#time-display');
@@ -386,6 +396,34 @@ async function renderPomodoro() {
     const companionAvatar = container.querySelector('#companion-avatar');
     const companionName = container.querySelector('#companion-name');
     const companionChat = container.querySelector('#companion-chat');
+    const stage = container.querySelector('#pm-stage');
+    const bubble = container.querySelector('#pm-bubble');
+    let bubbleTimer = null, drawn = '';
+
+    // 依角色與狀態畫書桌場景；沒有變化就不重畫（重畫會讓動畫跳一下）
+    async function drawScene() {
+        const [datingPortraits, datingRelations] = await Promise.all([SettingsDB.get('dating_portraits'), SettingsDB.get('dating_relations')]);
+        const art = companionArt({ charId: currentCompanion?.id, name: currentCompanion?.name, config, datingPortraits, datingRelations });
+        const html = sceneHtml(art, sceneState(running, mode));
+        if (html !== drawn) { drawn = html; stage.innerHTML = html; }
+    }
+
+    function say(text, ms = 8000) {
+        bubble.textContent = text;
+        bubble.hidden = false;
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => { bubble.hidden = true; }, ms);
+    }
+
+    // 點小人：固定台詞加一顆愛心
+    stage.addEventListener('click', e => {
+        if (!e.target.closest('.pm-who')) return;
+        say(tapLine(sceneState(running, mode)), 3500);
+        const heart = createElement('span', 'pm-heart', { textContent: '♥' });
+        stage.querySelector('.pm-room')?.appendChild(heart);
+        setTimeout(() => heart.remove(), 1200);
+    });
+    stage.addEventListener('error', e => { if (e.target.classList?.contains('pm-portrait')) e.target.replaceWith(createElement('div', 'pm-broken', { textContent: '立繪載不進來' })); }, true);
 
     function updateDisplay() {
         timeDisplay.textContent = format(remaining);
@@ -400,6 +438,7 @@ async function renderPomodoro() {
         remaining = mins * 60;
         updateDisplay();
         statusEl.textContent = modeLabel(mode) + ' ready';
+        drawScene();
     }
 
     function tick() {
@@ -419,6 +458,7 @@ async function renderPomodoro() {
         statusEl.textContent = modeLabel(mode) + ' 中';
         timerId = setInterval(tick, 1000);
         startCompanion();
+        drawScene();
     }
 
     function pause() {
@@ -427,6 +467,7 @@ async function renderPomodoro() {
         statusEl.textContent = '已暫停';
         clearInterval(timerId);
         stopCompanion();
+        drawScene();
     }
 
     function reset() {
@@ -503,35 +544,8 @@ async function renderPomodoro() {
     }
 
     function showCompanionDialog(text) {
-        const mask = getActiveMask();
-        const dialogOverlay = container.querySelector('#companion-dialog-overlay');
-        const dialogAvatar = container.querySelector('#companion-dialog-avatar');
-        const dialogName = container.querySelector('#companion-dialog-name');
-        const dialogText = container.querySelector('#companion-dialog-text');
-        const dialogInput = container.querySelector('#companion-dialog-input');
-
-        dialogName.textContent = mask.name || 'AI 夥伴';
-        if (mask.avatar) {
-            dialogAvatar.style.backgroundImage = `url('${mask.avatar}')`;
-        } else {
-            dialogAvatar.style.backgroundImage = 'linear-gradient(135deg,#4f8bff,#8ec5ff)';
-        }
-        dialogText.textContent = text;
-
         addChatMessage(text, true);
-
-        dialogOverlay.classList.remove('hidden');
-        dialogOverlay.classList.add('show');
-
-        if (dialogInput) {
-            dialogInput.value = '';
-            dialogInput.focus();
-        }
-
-        setTimeout(() => {
-            dialogOverlay.classList.remove('show');
-            setTimeout(() => dialogOverlay.classList.add('hidden'), 300);
-        }, 8000);
+        say(text);
     }
 
     async function pushCompanionLine() {
@@ -546,7 +560,7 @@ async function renderPomodoro() {
         const elapsedMinutes = Math.floor(elapsedSeconds / 60);
         const remainingMinutes = Math.ceil(remaining / 60);
 
-        let message = await generateAIEncouragement(charConfig, userConfig, mode, elapsedMinutes, remainingMinutes);
+        let message = config.aiLines ? await generateAIEncouragement(charConfig, userConfig, mode, elapsedMinutes, remainingMinutes) : null;
 
         if (!message) {
             message = getDefaultEncouragement(charConfig.name, userConfig.name, mode);
@@ -581,7 +595,7 @@ async function renderPomodoro() {
         const context = await buildAppContext({ characterId: charConfig.id });
 
         const systemPrompt = (context.systemPrompt ? context.systemPrompt + '\n\n' : '') + `# 番茄鐘聊天
-你是 ${charName}，正在険伴 ${userName} 使用番茄鐘專注時光。
+你是 ${charName}，正在陪伴 ${userName} 使用番茄鐘專注時光。
 用角色特有的語氣和方式回應用戶，用戶發言在 USER_MESSAGE。保持角色一致性。
 輸出 JSON: {"message": "回應內容"}`;
 
@@ -635,7 +649,7 @@ async function renderPomodoro() {
             }
             item.innerHTML = `
                 <div class="companion-select-avatar" style="${char.avatar ? `background-image:url('${char.avatar}')` : 'background:linear-gradient(135deg,#4f8bff,#8ec5ff)'}"></div>
-                <div class="companion-select-name">${char.name}</div>
+                <div class="companion-select-name">${escapeHtml(char.name)}</div>
             `;
             item.addEventListener('click', async () => {
                 currentCompanion = {
@@ -648,6 +662,7 @@ async function renderPomodoro() {
                 config.companionCharId = char.id;
                 await saveConfig(config);
                 showCompanionCard();
+                drawScene();
                 container.querySelector('#companion-select-panel').classList.add('hidden');
             });
             companionList.appendChild(item);
@@ -687,7 +702,8 @@ async function renderPomodoro() {
             short: clampNum(shortMinInput.value, 1, 30),
             long: clampNum(longMinInput.value, 1, 60),
             longGap: clampNum(longGapInput.value, 1, 12),
-            companionInterval: clampNum(companionIntervalInput.value, 1, 30)
+            companionInterval: clampNum(companionIntervalInput.value, 1, 30),
+            aiLines: container.querySelector('#ai-lines').checked
         };
         await saveConfig(config);
         pause();
@@ -708,35 +724,40 @@ async function renderPomodoro() {
         companionSelectPanel.classList.add('hidden');
     });
 
-    const dialogInput = container.querySelector('#companion-dialog-input');
-    dialogInput.addEventListener('keydown', async (e) => {
-        if (e.key === 'Enter' && dialogInput.value.trim()) {
-            const userMsg = dialogInput.value.trim();
-            addChatMessage(userMsg, false);
-            dialogInput.value = '';
+    const replyInput = container.querySelector('#companion-input');
+    container.querySelector('#pm-reply').addEventListener('submit', async e => {
+        e.preventDefault();
+        const userMsg = replyInput.value.trim();
+        if (!userMsg) return;
+        addChatMessage(userMsg, false);
+        replyInput.value = '';
 
-            const charConfig = await getCharConfig();
-            const userConfig = await getUserConfig();
-
-            let response = await generateAIResponse(charConfig, userConfig, userMsg);
-
-            if (!response) {
-                const responses = ['加油！繼續保持！', '你做得很棒！', '專注得很好！', '再堅持一下！', '太棒了！'];
-                response = responses[Math.floor(Math.random() * responses.length)];
-            }
-
-            setTimeout(() => {
-                addChatMessage(response, true);
-            }, 800);
+        const charConfig = await getCharConfig();
+        const userConfig = await getUserConfig();
+        let response = await generateAIResponse(charConfig, userConfig, userMsg);
+        if (!response) {
+            const responses = ['加油！繼續保持！', '你做得很棒！', '專注得很好！', '再堅持一下！', '太棒了！'];
+            response = responses[Math.floor(Math.random() * responses.length)];
         }
+        showCompanionDialog(response);
     });
 
-    const dialogOverlay = container.querySelector('#companion-dialog-overlay');
-    dialogOverlay.addEventListener('click', (e) => {
-        if (e.target === dialogOverlay) {
-            dialogOverlay.classList.remove('show');
-            setTimeout(() => dialogOverlay.classList.add('hidden'), 300);
-        }
+    container.querySelector('#portrait-btn').addEventListener('click', async () => {
+        const id = currentCompanion?.id || 'default';
+        const v = await askForm({
+            title: `${currentCompanion?.name || '夥伴'} 的陪伴立繪`,
+            hint: '先把圖上傳到圖床（例如 catbox.moe），貼上直接連到圖片的網址。只存網址、不存圖片，透明背景的 PNG 最好看。留空＝用約會設的立繪，都沒有就用像素小人。',
+            fields: [{ key: 'url', label: '立繪圖片網址', placeholder: 'https://…', value: config.portraits?.[id] || '' }],
+            submitLabel: '儲存'
+        });
+        if (!v) return;
+        const url = String(v.url || '').trim();
+        if (url && !okUrl(url)) { createToast('網址要以 http:// 或 https:// 開頭，且不能有空白'); return; }
+        const portraits = { ...(config.portraits || {}) };
+        if (url) portraits[id] = url; else delete portraits[id];
+        config = { ...config, portraits };
+        await saveConfig(config);
+        await drawScene();
     });
 
     const savePomodoroData = async () => {
@@ -762,12 +783,15 @@ async function renderPomodoro() {
     });
 
     updateDisplay();
+    await drawScene();
 
     return {
         element: container,
         cleanup: () => {
             if (timerId) clearInterval(timerId);
             if (companionTimer) clearInterval(companionTimer);
+            clearTimeout(bubbleTimer);
+            running = false; // 離開再回來要是「還沒開始」
         }
     };
 }
