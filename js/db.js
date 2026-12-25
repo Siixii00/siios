@@ -1,4 +1,5 @@
-﻿import { openDB, deleteDB } from './vendor/idb.js';
+﻿import { fold } from './core/zh-fold.js';
+import { openDB, deleteDB } from './vendor/idb.js';
 import { activityTitle } from './core/activity-format.js';
 import { normalizeApiBase, normalizeApiKey } from './core/api-url.js';
 
@@ -1119,12 +1120,12 @@ const KeywordSettingsDB = {
     async matchKeywords(message) {
         const all = await this.getAll();
         const matches = [];
-        const lowerMessage = message.toLowerCase();
+        const lowerMessage = fold(message.toLowerCase()); // 簡體介面：繁體的關鍵字也對得到簡體的訊息
         for (const entry of all) {
             if (!entry.enabled) continue;
             if (entry.keywords && entry.keywords.length > 0) {
                 for (const keyword of entry.keywords) {
-                    if (keyword && lowerMessage.includes(keyword.toLowerCase())) {
+                    if (keyword && lowerMessage.includes(fold(keyword.toLowerCase()))) {
                         matches.push(entry);
                         break;
                     }

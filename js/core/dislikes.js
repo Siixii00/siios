@@ -7,6 +7,8 @@
 //   - 可以在「記憶設定」手動新增、刪除
 // 這個檔案的純函式（抽取、比對、整理、提示詞）不碰瀏覽器，方便測試；存取在最下面。
 
+import { fold, foldRe } from './zh-fold.js';
+
 const MAX_ITEMS = 40;
 const MAX_PROMPT_ITEMS = 15;
 export const STRONG_COUNT = 2;
@@ -19,29 +21,32 @@ const STOP_AFTER = /[，,。！？!?；;、\n（(「『"]/;
 
 // 從一段使用者的話取出討厭的事，回傳 { phrases: [...], weight }。weight 是這句話的強調程度（1 或 2）
 export function extractDislikes(text) {
-    const src = String(text ?? '').replace(/\r/g, '');
+    const raw = String(text ?? '').replace(/\r/g, '');
+    const src = fold(raw); // 簡體介面打的字也要認得；長度不變，抓到的詞從原句切回來
     const phrases = [];
-    const re = new RegExp(TRIGGER, 'g');
+    const re = foldRe(new RegExp(TRIGGER, 'g'));
     let m;
     while ((m = re.exec(src))) {
         const before = src.slice(Math.max(0, m.index - 3), m.index);
-        if (SKIP_BEFORE.test(before)) continue; // 「不討厭」「你討厭…」「如果討厭」
-        const after = src.slice(m.index + m[0].length).replace(/^[：:\s是的就]+/, '');
+        if (foldRe(SKIP_BEFORE).test(before)) continue; // 「不討厭」「你討厭…」「如果討厭」
+        const after = src.slice(m.index + m[0].length).replace(foldRe(/^[：:\s是的就]+/), '');
         const end = after.search(STOP_AFTER);
         let phrase = (end === -1 ? after : after.slice(0, end)).trim();
         // 「討厭…嗎」「討厭什麼？」是在問，不是在說自己的感受（只看這一小句，後面另一句的問號不算）
         const clause = src.slice(m.index).match(/^[^，,。！？!?\n]*[！？!?]?/)[0];
-        if (/[嗎麼?？]/.test(clause)) continue;
-        phrase = phrase.replace(/(?:這件事|的感覺|而已|啦|喔|哦|啊|呢|了)$/, '').trim();
-        if (/^不(?:吃|碰|看|聽)$/.test(m[0])) phrase = m[0] + phrase; // 保留動詞：「不吃香菜」
+        if (foldRe(/[嗎麼?？]/).test(clause)) continue;
+        phrase = phrase.replace(foldRe(/(?:這件事|的感覺|而已|啦|喔|哦|啊|呢|了)$/), '').trim();
+        const at = src.indexOf(phrase, m.index + m[0].length);
+        if (at >= 0) phrase = raw.slice(at, at + phrase.length);
+        if (foldRe(/^不(?:吃|碰|看|聽)$/).test(m[0])) phrase = raw.slice(m.index, m.index + m[0].length) + phrase; // 保留動詞：「不吃香菜」
         if (phrase.length < 1 || phrase.length > 20) continue;
-        if (/^(?:你|妳|我|他|她|它)$/.test(phrase)) continue;
+        if (foldRe(/^(?:你|妳|我|他|她|它)$/).test(fold(phrase))) continue;
         phrases.push(phrase);
     }
-    return { phrases: [...new Set(phrases)], weight: phrases.length && EMPHASIS.test(src) ? 2 : 1 };
+    return { phrases: [...new Set(phrases)], weight: phrases.length && foldRe(EMPHASIS).test(src) ? 2 : 1 };
 }
 
-const clean = s => String(s ?? '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '').replace(/[的了這那一個]/g, '');
+const clean = s => fold(String(s ?? '').toLowerCase()).replace(/[\s\p{P}\p{S}]+/gu, '').replace(foldRe(/[的了這那一個]/g), '');
 const grams = s => { const g = new Set(); for (let i = 0; i < s.length - 1; i++) g.add(s.slice(i, i + 2)); if (s.length === 1) g.add(s); return g; };
 
 // 兩個說法是不是同一件事：一個包含另一個，或相鄰兩字重疊夠多
