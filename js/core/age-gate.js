@@ -1,6 +1,6 @@
 import { SettingsDB } from '../db.js';
 import { ageOf as ageOfBirth, isAdultOn, unlockDateOf, fmtDate, toBirthString } from './age-core.js';
-import { DISCLAIMER } from './legal-text.js';
+import { DISCLAIMER, FIRST_RUN_NOTICE, URL_RE } from './legal-text.js';
 
 export { fmtDate, toBirthString };
 
@@ -63,6 +63,15 @@ function pickerHtml(y0) {
 
 const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// 「先說清楚」（文字在 legal-text.js）：網址變成可點的連結，在新分頁開
+function noticeHtml() {
+    const linked = s => escHtml(s).replace(URL_RE, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:#0a66c2;word-break:break-all">${u}</a>`);
+    return `<div id="ag-notice" style="width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1.5px solid #1c1c1e;border-radius:14px;padding:12px 14px 14px;font-size:13px;line-height:1.6;color:#3a3a3c">
+        <div style="font-weight:700;font-size:15px;color:#1c1c1e;margin-bottom:2px">${escHtml(FIRST_RUN_NOTICE.title)}</div>
+        ${FIRST_RUN_NOTICE.items.map(i => `<p style="margin:8px 0 0"><b style="color:#1c1c1e">${escHtml(i.h)}</b>　${linked(i.text)}</p>`).join('')}
+    </div>`;
+}
+
 // 免責聲明（文字在 legal-text.js）：每一點「小標題＋一段話」
 function disclaimerHtml() {
     return `<div id="ag-disclaimer" style="width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1px solid #e5e5ea;border-radius:14px;padding:12px 14px 14px;font-size:13px;line-height:1.6;color:#3a3a3c">
@@ -80,11 +89,12 @@ export function showAgeGate() {
         overlay.innerHTML = `<div style="margin:auto;max-width:380px;width:100%;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;color:#1c1c1e">
             <div style="font-size:52px">🎂</div>
             <h2 style="margin:0">開始之前</h2>
+            ${noticeHtml()}
             ${disclaimerHtml()}
             <p style="margin:0;color:#6b6b70;line-height:1.6;font-size:14px">為了提供適合你的內容，請選擇你的出生日期。資料只會存在這台裝置上。<br>未滿 18 歲時，部分內容會先鎖起來，等你滿 18 歲當天就會自動開放。</p>
             ${pickerHtml(new Date().getFullYear())}
             <p id="ag-err" style="margin:0;color:#d33;font-size:13px;min-height:1.2em"></p>
-            <p style="margin:0;color:#6b6b70;line-height:1.5;font-size:12px">按下「確認」，代表你已閱讀以上免責聲明。完整的使用條款、隱私權政策與免責聲明可以在「設定」裡查看（也有簡體中文版）。</p>
+            <p style="margin:0;color:#6b6b70;line-height:1.5;font-size:12px">按下「確認」，代表你已閱讀以上說明與免責聲明。完整的使用條款、隱私權政策與免責聲明可以在「設定」裡查看（也有簡體中文版）。</p>
             <button id="ag-ok" style="width:100%;padding:14px;border:none;border-radius:100px;background:#1c1c1e;color:#fff;font-weight:700;font-size:16px;cursor:pointer">確認</button>
         </div>`;
         document.body.appendChild(overlay);

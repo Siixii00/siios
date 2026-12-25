@@ -38,6 +38,18 @@ export const DISCLAIMER = {
     ]
 };
 
+// 只顯示在第一次開啟的年齡確認畫面（免責聲明上面）的說明。
+export const FIRST_RUN_NOTICE = {
+    title: '先說清楚',
+    items: [
+        { h: '免費軟體', text: 'SIIOS 完全免費，開發者沒有販售，也沒有授權任何人收費。付費取得的都不是官方管道，請當心受騙。' },
+        { h: '開源', text: '程式碼公開在 ' + REPO_URL + '。這是個人研究 AI 的作品，不是商業產品。' },
+        { h: '不代理、不代購', text: '開發者不提供 API 代理、代購、代儲值，也不販售金鑰。AI 的 API 請自己向供應商申請。' },
+        { h: '防詐騙', text: '開發者和群組管理員不會私訊你要錢、API 金鑰、Token、密碼、驗證碼或備份檔。有人這樣做就是詐騙，不要回應，也不要轉帳。' },
+        { h: '研究說明', text: '開發者目前碩士在讀。你在 SIIOS 的 Discord 群組裡給的回饋，可能會用於論文或研究發表（引用時不公開暱稱和帳號，不想被引用可以跟開發者說）；有論文發表的話，會放到群組裡。App 裡的聊天、角色和設定不會因此被收集。' }
+    ]
+};
+
 // 致謝與開源授權：只列在專案裡查得到授權的素材、字型、程式庫，與執行時用到的資料來源。授權全文在 assets/vendor/licenses。
 // 內建世界書與 data/ 裡的內容來源還在整理（見 docs/COMPLETION_WORKFLOW.md 第 6、7 項），整理完再補。
 export const LICENSES_URL = 'https://github.com/Siixii00/siios/tree/main/assets/vendor/licenses';

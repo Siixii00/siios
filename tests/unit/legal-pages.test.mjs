@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { CREDITS, DISCLAIMER, LEGAL_UPDATED, ISSUES_URL, SITE_URL, LEGAL_SITE_URL, URL_RE, LICENSES_URL } from '../../js/core/legal-text.js';
+import { CREDITS, DISCLAIMER, FIRST_RUN_NOTICE, LEGAL_UPDATED, ISSUES_URL, SITE_URL, REPO_URL, LEGAL_SITE_URL, URL_RE, LICENSES_URL } from '../../js/core/legal-text.js';
 import { LEGAL } from '../../legal-site/text-tc.mjs';
 import { LEGAL_SC, DISCLAIMER_SC } from '../../legal-site/text-sc.mjs';
 import { legalSitePages, appSitePages } from '../../scripts/build-legal-pages.mjs';
@@ -136,9 +136,22 @@ test('免責聲明：不追蹤、AI 生成內容、非專業意見、內容自�
     assert.ok(read('js/core/research.js').includes('enabled: false'), '研究參與預設是關閉的（若改了預設值，免責聲明要一起改）');
 });
 
+test('年齡確認畫面另有一塊「先說清楚」：免費、開源、不代理代購、防詐騙、研究回饋（只限 Discord 群組）', () => {
+    const items = FIRST_RUN_NOTICE.items, all = items.map(i => i.h + '\n' + i.text).join('\n');
+    for (const must of ['完全免費', '付費', '詐騙', REPO_URL, '研究 AI', '代理', '代購', '驗證碼', '備份檔', '碩士', 'Discord', '論文'])
+        assert.ok(all.includes(must), `說明應該提到「${must}」`);
+    // 研究用途只限群組裡的回饋，不能讓人以為 App 裡的內容會被收走
+    const research = items.find(i => i.text.includes('論文')).text;
+    assert.ok(research.includes('Discord 群組') && research.includes('App 裡的聊天、角色和設定不會') && research.includes('放到群組'));
+    // 程式是 MIT 授權（允許別人販售），所以不寫「非法」；也不寫所在地
+    assert.ok(!/非法|中華民國|台灣|[体务隐设护讯听钱现经这个为们来时开关]/.test(all));
+    const gate = read('js/core/age-gate.js');
+    assert.ok(gate.includes('${noticeHtml()}') && gate.indexOf('${noticeHtml()}') < gate.indexOf('${disclaimerHtml()}'), '放在免責聲明前面');
+});
+
 test('免責聲明顯示在兩個地方：第一次開啟（年齡確認畫面）、文件最上面（獨立網站的兩頁）；舊網址轉到對應段落', () => {
     const gate = read('js/core/age-gate.js');
-    assert.ok(gate.includes("import { DISCLAIMER } from './legal-text.js'") && gate.includes('${disclaimerHtml()}'));
+    assert.ok(/import \{[^}]*\bDISCLAIMER\b[^}]*\} from '\.\/legal-text\.js'/.test(gate) && gate.includes('${disclaimerHtml()}'));
     assert.ok(gate.includes('id="ag-ok"') && gate.includes('overflow-y:auto'), '按鈕 id 不變、畫面比一屏長時可以捲動');
     for (const [file, doc, box] of [['index.html', LEGAL, DISCLAIMER], ['legal-sc.html', LEGAL_SC, DISCLAIMER_SC]]) {
         const html = site(file);
