@@ -13,7 +13,7 @@
 | 使用條款網址 | https://siios-disclaimer.pages.dev/#terms |
 | 致謝與開源授權網址 | https://siixii00.github.io/siios/credits.html |
 | 支援／意見 | https://github.com/Siixii00/siios/issues |
-| 原始碼（MIT） | https://github.com/Siixii00/siios |
+| 原始碼（CC BY-NC 4.0） | https://github.com/Siixii00/siios |
 | 內容分級 | **還沒填**（第 8 項決定後再填問卷） |
 
 ## 短描述（Google Play，上限 80 字）
@@ -45,7 +45,7 @@ SIIOS 是一個以 AI 角色為核心的手機風格網頁 App：和角色聊天
 • SIIOS 本體與你的金流沒有任何交集：免費、不收費；遊戲內的錢幣與抽卡都只是模擬，沒有現實價值。
 • 社群、影音等 App 是模擬或串接公開資料的介面，不是各平台的官方 App，與它們沒有合作或隸屬關係。
 
-開放原始碼（MIT 授權）：https://github.com/Siixii00/siios
+原始碼公開（CC BY-NC 4.0，禁止營利）：https://github.com/Siixii00/siios
 <!-- long:end -->
 
 ## 關鍵字（App Store，上限 100 字元）

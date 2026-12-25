@@ -119,10 +119,10 @@ test('隱私權政策：講到資料存在哪、每一個會連到外部的服�
 
 test('使用條款：年齡、AI 生成內容、第三方商標、免責', () => {
     const t = text(LEGAL);
-    for (const must of ['18 歲', '未成年', 'AI', '商標', '免責', 'MIT', 'assets/vendor/licenses', '不討論政治', ISSUES_URL])
+    for (const must of ['18 歲', '未成年', 'AI', '商標', '免責', 'CC BY-NC 4.0', 'assets/vendor/licenses', '不討論政治', ISSUES_URL])
         assert.ok(t.includes(must), `使用條款應該提到「${must}」`);
     const s = text(LEGAL_SC);
-    for (const must of ['18 岁', '未成年', 'AI', '商标', '免责', 'MIT', 'assets/vendor/licenses', '不讨论政治', ISSUES_URL])
+    for (const must of ['18 岁', '未成年', 'AI', '商标', '免责', 'CC BY-NC 4.0', 'assets/vendor/licenses', '不讨论政治', ISSUES_URL])
         assert.ok(s.includes(must), `簡體使用條款應該提到「${must}」`);
 });
 
@@ -142,11 +142,22 @@ test('年齡確認畫面另有一塊「先說清楚」：免費、開源、不�
         assert.ok(all.includes(must), `說明應該提到「${must}」`);
     // 研究用途只限群組裡的回饋，不能讓人以為 App 裡的內容會被收走
     const research = items.find(i => i.text.includes('論文')).text;
-    assert.ok(research.includes('Discord 群組') && research.includes('App 裡的聊天、角色和設定不會') && research.includes('放到群組'));
-    // 程式是 MIT 授權（允許別人販售），所以不寫「非法」；也不寫所在地
+    assert.ok(research.includes('Discord 群組') && research.includes('App 裡的聊天、角色和設定不會') && research.includes('放到群組') && research.includes('AI 使用習慣') && research.includes('不會直接引用'));
+    // 授權是 CC BY-NC 4.0（禁止營利）：付費取得＝未經授權；不寫所在地
+    for (const must of ['CC BY-NC 4.0', '禁止任何營利', '未經授權']) assert.ok(all.includes(must), `說明應該提到「${must}」`);
     assert.ok(!/非法|中華民國|台灣|[体务隐设护讯听钱现经这个为们来时开关]/.test(all));
     const gate = read('js/core/age-gate.js');
     assert.ok(gate.includes('${noticeHtml()}') && gate.indexOf('${noticeHtml()}') < gate.indexOf('${disclaimerHtml()}'), '放在免責聲明前面');
+});
+
+test('授權是 CC BY-NC 4.0（禁止營利）：LICENSE、README、外掛、商店文字、致謝與條款都一致，沒有地方還寫專案是 MIT', () => {
+    const license = read('LICENSE');
+    for (const must of ['CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/legalcode', 'Siixii00', 'assets/vendor/licenses', 'MIT'])
+        assert.ok(license.includes(must), `LICENSE 應該提到「${must}」`);
+    for (const f of ['README.md', 'activity-extension/README.md', 'docs/STORE_LISTING.md']) assert.ok(read(f).includes('CC BY-NC 4.0'), f);
+    assert.ok(!/MIT License\s*$/m.test(read('README.md')) && !/MIT License\s*$/m.test(read('activity-extension/README.md')) && !read('docs/STORE_LISTING.md').includes('MIT'));
+    assert.ok(text(CREDITS).includes('SIIOS 本身以 CC BY-NC 4.0'));
+    for (const t of [text(LEGAL), text(LEGAL_SC)]) assert.ok(!/程式碼以 MIT|代码以 MIT|程式以 MIT|程序以 MIT|MIT 授權）|MIT 许可）/.test(t), '條款不能還寫專案是 MIT');
 });
 
 test('免責聲明顯示在兩個地方：第一次開啟（年齡確認畫面）、文件最上面（獨立網站的兩頁）；舊網址轉到對應段落', () => {

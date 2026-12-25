@@ -1,7 +1,7 @@
 // 第一次開啟時的簡短免責聲明（DISCLAIMER）與致謝頁（CREDITS）的文字。App 裡的頁面（js/apps/legal）與網站上的 credits.html
 // （由 scripts/build-legal-pages.mjs 產生）都用這一份。完整的使用條款、隱私權政策與免責聲明在 legal-site/（獨立網站）。
 // 純資料、不碰瀏覽器，Node 也能讀。每個區塊：字串＝一段文字，陣列＝項目清單。
-export const LEGAL_UPDATED = '2026-12-20';
+export const LEGAL_UPDATED = '2026-12-25';
 export const ISSUES_URL = 'https://github.com/Siixii00/siios/issues';
 export const SITE_URL = 'https://siixii00.github.io/siios/';
 export const REPO_URL = 'https://github.com/Siixii00/siios';
@@ -42,11 +42,11 @@ export const DISCLAIMER = {
 export const FIRST_RUN_NOTICE = {
     title: '先說清楚',
     items: [
-        { h: '免費軟體', text: 'SIIOS 完全免費，開發者沒有販售，也沒有授權任何人收費。付費取得的都不是官方管道，請當心受騙。' },
-        { h: '開源', text: '程式碼公開在 ' + REPO_URL + '。這是個人研究 AI 的作品，不是商業產品。' },
+        { h: '免費軟體', text: 'SIIOS 完全免費，禁止任何營利使用。付費取得的都是未經授權的途徑，請當心受騙。' },
+        { h: '開源', text: '程式碼公開在 ' + REPO_URL + '，以 CC BY-NC 4.0 授權。這是個人研究 AI 的作品，不是商業產品。' },
         { h: '不代理、不代購', text: '開發者不提供 API 代理、代購、代儲值，也不販售金鑰。AI 的 API 請自己向供應商申請。' },
-        { h: '防詐騙', text: '開發者和群組管理員不會私訊你要錢、API 金鑰、Token、密碼、驗證碼或備份檔。有人這樣做就是詐騙，不要回應，也不要轉帳。' },
-        { h: '研究說明', text: '開發者目前碩士在讀。你在 SIIOS 的 Discord 群組裡給的回饋，可能會用於論文或研究發表（引用時不公開暱稱和帳號，不想被引用可以跟開發者說）；有論文發表的話，會放到群組裡。App 裡的聊天、角色和設定不會因此被收集。' }
+        { h: '防詐騙', text: '開發者和群組管理員不會私訊你要錢、API 金鑰、Token、密碼、驗證碼或備份檔。有人這樣做就是詐騙，不要回應，也不要轉帳；來路不明的連結不要點。' },
+        { h: '研究說明', text: '開發者目前碩士在讀，研究 AI 使用習慣。你在 SIIOS 的 Discord 群組裡給的回饋，可能會用於論文或研究發表，但不會直接引用任何人的話；有論文發表的話，會放到群組裡。App 裡的聊天、角色和設定不會因此被收集。' }
     ]
 };
 
@@ -61,7 +61,7 @@ export const CREDITS = {
         {
             h: '先講重點',
             blocks: [
-                'SIIOS 本身以 MIT 授權公開，原始碼在 https://github.com/Siixii00/siios。下面是我們用到、由別人製作的東西，謝謝這些作者與社群。',
+                'SIIOS 本身以 CC BY-NC 4.0（姓名標示－非商業性）授權公開，禁止營利使用，原始碼在 https://github.com/Siixii00/siios。下面是我們用到、由別人製作的東西，謝謝這些作者與社群。',
                 '字型、圖示與程式庫的授權全文放在專案的 assets/vendor/licenses 資料夾：' + LICENSES_URL
             ]
         },

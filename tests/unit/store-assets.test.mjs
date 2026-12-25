@@ -99,7 +99,7 @@ test('商店文字：短描述 ≤ 80 字、完整描述 ≤ 4000 字、關鍵�
     assert.ok([...short].length <= 80, `短描述 ${[...short].length} 字`);
     assert.ok([...long].length <= 4000, `完整描述 ${[...long].length} 字`);
     assert.ok(kw.length <= 100, `關鍵字 ${kw.length} 字元`);
-    for (const must of ['沒有帳號、廣告或分析追蹤程式', '自備 AI 服務', 'AI 生成', '虛構', '18 歲', '虛擬', '不是各平台的官方 App', 'MIT'])
+    for (const must of ['沒有帳號、廣告或分析追蹤程式', '自備 AI 服務', 'AI 生成', '虛構', '18 歲', '虛擬', '不是各平台的官方 App', 'CC BY-NC 4.0'])
         assert.ok(long.includes(must), `完整描述應該提到「${must}」`);
     for (const u of ['https://siios-disclaimer.pages.dev/#privacy', 'https://siios-disclaimer.pages.dev/#terms', 'https://siixii00.github.io/siios/credits.html'])
         assert.ok(doc.includes(u));

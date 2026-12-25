@@ -533,4 +533,4 @@ node scripts/update-sw-assets.mjs     # 新增／移除 js、css 檔案後，更
 
 ## 授權
 
-MIT License
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant)（姓名標示－非商業性）：可以使用、修改與分享，要標示出處，**禁止任何營利使用**。修改或再發佈前請先告知開發者。全文見 [LICENSE](LICENSE)。第三方素材與函式庫依各自的授權（見 [credits.html](credits.html)）。2026-12-25 以前發布的版本曾以 MIT 授權提供。

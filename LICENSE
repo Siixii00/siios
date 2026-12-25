@@ -1,21 +1,26 @@
-MIT License
-
+SIIOS
 Copyright (c) 2026 Siixii00
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本專案以「創用 CC 姓名標示－非商業性 4.0 國際」(CC BY-NC 4.0) 授權釋出。
+This work is licensed under the Creative Commons Attribution-NonCommercial 4.0
+International License (CC BY-NC 4.0).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+授權全文 / Full license text:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+你可以使用、修改與分享本專案，但必須標示出處（Siixii00 與本專案網址），
+而且不得用於商業目的或任何營利。修改或再發佈前，請先告知開發者。
+You may use, adapt and share this work if you give appropriate credit
+(Siixii00, https://github.com/Siixii00/siios) and do not use it for commercial
+purposes. Please let the developer know before adapting or redistributing it.
+
+不包含 / Not covered:
+第三方的字型、圖示、圖片素材、函式庫與引用的資料依它們各自的授權，
+清單見 credits.html 與 assets/vendor/licenses/。
+Third-party fonts, icons, art assets, libraries and data keep their own
+licenses; see credits.html and assets/vendor/licenses/.
+
+先前版本 / Earlier versions:
+2026-12-25 改用本授權以前發布的版本是以 MIT 授權提供，那些版本已授予的權利不受影響。
+Versions published before this change on 2026-12-25 were offered under the MIT
+License; rights already granted for those versions are unaffected.

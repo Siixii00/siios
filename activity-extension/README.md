@@ -39,4 +39,4 @@
 
 ## 授權
 
-MIT License
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant)（姓名標示－非商業性）：可以使用、修改與分享，要標示出處，**禁止任何營利使用**。修改或再發佈前請先告知開發者。全文見專案根目錄的 LICENSE。
