@@ -4,26 +4,14 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { loadOrders, addOrder, statusAt, newOrderId } from '../../core/orders.js';
 import { askConfirm } from '../../core/dialogs.js';
-
-const RESTAURANTS = [
-  { id: 'r1', name: '美味軒', cuisine: '中式', rating: 4.8, time: '25-35', menu: [
-    { name: '宮保雞丁', price: 120 },
-    { name: '麻婆豆腐', price: 90 },
-    { name: '炒飯', price: 80 }
-  ]},
-  { id: 'r2', name: '壽司郎', cuisine: '日式', rating: 4.6, time: '30-40', menu: [
-    { name: '綜合壽司', price: 180 },
-    { name: '鮭魚刺身', price: 150 }
-  ]},
-  { id: 'r3', name: 'Pasta House', cuisine: '義式', rating: 4.5, time: '20-30', menu: [
-    { name: '義大利麵', price: 150 },
-    { name: '披薩', price: 220 }
-  ]}
-];
+import { RESTAURANTS } from './restaurants.js';
+import { SERVICES, guessServices, serviceLink, sanitizeChoice } from './services.js';
 
 const CART_KEY = 'delivery_cart';
 const ORDERS_KEY = 'delivery_orders';
 const MIN = 60 * 1000;
+const MINE_KEY = 'delivery_services'; // 使用者自己挑的真實外送服務
+const CRAVINGS = ['便當', '拉麵', '炸雞', '披薩', '漢堡', '壽司', '麻辣燙', '飲料', '甜點'];
 
 let tab = 'restaurants';
 let openRestaurantId = null;
@@ -75,8 +63,13 @@ async function renderDelivery() {
     <div class="dl-tabs">
       <button data-tab="restaurants">餐廳</button>
       <button data-tab="orders">訂單</button>
+      <button data-tab="real">真實外送</button>
     </div>
     <div class="page">
+      <div class="dl-filter">
+        <input type="search" class="dl-search" placeholder="搜尋餐廳或菜名" aria-label="搜尋餐廳或菜名">
+        <div class="dl-cuisines"></div>
+      </div>
       <div class="restaurant-list"></div>
     </div>
     <div class="menu-section"></div>
@@ -103,9 +96,23 @@ async function renderDelivery() {
     });
   }
 
+  let cuisine = '', query = '';
+
+  function drawCuisines() {
+    const box = container.querySelector('.dl-cuisines');
+    box.replaceChildren();
+    ['', ...new Set(RESTAURANTS.map(r => r.cuisine))].forEach(c => {
+      const b = createElement('button', 'dl-chip' + (c === cuisine ? ' on' : ''), { type: 'button', textContent: c || '全部' });
+      b.onclick = () => { cuisine = c; drawCuisines(); drawRestaurants(); };
+      box.appendChild(b);
+    });
+  }
+
   function drawRestaurants() {
     list.replaceChildren();
-    RESTAURANTS.forEach(r => {
+    const hit = RESTAURANTS.filter(r => (!cuisine || r.cuisine === cuisine) && (!query || r.name.includes(query) || r.menu.some(m => m.name.includes(query))));
+    if (!hit.length) list.appendChild(createElement('div', 'dl-empty', { textContent: '沒有符合的餐廳。可以到「真實外送」分頁找' }));
+    hit.forEach(r => {
       const card = createElement('div', 'restaurant-card');
       card.innerHTML = `
         <h3 class="restaurant-name">${r.name}</h3>
@@ -197,10 +204,69 @@ async function renderDelivery() {
     };
   }
 
+  // 真實外送：開外送公司自己的官網／App。想吃的關鍵字帶得進搜尋的就帶，帶不進的先複製到剪貼簿
+  let wish = '', editing = false;
+  async function drawReal() {
+    let mine = sanitizeChoice(await SettingsDB.get(MINE_KEY));
+    const guessed = guessServices(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const rank = id => { const i = guessed.findIndex(g => g.id === id); return i < 0 ? guessed.length : i; }; // 加了別家時，原本的順序不跳
+    const shown = () => (mine ? [...mine].sort((x, y) => rank(x) - rank(y)).map(id => guessed.find(g => g.id === id) || SERVICES.find(x => x.id === id)) : guessed);
+    list.replaceChildren();
+    const box = createElement('div', 'dl-real');
+    box.appendChild(createElement('p', 'dl-note', { textContent: '下面會打開外送公司自己的網站或 App，點餐和付款都在他們那邊；SIIOS 不經手，也看不到你的訂單。' }));
+    const input = createElement('input', 'dl-search dl-wish', { type: 'search', placeholder: '想吃什麼（選填）', value: wish, 'aria-label': '想吃什麼' });
+    const chips = createElement('div', 'dl-cuisines');
+    CRAVINGS.forEach(c => {
+      const b = createElement('button', 'dl-chip', { type: 'button', textContent: c });
+      b.onclick = () => { wish = c; input.value = c; links(); };
+      chips.appendChild(b);
+    });
+    const services = createElement('div', 'dl-services');
+    function links() {
+      services.replaceChildren();
+      shown().forEach(svc => {
+        const a = createElement('a', 'dl-service', { href: serviceLink(svc, wish), target: '_blank', rel: 'noopener noreferrer' });
+        a.dataset.id = svc.id;
+        a.append(createElement('span', 'dl-service-name', { textContent: svc.name }),
+          createElement('span', 'dl-service-hint', { textContent: wish ? (svc.search ? '搜尋「' + wish + '」' : '開啟並複製「' + wish + '」') : '開啟' }));
+        a.onclick = () => {
+          if (!wish) return;
+          if (!svc.search) navigator.clipboard?.writeText(wish).then(() => createToast('已複製「' + wish + '」，到搜尋欄貼上')).catch(() => {});
+          import('../../core/activity-memory.js').then(m => m.rememberActivity({ sourceApp: 'delivery', content: '用戶想叫外送：' + wish, importance: 0.25 })).catch(() => {});
+        };
+        services.appendChild(a);
+      });
+    }
+    input.oninput = () => { wish = input.value.trim(); links(); };
+    links();
+
+    const own = createElement('details', 'dl-mine', { open: editing });
+    own.appendChild(createElement('summary', '', { textContent: '我用哪些外送服務' }));
+    own.ontoggle = () => { editing = own.open; };
+    const current = new Set(shown().map(x => x.id));
+    SERVICES.forEach(svc => {
+      const row = createElement('label', 'dl-mine-row');
+      const check = createElement('input', '', { type: 'checkbox', value: svc.id, checked: current.has(svc.id) });
+      check.onchange = async () => {
+        const picked = [...own.querySelectorAll('input:checked')].map(i => i.value);
+        mine = sanitizeChoice(picked);
+        await SettingsDB.set(MINE_KEY, picked);
+        links();
+      };
+      row.append(check, createElement('span', '', { textContent: svc.name }));
+      own.appendChild(row);
+    });
+    box.append(input, chips, services, own, createElement('p', 'dl-note', { textContent: '一開始依手機的時區挑常見的幾家；各地服務常有變動，以官方為準。' }));
+    if (tab === 'real') list.replaceChildren(box);
+  }
+
   function draw() {
     container.querySelectorAll('.dl-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    if (tab === 'orders') drawOrders(); else drawRestaurants();
+    container.querySelector('.dl-filter').hidden = tab !== 'restaurants';
+    if (tab === 'orders') drawOrders(); else if (tab === 'real') drawReal(); else drawRestaurants();
   }
+  container.querySelector('.dl-filter .dl-search').oninput = e => { query = e.target.value.trim(); drawRestaurants(); };
+  drawCuisines();
   container.querySelectorAll('.dl-tabs button').forEach(b => { b.onclick = () => { tab = b.dataset.tab; draw(); }; });
   draw();
   return { element: container, cleanup: null };
