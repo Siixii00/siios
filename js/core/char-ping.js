@@ -20,7 +20,8 @@ const clampInt = (v, lo, hi, dflt) => {
 // 角色身上的設定（char.ping）一律先整理再用：只有明確的 true 才算開；間隔限制在範圍內
 export function normalizePing(raw) {
     const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    return { enabled: r.enabled === true, gapHours: clampInt(r.gapHours, GAP_MIN, GAP_MAX, GAP_DEFAULT) };
+    // sky：天象時約我一起看（另一個開關；沒開就不帶這個欄位）
+    return { enabled: r.enabled === true, gapHours: clampInt(r.gapHours, GAP_MIN, GAP_MAX, GAP_DEFAULT), ...(r.sky === true ? { sky: true } : {}) };
 }
 
 // 現在（當天第幾分鐘）是不是角色的睡覺時間；沿用角色自己的睡覺時段，沒設或壞掉就用 23:00–07:00。可以跨午夜
@@ -52,8 +53,8 @@ export function dueNow({ ping, state, charId, now, offsetMin, messages, sleep })
 
 const gapText = min => (min < 60 ? `${Math.max(1, Math.floor(min))} 分鐘` : min < 1440 ? `${Math.floor(min / 60)} 小時` : `${Math.floor(min / 1440)} 天`);
 
-// recent：最近的對話（從舊到新，只取文字訊息）；statusText：角色現在的狀況（沒開日常行程就是空字串）。對話從最新的往回取，直到用完預算
-export function buildMessages({ systemPrompt, charName, userName, now, offsetMin, gapMinutes, statusText, recent }) {
+// 最近的對話（從舊到新）；從最新的往回取，直到用完預算
+function recentLines(recent, charName, userName) {
     const lines = [];
     let used = 0;
     for (const m of [...(recent || [])].reverse()) {
@@ -64,16 +65,41 @@ export function buildMessages({ systemPrompt, charName, userName, now, offsetMin
         lines.unshift(line);
         used += line.length;
     }
+    return lines.join('\n') || '（沒有最近的對話）';
+}
+
+// recent：最近的對話（只取文字訊息）；statusText：角色現在的狀況（沒開日常行程就是空字串）
+export function buildMessages({ systemPrompt, charName, userName, now, offsetMin, gapMinutes, statusText, recent }) {
     const p = localParts(now, offsetMin);
     const system = [systemPrompt || '', statusText || '', `【現在的任務】你是「${charName}」。你和「${userName}」隔了一陣子沒說話，你想主動傳一則訊息給對方。`].filter(Boolean).join('\n\n');
     const user = [
         `現在是 ${dayLabel(p.day)} ${fmt(p.min)}，距離你們上次說話已經 ${gapText(gapMinutes)}。`,
         '',
         '你們最近的對話（從舊到新）：',
-        lines.join('\n') || '（沒有最近的對話）',
+        recentLines(recent, charName, userName),
         '',
         `請以「${charName}」的口吻，像平常在通訊軟體上那樣自然地開口：可以接著上次聊到的事、關心對方、分享此刻發生的小事，或隨口問一句。`,
         '只寫訊息本身，50 字內，一段話；不要解釋你為什麼傳這則訊息，不要說自己是 AI，不要加引號或括號動作描述。'
+    ].join('\n');
+    return [{ role: 'system', content: system }, { role: 'user', content: user }];
+}
+
+// 天象邀約。event 來自 sky-events.js 的 skyEventOn
+export function buildSkyMessages({ systemPrompt, charName, userName, now, offsetMin, statusText, recent, event }) {
+    const p = localParts(now, offsetMin);
+    const what = event.kind === 'eclipse'
+        ? `${event.name}，${event.tonight ? '今天' : '明天'} ${dayLabel(event.day)} ${fmt(event.min)} 左右最明顯（${userName}那邊的時間）。只有部分地區看得到：${event.where}`
+        : `${event.name}，高峰在${event.tonight ? '今晚' : '明晚'}（${dayLabel(event.day)}）${event.note ? '，' + event.note : ''}`;
+    const system = [systemPrompt || '', statusText || '', `【現在的任務】你是「${charName}」。有一個天象快到了，你想傳訊息約「${userName}」一起看。`].filter(Boolean).join('\n\n');
+    const user = [
+        `現在是 ${dayLabel(p.day)} ${fmt(p.min)}。`,
+        `天象：${what}。`,
+        '',
+        '你們最近的對話（從舊到新）：',
+        recentLines(recent, charName, userName),
+        '',
+        `請以「${charName}」的口吻，像平常在通訊軟體上那樣自然地約對方一起看，要提到天象的名字和大概什麼時候。你不知道對方住哪裡，不要假設一定看得到；只有部分地區看得到的，可以說看不到就一起看直播。`,
+        '只寫訊息本身，60 字內，一段話；不要解釋你為什麼傳這則訊息，不要說自己是 AI，不要加引號或括號動作描述。'
     ].join('\n');
     return [{ role: 'system', content: system }, { role: 'user', content: user }];
 }
