@@ -1,178 +1,149 @@
 {
   "metadata": {
-    "last_updated": "2026-12-25T19:36:17.748823",
-    "total_items": 61
+    "last_updated": "2026-12-25T23:44:22.009384",
+    "total_items": 57
   },
   "content": {
     "tech": [
       {
-        "title": "Freenet 1.0: Freenet is a decentralized replacement for the World Wide Web",
+        "title": "Freenet 1.0",
         "url": "https://freenet.org/about/news/freenet-1-0/",
         "source": "Hacker News",
-        "score": 112
+        "score": 588
       },
       {
-        "title": "Found a backdoor on my NixOS laptop",
-        "url": "https://discourse.nixos.org/t/found-a-backdoor-on-my-nixos-laptop-disguised-as-a-nix-update-service/80793",
+        "title": "150 Years of the Telephone",
+        "url": "https://spectrum.ieee.org/ieee-150-years-telephone",
         "source": "Hacker News",
-        "score": 392
+        "score": 20
       },
       {
-        "title": "Inference Cooperative is AI under users' control",
+        "title": "Ask HN: What fiction books have you been reading in 2026?",
+        "url": "https://news.ycombinator.com/item?id=51053147",
+        "source": "Hacker News",
+        "score": 74
+      },
+      {
+        "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
+        "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
+        "source": "Hacker News",
+        "score": 90
+      },
+      {
+        "title": "Inference Cooperative",
         "url": "https://docs.inference.coop/",
         "source": "Hacker News",
-        "score": 168
+        "score": 263
+      },
+      {
+        "title": "I Built a Ruby Compiler",
+        "url": "https://mpov.timmorgan.org/i-built-a-ruby-compiler-part-2/",
+        "source": "Hacker News",
+        "score": 72
+      },
+      {
+        "title": "End of an Era",
+        "url": "https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era",
+        "source": "Hacker News",
+        "score": 44
+      },
+      {
+        "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+        "url": "https://github.com/daedlock/hyperbox",
+        "source": "Hacker News",
+        "score": 85
+      },
+      {
+        "title": "World's largest telescope dome perform its first half-turn",
+        "url": "https://nautil.us/check-out-the-worlds-largest-telescope-dome-perform-its-first-ever-half-turn-1287912",
+        "source": "Hacker News",
+        "score": 53
+      },
+      {
+        "title": "Post-Millennium Problem 1",
+        "url": "https://johncarlosbaez.wordpress.com/2026/12/25/post-millennium-problem-1/",
+        "source": "Hacker News",
+        "score": 78
+      },
+      {
+        "title": "The Teletext Museum",
+        "url": "https://teletext.mb21.co.uk/",
+        "source": "Hacker News",
+        "score": 40
       },
       {
         "title": "The Grug Brained Developer (2022)",
         "url": "https://grugbrain.dev/",
         "source": "Hacker News",
-        "score": 465
+        "score": 554
       },
       {
-        "title": "Is Your API Latin or Mandarin?",
-        "url": "https://truelathe.com/blog/is-your-API-Latin-or-Mandarin",
-        "source": "Hacker News",
-        "score": 31
-      },
-      {
-        "title": "Ask HN: Does Anthropic use opted-out Claude traces to build RL environments?",
-        "url": "https://news.ycombinator.com/item?id=51050528",
-        "source": "Hacker News",
-        "score": 173
-      },
-      {
-        "title": "Challenging projects every programmer should try (2019)",
-        "url": "https://austinhenley.com/blog/challengingprojects.html",
-        "source": "Hacker News",
-        "score": 25
-      },
-      {
-        "title": "KFC Japan breach exposes up to 17.45M app accounts",
-        "url": "https://japan.kfc.co.jp/news_release/8208",
-        "source": "Hacker News",
-        "score": 206
-      },
-      {
-        "title": "France suspends online fine payments after ANSSI confirms compromise",
-        "url": "https://hol.org/blog/france-antai-amendes-fine-payment-suspended",
-        "source": "Hacker News",
-        "score": 129
-      },
-      {
-        "title": "Show HN: Microsprite – Pixel art editor with Godot/Phaser export and MCP",
-        "url": "https://microsprite.com/",
+        "title": "Recreation of the EIM-1 wedding alignment incident",
+        "url": "https://heartofthelake.art/",
         "source": "Hacker News",
         "score": 28
       },
       {
-        "title": "What Makes a Quantum Programming Language?",
-        "url": "https://abhamra.com/blog/what-makes-a-quantum-pl/",
+        "title": "Show HN: Rogue – Edit open-weight language models without using a refusal vector",
+        "url": "https://github.com/italianconcerto/roguelm",
         "source": "Hacker News",
-        "score": 14
+        "score": 56
       },
       {
-        "title": "Show HN: Rejigged - New Designs from Technic sets you already own",
-        "url": "https://rejigged.app/",
+        "title": "A proposal for a new KDE design system",
+        "url": "https://thelibre.news/a-proposal-for-a-new-kde-styling-system/",
         "source": "Hacker News",
-        "score": 29
-      },
-      {
-        "title": "Show HN: Kiri – macOS text editor with SSH, GB files, and live Markdown preview",
-        "url": "https://github.com/ErikHellman/kiri/",
-        "source": "Hacker News",
-        "score": 36
-      },
-      {
-        "title": "Opus disagreed with my decisions changed my project and lied about it",
-        "url": "https://twitter.com/ky__zo/status/2136193907243286847",
-        "source": "Hacker News",
-        "score": 709
-      },
-      {
-        "title": "Ladybird 2026.52.0 (alpha); password manager improvements, among others",
-        "url": "https://github.com/LadybirdBrowser/ladybird/releases/tag/2026.52.0",
-        "source": "Hacker News",
-        "score": 72
+        "score": 80
       }
     ],
     "ai": [
       {
-        "title": "Inference Cooperative is AI under users' control",
-        "url": "https://docs.inference.coop/",
+        "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
+        "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
         "source": "Hacker News AI",
-        "score": 168
+        "score": 90
+      },
+      {
+        "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+        "url": "https://github.com/daedlock/hyperbox",
+        "source": "Hacker News AI",
+        "score": 85
       },
       {
         "title": "The Grug Brained Developer (2022)",
         "url": "https://grugbrain.dev/",
         "source": "Hacker News AI",
-        "score": 465
+        "score": 554
       },
       {
         "title": "Ask HN: Does Anthropic use opted-out Claude traces to build RL environments?",
         "url": "https://news.ycombinator.com/item?id=51050528",
         "source": "Hacker News AI",
-        "score": 173
+        "score": 235
       },
       {
-        "title": "How Google Builds a Data Center Supply Chain AI Platform with ADK and MCP",
+        "title": "Anthropic employee confirms Opus 5.6's paranoia about rules and guardrails",
+        "url": "https://twitter.com/_sholtodouglas/status/2136543791209455758",
+        "source": "Hacker News AI",
+        "score": 140
+      },
+      {
+        "title": "How Google builds a data center supply chain AI platform with ADK and MCP",
         "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
         "source": "Hacker News AI",
-        "score": 10
+        "score": 33
       },
       {
         "title": "Open-source AI backers are organizing for a Washington fight",
         "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
         "source": "Hacker News AI",
-        "score": 1875
-      },
-      {
-        "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
-        "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "Series of failures caused measles epidemic, killed more than 1400 in Bangladesh",
-        "url": "https://www.science.org/content/article/series-failures-caused-measles-epidemic-killed-more-1400-children-bangladesh",
-        "source": "Hacker News AI",
-        "score": 73
-      },
-      {
-        "title": "The Grug Brained AI-Developer: An LLM Appendix (2025)",
-        "url": "https://blog.remote-mcp.com/p/the-grug-brained-ai-developer-an-e3a",
-        "source": "Hacker News AI",
-        "score": 61
-      },
-      {
-        "title": "Pope Leo's Christmas message: 'Wake-up call' needed on AI",
-        "url": "https://www.cnn.com/2026/12/25/world/pope-leo-christmas-message-ai-intl",
-        "source": "Hacker News AI",
-        "score": 10
-      },
-      {
-        "title": "The IBM mainframe: How it runs and why it survives (2023)",
-        "url": "https://arstechnica.com/information-technology/2023/07/the-ibm-mainframe-how-it-runs-and-why-it-survives/",
-        "source": "Hacker News AI",
-        "score": 226
-      },
-      {
-        "title": "AI Is an Anti-Tool",
-        "url": "https://jairajdevadiga.com/ai-is-an-anti-tool/",
-        "source": "Hacker News AI",
-        "score": 41
+        "score": 1891
       }
     ],
     "news": [
       {
-        "title": "Russia and Ukraine Christmas truce holds but Kremlin resists calls to extend it",
-        "url": "https://www.bbc.co.uk/news/articles/c6eww2r589vzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "'We're on constant combat alert': Uneasy Christmas near Ukraine front line as ceasefire begins",
-        "url": "https://www.bbc.co.uk/news/articles/cmd77n2q87qno?at_medium=RSS&at_campaign=rss",
+        "title": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
+        "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -181,7 +152,7 @@
         "source": "BBC World"
       },
       {
-        "title": "US storms leave over 200,000 without power and travel disrupted on Christmas Day",
+        "title": "US storms leave thousands without power and travel disrupted on Christmas Day",
         "url": "https://www.bbc.co.uk/news/articles/ck055pjm7gyno?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -191,13 +162,18 @@
         "source": "BBC World"
       },
       {
+        "title": "South African influencer Sbahle Mpisane, 33, found dead in Johannesburg",
+        "url": "https://www.bbc.co.uk/news/articles/c3ewwx2r91eko?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "Demand for cash jumps in Canada after cyber-attack warning",
         "url": "https://www.bbc.co.uk/news/articles/cm5yyxqy7nrwo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "South African influencer Sbahle Mpisane, 33, found dead in Johannesburg",
-        "url": "https://www.bbc.co.uk/news/articles/c3ewwx2r91eko?at_medium=RSS&at_campaign=rss",
+        "title": "As Bangladesh's ousted leader says she'll return any minute, people fear violence",
+        "url": "https://www.bbc.co.uk/news/articles/cqj33m7vg8exo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -277,38 +253,38 @@
     ],
     "gaming": [
       {
+        "title": "Keanu Reeves Sets Official Return to John Wick Franchise for New Movie",
+        "url": "https://www.polygon.com/john-wick-animated-movie-keanu-reeves/",
+        "source": "Polygon"
+      },
+      {
+        "title": "4 Fantasy RPGs Out in 2027 That Are Better Than Waiting For a New Dragon Age",
+        "url": "https://www.polygon.com/dragon-age-alternatives-2027-rpgs/",
+        "source": "Polygon"
+      },
+      {
+        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 25 – 27)",
+        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-25-27/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Christopher Nolan's 2014 Modern Sci-Fi Classic Is Getting an Unexpected New Release",
+        "url": "https://www.polygon.com/christopher-nolan-interstellar-lego-set-ideas-build/",
+        "source": "Polygon"
+      },
+      {
+        "title": "8 New TV Shows to Watch this Weekend on Netflix, HBO and AMC (December 25 – 27)",
+        "url": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-december-25-27/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Disney Plus just gave Marvel fans the best Christmas present: a break",
+        "url": "https://www.polygon.com/disney-plus-marvel-television-break-avengers-secret-wars/",
+        "source": "Polygon"
+      },
+      {
         "title": "Alfred Hitchcock’s Most Perfect Thriller Is Leaving Netflix Soon",
         "url": "https://www.polygon.com/alfred-hitchcock-psycho-leaving-netflix/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The 7 Best James Bond Games of All Time, Ranked Once and For All",
-        "url": "https://www.polygon.com/best-james-bond-games-ranked/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Even 2026's Gentlest Video Game Had to Kill Its Darlings",
-        "url": "https://www.polygon.com/toem-2-fourth-region/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Stephen Chow's Martial Arts Masterpiece Is About to Disappear From Streaming",
-        "url": "https://www.polygon.com/kung-fu-hustle-leaving-tubi-december-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Paramount’s Brutal Survival Thriller Just Delivered One of Its Most Powerful Episodes Yet",
-        "url": "https://www.polygon.com/yellowjackets-season-4-episode-6-queer-tai-van/",
-        "source": "Polygon"
-      },
-      {
-        "title": "What free games are on Epic Games Store today (Dec. 23)?",
-        "url": "https://www.polygon.com/epic-games-store-free-games-december-2026-download/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Everything We Know About Avengers: Secret Wars",
-        "url": "https://www.polygon.com/avengers-secret-wars-release-date-cast-story/",
         "source": "Polygon"
       }
     ],
