@@ -11,6 +11,8 @@ import { spriteHtml, sanitizeLook, randomLook } from '../apps/dating/pixel.js';
 import { lookBox } from '../apps/dating/look-editor.js';
 import { esc } from '../apps/dating/dating-data.js';
 import { compressImage } from '../utils/image.js';
+import { getLang } from './i18n.js';
+import { englishHelp, NOTE as HELP_NOTE } from '../apps/help/help-data-en.js';
 
 const CSS = `
 #ob{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;background:#f5f5f7;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
@@ -76,7 +78,8 @@ const CSS = `
 // 功能導覽的畫面：分類 → 功能，點開才展開；文字都是使用說明的資料，一律跳脫
 const tourHtml = () => `<h2>功能導覽</h2>
     <p>每個功能怎麼用，點開就能看。內容和「設定 → 使用說明」是同一份，那裡可以搜尋，也有「開啟」按鈕直接進去。</p>
-    ${tourGroups().map(g => `<details class="ob-guide"><summary>${esc(g.name)} <small>${g.entries.length} 項</small></summary>${g.entries.map(e => `<details class="ob-tent"><summary><b>${esc(e.name)}</b><span>${esc(e.what)}</span></summary>${e.how.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${e.tips.map(t => `<p class="ob-tip">💡 ${esc(t)}</p>`).join('')}</details>`).join('')}</details>`).join('')}`;
+    ${getLang() === 'en' ? `<p>${esc(HELP_NOTE)}</p>` : ''}
+    ${tourGroups(getLang() === 'en' ? englishHelp() : undefined).map(g => `<details class="ob-guide"><summary>${esc(g.name)} <small>${g.entries.length} 項</small></summary>${g.entries.map(e => `<details class="ob-tent"><summary><b>${esc(e.name)}</b><span>${esc(e.what)}</span></summary>${e.how.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${e.tips.map(t => `<p class="ob-tip">💡 ${esc(t)}</p>`).join('')}</details>`).join('')}</details>`).join('')}`;
 
 // 全新的使用者（年齡確認之後）：看沒看過、有沒有舊資料都在這裡判斷。引導只會自動出現一次。
 export async function runFirstTimeOnboarding() {

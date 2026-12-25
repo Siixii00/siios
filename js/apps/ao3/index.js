@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { createElement, createIcon, createToast } from '../../components.js';
@@ -589,10 +590,10 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
-                    messages: [
+                    messages: withReplyLanguage([
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: prompt }
-                    ],
+                    ]),
                     temperature: 0.85,
                     max_tokens: 800
                 })
@@ -1134,10 +1135,10 @@ ${pair.rule}
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
-                    messages: [
+                    messages: withReplyLanguage([
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: prompt }
-                    ],
+                    ]),
                     temperature: 0.85,
                     max_tokens: 4000
                 })

@@ -8,6 +8,7 @@ import { clearAppCode } from '../../core/force-update.js';
 import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
 import { APP_VERSION } from '../../core/app-version.js';
 import { LEGAL_SITE_URL } from '../../core/legal-text.js';
+import { getLang, setLang } from '../../core/i18n.js';
 
 async function renderSettings() {
     const githubUser = await SettingsDB.get('github_user') || null;
@@ -55,6 +56,14 @@ async function renderSettings() {
     main.appendChild(profileSection);
 
     const cards = [
+        {
+            icon: 'translate',
+            iconBg: 'bg-slate-600',
+            title: '語言 Language',
+            desc: getLang() === 'en' ? 'English · 切換中文' : '中文 · Switch to English',
+            noTranslate: true,
+            action: async () => { setLang(getLang() === 'en' ? 'zh' : 'en'); location.reload(); }
+        },
         {
             icon: 'help',
             iconBg: 'bg-sky-500',
@@ -224,6 +233,8 @@ async function renderSettings() {
         const cell = createElement('div', 'ios-list-cell cursor-pointer', {
             onClick: () => (card.action ? card.action() : Router.navigate(card.path))
         });
+
+        if (card.noTranslate) cell.setAttribute('data-no-i18n', ''); // 「語言 Language」兩種語言都要看得懂
 
         const badge = createElement('div', `ios-icon-badge ${card.iconBg}`);
         badge.appendChild(createIcon(card.icon, 'text-white text-sm'));

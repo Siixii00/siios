@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createIOSNavBar, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import { rememberActivity } from '../../core/activity-memory.js';
@@ -736,10 +737,10 @@ async function generateVideoContentWithAI(tab, characterId) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.8,
                 max_tokens: 1000
             })
@@ -901,10 +902,10 @@ async function searchBilibiliVideos(keyword) {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.api_key}` },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: '你是影片搜尋系統。請依關鍵字編出 6 部相關的影片資料，使用繁體中文。只輸出 JSON 陣列，不要其他文字：[{"title":"影片標題","tag":"分類標籤","views":"播放量","danmu":"彈幕數"}]' },
                     { role: 'user', content: `搜尋關鍵字：${keyword}` }
-                ],
+                ]),
                 temperature: 0.8,
                 max_tokens: 800
             })
@@ -1028,10 +1029,10 @@ async function generateNPCComments(videoTitle, characterId) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.9,
                 max_tokens: 500
             })
@@ -1087,7 +1088,7 @@ async function generateChatResponse(chatName, characterId, messageHistory, userM
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages,
+                messages: withReplyLanguage(messages),
                 temperature: 0.85,
                 max_tokens: 100
             })

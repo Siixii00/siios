@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createToast } from '../../components.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
@@ -50,10 +51,10 @@ async function generateDivinationReading(cardName, isUpright, characterId) {
       },
       body: JSON.stringify({
         model: settings.model || 'gpt-3.5-turbo',
-        messages: [
+        messages: withReplyLanguage([
           { role: 'system', content: fullSystemPrompt },
           { role: 'user', content: userPrompt }
-        ],
+        ]),
         temperature: 0.8,
         max_tokens: 1000 // 會先思考的模型把思考也算在裡面，200 常常只夠思考、答案被截掉
       })

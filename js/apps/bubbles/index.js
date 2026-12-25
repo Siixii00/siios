@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement } from '../../components.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
@@ -90,7 +91,7 @@ async function generateArtistReply(container, fanMessage) {
       },
       body: JSON.stringify({
         model: settings.model || 'gpt-3.5-turbo',
-        messages: apiMessages,
+        messages: withReplyLanguage(apiMessages),
         temperature: settings.temperature || 0.7,
         stream: true
       })

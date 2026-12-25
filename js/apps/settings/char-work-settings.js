@@ -1,9 +1,11 @@
 // Char 設定裡的「工作時間與日常」區塊（只有畫面；邏輯在 core/char-schedule.js）。
 // 預設關閉：沒有開的角色完全不變、也不會呼叫 AI。read() 回傳要存進 char.work 的物件（沒動過且沒開就回傳 undefined）。
 import { createElement, createToast } from '../../components.js';
+import { getLang } from '../../core/i18n.js';
 import { normalizeWork, labelHours, localParts, toMin, DEFAULT_WORK } from '../../core/char-schedule.js';
 
-const DAYS = [[1, '一'], [2, '二'], [3, '三'], [4, '四'], [5, '五'], [6, '六'], [0, '日']];
+const DAY_NUMS = [1, 2, 3, 4, 5, 6, 0];
+const dayLabels = () => (getLang() === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['一', '二', '三', '四', '五', '六', '日']);
 const COST = '開啟時，進入這個角色的聊天室或時間樹，每天最多呼叫 1 次 AI（約 1,500～3,500 tokens；離開很久最多補最近 3 天，一起算一次），並在聊天室留一張「今天的行程」卡片、寫一筆她的記憶。關閉的話，只有時間樹裡的「生成今天的日常」按鈕才會呼叫 AI。';
 
 function toggle(on, onChange) {
@@ -50,7 +52,8 @@ export function buildWorkSection(char) {
     // 上班日
     body.appendChild(createElement('label', 'text-sm text-ios-muted mb-1 block', { textContent: '上班日' }));
     const dayRow = createElement('div', 'flex gap-2 flex-wrap');
-    const chips = DAYS.map(([n, label]) => {
+    const chips = dayLabels().map((label, k) => {
+        const n = DAY_NUMS[k];
         const b = createElement('button', '', { type: 'button', textContent: label });
         const paint = () => { const on = state.days.has(n); b.style.cssText = `width:38px;height:38px;border-radius:19px;font-size:15px;border:1px solid var(--ios-border);background:${on ? 'var(--ios-blue)' : 'transparent'};color:${on ? '#fff' : 'inherit'};`; b.setAttribute('aria-pressed', String(on)); };
         b.onclick = () => { state.days.has(n) ? state.days.delete(n) : state.days.add(n); paint(); };
@@ -94,7 +97,7 @@ export function buildWorkSection(char) {
             else {
                 state.days = new Set(r.work.days); state.start = r.work.start; state.end = r.work.end;
                 startInput.value = state.start; endInput.value = state.end;
-                chips.forEach((b, i) => { const on = state.days.has(DAYS[i][0]); b.style.background = on ? 'var(--ios-blue)' : 'transparent'; b.style.color = on ? '#fff' : 'inherit'; b.setAttribute('aria-pressed', String(on)); });
+                chips.forEach((b, i) => { const on = state.days.has(DAY_NUMS[i]); b.style.background = on ? 'var(--ios-blue)' : 'transparent'; b.style.color = on ? '#fff' : 'inherit'; b.setAttribute('aria-pressed', String(on)); });
                 refreshNote();
                 createToast('已填入建議，確認後按下面的「儲存角色設定」');
             }

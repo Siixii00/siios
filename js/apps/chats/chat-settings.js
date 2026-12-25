@@ -2,6 +2,7 @@
 import { createElement, createIcon, createKakaoBottomNav, createIOSGroupedList, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, ChatsDB, TheaterSettingsDB, CharactersDB, MCPConfigDB } from '../../db.js';
 import { CHATS_TABS } from './chats-nav.js';
+import { getLang } from '../../core/i18n.js';
 
 export const THEMES = [
     { id: 'light', name: '淺色', vars: { chatBg: '#FAF9F6', bubbleLeftBg: '#FFFFFF', bubbleLeftText: '#000000', bubbleRightBg: '#FEE500', bubbleRightText: '#625B71', inputBg: '#F5F5F5', inputText: '#000000' } },
@@ -412,7 +413,7 @@ async function renderPerChatSettings(params) {
                     await ChatsDB.update(chatId, {
                         member_ids: newMemberIds,
                         character_id: primaryCharId,
-                        character_name: primaryChar?.name || '群組聊天',
+                        character_name: primaryChar?.name || (getLang() === 'en' ? 'Group chat' : '群組聊天'),
                         character_avatar: primaryChar?.avatar || '',
                         bound_user_id: primaryChar?.bound_user_id || null
                     });

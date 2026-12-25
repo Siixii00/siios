@@ -5,6 +5,7 @@ import { applyWallpaper } from './core/wallpapers.js';
 import { loadWidgetCards, buildWidgetStrip, watchWidgetOverflow, setActiveWidgetIds, setWidgetFree, createWidgetElement, WIDGETS } from './core/widgets.js';
 import { placeFree, autoPlace } from './core/widget-layout.js';
 import { SettingsDB } from './db.js';
+import { getLang } from './core/i18n.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
 
 const APPS_PER_PAGE = 8;
@@ -107,7 +108,7 @@ const HomeScreen = {
     createGlance() {
         const now = new Date();
         const box = createElement('div', 'home-glance');
-        box.appendChild(createElement('div', 'home-glance-date', { textContent: now.toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' }) }));
+        box.appendChild(createElement('div', 'home-glance-date', { textContent: now.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'zh-TW', { month: 'long', day: 'numeric', weekday: 'long' }) }));
         return box;
     },
 

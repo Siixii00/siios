@@ -1,4 +1,5 @@
 ﻿import { minorSafetyPrompt, isRestricted } from './core/age-gate.js';
+import { withReplyLanguage } from './core/i18n.js';
 import Router from './router.js';
 import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } from './db.js';
 import { loadWorldInfoContext } from './core/world-info-loader.js';
@@ -363,7 +364,7 @@ const APIClient = {
         try {
             const requestBody = {
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: apiMessages,
+                messages: withReplyLanguage(apiMessages),
                 temperature: settings.temperature || 0.7,
                 top_p: settings.top_p || 1.0,
                 frequency_penalty: settings.frequency_penalty || 0,
@@ -418,7 +419,7 @@ const APIClient = {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages,
+                messages: withReplyLanguage(messages),
                 temperature: options.temperature ?? settings.temperature ?? 0.7,
                 max_tokens: options.maxTokens || 1024,
                 // 用串流接收：整段生成完才回第一個位元組的話，慢速／免費模型寫長內容（劇場一次 4000 token）時連線會閒置太久，
@@ -565,7 +566,7 @@ const APIClient = {
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
-                    messages: verifyMessages,
+                    messages: withReplyLanguage(verifyMessages),
                     temperature: settings.temperature || 0.7,
                     top_p: settings.top_p || 1.0,
                     frequency_penalty: settings.frequency_penalty || 0,
@@ -656,7 +657,7 @@ const APIClient = {
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
-                    messages: apiMessages,
+                    messages: withReplyLanguage(apiMessages),
                     temperature: settings.temperature || 0.7,
                     top_p: settings.top_p || 1.0,
                     frequency_penalty: settings.frequency_penalty || 0,

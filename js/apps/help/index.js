@@ -1,11 +1,16 @@
 import Router from '../../router.js';
 import { createElement } from '../../components.js';
-import { QUICK_START, CATEGORIES, ENTRIES, FAQ, searchHelp } from './help-data.js';
-import { DEPLOY_QUIZ, findQuizAnswer } from './deploy-quiz.js';
+import { searchHelp } from './help-data.js';
+import { findQuizAnswer } from './deploy-quiz.js';
+import { englishHelp, chineseHelp, NOTE } from './help-data-en.js';
+import { getLang } from '../../core/i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function renderHelp() {
+  const en = getLang() === 'en';
+  const data = en ? englishHelp() : chineseHelp();
+  const { CATEGORIES, DEPLOY_QUIZ } = data;
   const container = createElement('div', 'app-container help-app');
   container.innerHTML = `
     <header class="ios-header">
@@ -25,12 +30,12 @@ async function renderHelp() {
       <summary><strong>${esc(e.name)}</strong><span>${esc(e.what)}</span></summary>
       ${e.how?.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${e.tips?.length ? `<div class="hp-tips">${e.tips.map(t => `<p>💡 ${esc(t)}</p>`).join('')}</div>` : ''}
-      ${e.path ? `<button class="hp-open" data-path="${esc(e.path)}">開啟 ${esc(e.name)}</button>` : ''}
+      ${e.path ? `<button class="hp-open" data-path="${esc(e.path)}">${en ? 'Open' : '開啟'} ${esc(e.name)}</button>` : ''}
     </details>`;
 
   let quizPick = '';
   const quizHtml = () => {
-    const ans = findQuizAnswer(quizPick);
+    const ans = findQuizAnswer(quizPick, DEPLOY_QUIZ);
     return `<h2 class="hp-h">我該部署哪個？</h2><div class="hp-card hp-quiz"><strong>${esc(DEPLOY_QUIZ.question)}</strong>` +
       DEPLOY_QUIZ.options.map(o => `<button class="hp-quiz-opt${o.id === quizPick ? ' on' : ''}" data-id="${esc(o.id)}">${esc(o.label)}</button>`).join('') +
       (ans ? `<div class="hp-quiz-ans"><b>${esc(ans.need)}</b><ol>${ans.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>${ans.open ? `<button class="hp-open" data-path="${esc(ans.open.path)}">${esc(ans.open.label)}</button>` : ''}</div>` : '') +
@@ -39,8 +44,9 @@ async function renderHelp() {
 
   const draw = () => {
     const q = input.value.trim();
-    const r = searchHelp(q);
+    const r = searchHelp(q, data);
     const parts = [];
+    if (en && !q) parts.push(`<p class="hp-a">${esc(NOTE)}</p>`);
     if (!q) parts.push(quizHtml());
     if (r.quick.length) parts.push(`<h2 class="hp-h">快速開始</h2>` + r.quick.map(s => `<div class="hp-card"><strong>${esc(s.title)}</strong><p>${esc(s.body)}</p></div>`).join(''));
     for (const c of CATEGORIES) {

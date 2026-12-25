@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import { rememberActivity } from '../../core/activity-memory.js';
@@ -193,7 +194,7 @@ async function callAPIWithMessages(systemPrompt, userPrompt, temperature = 0.85)
         },
         body: JSON.stringify({
             model: settings.model || 'gpt-3.5-turbo',
-            messages: messages,
+            messages: withReplyLanguage(messages),
             temperature: temperature,
             top_p: settings.top_p || 1.0,
             frequency_penalty: settings.frequency_penalty || 0,

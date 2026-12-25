@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import APIClient from '../../api.js';
@@ -246,7 +247,7 @@ async function generateLLMContent(prompt, maxRetries = 2, characterId = null) {
                 },
                 body: JSON.stringify({
                     model: settings.model || 'gpt-3.5-turbo',
-                    messages,
+                    messages: withReplyLanguage(messages),
                     temperature: 0.8,
                     max_tokens: 200
                 })

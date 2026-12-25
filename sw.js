@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v383';
+const CACHE_NAME = 'sxios-v384';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -140,6 +140,7 @@ const APP_ASSETS = [
   '/siios/js/apps/health/index.js',
   '/siios/js/apps/health/style.css',
   '/siios/js/apps/help/deploy-quiz.js',
+  '/siios/js/apps/help/help-data-en.js',
   '/siios/js/apps/help/help-data.js',
   '/siios/js/apps/help/index.js',
   '/siios/js/apps/help/style.css',
@@ -340,11 +341,13 @@ const APP_ASSETS = [
   '/siios/js/core/gift-log.js',
   '/siios/js/core/gifts.js',
   '/siios/js/core/home-layout.js',
+  '/siios/js/core/i18n.js',
   '/siios/js/core/importers/ai-assist.js',
   '/siios/js/core/importers/apply.js',
   '/siios/js/core/importers/parse.js',
   '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
+  '/siios/js/core/legal-text-en.js',
   '/siios/js/core/legal-text.js',
   '/siios/js/core/library-client.js',
   '/siios/js/core/library-config.js',
@@ -410,6 +413,14 @@ const APP_ASSETS = [
   '/siios/js/db_part1.js',
   '/siios/js/debug-logger.js',
   '/siios/js/homescreen.js',
+  '/siios/js/i18n/en/chat-messages.js',
+  '/siios/js/i18n/en/chat.js',
+  '/siios/js/i18n/en/common.js',
+  '/siios/js/i18n/en/index.js',
+  '/siios/js/i18n/en/messages.js',
+  '/siios/js/i18n/en/onboarding-extra.js',
+  '/siios/js/i18n/en/onboarding.js',
+  '/siios/js/i18n/en/settings.js',
   '/siios/js/lockscreen.js',
   '/siios/js/router.js',
   '/siios/js/scroll-handler.js',

@@ -84,7 +84,9 @@ async function renderContacts() {
             content.appendChild(topRow);
 
             const bottomRow = createElement('div', 'kakao-chat-cell-bottom');
-            bottomRow.appendChild(createElement('span', 'kakao-chat-cell-msg', { textContent: char.description || '點擊開始對話' }));
+            const preview = createElement('span', 'kakao-chat-cell-msg', { textContent: char.description || '點擊開始對話' });
+            if (char.description) preview.setAttribute('data-no-i18n', ''); // 使用者寫的角色介紹不翻
+            bottomRow.appendChild(preview);
             content.appendChild(bottomRow);
 
             cell.appendChild(content);

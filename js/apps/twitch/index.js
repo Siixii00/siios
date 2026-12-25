@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createIOSNavBar, createToast, createKakaoBottomSheet } from '../../components.js';
 import { askForm } from '../../core/dialogs.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
@@ -96,10 +97,10 @@ async function generateStreamTitle(character) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.9,
                 max_tokens: 50
             })
@@ -144,10 +145,10 @@ async function generateChatMessage(character, context) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.95,
                 max_tokens: 60
             })
@@ -191,10 +192,10 @@ async function generateStreamerResponse(character, viewerMessage) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.9,
                 max_tokens: 100
             })

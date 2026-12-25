@@ -1,5 +1,6 @@
 ﻿import Router from './router.js';
 import { stripReasoning } from './core/reasoning-filter.js';
+import { getLang } from './core/i18n.js';
 
 function createElement(tag, className, attrs = {}) {
     const el = document.createElement(tag);
@@ -288,7 +289,9 @@ function createKakaoChatCell(chat, onClick) {
     content.appendChild(topRow);
     
     const bottomRow = createElement('div', 'kakao-chat-cell-bottom');
-    bottomRow.appendChild(createElement('span', 'kakao-chat-cell-msg', { textContent: chat.last_message || '開始新對話' }));
+    const preview = createElement('span', 'kakao-chat-cell-msg', { textContent: chat.last_message || '開始新對話' });
+    if (chat.last_message) preview.setAttribute('data-no-i18n', ''); // 訊息內容不翻
+    bottomRow.appendChild(preview);
     
     if (chat.unread > 0) {
         const badge = createElement('span', 'kakao-unread-badge', { textContent: chat.unread.toString() });
@@ -309,7 +312,7 @@ function formatTime(timestamp) {
     if (diff < 60000) return '剛剛';
     if (diff < 3600000) return `${Math.floor(diff / 60000)} 分鐘前`;
     if (diff < 86400000) return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-    if (diff < 604800000) return ['日', '一', '二', '三', '四', '五', '六'][date.getDay()];
+    if (diff < 604800000) return (getLang() === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['日', '一', '二', '三', '四', '五', '六'])[date.getDay()];
     
     return `${date.getMonth() + 1}/${date.getDate()}`;
 }

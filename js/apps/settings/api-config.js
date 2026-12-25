@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createIOSSlider, createToast } from '../../components.js';
 import { SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
@@ -125,7 +126,7 @@ async function renderApiConfig() {
             const resp = await fetch(`${normalizeApiBase(apiUrl)}/v1/chat/completions`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-                body: JSON.stringify({ model, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1 })
+                body: JSON.stringify({ model, messages: withReplyLanguage([{ role: 'user', content: 'hi' }]), max_tokens: 1 })
             });
             if (resp.ok) {
                 createToast('✅ 連線成功！API 正常運作', 'success');

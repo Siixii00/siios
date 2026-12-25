@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createEmptyState } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
@@ -855,7 +856,7 @@ async function handleGenerate() {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: messages,
+                messages: withReplyLanguage(messages),
                 temperature: settings.temperature || 0.8,
                 top_p: settings.top_p || 1.0,
                 stream: false

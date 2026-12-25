@@ -20,8 +20,8 @@ export function stepsFor({ adult = false, hasCharacters = false } = {}) {
 }
 
 // 功能導覽的內容：直接用「使用說明」那一份（同一份資料，這裡只依分類分組），不另外維護
-export function tourGroups() {
-    return CATEGORIES.map(c => ({ id: c.id, name: c.name, entries: ENTRIES.filter(e => e.cat === c.id) })).filter(g => g.entries.length);
+export function tourGroups({ CATEGORIES: cats, ENTRIES: list } = { CATEGORIES, ENTRIES }) {
+    return cats.map(c => ({ id: c.id, name: c.name, entries: list.filter(e => e.cat === c.id) })).filter(g => g.entries.length);
 }
 
 const isImageSrc = s => /^https?:\/\/[^\s/]+/i.test(s) || /^data:image\//i.test(s);

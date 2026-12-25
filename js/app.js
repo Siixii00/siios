@@ -13,6 +13,7 @@ import { backupManager } from './core/backup-manager.js';
 import { initAssistiveTouch } from './core/assistive-touch.js';
 import { initMotion } from './core/motion.js';
 import { runPendingWipe } from './core/data-reset.js';
+import { initI18n } from './core/i18n.js';
 
 window.showError = function(errorInfo) {
     const info = typeof errorInfo === 'string'
@@ -106,6 +107,8 @@ const App = {
             import('./core/appearance-dom.js').then(m => m.initAppearance()).catch(e => console.warn('[App] 外觀初始化失敗：', e));
 
             await loadBirthdate();
+            // 介面語言要在第一個畫面（年齡確認）之前準備好；中文介面這行什麼都不做
+            await initI18n({ newUser: !hasBirthdate() }).catch(e => console.warn('[App] 介面語言載入失敗（用中文）：', e));
             if (!hasBirthdate()) await showAgeGate();
 
             // 第一次使用：全新的使用者會看到一次可以略過的引導（形象、綁定、AI 服務）；舊使用者不受影響

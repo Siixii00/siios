@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB, ChatsDB, MemoryDB } from '../../db.js';
 import { rememberActivity } from '../../core/activity-memory.js';
@@ -359,7 +360,7 @@ ${memoryText}
         },
         body: JSON.stringify({
             model: settings.model,
-            messages: [{ role: 'user', content: prompt }],
+            messages: withReplyLanguage([{ role: 'user', content: prompt }]),
             temperature: 0.7
         })
     });
@@ -494,7 +495,7 @@ ${contentDesc}
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }],
+                messages: withReplyLanguage([{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }]),
                 temperature: 0.8
             })
         });
@@ -546,7 +547,7 @@ async function generateAIOnlyTweets(character) {
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }],
+                messages: withReplyLanguage([{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }]),
                 temperature: 0.9
             })
         });
@@ -1142,10 +1143,10 @@ async function generateTweetWithAI(characterId = null) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt + promptExtra(false) },
                     { role: 'user', content: '請寫一則推文。' }
-                ],
+                ]),
                 temperature: 0.9,
                 max_tokens: 150
             })
@@ -1194,12 +1195,12 @@ async function generateReplyWithAI(tweet, characterId = null) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt + promptExtra(false) },
                     { role: 'user', content: tweet.parentContent
                         ? `原推文: "${tweet.parentContent}"\n${tweet.author}的回覆: "${tweet.content}"`
                         : `推文內容: "${tweet.content}"\n作者: ${tweet.author}` }
-                ],
+                ]),
                 temperature: 0.8,
                 max_tokens: 100
             })

@@ -1,4 +1,5 @@
-﻿const VALID_TYPES = ['dynamic', 'permanent', 'feel', 'plan', 'letter', 'i', 'archive'];
+﻿import { withReplyLanguage } from '../i18n.js';
+const VALID_TYPES = ['dynamic', 'permanent', 'feel', 'plan', 'letter', 'i', 'archive'];
 const VALID_DOMAINS = ['日常', '人際', '成長', '身心', '興趣', '數字', '事務', '內心'];
 
 const KEYWORD_RULES = [
@@ -72,7 +73,7 @@ ${context ? `上下文：${context.replace(/[\r\n]/g, ' ')}` : ''}
             },
             body: JSON.stringify({
                 model: this.model,
-                messages: [{ role: 'user', content: prompt }],
+                messages: withReplyLanguage([{ role: 'user', content: prompt }]),
                 temperature: 0.1,
                 max_tokens: 200
             })

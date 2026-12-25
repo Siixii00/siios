@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
@@ -322,10 +323,10 @@ async function fetchDetailContent(entry, container) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.7
             })
         });
@@ -402,10 +403,10 @@ async function generateHistoryForChar(index, container) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: `請為${charName}生成無痕模式下的瀏覽紀錄。` }
-                ],
+                ]),
                 temperature: 0.8
             })
         });
@@ -515,10 +516,10 @@ async function openUserInterestSite(site, container) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.9
             })
         });
@@ -621,10 +622,10 @@ async function openIncognitoSite(site, container) {
             },
             body: JSON.stringify({
                 model: settings.model || 'gpt-3.5-turbo',
-                messages: [
+                messages: withReplyLanguage([
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
-                ],
+                ]),
                 temperature: 0.9
             })
         });
