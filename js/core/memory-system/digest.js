@@ -1,3 +1,4 @@
+import { fold } from '../zh-fold.js';
 // 記憶消化：把各 App 隨手寫入的原始記憶，交給「消化專用 API」整理成可長期使用的形式——
 // 一句話摘要（記憶層級選 meta 時角色看到的）、學到了什麼、重要度、類型、領域、標籤。
 // 這個檔案只有純函式（組提示詞、解析結果、挑出待消化的記憶），不碰網路與資料庫，方便測試。
@@ -75,7 +76,7 @@ export function parseDigestResponse(text, count) {
             learned: clip(r.learned, 120),
             importance: Math.max(1, Math.min(10, parseInt(r.importance) || 5)) / 10,
             type: VALID_TYPES.includes(r.type) ? r.type : 'dynamic',
-            domain: VALID_DOMAINS.includes(r.domain) ? r.domain : '日常',
+            domain: VALID_DOMAINS.find(d => fold(d) === fold(r.domain)) || '日常',
             tags: Array.isArray(r.tags) ? r.tags.map(t => clip(t, 12)).filter(Boolean).slice(0, 4) : [],
             dislikes: Array.isArray(r.dislikes) ? r.dislikes.map(t => clip(t, 20)).filter(Boolean).slice(0, 5) : []
         });

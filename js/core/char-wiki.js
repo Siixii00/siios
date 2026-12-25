@@ -87,7 +87,7 @@ export function parseEntry(text) {
     let i = 0;
     while (i < lines.length && !lines[i].trim()) i++;
     if (i >= lines.length) return null;
-    const title = lines[i].trim().replace(/^#+\s*/, '').replace(/^標題\s*[:：]\s*/, '').replace(/^\*\*(.*)\*\*$/, '$1').replace(/^[「『《"“](.*)[」』》"”]$/, '$1').trim();
+    const title = lines[i].trim().replace(/^#+\s*/, '').replace(/^(?:標題|标题)\s*[:：]\s*/, '').replace(/^\*\*(.*)\*\*$/, '$1').replace(/^[「『《"“](.*)[」』》"”]$/, '$1').trim();
     const body = lines.slice(i + 1).join('\n').trim();
     if (!title || title.length > TITLE_MAX || body.length < BODY_MIN) return null;
     return { title, body };

@@ -1,4 +1,5 @@
-﻿/**
+﻿import { fold, foldRe } from '../zh-fold.js';
+/**
  * EmotionTagger - 情緒標記器
  * 
  * 使用效價（Valence）與喚醒度（Arousal）標記情感：
@@ -167,11 +168,11 @@ export class EmotionTagger {
     
     detectEmotions(text) {
         const detected = [];
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         
         for (const [phrase, config] of Object.entries(this.emotionPhrases)) {
             for (const keyword of config.keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     detected.push({
                         category: phrase,
                         valence: config.valence,
@@ -185,7 +186,7 @@ export class EmotionTagger {
         for (const [polarity, arousalLevels] of Object.entries(this.emotionLexicon)) {
             if (polarity === 'neutral') {
                 for (const keyword of arousalLevels.keywords) {
-                    if (lowerText.includes(keyword.toLowerCase())) {
+                    if (lowerText.includes(fold(keyword.toLowerCase()))) {
                         detected.push({
                             category: 'neutral',
                             valence: arousalLevels.valence,
@@ -197,7 +198,7 @@ export class EmotionTagger {
             } else {
                 for (const [arousalLevel, config] of Object.entries(arousalLevels)) {
                     for (const keyword of config.keywords) {
-                        if (lowerText.includes(keyword.toLowerCase())) {
+                        if (lowerText.includes(fold(keyword.toLowerCase()))) {
                             detected.push({
                                 category: `${polarity}_${arousalLevel}`,
                                 valence: config.valence,
@@ -223,12 +224,12 @@ export class EmotionTagger {
     }
     
     applyModifiers(text, valence, arousal) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         let modifiedValence = valence;
         let modifiedArousal = arousal;
         
         for (const intensifier of this.modifiers.intensifiers) {
-            if (lowerText.includes(intensifier.toLowerCase())) {
+            if (lowerText.includes(fold(intensifier.toLowerCase()))) {
                 modifiedArousal = Math.min(1, modifiedArousal * 1.3);
                 modifiedValence *= 1.2;
                 break;
@@ -236,7 +237,7 @@ export class EmotionTagger {
         }
         
         for (const diminisher of this.modifiers.diminishers) {
-            if (lowerText.includes(diminisher.toLowerCase())) {
+            if (lowerText.includes(fold(diminisher.toLowerCase()))) {
                 modifiedArousal = Math.max(0, modifiedArousal * 0.7);
                 modifiedValence *= 0.7;
                 break;
@@ -244,8 +245,8 @@ export class EmotionTagger {
         }
         
         for (const negator of this.modifiers.negators) {
-            const regex = new RegExp(`${negator}\\s*\\S+`, 'gi');
-            if (regex.test(text)) {
+            const regex = foldRe(new RegExp(`${negator}\\s*\\S+`, 'gi'));
+            if (regex.test(fold(text))) {
                 modifiedValence *= -0.7;
                 break;
             }

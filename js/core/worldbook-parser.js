@@ -37,7 +37,7 @@ export function getCategoryEntries(worldbook) {
 }
 
 const MAX_NAME = 80;
-const KEYWORD_LINE = /^\s*(?:關鍵字|關鍵詞|觸發詞|觸發|keywords?|triggers?|keys?)\s*[:：]\s*(.+?)\s*$/i;
+const KEYWORD_LINE = /^\s*(?:關鍵字|關鍵詞|觸發詞|觸發|关键字|关键词|触发词|触发|keywords?|triggers?|keys?)\s*[:：]\s*(.+?)\s*$/i;
 const HEADING_PATTERNS = [
     /^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/,      // # 標題
     /^\s*={3,}\s*(.+?)\s*={3,}\s*$/,         // === 標題 ===

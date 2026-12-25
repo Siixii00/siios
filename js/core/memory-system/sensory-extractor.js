@@ -1,4 +1,5 @@
-﻿/**
+﻿import { fold, foldRe } from '../zh-fold.js';
+/**
  * SensoryExtractor - 五感提取器
  * 
  * 從文本中提取五感資訊：
@@ -133,21 +134,18 @@ export class SensoryExtractor {
     
     extractSense(text, config) {
         const found = new Set();
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
+        const plain = fold(text);
         
         for (const keyword of config.keywords) {
-            if (lowerText.includes(keyword.toLowerCase())) {
+            if (lowerText.includes(fold(keyword.toLowerCase()))) {
                 found.add(keyword);
             }
         }
         
         for (const pattern of config.phrases) {
-            const matches = text.match(pattern);
-            if (matches) {
-                for (const match of matches) {
-                    found.add(match);
-                }
-            }
+            // 比對簡化過的字，存的仍是原本打的那幾個字（長度不變，位置對得上）
+            for (const m of plain.matchAll(foldRe(pattern))) found.add(text.slice(m.index, m.index + m[0].length));
         }
         
         return Array.from(found);

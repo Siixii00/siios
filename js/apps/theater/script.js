@@ -22,10 +22,10 @@ export function parseScript(text) {
     const tag = HTML_TAG.exec(from);
     const head = s.slice(0, ice ? ice.index : tag ? tag.index : s.length); // 標題與簡介寫在 HTML 前面
     const pick = label => (new RegExp(label + '\\s*[:：]\\s*\\**(.+)').exec(head)?.[1] || '').replace(/[*\s]+$/, '').trim();
-    const plain = from.replace(/^.*(標題|簡介)\s*[:：].*$/gm, '').trim();
+    const plain = from.replace(/^.*(標題|標题|标题|簡介|简介)\s*[:：].*$/gm, '').trim();
     const html = tag ? from.slice(tag.index).trim()
         : plain ? `<p style="white-space:pre-wrap;line-height:1.8;padding:16px;margin:0">${escapeHtml(plain)}</p>` : '';
-    return { title: pick('標題') || '未命名劇目', desc: pick('簡介'), html };
+    return { title: pick('(?:標題|标题)') || '未命名劇目', desc: pick('(?:簡介|简介)'), html };
 }
 
 // 放進沙盒 iframe 的完整頁面：外框沒有背景，讓內容自己決定樣式

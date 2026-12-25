@@ -1,3 +1,4 @@
+import { fold, foldRe } from '../../core/zh-fold.js';
 // 美甲的共用資料：花紋、質感、裝飾、調色盤，顏色與名字的轉換，角色的風格（依個性挑色與花紋），解析角色回的意見。
 // 舊版（五根手指、一種甲型）的設計格式也還留在這裡，用來把舊的收藏轉成新版（見 nail-salon.js）。純資料與文字，不碰 DOM。
 
@@ -36,13 +37,14 @@ export function matchName(list, v, d = 0) {
     if (Number.isInteger(v) && v >= 0 && v < list.length) return v;
     const s = String(v ?? '').trim();
     if (!s) return d;
-    const exact = list.indexOf(s);
+    const want = fold(s), names = list.map(x => fold(x));
+    const exact = names.indexOf(want);
     if (exact >= 0) return exact;
-    const part = list.findIndex(x => s.includes(x) || x.includes(s));
+    const part = names.findIndex(x => want.includes(x) || x.includes(want));
     return part >= 0 ? part : d;
 }
 // 顏色接受色碼或調色盤裡的名字
-export const toHex = (v, d) => isHex(v) ? v.toLowerCase() : (PALETTE.find(p => String(v ?? '').includes(p.name))?.hex || d);
+export const toHex = (v, d) => isHex(v) ? v.toLowerCase() : (PALETTE.find(p => fold(v).includes(fold(p.name)))?.hex || d);
 
 export const defaultFinger = () => ({ base: '#f2b8b0', accent: '#fbf7f0', pattern: 0, finish: 0, decor: 0 });
 export const defaultDesign = () => ({ id: '', name: '我的美甲', shape: 3, length: 1, by: 'me', note: '', fingers: FINGERS.map(defaultFinger) });
@@ -82,10 +84,10 @@ const STYLES = [
         note: n => `${n}把你說過的那片傍晚的天空，畫在你的指尖上。`, poem: '像你上次說過的那片傍晚的天空。' }
 ];
 export function pickStyle(personality = '') {
-    const text = String(personality);
+    const text = fold(personality);
     let best = STYLES[0], hits = 0;
     for (const s of STYLES) {
-        const n = (text.match(new RegExp(s.keys.source, 'g')) || []).length;
+        const n = (text.match(foldRe(new RegExp(s.keys.source, 'g'))) || []).length;
         if (n > hits) { hits = n; best = s; }
     }
     return best;

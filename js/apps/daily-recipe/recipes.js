@@ -1,3 +1,4 @@
+import { fold } from '../../core/zh-fold.js';
 import { localText } from '../../core/i18n.js';
 
 // 內建食譜（家常做法，份量大約兩人份）與挑選用的純函式。
@@ -244,7 +245,7 @@ export function parsePick(text, list) {
     if (!m) return null;
     try {
         const data = JSON.parse(m[0]);
-        const recipe = list.find(r => r.name === String(data.name || '').trim());
+        const recipe = list.find(r => fold(r.name) === fold(String(data.name || '').trim()));
         return recipe ? { recipe, line: String(data.line || '').trim() } : null;
     } catch {
         return null;

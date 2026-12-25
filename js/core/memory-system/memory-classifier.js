@@ -1,10 +1,11 @@
-﻿import { withReplyLanguage } from '../i18n.js';
+﻿import { fold } from '../zh-fold.js';
+import { withReplyLanguage } from '../i18n.js';
 const VALID_TYPES = ['dynamic', 'permanent', 'feel', 'plan', 'letter', 'i', 'archive'];
 const VALID_DOMAINS = ['日常', '人際', '成長', '身心', '興趣', '數字', '事務', '內心'];
 
 const KEYWORD_RULES = [
     { type: 'permanent', keywords: ['永遠', '最重要', '核心', '本質', '始終', '絕不', '永遠不會'] },
-    { type: 'plan', keywords: ['計畫', '待辦', '要記得', '必須', '需要', '打算', '準備', '目標', 'deadline'] },
+    { type: 'plan', keywords: ['計畫', '計劃', '待辦', '要記得', '必須', '需要', '打算', '準備', '目標', 'deadline'] },
     { type: 'feel', keywords: ['感覺', '覺得', '心情', '難過', '開心', '焦慮', '害怕', '感動', '失望', '憤怒', '悲傷', '快樂'] },
     { type: 'i', keywords: ['我是', '我喜歡', '我討厭', '我的個性', '我通常', '我習慣', '我偏好', '我重視'] },
     { type: 'letter', keywords: ['親愛的', '寫信', '給你', '致'] }
@@ -91,16 +92,17 @@ ${context ? `上下文：${context.replace(/[\r\n]/g, ' ')}` : ''}
 
         return {
             memory_type: VALID_TYPES.includes(result.memory_type) ? result.memory_type : 'dynamic',
-            domain: VALID_DOMAINS.includes(result.domain) ? result.domain : '日常',
+            domain: VALID_DOMAINS.find(d => fold(d) === fold(result.domain)) || '日常',
             meaning: result.meaning || '',
             importance: Math.max(1, Math.min(10, parseInt(result.importance) || 5)) / 10
         };
     }
 
     _classifyWithKeywords(content) {
+        const plain = fold(content);
         let memory_type = 'dynamic';
         for (const rule of KEYWORD_RULES) {
-            if (rule.keywords.some(kw => content.includes(kw))) {
+            if (rule.keywords.some(kw => plain.includes(fold(kw)))) {
                 memory_type = rule.type;
                 break;
             }
@@ -108,7 +110,7 @@ ${context ? `上下文：${context.replace(/[\r\n]/g, ' ')}` : ''}
 
         let domain = '日常';
         for (const [d, keywords] of Object.entries(DOMAIN_KEYWORDS)) {
-            if (keywords.some(kw => content.includes(kw))) {
+            if (keywords.some(kw => plain.includes(fold(kw)))) {
                 domain = d;
                 break;
             }

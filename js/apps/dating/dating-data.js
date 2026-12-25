@@ -1,3 +1,4 @@
+import { fold, foldRe } from '../../core/zh-fold.js';
 // 約會（虛擬見面）的資料與純函式：場景、關係階段、提示詞、回覆解析、關係紀錄。
 // 不依賴瀏覽器，方便測試；畫面與儲存在 index.js。
 import { hashStr } from './pixel.js';
@@ -309,7 +310,7 @@ const MOOD_EMOJI = [
     [/平靜|放鬆|悠閒|自在|平淡/, '😌'],
     [/睏|困|疲|累/, '😪']
 ];
-export const moodEmoji = mood => (MOOD_EMOJI.find(([re]) => re.test(mood || '')) || [null, '🙂'])[1];
+export const moodEmoji = mood => (MOOD_EMOJI.find(([re]) => foldRe(re).test(fold(mood))) || [null, '🙂'])[1]; // fold：AI 可能用簡體回心情
 
 // 一場約會在同一個地方做滿 3 件不同的事，第一次就能帶走那裡的紀念品
 export const MISSION_TARGET = 3;
@@ -426,10 +427,11 @@ export function detectRelationHint({ charName = '', sources = [] } = {}) {
         const wholeEntry = src.kind === 'card' || (src.name && charName && String(src.name).includes(charName));
         for (const raw of String(src.text || '').split(/[。！？!?\n]/)) {
             const sentence = raw.trim();
-            if (!sentence || HINT_SKIP.test(sentence)) continue;
+            const plain = fold(sentence); // 簡體介面寫的角色設定也要判斷得出來
+            if (!sentence || foldRe(HINT_SKIP).test(plain)) continue;
             if (!wholeEntry && !mentions(sentence)) continue;
             for (const p of HINT_PATTERNS) {
-                if (!p.re.test(sentence)) continue;
+                if (!foldRe(p.re).test(plain)) continue;
                 if (!best || stageIndex(p.stageId) > stageIndex(best.stageId)) {
                     best = { stageId: p.stageId, source: src.name || (src.kind === 'card' ? '角色設定' : '世界書'), snippet: sentence.slice(0, 40) };
                 }

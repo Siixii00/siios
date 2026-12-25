@@ -1,9 +1,12 @@
+import { fold } from '../../core/zh-fold.js';
 // api.js 會連到瀏覽器專用的資料庫，只在真的需要 AI 時才載入（也讓純邏輯能在 Node 裡測試）
 const getAPI = async () => (await import('../../api.js')).default;
 
 // 每日真實世界事件：從 Wikipedia 的「Portal:Current events」取得當天新聞（免費、免金鑰、允許跨網域），
 // 有設定 AI 就由 AI 翻成中文並判斷對各板塊的影響；沒有 AI 時用關鍵字規則。
 export const SECTORS = ['大盤', '半導體', '金融', '食品', '能源', '電動車', '遊戲', '生技', '原物料', '國防'];
+// AI 回的板塊名稱（可能是簡體）換回這裡的寫法；不認得就是 undefined
+export const sectorName = name => SECTORS.find(s => fold(s) === fold(name));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WIKI = 'https://en.wikipedia.org/w/api.php';
 const MIN_ITEMS = 12;
@@ -115,8 +118,8 @@ export async function analyzeByAI(items) {
     for (const e of Array.isArray(parsed.events) ? parsed.events : []) {
         const src = list[(e.i | 0) - 1];
         const impacts = (Array.isArray(e.impacts) ? e.impacts : [])
-            .filter(x => SECTORS.includes(x.sector) && (x.dir === 1 || x.dir === -1))
-            .map(x => ({ sector: x.sector, dir: x.dir, strength: Math.max(1, Math.min(3, Math.round(Number(x.strength) || 1))) }));
+            .filter(x => sectorName(x.sector) && (x.dir === 1 || x.dir === -1))
+            .map(x => ({ sector: sectorName(x.sector), dir: x.dir, strength: Math.max(1, Math.min(3, Math.round(Number(x.strength) || 1))) }));
         if (!e.zh || !impacts.length) continue;
         events.push({ zh: String(e.zh).slice(0, 120), en: src?.text || '', why: String(e.why || '').slice(0, 160), url: src?.url || '', impacts });
     }

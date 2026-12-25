@@ -1,4 +1,5 @@
-﻿/**
+﻿import { fold, foldRe } from '../zh-fold.js';
+/**
  * SpatiotemporalTagger - 時空標註器
  * 
  * 為記憶添加時空資訊：
@@ -82,11 +83,11 @@ export class SpatiotemporalTagger {
     }
     
     extractRelativeTime(text) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         
         for (const [period, keywords] of Object.entries(this.timePatterns)) {
             for (const keyword of keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     return period;
                 }
             }
@@ -115,7 +116,7 @@ export class SpatiotemporalTagger {
         ];
         
         for (const { pattern, value } of relativePatterns) {
-            if (pattern.test(text)) {
+            if (foldRe(pattern).test(fold(text))) {
                 return value;
             }
         }
@@ -124,12 +125,12 @@ export class SpatiotemporalTagger {
     }
     
     extractLocation(text) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         const foundLocations = [];
         
         for (const [type, keywords] of Object.entries(this.locationPatterns)) {
             for (const keyword of keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     foundLocations.push({ keyword, type });
                 }
             }
@@ -138,8 +139,8 @@ export class SpatiotemporalTagger {
         if (foundLocations.length === 0) return null;
         
         foundLocations.sort((a, b) => {
-            const indexA = lowerText.indexOf(a.keyword.toLowerCase());
-            const indexB = lowerText.indexOf(b.keyword.toLowerCase());
+            const indexA = lowerText.indexOf(fold(a.keyword.toLowerCase()));
+            const indexB = lowerText.indexOf(fold(b.keyword.toLowerCase()));
             return indexA - indexB;
         });
         
@@ -147,7 +148,7 @@ export class SpatiotemporalTagger {
     }
     
     extractEnvironment(text) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         
         const environmentKeywords = {
             indoor: ['室內', '裡面', '裡', 'inside', 'indoor'],
@@ -162,7 +163,7 @@ export class SpatiotemporalTagger {
         
         for (const [env, keywords] of Object.entries(environmentKeywords)) {
             for (const keyword of keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     found.push(env);
                     break;
                 }
@@ -173,11 +174,11 @@ export class SpatiotemporalTagger {
     }
     
     extractActivity(text) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         
         for (const [activity, keywords] of Object.entries(this.activityPatterns)) {
             for (const keyword of keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     return activity;
                 }
             }
@@ -187,11 +188,11 @@ export class SpatiotemporalTagger {
     }
     
     extractContext(text) {
-        const lowerText = text.toLowerCase();
+        const lowerText = fold(text.toLowerCase());
         
         for (const [context, keywords] of Object.entries(this.contextKeywords)) {
             for (const keyword of keywords) {
-                if (lowerText.includes(keyword.toLowerCase())) {
+                if (lowerText.includes(fold(keyword.toLowerCase()))) {
                     return context;
                 }
             }
