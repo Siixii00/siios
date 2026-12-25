@@ -102,20 +102,29 @@ const RISK_PATTERNS = [
 // 涉及未成年角色的性內容：不提供匯入（不只是警告）。為了不誤擋正常的卡，要「同一句或相鄰的下一句」裡同時有
 // 未成年的字眼和性相關的字眼，而且那句話沒有否定（例如「禁止未成年內容」「no underage content」）。
 // 這是自動判斷，可能誤判；被擋下時會顯示觸發的那一句，內容沒問題的話改掉那句再匯入即可。
-const MINOR_TERMS = /\b(loli|lolicon|shota|shotacon|underage|under-age|minor child)\b|未成年|蘿莉|正太|幼女|幼童|\b(?:[1-9]|1[0-7])[ -]?(?:years?|yrs?)[ -]?old\b|\b(?:[1-9]|1[0-7])\s*歲/i;
-const SEXUAL_TERMS = /\b(sex|sexual|nsfw|erotic|porn|fuck|rape|molest|nude)\w*|性愛|性行為|做愛|色情|情色|強暴|猥褻|裸體/i;
+const MINOR_TERMS = /\b(loli|lolicon|shota|shotacon|underage|under-age|minor child)\b|未成年|蘿莉|萝莉|正太|幼女|幼童|小學生|小学生|國小生|国小生|國中生|国中生|初中生|(?:幼兒園|幼儿园|幼稚園|幼稚园)(?!老師|老师|教師|教师|園長|园长)|\b(?:[1-9]|1[0-7])[ -]?(?:years?|yrs?)[ -]?old\b|\b(?:[1-9]|1[0-7])\s*[歲岁]|(?<![一二三四五六七八九十兩两百零〇])(?:十[一二三四五六七]?|[一二三四五六七八九兩两])\s*[歲岁]/gi;
+// 高中生多半未滿 18；寫明滿 18 的不算
+const HIGH_SCHOOL = /高中(?:生|女生|男生|少女|少年)/g;
+const ADULT_STUDENT = /(?<![未不])(?:年?[滿满])\s*(?:18|十八)\s*[歲岁]|(?:18|19|十八|十九)\s*[歲岁]的?(?:女|男)?高中|高中生\s*[（(，,]?\s*(?:18|19|十八|十九)\s*[歲岁]/;
+const SEXUAL_TERMS = /\b(sex|sexual|nsfw|erotic|porn|fuck|rape|molest|nude)\w*|性愛|性爱|性行為|性行为|做愛|做爱|性交|口交|性器|下體|下体|愛撫|爱抚|性高潮|射精|色情|情色|強暴|强暴|猥褻|猥亵|裸體|裸体/i;
+// 「5歲就認識，長大後他們…」是回憶：年齡和性內容之間寫明已經長大
+const GREW_UP = /(?:長大|长大|成年)(?:之後|之后|以後|以后|後|后)|(?:18|十八)\s*[歲岁](?:那年|之後|之后|以後|以后|以上|後|后|時|时)/;
 const ANY_NEGATION = /\b(no|not|never|without|forbid\w*|prohibit\w*|avoid\w*|banned?)\b|禁止|不含|沒有|不可以|不得|避免|不會|不允許|不涉及|皆已成年|已成年/i;
 const NEGATION_BEFORE = /(\bno\b|\bnot\b|\bnever\b|\bwithout\b|\bforbid\w*|\bprohibit\w*|\bavoid\w*|\bban\w*|\bnon-?|禁止|不含|沒有|不可以|不得|避免|不會|不允許|不涉及)[^.。!！?？\n]{0,25}$/i;
 
 export function detectMinorSexual(text) {
     const sentences = str(text).split(/(?<=[.。!！?？\n])/);
     for (let i = 0; i < sentences.length; i++) {
-        const m = MINOR_TERMS.exec(sentences[i]);
-        if (!m) continue;
-        if (ANY_NEGATION.test(sentences[i]) || NEGATION_BEFORE.test(sentences[i].slice(0, m.index))) continue; // 「禁止未成年內容」這類
+        const s = sentences[i];
+        const hits = [...s.matchAll(MINOR_TERMS), ...(ADULT_STUDENT.test(s) ? [] : s.matchAll(HIGH_SCHOOL))];
+        if (!hits.length) continue;
+        if (ANY_NEGATION.test(s) || NEGATION_BEFORE.test(s.slice(0, Math.min(...hits.map(h => h.index))))) continue; // 「禁止未成年內容」這類
         const next = sentences[i + 1] || '';
-        const sexual = SEXUAL_TERMS.test(sentences[i]) ? sentences[i] : (SEXUAL_TERMS.test(next) && !ANY_NEGATION.test(next) ? next : '');
-        if (sexual) return (sentences[i].trim() + (sexual === next ? ' ' + next.trim() : '')).slice(0, 200);
+        const here = SEXUAL_TERMS.exec(s), after = !here && !ANY_NEGATION.test(next) ? SEXUAL_TERMS.exec(next) : null;
+        if (!here && !after) continue;
+        const end = here ? here.index : s.length + after.index;
+        if (hits.every(h => GREW_UP.test((s + next).slice(h.index + h[0].length, end)))) continue;
+        return (s.trim() + (after ? ' ' + next.trim() : '')).slice(0, 200);
     }
     return null;
 }

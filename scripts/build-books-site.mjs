@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const SHARED = [
     'js/core/siiosbook.js', 'js/core/siiosbook-build.js', 'js/core/library-client.js', 'js/core/library-config.js',
-    'js/core/cross-device/encryption.js', 'js/core/importers/parse.js', 'js/core/worldbook-parser.js'
+    'js/core/cross-device/encryption.js', 'js/core/importers/parse.js', 'js/core/worldbook-parser.js', 'js/core/community-config.js'
 ];
 
 export function buildBooksSite(root, out = join(root, 'books-site', 'dist')) {

@@ -1,5 +1,5 @@
 // 唯讀地顯示一個解開的資源包（取用頁、主張頁用）。全部用 textContent，內容不會被當成 HTML
-import { h } from './common.js';
+import { h, present } from './common.js';
 
 const TARGET = { global: '全域', keyword: '關鍵字', theater: '劇場' };
 const entryBlock = e => h('details', { class: 'card' },
@@ -12,8 +12,8 @@ export function renderPackage(pkg) {
         h('h2', { text: pkg.name }),
         h('p', { class: 'muted', text: `作者：${pkg.author || '（沒有註明）'}${pkg.license ? ' · 授權：' + pkg.license : ''} · 版本 ${pkg.revision}` }),
         pkg.description ? h('p', { text: pkg.description }) : null);
-    if (pkg.worldbook.entries.length) root.append(h('h3', { text: `世界書（${pkg.worldbook.entries.length} 條）` }), ...pkg.worldbook.entries.slice(0, 200).map(entryBlock),
-        pkg.worldbook.entries.length > 200 ? h('p', { class: 'muted', text: `只列出前 200 條，共 ${pkg.worldbook.entries.length} 條。` }) : null);
+    if (pkg.worldbook.entries.length) root.append(...present(h('h3', { text: `世界書（${pkg.worldbook.entries.length} 條）` }), ...pkg.worldbook.entries.slice(0, 200).map(entryBlock),
+        pkg.worldbook.entries.length > 200 ? h('p', { class: 'muted', text: `只列出前 200 條，共 ${pkg.worldbook.entries.length} 條。` }) : null));
     if (pkg.cards.length) {
         root.append(h('h3', { text: `角色卡（${pkg.cards.length} 張）` }));
         for (const c of pkg.cards) {

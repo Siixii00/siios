@@ -2,7 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIOSNavBar, createToast } from '../../components.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
 import { listBooks, createBook, updateBook, deleteBook, entriesOfBook, ENTRY_STORES } from '../../core/worldbook-store.js';
-import { decryptPackage, assessPackageRisk, findStContent, contentFingerprint, formatKey, parseKey, findInstalledBook, findInstalledCardBook, findImportedCard, SiiosBookError, LIMITS, EXT, BOOK_CONSENT_LABEL, BOOK_RULE_SHORT, OFFSITE_NOTICE } from '../../core/siiosbook.js';
+import { decryptPackage, assessPackageRisk, findStContent, contentReminders, contentFingerprint, formatKey, parseKey, findInstalledBook, findInstalledCardBook, findImportedCard, SiiosBookError, LIMITS, EXT, BOOK_CONSENT_LABEL, BOOK_RULE_SHORT, OFFSITE_NOTICE } from '../../core/siiosbook.js';
 import { installPackage, installCards } from '../../core/siiosbook-install.js';
 import { CONSENT_LABEL } from '../../core/card-source.js';
 import { fetchPackage, fetchBlocklist } from '../../core/library-client.js';
@@ -110,10 +110,11 @@ async function renderImportKey() {
         const risk = assessPackageRisk(pkg);
         const st = staff ? [] : findStContent(pkg); // 站方在後台匯入的不擋
         const blocked = risk.blocked || st.length > 0;
+        const reminders = contentReminders(pkg), mustAck = reminders.filter(r => r.mustAck);
         const [books, chars] = await Promise.all([listBooks(), CharactersDB.getAll()]);
         const existingBook = findInstalledBook(books, pkg.id);
         const hasWb = pkg.worldbook.entries.length > 0;
-        const sel = { wb: hasWb, wbConsent: false, offsite: false, cards: new Map() }; // cards: id → { import, consent, book }
+        const sel = { wb: hasWb, wbConsent: false, offsite: false, acked: new Set(), cards: new Map() }; // cards: id → { import, consent, book }
         for (const c of pkg.cards) sel.cards.set(c.id, { import: false, consent: false, book: false, existing: findImportedCard(chars, pkg.id, c.id) });
 
         const head = createElement('div', 'ios-grouped-list'); head.style.cssText = 'margin-top:16px;padding:14px;';
@@ -134,9 +135,10 @@ async function renderImportKey() {
             riskBox.appendChild(createElement('div', '', { textContent: '偵測到疑似涉及未成年角色的性內容，這類內容不提供匯入。' }));
             if (f?.excerpt) riskBox.appendChild(createElement('div', 'text-xs', { textContent: `觸發的那一句：「${f.excerpt}」` })).style.cssText = 'margin-top:6px;white-space:pre-wrap;word-break:break-word;';
             riskBox.appendChild(createElement('div', 'text-xs', { textContent: '這是自動判斷，可能誤判。如果內容沒有問題，請作者改掉那一句再重新給你。' })).style.marginTop = '6px';
-        } else if (!blocked) riskBox.appendChild(createElement('div', '', { textContent: '來源不明的世界書或角色卡可能夾帶要求 AI 無視規則的提示詞，或你不想要的內容。' }));
+        } else if (!blocked && !reminders.length) riskBox.appendChild(createElement('div', '', { textContent: '來源不明的世界書或角色卡可能夾帶要求 AI 無視規則的提示詞，或你不想要的內容。' }));
         if (risk.flags.length) { const ul = createElement('ul', 'text-xs'); ul.style.cssText = 'margin:6px 0 0 18px;list-style:disc;'; risk.flags.forEach(f => ul.appendChild(createElement('li', '', { textContent: f.label }))); riskBox.appendChild(ul); }
         else riskBox.appendChild(createElement('div', 'text-xs', { textContent: '沒有偵測到明顯的風險關鍵字，但自動偵測不可能抓到所有情況。' })).style.marginTop = '6px';
+        reminders.forEach(r => riskBox.appendChild(createElement('div', 'text-xs', { textContent: `⚠ ${r.label}：${r.hits.join('、')}` })).style.marginTop = '6px');
         out.appendChild(riskBox);
 
         const importBtn = createElement('button', 'ios-btn', { id: 'sbk-import', textContent: '匯入' });
@@ -145,7 +147,7 @@ async function renderImportKey() {
             const wbOk = !sel.wb || sel.wbConsent;
             let any = sel.wb, cardsOk = true;
             for (const s of sel.cards.values()) { const act = s.import || (s.book && s.existing); if (act) { any = true; if (!s.consent) cardsOk = false; } }
-            const ok = !blocked && any && wbOk && cardsOk && (from === 'library' || sel.offsite);
+            const ok = !blocked && any && wbOk && cardsOk && (from === 'library' || sel.offsite) && mustAck.every(r => sel.acked.has(r.id));
             importBtn.disabled = !ok; importBtn.style.opacity = ok ? '1' : '0.5';
         };
         const check = (id, label, init, onChange, { disabled = false, bold = false } = {}) => {
@@ -200,6 +202,8 @@ async function renderImportKey() {
             out.appendChild(sec);
         }
         if (from !== 'library' && !blocked) { const o = check('sbk-offsite', OFFSITE_NOTICE, false, v => { sel.offsite = v; }, { bold: true }); o.style.cssText += 'padding:10px;border:1px solid #f5a623;border-radius:8px;background:#fff4e5;color:#7a4a00;'; out.appendChild(o); }
+
+        if (!blocked) for (const r of mustAck) out.appendChild(check(`sbk-ack-${r.id}`, `我知道這個包${r.label}`, false, v => { if (v) sel.acked.add(r.id); else sel.acked.delete(r.id); }, { bold: true }));
 
         importBtn.disabled = true; importBtn.style.opacity = '0.5';
         importBtn.onclick = async () => {

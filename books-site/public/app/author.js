@@ -2,7 +2,8 @@
 // 草稿、金鑰與管理碼只存在這個瀏覽器的 localStorage。圖片一律不放（自動拿掉）。內容在這裡加密，書庫只收到密文。
 import { $, h, box, cfg, api, apiError, navBar, turnstile, askConfirm, copyText, fmtDate, FOOTER, present } from './common.js';
 import { faq } from './faq.js';
-import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, findStContent, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
+import { policy } from './policy.js';
+import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, findStContent, contentReminders, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
 
 // admin.html 是同一個編輯器的後台模式：要先用寄到管理者信箱的登入碼登入，才能匯入檔案
 const ADMIN = document.body.dataset.admin === '1';
@@ -100,15 +101,17 @@ async function check(d, revision) {
             result.append(box('bad', `⛔ 書庫不接受 SillyTavern 現有的角色卡。這些地方寫著 SillyTavern、酒館角色卡之類的字眼，或角色卡帶有它特有的標記（{{char}}、{{user}}、<START>）：${st.join('、')}。你是原作者本人的話，看本頁最下面的常見問題。`));
             return { ok: false, result };
         }
-        const risk = assessPackageRisk(pkg);
+        const risk = assessPackageRisk(pkg), reminders = contentReminders(pkg);
         const fp = await contentFingerprint(pkg);
         const bytes = new TextEncoder().encode(JSON.stringify(pkg)).length;
         result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
             ...warnings.map(w => box('warn', '⚠ ' + w)),
             st.length ? box('warn', `後台匯入：有酒館的字眼或標記（${st.join('、')}），照樣可以上傳。`) : null,
             risk.blocked ? box('bad', '⛔ 偵測到疑似涉及未成年角色的性內容：SIIOS App 不提供匯入這類內容，請改掉再上傳。') : null,
+            pkg.author ? null : box('warn', '⚠ 還沒署名：上傳前要在「作者」欄填筆名'),
+            ...reminders.map(r => box('warn', `⚠ ${r.label}：${r.hits.join('、')}（上傳前會再問你一次，讀者匯入時也會看到）`)),
             ...risk.flags.filter(f => !f.severe).map(f => box('warn', '⚠ ' + f.label + '（讀者匯入時會看到這個提醒）'))));
-        return { ok: !risk.blocked, pkg, fp, result, imageRemoved };
+        return { ok: !risk.blocked, pkg, fp, result, imageRemoved, reminders };
     } catch (e) {
         if (!(e instanceof SiiosBookError)) throw e;
         result.append(box('bad', h('strong', { text: e.message }), h('ul', {}, ...e.details.map(t => h('li', { text: t })))));
@@ -145,9 +148,10 @@ function render() {
         persistFailed ? box('warn', '這個瀏覽器存不下草稿（可能是無痕模式），關掉頁面草稿就沒了。') : null,
         draftBar,
         h('h2', { text: '基本資料' }),
-        textField('書名', d, 'name', { id: 'f-name' }), h('div', { class: 'grid2' }, textField('作者', d, 'author', { id: 'f-author' }), textField('授權說明（選填）', d, 'license', { id: 'f-license', placeholder: '例如 CC BY 4.0' })),
+        textField('書名', d, 'name', { id: 'f-name' }), h('div', { class: 'grid2' }, textField('作者（筆名，必填）', d, 'author', { id: 'f-author' }), textField('授權說明（選填）', d, 'license', { id: 'f-license', placeholder: '例如 CC BY 4.0' })),
         textField('簡介', d, 'description', { area: true, id: 'f-description' }),
         ADMIN ? importing : box('warn', '內容請自己打字或貼上，這裡不收任何檔案。書庫不接受 SillyTavern 現有的角色卡。'),
+        ADMIN ? null : policy(),
         h('h2', { text: '世界書' }), entriesEditor(d.entries, 'wb'),
         h('h2', { text: '角色卡' }), cardsEditor(d),
         h('h2', { text: '上傳' }), h('div', { class: 'row' }, checkBtn), checkBox, publishPanel(d, say, render), msg, ADMIN ? null : faq(), FOOTER()));
@@ -169,6 +173,8 @@ function publishPanel(d, say, rerender) {
             const c = await check(d, rev);
             $('#check-area').replaceChildren(c.result);
             if (!c.ok) { btn.disabled = false; return; }
+            if (!c.pkg.author) { say('bad', '上傳要署名：請在「作者」欄填你的筆名'); btn.disabled = false; return; }
+            if (c.reminders.length && !(await askConfirm(`偵測到：${c.reminders.map(r => `${r.label}（${r.hits.join('、')}）`).join('；')}。\n確定上傳到書庫嗎？`, { ok: '確定上傳到書庫' }))) { btn.disabled = false; return; }
             let pub = d.publish;
             if (first) { const key = await generateKey(), token = generateManageToken(); pub = { key, token, id: await lookupId(key), revision: 0 }; }
             const text = envelopeToText(await encryptPackage(toPackage(d, rev), pub.key));

@@ -1,8 +1,9 @@
 // 取用頁：輸入金鑰（或打開 …/#SC1-… 的連結）→ 向書庫取密文 → 在瀏覽器裡解開並顯示。金鑰不會離開這個瀏覽器
 import { $, h, box, cfg, navBar, copyText, FOOTER, present } from './common.js';
 import { fetchPackage } from '../js/core/library-client.js';
-import { decryptPackage, assessPackageRisk, findStContent, SiiosBookError, EXT } from '../js/core/siiosbook.js';
+import { decryptPackage, assessPackageRisk, findStContent, contentReminders, SiiosBookError, EXT } from '../js/core/siiosbook.js';
 import { renderPackage } from './view.js';
+import { policy } from './policy.js';
 
 const app = $('#app');
 const keyIn = h('input', { type: 'text', id: 'key', placeholder: '金鑰：SC1-XXXXX-XXXXX-…', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' });
@@ -10,7 +11,7 @@ const out = h('div', { id: 'out' });
 const go = h('button', { id: 'open', class: 'primary', text: '取用', onclick: () => open(keyIn.value) });
 app.append(navBar('read'), h('h1', { text: '取用資源包' }),
     h('p', { class: 'muted', text: `作者給你一把金鑰（SC1 開頭），貼在下面就能看到內容。內容在你的瀏覽器裡解開，書庫只存加密後的東西。` }),
-    h('label', { for: 'key', text: '金鑰' }), keyIn, h('div', { class: 'row' }, go), out, FOOTER());
+    h('label', { for: 'key', text: '金鑰' }), keyIn, h('div', { class: 'row' }, go), out, policy(), FOOTER());
 
 async function open(key) {
     key = String(key || '').trim();
@@ -24,6 +25,7 @@ async function open(key) {
         out.replaceChildren(...present(
             ...warnings.map(w => box('warn', '⚠ ' + w)),
             risk.blocked ? box('bad', '⛔ 這個包含有疑似涉及未成年角色的性內容，SIIOS App 不提供匯入。') : null,
+            ...contentReminders(pkg).map(r => box('warn', `⚠ ${r.label}：${r.hits.join('、')}`)),
             st.length ? box('bad', '⛔ 這個包有 SillyTavern 角色卡的字眼或標記，SIIOS App 不提供匯入。') : null,
             h('div', { class: 'row' },
                 h('button', { id: 'copy-key', text: '複製金鑰', onclick: async e => { e.target.textContent = (await copyText(key)) ? '已複製' : '複製失敗'; } }),

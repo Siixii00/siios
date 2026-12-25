@@ -347,7 +347,7 @@ test('規則文字與匯入頁面接線：使用條款／隱私權政策／說�
     assert.ok(read('README.md').includes(OFFSITE_NOTICE), 'README 要寫明檔案匯入的風險自負');
     const page = read('js/apps/world-info/import-key.js');
     assert.match(page, /importBtn\.disabled = true; importBtn\.style\.opacity = '0\.5';/, '匯入鈕一開始是停用的');
-    assert.match(page, /const ok = !blocked && any && wbOk && cardsOk && \(from === 'library' \|\| sel\.offsite\);/, '匯入條件：沒被擋、有選項目、每個選的都勾了同意、檔案匯入要確認風險');
+    assert.match(page, /const ok = !blocked && any && wbOk && cardsOk && \(from === 'library' \|\| sel\.offsite\) && mustAck\.every\(r => sel\.acked\.has\(r\.id\)\);/, '匯入條件：沒被擋、有選項目、每個選的都勾了同意、檔案匯入要確認風險、強制愛要讀者確認');
     assert.match(page, /refresh\(\); if \(importBtn\.disabled\) \{ createToast/);
     assert.match(page, /if \(blocked\) importBtn\.style\.display = 'none';/);
     assert.match(page, /check\(`sbk-card-\$\{c\.id\}-book`, [^\n]+, false, v => \{ s\.book = v; \}\)/, '卡附帶的世界書預設不勾');

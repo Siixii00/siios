@@ -316,6 +316,9 @@ export async function decryptPackage(input, key) {
 // ───── 風險掃描（和匯入角色卡同一套規則）─────
 // 回傳 { flags: [{ id, label, severe, excerpt? }], blocked }；涉及未成年的性內容會 blocked＝不提供匯入
 export function assessPackageRisk(pkg) {
+    return assessCardRisk(packageTexts(pkg));
+}
+function packageTexts(pkg) {
     const texts = [pkg.name, pkg.description];
     const addEntries = list => { for (const e of list) texts.push(e.name, e.content, e.keywords.join(' ')); };
     addEntries(pkg.worldbook.entries);
@@ -323,7 +326,21 @@ export function assessPackageRisk(pkg) {
         texts.push(c.name, c.description, c.personality, c.scenario, c.first_message, c.tags.join(' '), c.creator_notes);
         if (c.book) addEntries(c.book.entries);
     }
-    return assessCardRisk(texts);
+    return texts;
+}
+
+// ───── 內容提醒：只提醒、不擋（未滿 18 的性內容在上面擋）─────
+// 上傳的人要再確認一次才放上書庫，讀者匯入前也看得到。用關鍵字判斷，會誤判也會漏掉。
+const REMINDERS = [
+    { id: 'misogyny', label: '可能有貶低、物化女性的字詞', re: /母豬|母猪|破麻(?!袋)|婊子|賤貨|贱货|肉便器|女奴|女人就[該该]|女人天生就|打老婆/g },
+    { id: 'abuse', label: '提到性虐待或性暴力', re: /性虐待|性暴力|迷姦|迷奸|下藥性侵|下药性侵|輪姦|轮奸/g },
+    { id: 'forced', label: '含「強制愛」題材', re: /強制愛|强制爱/g, mustAck: true },
+    { id: 'trafficking', label: '提到人口販賣', re: /人口販賣|人口贩卖|人口販運|人口贩运|拐賣|拐卖/g },
+    { id: 'politics', label: '可能帶有政治立場', re: /政黨|政党|政治宣傳|政治宣传|助選|助选|拉票(?!房)|(?<![人辦办])公投(?![影資资射放])/g }
+];
+export function contentReminders(pkg) {
+    const text = packageTexts(pkg).join('\n');
+    return REMINDERS.map(({ re, ...r }) => ({ ...r, hits: [...new Set(text.match(re) || [])] })).filter(r => r.hits.length);
 }
 
 // ───── SillyTavern 現有的角色卡：不收（書庫作者頁不給上傳、App 不匯入）─────
