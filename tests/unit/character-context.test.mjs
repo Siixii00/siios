@@ -41,3 +41,8 @@ test('使用者在社群 App 做的事會寫進記憶', () => {
 test('交換日記代筆讀角色設定與世界書', () => {
     assert.match(src('js/apps/exchange-diary/index.js'), /buildAppContext\(\{ characterId: char\?\.id/);
 });
+
+test('推特角色自動發文與音樂建議也讀角色脈絡（設定、世界書、記憶）', () => {
+    assert.equal(src('js/apps/twitter/index.js').match(/await characterSystem\(character\)/g)?.length, 2);
+    assert.match(src('js/apps/music/studio.js'), /buildAppContext\(\{ characterId: c\.id, keywordText: mood \}\)/);
+});

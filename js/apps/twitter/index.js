@@ -494,7 +494,7 @@ ${contentDesc}
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'user', content: prompt }],
+                messages: [{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }],
                 temperature: 0.8
             })
         });
@@ -546,7 +546,7 @@ async function generateAIOnlyTweets(character) {
             },
             body: JSON.stringify({
                 model: settings.model,
-                messages: [{ role: 'user', content: prompt }],
+                messages: [{ role: 'system', content: await characterSystem(character) }, { role: 'user', content: prompt }],
                 temperature: 0.9
             })
         });
@@ -943,6 +943,9 @@ function createNotificationEl(notif) {
     
     return section;
 }
+
+// 角色自己發文時要讀的脈絡：角色設定、世界書、記憶
+const characterSystem = async character => (await buildAppContext({ characterId: character.id })).systemPrompt;
 
 async function addTweet(content, replyTo = null) {
     const trimmed = content.trim();

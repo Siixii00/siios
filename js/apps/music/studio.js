@@ -7,6 +7,7 @@ import { askForm, askConfirm } from '../../core/dialogs.js';
 import { composeSong, describeParams, defaultTitle, coverGradient, songSeconds, normalizeSeed, MODES, TIMBRES, DRUM_STYLES, LENGTHS, KEY_NAMES } from '../../core/music-compose.js';
 import { SONGS_KEY, ALBUMS_KEY, normalizeSongs, normalizeAlbums, addSong, renameSong, deleteSong } from '../../core/music-library.js';
 import { buildSuggestMessages, parseSuggestion, personaOf } from '../../core/music-suggest.js';
+import { buildAppContext } from '../../core/app-context-builder.js';
 import { mountAlbums } from './albums.js';
 import { esc, formatDuration, releaseUrls, downloadSong, trackOf } from './playback.js';
 
@@ -103,8 +104,10 @@ export function mountStudio(root, host) {
                 return;
             }
             note.textContent = '角色想一下…';
-            const persona = personaOf(await host.getCharacter());
-            const text = await APIClient.complete(buildSuggestMessages({ persona, mood: $('#st-mood').value.trim(), params: current.params }), { temperature: 0.9, maxTokens: 200 });
+            const mood = $('#st-mood').value.trim();
+            const c = await host.getCharacter();
+            const persona = (c ? (await buildAppContext({ characterId: c.id, keywordText: mood })).systemPrompt + '\n' : '') + personaOf(c);
+            const text = await APIClient.complete(buildSuggestMessages({ persona, mood, params: current.params }), { temperature: 0.9, maxTokens: 200 });
             const { title, ...picked } = parseSuggestion(text) || {};
             if (!title && !Object.keys(picked).length) { note.textContent = '角色的回覆讀不懂，沒有改任何設定。可以再按一次，或自己選。'; return; }
             for (const [field, value] of Object.entries(picked)) { choices[field] = String(value); $(`#st-${field}`).value = choices[field]; }
