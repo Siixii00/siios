@@ -6,6 +6,8 @@ import { loadWidgetCards, buildWidgetStrip, watchWidgetOverflow, setActiveWidget
 import { placeFree, autoPlace } from './core/widget-layout.js';
 import { SettingsDB } from './db.js';
 import { getLang, localText } from './core/i18n.js';
+import { loadIconPrefs, paintIcon, openIconEditor } from './core/app-icon-editor.js';
+import { normalizeIcons } from './core/app-icons.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
 
 const APPS_PER_PAGE = 8;
@@ -17,6 +19,7 @@ const TRAY_ROOM = 88; // 編輯時底下托盤大約佔的高度（沒在編輯�
 const HomeScreen = {
     apps: [],
     layout: normalizeLayout(null),
+    icons: normalizeIcons(null), // 使用者自訂的圖示與顏色
     currentPage: 0,
     totalPages: 1,
     touchStartX: 0,
@@ -46,6 +49,7 @@ const HomeScreen = {
     async create() {
         this.apps = (await getNavItems()).map(a => ({ ...a, id: a.label.toLowerCase().replace(/\s+/g, '-') }));
         try { this.layout = normalizeLayout(await SettingsDB.get(LAYOUT_KEY)); } catch (_) { this.layout = normalizeLayout(null); }
+        this.icons = await loadIconPrefs();
         this.currentPage = 0;
         this.editing = false;
         this.drawer = null;
@@ -128,7 +132,7 @@ const HomeScreen = {
             sorted.filter(a => !q || localText(a.label).toLowerCase().includes(localText(q))).forEach(app => {
                 const item = createElement('div', 'home-app-icon');
                 const bg = createElement('div', 'home-app-icon-bg');
-                bg.appendChild(createIcon(app.icon, 'text-white text-3xl', true));
+                paintIcon(bg, app, this.icons, 'text-3xl');
                 item.append(bg, createElement('span', 'home-app-label', { textContent: app.label }));
                 item.onclick = () => { this.closeDrawer(); Router.navigate(app.path); };
                 list.appendChild(item);
@@ -180,6 +184,7 @@ const HomeScreen = {
 
         this.trayEl.replaceChildren();
         if (this.editing) {
+            this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: '點圖示可以換樣子和顏色' }));
             this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: hidden.length ? '已隱藏（點一下放回）' : '長按拖曳可以換位置；點 ✕ 可以隱藏' }));
             hidden.forEach(app => {
                 const chip = createElement('button', 'home-tray-chip', { textContent: '＋ ' + app.label });
@@ -327,7 +332,7 @@ const HomeScreen = {
         iconContainer.dataset.path = app.path;
 
         const iconBg = createElement('div', 'home-app-icon-bg');
-        iconBg.appendChild(createIcon(app.icon, 'text-white text-3xl', true));
+        paintIcon(iconBg, app, this.icons, 'text-3xl');
         iconContainer.appendChild(iconBg);
 
         const label = createElement('span', 'home-app-label', { textContent: app.label });
@@ -347,7 +352,7 @@ const HomeScreen = {
         iconContainer.dataset.path = app.path;
 
         const iconBg = createElement('div', 'home-dock-icon-bg');
-        iconBg.appendChild(createIcon(app.icon, 'text-white text-2xl', true));
+        paintIcon(iconBg, app, this.icons, 'text-2xl');
         iconContainer.appendChild(iconBg);
 
         this.wireIcon(iconContainer, app, 'dock');
@@ -358,7 +363,8 @@ const HomeScreen = {
         let pressTimer = null, sx = 0, sy = 0, pressed = false;
         const cancel = () => { clearTimeout(pressTimer); pressTimer = null; };
         el.addEventListener('click', e => {
-            if (this.editing || this.justDragged) { e.preventDefault(); return; }
+            if (this.justDragged) { e.preventDefault(); return; }
+            if (this.editing) { openIconEditor({ app, prefs: this.icons, onChange: next => { this.icons = next; this.renderAll(); } }); return; }
             Router.navigate(app.path);
         });
         el.addEventListener('pointerdown', e => {

@@ -1082,3 +1082,19 @@ body .app-container > .page {
 
 /* 活動同步的總開關：打開後軌道是白色，圓鈕要換成深綠才看得到 */
 #global-enabled-switch:checked + div::after { background: #15803d; }
+
+/* 換圖示面板（app-icon-editor.js）與外觀設定裡的圖示清單 */
+.icon-editor { display: flex; flex-direction: column; gap: 8px; padding: 0 4px 16px; }
+.icon-editor-preview { display: flex; justify-content: center; padding: 10px; border-radius: 16px; background: #5a6072; flex-shrink: 0; }
+.icon-editor-label { font-size: 12px; color: #8e8e93; }
+.icon-editor-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; max-height: 138px; overflow-y: auto; flex-shrink: 0; }
+.icon-editor-symbol { height: 42px; border: 2px solid transparent; border-radius: 10px; background: #f2f2f7; color: #1c1c1e; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.icon-editor-symbol.on { border-color: #007aff; }
+.icon-editor-colors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.icon-editor-swatch { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); cursor: pointer; padding: 0; }
+.icon-editor-swatch.on { outline: 2px solid #007aff; outline-offset: 2px; }
+.icon-editor-custom { width: 34px; height: 28px; border: none; background: none; padding: 0; cursor: pointer; }
+.icon-editor-btn { border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 10px; padding: 10px; background: #fff; color: #1c1c1e; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.ap-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 4px; padding: 14px 8px; border-radius: 16px; background: #5a6072; max-height: 196px; overflow-y: auto; }
+.ap-icon { display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; padding: 0; cursor: pointer; min-width: 0; }
+.ap-icon > span { font-size: 11px; color: #fff; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

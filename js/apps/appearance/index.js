@@ -4,7 +4,9 @@ import { MODES, UIS, PRESETS, FONTS, SIZES, DEFAULTS, normalize } from '../../co
 import { PALETTES } from '../../core/appearance-palette.js';
 import { loadAppearance, saveAppearance, customCssErrors } from '../../core/appearance-dom.js';
 import { snippetsFor } from '../../core/appearance-css.js';
-import { getAllApps } from '../registry.js';
+import { getAllApps, getNavItems } from '../registry.js';
+import { loadIconPrefs, saveIconPrefs, paintIcon, openIconEditor } from '../../core/app-icon-editor.js';
+import { normalizeIcons } from '../../core/app-icons.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { startEditing } from '../../core/appearance-editor.js';
 import { getImages, addImageFile, removeImage, fileToDataUrl } from '../../core/appearance-media.js';
@@ -40,6 +42,11 @@ async function renderAppearance() {
         </div>
         <p class="ap-hint">選好就會換，回主畫面就看得到；主畫面和鎖定畫面用同一張。想要兩邊不一樣，到「相簿」打開照片，再分別按「桌布」「鎖屏」。</p>
       </div>
+
+      <h2 class="section-title">App 圖示</h2>
+      <div class="ap-icons sx-keep"></div>
+      <button class="ap-mini ap-icons-reset">全部圖示恢復原本</button>
+      <p class="ap-hint">點一個 App 換圖示、底色和圖示顏色。在主畫面長按進入編輯後，點圖示也可以。</p>
 
       <h2 class="section-title">桌面風格</h2>
       <div class="ap-seg" data-group="ui">
@@ -304,6 +311,26 @@ async function renderAppearance() {
     drawWall();
   };
   drawWall();
+
+  // ── App 圖示 ──
+  let icons = await loadIconPrefs();
+  const iconBox = container.querySelector('.ap-icons');
+  const navItems = await getNavItems();
+  const drawIcons = () => iconBox.replaceChildren(...navItems.map(app => {
+    const b = createElement('button', 'ap-icon', { type: 'button' });
+    const tile = createElement('div', 'home-app-icon-bg');
+    paintIcon(tile, app, icons, 'text-3xl');
+    b.append(tile, createElement('span', '', { textContent: app.label }));
+    b.onclick = () => openIconEditor({ app, prefs: icons, onChange: next => { icons = next; drawIcons(); } });
+    return b;
+  }));
+  container.querySelector('.ap-icons-reset').onclick = async () => {
+    if (!await askConfirm('把全部 App 的圖示和顏色恢復原本？', { title: '恢復圖示' })) return;
+    icons = normalizeIcons(null);
+    await saveIconPrefs(icons);
+    drawIcons();
+  };
+  drawIcons();
 
   // ── 自己上傳的字體 ──
   const fontDel = container.querySelector('.ap-font-del');

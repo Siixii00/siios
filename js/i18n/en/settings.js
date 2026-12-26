@@ -116,5 +116,12 @@ export default {
     '象限儀座流星雨': 'Quadrantid meteor shower', '天琴座流星雨': 'Lyrid meteor shower', '寶瓶座η流星雨': 'Eta Aquariid meteor shower',
     '寶瓶座 η 流星雨': 'Eta Aquariid meteor shower', '英仙座流星雨': 'Perseid meteor shower', '獵戶座流星雨': 'Orionid meteor shower',
     '獅子座流星雨': 'Leonid meteor shower', '雙子座流星雨': 'Geminid meteor shower', '小熊座流星雨': 'Ursid meteor shower',
+    // 換圖示
+    'App 圖示': 'App icons', '底色': 'Tile colour', '圖示顏色': 'Symbol colour', '用自己的圖片': 'Use my own picture',
+    '自訂底色': 'Custom tile colour', '自訂圖示顏色': 'Custom symbol colour',
+    '這組顏色套到全部 App': 'Use these colours for every app', '全部 App 換好顏色了': 'Colours applied to every app', '這個 App 恢復原本': 'Reset this app',
+    '全部圖示恢復原本': 'Reset all icons', '把全部 App 的圖示和顏色恢復原本？': 'Reset the icons and colours of every app?', '恢復圖示': 'Reset icons',
+    '點一個 App 換圖示、底色和圖示顏色。在主畫面長按進入編輯後，點圖示也可以。': 'Tap an app to change its symbol and colours. You can also tap an icon while editing the home screen.',
+    '點圖示可以換樣子和顏色': 'Tap an icon to change its look and colour', '圖示儲存失敗': 'Could not save the icon',
     '日全食': 'total solar eclipse', '日環食': 'annular solar eclipse', '月全食': 'total lunar eclipse', '月偏食': 'partial lunar eclipse', '日偏食': 'partial solar eclipse'
 };
