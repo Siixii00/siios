@@ -26,6 +26,7 @@ async function loadApps() {
         import('./chats/contacts.js'),
         import('./chats/chat-settings.js'),
         import('./chats/shop.js'),
+        import('./chats/studio.js'),
         import('./world-info/index.js'),
         import('./world-info/entry-editor.js'),
         import('./world-info/global-settings-list.js'),

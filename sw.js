@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v388';
+const CACHE_NAME = 'sxios-v389';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -16,6 +16,7 @@ const APP_ASSETS = [
   '/siios/js/apps/ao3/style.css',
   '/siios/js/apps/appearance/index.js',
   '/siios/js/apps/appearance/style.css',
+  '/siios/js/apps/appearance/tile-maker.js',
   '/siios/js/apps/arcade/gacha-rates.js',
   '/siios/js/apps/arcade/gacha-wish.js',
   '/siios/js/apps/arcade/games/bulls-core.js',
@@ -53,6 +54,7 @@ const APP_ASSETS = [
   '/siios/js/apps/chats/contacts.js',
   '/siios/js/apps/chats/index.js',
   '/siios/js/apps/chats/shop.js',
+  '/siios/js/apps/chats/studio.js',
   '/siios/js/apps/chats/style.css',
   '/siios/js/apps/chrome/index.js',
   '/siios/js/apps/chrome/style.css',
@@ -314,6 +316,8 @@ const APP_ASSETS = [
   '/siios/js/core/character-sheet.js',
   '/siios/js/core/chat-mcp-handler.js',
   '/siios/js/core/chat-presets.js',
+  '/siios/js/core/chat-skin-store.js',
+  '/siios/js/core/chat-skin.js',
   '/siios/js/core/co-read.js',
   '/siios/js/core/co-watch-prompt.js',
   '/siios/js/core/co-watch.js',
@@ -342,6 +346,8 @@ const APP_ASSETS = [
   '/siios/js/core/gifts.js',
   '/siios/js/core/home-layout.js',
   '/siios/js/core/i18n.js',
+  '/siios/js/core/image-palette.js',
+  '/siios/js/core/image-tools.js',
   '/siios/js/core/importers/ai-assist.js',
   '/siios/js/core/importers/apply.js',
   '/siios/js/core/importers/parse.js',
@@ -393,6 +399,8 @@ const APP_ASSETS = [
   '/siios/js/core/sky-events.js',
   '/siios/js/core/synth-client.js',
   '/siios/js/core/thumbnail.js',
+  '/siios/js/core/tile-layout.js',
+  '/siios/js/core/user-font.js',
   '/siios/js/core/vision-describe.js',
   '/siios/js/core/wallet-limits.js',
   '/siios/js/core/wallet.js',
@@ -422,6 +430,7 @@ const APP_ASSETS = [
   '/siios/js/i18n/en/onboarding-extra.js',
   '/siios/js/i18n/en/onboarding.js',
   '/siios/js/i18n/en/settings.js',
+  '/siios/js/i18n/en/skin.js',
   '/siios/js/lockscreen.js',
   '/siios/js/router.js',
   '/siios/js/scroll-handler.js',

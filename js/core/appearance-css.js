@@ -29,7 +29,7 @@ export function checkBalanced(css) {
     return depth ? { ok: false, error: `少了 ${depth} 個 }` } : { ok: true };
 }
 
-const splitTop = (s, ch = ',') => {
+export const splitTop = (s, ch = ',') => {
     const parts = []; let depth = 0, cur = '';
     for (const c of s) {
         if (c === '(' || c === '[') depth++; else if (c === ')' || c === ']') depth--;

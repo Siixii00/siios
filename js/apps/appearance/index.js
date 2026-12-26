@@ -10,6 +10,8 @@ import { startEditing } from '../../core/appearance-editor.js';
 import { getImages, addImageFile, removeImage, fileToDataUrl } from '../../core/appearance-media.js';
 import { wallpaperBackground, setWallpaperTheme, setWallpaperImage, resetWallpaper, ownedThemes, currentWallpaperTheme } from '../../core/wallpapers.js';
 import { MAX_IMAGES } from '../../core/appearance-rules.js';
+import { userFontName, ensureUserFont, saveUserFont, removeUserFont } from '../../core/user-font.js';
+import { openTileMaker } from './tile-maker.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -29,6 +31,7 @@ async function renderAppearance() {
           <div class="ap-wall-card" data-k="lock"><span>鎖定畫面</span></div>
         </div>
         <button class="ap-wall-pick">選一張照片當桌布</button>
+        <button class="ap-mini ap-wall-tile">Q 版圖拼貼桌布（兩張圖斜著排）</button>
         <div class="ap-lib-head">或點一個現成的</div>
         <div class="ap-wall-presets"></div>
         <div class="ap-wall-actions">
@@ -74,7 +77,12 @@ async function renderAppearance() {
 
       <h2 class="section-title">字體</h2>
       <div class="ap-fonts" data-group="font">
-        ${FONTS.map(f => `<button data-v="${f.id}" style="font-family:${esc(f.css)}">${f.name}<small>範例文字 Aa</small></button>`).join('')}
+        ${FONTS.map(f => `<button data-v="${f.id}" style="font-family:${esc(f.css)}"${f.id === 'user' ? ' hidden' : ''}>${f.name}<small>範例文字 Aa</small></button>`).join('')}
+      </div>
+      <div class="ap-fontfile">
+        <button class="ap-mini ap-font-up">上傳字型檔（TTF／OTF／WOFF）</button>
+        <button class="ap-mini ap-font-del" hidden>移除我的字體</button>
+        <p class="ap-hint">字型檔只存在這台裝置，不會跟著備份。請用你有權使用的字型。</p>
       </div>
 
       <h2 class="section-title">介面大小</h2>
@@ -284,6 +292,11 @@ async function renderAppearance() {
     catch (e) { createToast(e.message || '這張圖片無法使用', 'error'); }
   };
   wall.querySelector('.ap-wall-shop').onclick = () => Router.navigate('/theme-shop');
+  wall.querySelector('.ap-wall-tile').onclick = () => openTileMaker({
+    title: 'Q 版拼貼桌布',
+    doneLabel: '設成桌布',
+    onDone: async url => { await setWallpaperImage(url); createToast('桌布換好了，回主畫面看看'); drawWall(); }
+  });
   wall.querySelector('.ap-wall-reset').onclick = async () => {
     if (!await askConfirm('恢復成預設桌布？（會一併清除相簿設定的桌布與鎖屏圖片）', { title: '恢復預設桌布' })) return;
     await resetWallpaper();
@@ -291,6 +304,32 @@ async function renderAppearance() {
     drawWall();
   };
   drawWall();
+
+  // ── 自己上傳的字體 ──
+  const fontDel = container.querySelector('.ap-font-del');
+  const fontFile = createElement('input'); fontFile.type = 'file'; fontFile.style.display = 'none'; // 不設 accept：iPhone 會把字型檔反灰
+  container.querySelector('.ap-fontfile').appendChild(fontFile);
+  const drawFont = async () => {
+    const name = await userFontName();
+    container.querySelector('.ap-fonts [data-v="user"]').hidden = !name;
+    fontDel.hidden = !name;
+    if (name) await ensureUserFont();
+  };
+  container.querySelector('.ap-font-up').onclick = () => fontFile.click();
+  fontFile.onchange = async () => {
+    const f = fontFile.files[0];
+    fontFile.value = '';
+    if (!f) return;
+    try { await saveUserFont(f); await drawFont(); change({ font: 'user' }); createToast('字體換好了'); }
+    catch (e) { createToast(e.message || '上傳失敗', 'error'); }
+  };
+  fontDel.onclick = async () => {
+    if (!await askConfirm('移除上傳的字體？')) return;
+    await removeUserFont();
+    if (s.font === 'user') change({ font: 'system' });
+    drawFont();
+  };
+  drawFont();
 
   sync();
   return { element: container, cleanup: null };

@@ -75,6 +75,13 @@ async function renderShop() {
     });
     container.appendChild(tabContainer);
 
+    const studio = createElement('button', 'mx-4 mb-4 p-4 rounded-xl text-left bg-white border border-gray-200 shadow-sm', {
+        onClick: () => Router.navigate('/chats/studio')
+    });
+    studio.appendChild(createElement('div', 'text-base font-bold', { textContent: '🎨 自製聊天裝扮' }));
+    studio.appendChild(createElement('div', 'text-xs text-gray-500 mt-1', { textContent: '用圖片取色做氣泡、換背景、寫自己的 CSS，免費' }));
+    container.appendChild(studio);
+
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-[83px] px-4');
 
     if (activeTab === 0) {
@@ -101,6 +108,7 @@ async function renderShop() {
                     if (ownedThemes.has(t.id)) {
                         await setWallpaperTheme(t.id);
                         await setChatShopTheme(t.id);
+                        await SettingsDB.set('chat_skin_active', null); // 不然自製裝扮會蓋過商店主題
                         createToast('已套用「' + t.name + '」：聊天室與桌布都換了');
                         return;
                     }

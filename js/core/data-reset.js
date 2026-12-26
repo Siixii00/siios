@@ -5,7 +5,7 @@
 // 為什麼分兩步（先設旗標、重新載入、再刪）：App 開著的時候資料庫有連線，背景計時器也可能隨時又寫入，直接刪會被擋住或被重建。
 // 重新載入後，在資料庫還沒開起來之前刪最乾淨（app.js 的 init 一開頭就會呼叫 runPendingWipe）。
 const FLAG = 'siios_wipe_pending';
-const FALLBACK_DB_NAMES = ['sxios', 'ios-classic-ai']; // 瀏覽器不支援列出資料庫時，至少刪這幾個
+const FALLBACK_DB_NAMES = ['sxios', 'ios-classic-ai', 'siios-fonts']; // 瀏覽器不支援列出資料庫時，至少刪這幾個
 
 export const requestWipe = (local = globalThis.localStorage) => local.setItem(FLAG, '1');
 export const wipePending = (local = globalThis.localStorage) => local.getItem(FLAG) === '1';

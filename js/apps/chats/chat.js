@@ -1,5 +1,6 @@
 ﻿import Router from '../../router.js';
 import { createElement, createIcon, createKakaoBubble, createToast, createKakaoBottomSheet, createKakaoSideMenu, createGroupTypingIndicator } from '../../components.js';
+import { dressChatRoom } from '../../core/chat-skin-store.js';
 import { ChatsDB, MessagesDB, SettingsDB, MemoryDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient, { describeMessageForAI } from '../../api.js';
 import { EMOJIS as STICKERS } from './shop.js';
@@ -102,6 +103,8 @@ async function renderChat(params) {
         
         const container = createElement('div', 'app-container kakao-chat-bg');
         if (shopTone) container.dataset.chatTone = shopTone;
+        // 使用者自製的聊天裝扮（氣泡、背景、CSS）蓋在聊天主題上面；出錯就照原本的樣子
+        await dressChatRoom(container, currentChat).catch(e => console.warn('[Chat] 套用聊天裝扮失敗：', e));
         
         const header = createElement('header', 'kakao-header');
         header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
@@ -735,6 +738,7 @@ async function renderChat(params) {
                 title: '設定',
                 items: [
                     { icon: 'settings', label: '聊天設定', onClick: () => Router.navigate('/chats/settings/' + chatId) },
+                    { icon: 'palette', label: '氣泡與背景', onClick: () => Router.navigate('/chats/studio/' + chatId) },
                     { icon: 'location_on', label: '天氣地點', value: currentChat.weather_location || '未設定', onClick: showWeatherLocationDialog },
                     { icon: 'wb_sunny', label: '真實世界資訊', toggle: currentChat.enable_real_world_info || false, onToggle: async (val) => {
                         await ChatsDB.update(chatId, { enable_real_world_info: val });

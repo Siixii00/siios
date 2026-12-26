@@ -81,6 +81,7 @@ function createColorPicker(label, value, onChange) {
     
     input.oninput = (e) => {
         preview.style.backgroundColor = e.target.value;
+        SettingsDB.set('chat_skin_active', null); // 改顏色時關掉自製裝扮，才看得到效果
         onChange(e.target.value);
     };
     
@@ -142,6 +143,7 @@ async function renderChatSettings() {
             customTheme = null;
             await SettingsDB.set('appearance_theme', currentTheme);
             await SettingsDB.set('chat_shop_theme', null); // 改用一般的聊天主題
+            await SettingsDB.set('chat_skin_active', null); // 不然自製裝扮會蓋過剛選的主題
             await SettingsDB.set('chat_custom_theme', null);
             applyThemeToRoot(t.vars);
             
@@ -185,6 +187,7 @@ async function renderChatSettings() {
         currentTheme = 'custom';
         await SettingsDB.set('appearance_theme', 'custom');
         await SettingsDB.set('chat_shop_theme', null);
+        await SettingsDB.set('chat_skin_active', null);
         
         // 更新視覺狀態
         themeGrid.querySelectorAll('.theme-card').forEach(c => {

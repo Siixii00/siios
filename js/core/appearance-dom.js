@@ -5,6 +5,7 @@ import { replaceInValue } from './appearance-colors.js';
 import { buildCustomCss } from './appearance-css.js';
 import { compileRules, keysFor, reorderKeys } from './appearance-rules.js';
 import { loadImages, getImages, renderStickers } from './appearance-media.js';
+import { ensureUserFont } from './user-font.js';
 
 const KEY = 'appearance';
 const LS_KEY = 'sx_appearance'; // 同一份設定放一份在 localStorage，下次開啟時可以在資料庫讀完之前先套用，避免閃一下淺色
@@ -43,6 +44,7 @@ export function applyAppearance(settings) {
     let el = document.getElementById('sx-appearance');
     if (!el) { el = document.createElement('style'); el.id = 'sx-appearance'; document.head.appendChild(el); }
     el.textContent = buildCss(current, systemDark());
+    if (current.font === 'user') ensureUserFont(); // 字型檔掛上去之後，畫面會自己換字
     document.documentElement.dataset.sxDark = effectiveDark(current, systemDark()) ? '1' : '0';
     document.documentElement.dataset.sxUi = current.ui;
     import('./android-chrome.js').then(m => m.setAndroidChrome(current.ui === 'android')).catch(e => console.warn('[Appearance] Android 介面失敗：', e));

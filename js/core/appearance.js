@@ -20,7 +20,8 @@ export const FONTS = [
     { id: 'system', name: '預設', css: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif' },
     { id: 'serif', name: '襯線', css: '"Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif' },
     { id: 'rounded', name: '圓體', css: '"Varela Round", "Hiragino Maru Gothic ProN", "Microsoft JhengHei", ui-rounded, sans-serif' },
-    { id: 'mono', name: '等寬', css: '"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace' }
+    { id: 'mono', name: '等寬', css: '"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace' },
+    { id: 'user', name: '我的字體', css: '"SxUserFont", "Noto Sans TC", sans-serif' } // 使用者自己上傳的字型檔（user-font.js）
 ];
 // Android 風格預設用 Roboto（沒有就用系統的無襯線字體）
 const ANDROID_FONT = '"Roboto", "Noto Sans TC", system-ui, sans-serif';
