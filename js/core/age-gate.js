@@ -66,9 +66,12 @@ function pickerHtml(y0) {
 
 const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// 法律文字只有中文與英文兩版：日韓越介面顯示英文版
+const englishLegal = () => !getLang().startsWith('zh');
+
 // 「先說清楚」（文字在 legal-text.js）：網址變成可點的連結，在新分頁開
 function noticeHtml() {
-    const n = getLang() === 'en' ? EN.FIRST_RUN_NOTICE : FIRST_RUN_NOTICE;
+    const n = englishLegal() ? EN.FIRST_RUN_NOTICE : FIRST_RUN_NOTICE;
     const linked = s => escHtml(s).replace(URL_RE, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:#0a66c2;word-break:break-all">${u}</a>`);
     return `<div id="ag-notice" style="width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1.5px solid #1c1c1e;border-radius:14px;padding:12px 14px 14px;font-size:13px;line-height:1.6;color:#3a3a3c">
         <div style="font-weight:700;font-size:15px;color:#1c1c1e;margin-bottom:2px">${escHtml(n.title)}</div>
@@ -78,7 +81,7 @@ function noticeHtml() {
 
 // 免責聲明（文字在 legal-text.js）：每一點「小標題＋一段話」
 function disclaimerHtml() {
-    const d = getLang() === 'en' ? EN.DISCLAIMER : DISCLAIMER;
+    const d = englishLegal() ? EN.DISCLAIMER : DISCLAIMER;
     return `<div id="ag-disclaimer" style="width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1px solid #e5e5ea;border-radius:14px;padding:12px 14px 14px;font-size:13px;line-height:1.6;color:#3a3a3c">
         <div style="font-weight:700;font-size:15px;color:#1c1c1e;margin-bottom:2px">${escHtml(d.title)}</div>
         ${d.sections.map(s => `<p style="margin:8px 0 0"><b style="color:#1c1c1e">${escHtml(s.h)}</b>　${s.blocks.map(escHtml).join('')}</p>`).join('')}
@@ -94,10 +97,10 @@ function uiPickerHtml() {
     </fieldset>`;
 }
 
-// 介面語言：繁體／簡體／English（之後在「設定 → 語言 Language」可以改）。切換就重新載入，還沒填的資料本來就沒存
+// 介面語言選單（之後在「設定 → 語言 Language」可以改）。切換就重新載入，還沒填的資料本來就沒存
 function langPickerHtml() {
     const btn = (id, name) => `<button type="button" data-lang="${id}" style="padding:6px 16px;border-radius:100px;border:1px solid #d1d1d6;font-size:13px;cursor:pointer;${getLang() === id ? 'background:#1c1c1e;color:#fff' : 'background:#fff;color:#1c1c1e'}">${name}</button>`;
-    return `<div data-no-i18n style="display:flex;gap:8px">${LANGS.map(([id, name]) => btn(id, name)).join('')}</div>`;
+    return `<div data-no-i18n style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">${LANGS.map(([id, name]) => btn(id, name)).join('')}</div>`;
 }
 
 // 第一次開啟時顯示的全螢幕確認畫面（免責聲明＋出生日期＋外觀），填完才會關閉；內容比一個畫面長時整個畫面可以捲動

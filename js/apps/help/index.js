@@ -2,15 +2,18 @@ import Router from '../../router.js';
 import { createElement } from '../../components.js';
 import { searchHelp } from './help-data.js';
 import { findQuizAnswer } from './deploy-quiz.js';
-import { englishHelp, chineseHelp, NOTE } from './help-data-en.js';
+import { chineseHelp } from './help-data-en.js';
+import { loadHelp } from './help-lang.js';
 import { getLang, localText } from '../../core/i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function renderHelp() {
-  const en = getLang() === 'en';
+  const lang = getLang();
+  const loaded = lang.startsWith('zh') ? null : await loadHelp(lang);
   // 簡體介面搜尋的是轉換過的資料，打簡體或繁體都找得到
-  const data = en ? englishHelp() : JSON.parse(localText(JSON.stringify(chineseHelp())));
+  const data = loaded ? loaded.help : JSON.parse(localText(JSON.stringify(chineseHelp())));
+  const openLabel = { en: n => `Open ${n}`, ja: n => `${n}を開く`, ko: n => `${n} 열기`, vi: n => `Mở ${n}` }[lang] || (n => `開啟 ${n}`);
   const { CATEGORIES, DEPLOY_QUIZ } = data;
   const container = createElement('div', 'app-container help-app');
   container.innerHTML = `
@@ -31,7 +34,7 @@ async function renderHelp() {
       <summary><strong>${esc(e.name)}</strong><span>${esc(e.what)}</span></summary>
       ${e.how?.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${e.tips?.length ? `<div class="hp-tips">${e.tips.map(t => `<p>💡 ${esc(t)}</p>`).join('')}</div>` : ''}
-      ${e.path ? `<button class="hp-open" data-path="${esc(e.path)}">${en ? 'Open' : '開啟'} ${esc(e.name)}</button>` : ''}
+      ${e.path ? `<button class="hp-open" data-path="${esc(e.path)}">${esc(openLabel(e.name))}</button>` : ''}
     </details>`;
 
   let quizPick = '';
@@ -47,7 +50,7 @@ async function renderHelp() {
     const q = input.value.trim();
     const r = searchHelp(localText(q), data);
     const parts = [];
-    if (en && !q) parts.push(`<p class="hp-a">${esc(NOTE)}</p>`);
+    if (loaded && !q) parts.push(`<p class="hp-a">${esc(loaded.NOTE)}</p>`);
     if (!q) parts.push(quizHtml());
     if (r.quick.length) parts.push(`<h2 class="hp-h">快速開始</h2>` + r.quick.map(s => `<div class="hp-card"><strong>${esc(s.title)}</strong><p>${esc(s.body)}</p></div>`).join(''));
     for (const c of CATEGORIES) {

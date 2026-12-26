@@ -37,7 +37,7 @@ test('句型裡的括號、問號當一般文字', () => {
 
 test('新使用者的預設語言看裝置', () => {
     for (const l of ['zh-TW', 'zh', 'zh-Hant-HK']) assert.equal(langForNewUser(l), 'zh', l);
-    for (const l of ['en-US', 'ja-JP', 'ko', '', undefined]) assert.equal(langForNewUser(l), l ? 'en' : 'zh', String(l));
+    for (const l of ['en-US', 'fr-FR', '', undefined]) assert.equal(langForNewUser(l), l ? 'en' : 'zh', String(l));
 });
 
 test('AI 回覆語言：英文介面才加要求，不改到原本的訊息', () => {

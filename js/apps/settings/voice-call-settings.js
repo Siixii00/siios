@@ -3,7 +3,7 @@ import Router from '../../router.js';
 import { createElement, createIcon, createToast } from '../../components.js';
 import { SettingsDB, CharactersDB } from '../../db.js';
 import { getSynthConfig } from '../../core/synth-client.js';
-import { getLang } from '../../core/i18n.js';
+import { getLang, localText } from '../../core/i18n.js';
 import {
     FIELDS, TTS_PROVIDERS, STT_PROVIDERS, DEFAULT_VOICE, GEMINI_VOICES, AZURE_VOICES, SPEECH_LANG,
     missingSetting, voiceIdFrom, synthesizeSpeech, speakBuiltIn, cloneFishVoice, listFishVoices, toWav
@@ -88,7 +88,7 @@ async function renderVoiceCallSettings() {
         if (draft.tts === 'azure') return AZURE_VOICES;
         if (draft.tts === 'fish') return myVoices;
         if (draft.tts !== 'browser') return [];
-        const prefix = getLang() === 'en' ? 'en' : 'zh';
+        const prefix = getLang().split('-')[0];
         return (window.speechSynthesis?.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith(prefix)).map(v => [v.name, `${v.name} (${v.lang})`]);
     }
 
@@ -236,7 +236,7 @@ async function renderVoiceCallSettings() {
         const missing = missingSetting(value.tts, 'tts', value);
         if (missing) throw new Error(missing);
         const voice = value.voices[value.tts]?.default || '';
-        const line = '你好，聽得到我的聲音嗎？';
+        const line = localText('你好，聽得到我的聲音嗎？');
         if (value.tts === 'browser') return speakBuiltIn(line, { voice, lang: SPEECH_LANG[getLang()] });
         const ctx = new (window.AudioContext || window.webkitAudioContext)(); // 要在點按當下建立
         ctx.resume();

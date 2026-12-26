@@ -151,11 +151,12 @@ async function toBase64(blob) {
     return btoa(binary);
 }
 
-/** lang 是介面語言（zh／zh-Hans／en）。回傳聽到的文字，沒聽到回空字串。Azure 只收 16 kHz WAV */
+/** lang 是介面語言（zh／zh-Hans／en／ja／ko／vi）。回傳聽到的文字，沒聽到回空字串。Azure 只收 16 kHz WAV */
 export async function transcribeSpeech(provider, blob, cfg, { lang = '', fetchImpl = fetch } = {}) {
     const name = STT_PROVIDERS[provider].name;
-    const code = lang === 'en' ? 'en' : lang ? 'zh' : '';
-    const hint = lang === 'en' ? '' : lang === 'zh-Hans' ? '以下是简体中文的对话。' : '以下是繁體中文的對話。';
+    const zh = !lang || lang.startsWith('zh');
+    const code = lang && zh ? 'zh' : lang;
+    const hint = !zh ? '' : lang === 'zh-Hans' ? '以下是简体中文的对话。' : '以下是繁體中文的對話。';
     const clean = text => String(text || '').replace(/<\|speaker:\d+\|>/g, '').trim();
     const send = async (url, headers, body) => (await post(name, url, headers, body, fetchImpl)).json();
 
@@ -164,7 +165,7 @@ export async function transcribeSpeech(provider, blob, cfg, { lang = '', fetchIm
             audioForm('file', blob, { model: 'whisper-large-v3-turbo', language: code, prompt: hint }))).text);
     }
     if (provider === 'gemini') {
-        const prompt = lang === 'en' ? 'Transcribe this audio word for word. Output only what is said; output nothing if nobody speaks.'
+        const prompt = !zh ? 'Transcribe this audio word for word. Output only what is said; output nothing if nobody speaks.'
             : `把這段錄音逐字聽寫成${lang === 'zh-Hans' ? '简体' : '繁體'}中文，只輸出聽到的內容；沒有人說話就什麼都不要輸出。`;
         const data = await send(GEMINI_URL, geminiHeaders(cfg), JSON.stringify({
             model: 'gemini-flash-latest',
@@ -182,7 +183,7 @@ export async function transcribeSpeech(provider, blob, cfg, { lang = '', fetchIm
             audioForm('audio', blob, { language: code }))).text);
     }
     if (provider === 'azure') {
-        const locale = lang === 'en' ? 'en-US' : lang === 'zh-Hans' ? 'zh-CN' : 'zh-TW';
+        const locale = SPEECH_LANG[lang] || 'zh-TW';
         return clean((await send(`${azureHost(cfg, 'stt')}/speech/recognition/conversation/cognitiveservices/v1?language=${locale}`,
             { 'Ocp-Apim-Subscription-Key': cfg.azureKey, 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', Accept: 'application/json' }, blob)).DisplayText);
     }
@@ -222,7 +223,7 @@ export async function toWav(blob, rate) {
     return new Blob([encodeWav(audio.getChannelData(0), rate)], { type: 'audio/wav' });
 }
 
-export const SPEECH_LANG = { zh: 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US' };
+export const SPEECH_LANG = { zh: 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', vi: 'vi-VN' };
 
 /** 瀏覽器專用：用內建聲音唸一句，唸完才 resolve */
 export function speakBuiltIn(text, { voice = '', lang = 'zh-TW' } = {}) {

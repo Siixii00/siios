@@ -31,5 +31,7 @@ export default {
     '未滿 18 歲時無法修改生日': 'The date of birth cannot be changed while under 18',
     '{}尚未開放': '{} is locked',
     '這項內容僅限 18 歲以上使用。': 'This content is for ages 18 and over.',
-    '你將在': 'It unlocks on', '滿 18 歲時自動解鎖。': 'when you turn 18.'
+    '你將在': 'It unlocks on', '滿 18 歲時自動解鎖。': 'when you turn 18.',
+    '影片': 'Video',
+    '檔案': 'File'
 };

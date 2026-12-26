@@ -123,5 +123,6 @@ export default {
     '全部圖示恢復原本': 'Reset all icons', '把全部 App 的圖示和顏色恢復原本？': 'Reset the icons and colours of every app?', '恢復圖示': 'Reset icons',
     '點一個 App 換圖示、底色和圖示顏色。在主畫面長按進入編輯後，點圖示也可以。': 'Tap an app to change its symbol and colours. You can also tap an icon while editing the home screen.',
     '點圖示可以換樣子和顏色': 'Tap an icon to change its look and colour', '圖示儲存失敗': 'Could not save the icon',
-    '日全食': 'total solar eclipse', '日環食': 'annular solar eclipse', '月全食': 'total lunar eclipse', '月偏食': 'partial lunar eclipse', '日偏食': 'partial solar eclipse'
+    '日全食': 'total solar eclipse', '日環食': 'annular solar eclipse', '月全食': 'total lunar eclipse', '月偏食': 'partial lunar eclipse', '日偏食': 'partial solar eclipse',
+    '你好，聽得到我的聲音嗎？': 'Hello, can you hear my voice?'
 };

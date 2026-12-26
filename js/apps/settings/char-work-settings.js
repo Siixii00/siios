@@ -5,7 +5,11 @@ import { getLang } from '../../core/i18n.js';
 import { normalizeWork, labelHours, localParts, toMin, DEFAULT_WORK } from '../../core/char-schedule.js';
 
 const DAY_NUMS = [1, 2, 3, 4, 5, 6, 0];
-const dayLabels = () => (getLang() === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['一', '二', '三', '四', '五', '六', '日']);
+const DAYS = {
+    en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], ja: ['月', '火', '水', '木', '金', '土', '日'],
+    ko: ['월', '화', '수', '목', '금', '토', '일'], vi: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+};
+const dayLabels = () => DAYS[getLang()] || ['一', '二', '三', '四', '五', '六', '日'];
 const COST = '開啟時，進入這個角色的聊天室或時間樹，每天最多呼叫 1 次 AI（約 1,500～3,500 tokens；離開很久最多補最近 3 天，一起算一次），並在聊天室留一張「今天的行程」卡片、寫一筆她的記憶。關閉的話，只有時間樹裡的「生成今天的日常」按鈕才會呼叫 AI。';
 
 function toggle(on, onChange) {

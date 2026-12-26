@@ -217,23 +217,24 @@ export const EN = {
     }
 };
 
-// 組成和中文版同一種形狀（id、分類、開啟路徑沿用中文版）
-export function englishHelp() {
+// 組成和中文版同一種形狀（id、分類、開啟路徑沿用中文版）；日韓越的 DATA 也走這裡
+export function buildHelp(data) {
     return {
-        QUICK_START: EN.quickStart.map(([title, body]) => ({ title, body })),
-        CATEGORIES: CATEGORIES.map(c => ({ ...c, name: EN.categories[c.id] })),
+        QUICK_START: data.quickStart.map(([title, body]) => ({ title, body })),
+        CATEGORIES: CATEGORIES.map(c => ({ ...c, name: data.categories[c.id] })),
         ENTRIES: ENTRIES.map(e => {
-            const [name, what, how, tips] = EN.entries[e.id];
+            const [name, what, how, tips] = data.entries[e.id];
             return { ...e, name, what, how, tips };
         }),
-        FAQ: EN.faq.map(([q, a]) => ({ q, a })),
+        FAQ: data.faq.map(([q, a]) => ({ q, a })),
         DEPLOY_QUIZ: {
-            question: EN.quiz.question,
+            question: data.quiz.question,
             options: DEPLOY_QUIZ.options.map(o => {
-                const [label, need, steps, openLabel] = EN.quiz.options[o.id];
+                const [label, need, steps, openLabel] = data.quiz.options[o.id];
                 return { ...o, label, need, steps, ...(o.open ? { open: { ...o.open, label: openLabel } } : {}) };
             })
         }
     };
 }
+export const englishHelp = () => buildHelp(EN);
 export const chineseHelp = () => ({ QUICK_START, CATEGORIES, ENTRIES, FAQ, DEPLOY_QUIZ });

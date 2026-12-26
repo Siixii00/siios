@@ -21,3 +21,6 @@
 .hp-quiz-opt.on { border-color: var(--app-accent); background: #e0f2fe; }
 .hp-quiz-ans { background: #f0f9ff; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; color: #0c4a6e; }
 .hp-quiz-ans ol { margin: 6px 0 0; padding-left: 18px; }
+
+/* 韓文以「詞」為單位換行（中文、日文不套，keep-all 會讓它們換不了行） */
+html[lang="ko"] .help-app { word-break: keep-all; overflow-wrap: anywhere; }

@@ -11,12 +11,13 @@ import { lookBox } from '../apps/dating/look-editor.js';
 import { esc } from '../apps/dating/dating-data.js';
 import { compressImage } from '../utils/image.js';
 import { getLang } from './i18n.js';
-import { englishHelp, NOTE as HELP_NOTE } from '../apps/help/help-data-en.js';
+import { loadHelp } from '../apps/help/help-lang.js';
 
 const CSS = `
 #ob{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;background:#f5f5f7;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
   --dt-soft:#e8e8ed;--dt-card:#fff;--dt-text:#1c1c1e;--dt-muted:#6b6b70;--dt-primary:#1c1c1e;--dt-on:#fff;--dt-line:#d1d1d6}
 #ob *{box-sizing:border-box}
+html[lang="ko"] #ob{word-break:keep-all;overflow-wrap:anywhere}
 #ob .ob-top,#ob .ob-body,#ob .ob-foot{width:100%;max-width:440px;margin:0 auto}
 #ob .ob-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 4px}
 #ob .ob-dots{display:flex;gap:6px}
@@ -75,10 +76,11 @@ const CSS = `
 `;
 
 // 功能導覽的畫面：分類 → 功能，點開才展開；文字都是使用說明的資料，一律跳脫
-const tourHtml = () => `<h2>功能導覽</h2>
+// loaded 是外語版使用說明（中文介面是 null，用原文）
+const tourHtml = loaded => `<h2>功能導覽</h2>
     <p>每個功能怎麼用，點開就能看。內容和「設定 → 使用說明」是同一份，那裡可以搜尋，也有「開啟」按鈕直接進去。</p>
-    ${getLang() === 'en' ? `<p>${esc(HELP_NOTE)}</p>` : ''}
-    ${tourGroups(getLang() === 'en' ? englishHelp() : undefined).map(g => `<details class="ob-guide"><summary>${esc(g.name)} <small>${g.entries.length} 項</small></summary>${g.entries.map(e => `<details class="ob-tent"><summary><b>${esc(e.name)}</b><span>${esc(e.what)}</span></summary>${e.how.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${e.tips.map(t => `<p class="ob-tip">💡 ${esc(t)}</p>`).join('')}</details>`).join('')}</details>`).join('')}`;
+    ${loaded ? `<p>${esc(loaded.NOTE)}</p>` : ''}
+    ${tourGroups(loaded?.help).map(g => `<details class="ob-guide"><summary>${esc(g.name)} <small>${g.entries.length} 項</small></summary>${g.entries.map(e => `<details class="ob-tent"><summary><b>${esc(e.name)}</b><span>${esc(e.what)}</span></summary>${e.how.length ? `<ul>${e.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${e.tips.map(t => `<p class="ob-tip">💡 ${esc(t)}</p>`).join('')}</details>`).join('')}</details>`).join('')}`;
 
 // 全新的使用者（年齡確認之後）：看沒看過、有沒有舊資料都在這裡判斷。引導只會自動出現一次。
 export async function runFirstTimeOnboarding() {
@@ -105,6 +107,7 @@ export async function startOnboarding({ replay = false } = {}) {
         CharactersDB.getAll(), UsersDB.getAll(), SettingsDB.get(LOOKS_KEY), SettingsDB.get('api_url'), SettingsDB.get('api_key'), SettingsDB.get('model')
     ]);
     const steps = stepsFor({ adult: isAdult(), hasCharacters: characters.length > 0 });
+    const loadedHelp = getLang().startsWith('zh') ? null : await loadHelp(getLang());
     const S = {
         i: 0, busy: false, users: [...users],
         persona: { name: '', avatar: '', personality: '' }, personaId: null, personaName: null,
@@ -179,7 +182,7 @@ export async function startOnboarding({ replay = false } = {}) {
             <button type="button" class="ob-small" style="margin-top:12px" data-ob-test>測試連接</button>
             <p class="ob-err" id="ob-err"></p>`,
 
-        tour: tourHtml,
+        tour: () => tourHtml(loadedHelp),
 
         done: () => {
             const lines = summaryLines({ persona: S.personaName, lookSaved: S.lookSaved, bound: S.bound, api: S.apiSaved });

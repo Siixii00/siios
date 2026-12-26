@@ -113,7 +113,7 @@ const HomeScreen = {
     createGlance() {
         const now = new Date();
         const box = createElement('div', 'home-glance');
-        box.appendChild(createElement('div', 'home-glance-date', { textContent: now.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'zh-TW', { month: 'long', day: 'numeric', weekday: 'long' }) }));
+        box.appendChild(createElement('div', 'home-glance-date', { textContent: now.toLocaleDateString({ en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', vi: 'vi-VN' }[getLang()] || 'zh-TW', { month: 'long', day: 'numeric', weekday: 'long' }) }));
         return box;
     },
 

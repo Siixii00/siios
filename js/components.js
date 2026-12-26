@@ -312,7 +312,13 @@ function formatTime(timestamp) {
     if (diff < 60000) return '剛剛';
     if (diff < 3600000) return `${Math.floor(diff / 60000)} 分鐘前`;
     if (diff < 86400000) return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-    if (diff < 604800000) return (getLang() === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['日', '一', '二', '三', '四', '五', '六'])[date.getDay()];
+    if (diff < 604800000) {
+        const days = {
+            en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ja: ['日', '月', '火', '水', '木', '金', '土'],
+            ko: ['일', '월', '화', '수', '목', '금', '토'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+        };
+        return (days[getLang()] || ['日', '一', '二', '三', '四', '五', '六'])[date.getDay()];
+    }
     
     return `${date.getMonth() + 1}/${date.getDate()}`;
 }

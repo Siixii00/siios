@@ -1,11 +1,11 @@
 // 介面語言。程式裡的字是繁體中文，畫面上的字出現時換掉，各個 App 不用改：
-// 英文用對照表（js/i18n/en/），沒收錄的字照原樣顯示；簡體用 OpenCC 自動轉換（js/vendor/opencc-t2cn.js）。
+// 英日韓越用對照表（js/i18n/語言/），沒收錄的字照原樣顯示；簡體用 OpenCC 自動轉換（js/vendor/opencc-t2cn.js）。
 // 使用者和角色寫的內容不動（見 SKIP），存進資料庫的東西完全不受影響。所以程式不可以「從畫面上讀字再存起來」。
 export const LANG_KEY = 'sx_ui_lang';
 const CJK = /[\u3400-\u9fff]/;
 
 // zh＝繁體（原文）。名稱各用自己的文字寫，選語言的地方不轉換
-export const LANGS = [['zh', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English']];
+export const LANGS = [['zh', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['vi', 'Tiếng Việt']];
 const known = lang => (LANGS.some(([id]) => id === lang) ? lang : 'zh');
 export function getLang() {
     try { return known(globalThis.localStorage?.getItem(LANG_KEY)); } catch { return 'zh'; }
@@ -13,9 +13,11 @@ export function getLang() {
 export function setLang(lang) {
     try { localStorage.setItem(LANG_KEY, known(lang)); } catch { /* 私密模式存不了就算了 */ }
 }
-// 還沒選過的新使用者：裝置語言不是中文就用英文；中國、新加坡、馬來西亞或標明簡體的用簡體
+// 還沒選過的新使用者：日韓越用自己的語言，其他非中文用英文；中國、新加坡、馬來西亞或標明簡體的用簡體
 export function langForNewUser(navLang) {
     if (!navLang) return 'zh';
+    const own = /^(ja|ko|vi)\b/i.exec(navLang);
+    if (own) return own[1].toLowerCase();
     if (!/^zh\b/i.test(navLang)) return 'en';
     return /hans/i.test(navLang) || (/-(cn|sg|my)\b/i.test(navLang) && !/hant/i.test(navLang)) ? 'zh-Hans' : 'zh';
 }
@@ -119,8 +121,8 @@ export async function initI18n({ newUser = false } = {}) {
     const lang = getLang();
     if (lang === 'zh') return;
     let tr;
-    if (lang === 'en') tr = makeTranslator((await import('../i18n/en/index.js')).default);
-    else { await import('../vendor/opencc-t2cn.js'); tr = makeSimplifier(globalThis.OpenCC); }
+    if (lang === 'zh-Hans') { await import('../vendor/opencc-t2cn.js'); tr = makeSimplifier(globalThis.OpenCC); }
+    else tr = makeTranslator((await import(`../i18n/${lang}/index.js`)).default);
     translator = tr;
     document.documentElement.lang = lang;
     translatePage(tr);
@@ -131,12 +133,16 @@ export async function initI18n({ newUser = false } = {}) {
 }
 
 // ───── AI ─────
+const replyIn = name => `\n\n[Reply language: ${name}. Write natural-language text in ${name}, even if the instructions above are in Chinese or ask for Chinese; if the user explicitly asks for another language, follow the user. Keep required JSON keys, tags, fixed option values and output formats exactly as specified.]`;
 const REPLY = {
-    en: '\n\n[Reply language: English. Write natural-language text in English, even if the instructions above are in Chinese or ask for Chinese; if the user explicitly asks for another language, follow the user. Keep required JSON keys, tags, fixed option values and output formats exactly as specified.]',
-    'zh-Hans': '\n\n[回复语言：简体中文。即使上面的指示是繁体中文或要求用繁体中文，自然语言内容也请用简体中文书写；用户明确要求其他语言时照用户的。JSON 键名、标签、指定清单里的固定选项值和输出格式照原样保留，不要转换字形。]'
+    en: replyIn('English'),
+    ja: replyIn('Japanese'),
+    ko: replyIn('Korean'),
+    vi: replyIn('Vietnamese'),
+    'zh-Hans':'\n\n[回复语言：简体中文。即使上面的指示是繁体中文或要求用繁体中文，自然语言内容也请用简体中文书写；用户明确要求其他语言时照用户的。JSON 键名、标签、指定清单里的固定选项值和输出格式照原样保留，不要转换字形。]'
 };
 
-// 送給 AI 之前套上：英文／簡體介面時要求用該語言回。回傳新的陣列，原本的訊息（會存檔的）不動
+// 送給 AI 之前套上：非繁中介面時要求用該語言回。回傳新的陣列，原本的訊息（會存檔的）不動
 export function withReplyLanguage(messages, lang = getLang()) {
     const note = REPLY[lang];
     if (!note || !Array.isArray(messages)) return messages;
