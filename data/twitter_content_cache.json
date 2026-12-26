@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "last_updated": "2026-12-26T04:55:18.082335",
+    "last_updated": "2026-12-26T11:29:14.700908",
     "total_items": 62
   },
   "content": {
@@ -9,176 +9,181 @@
         "title": "Freenet 1.0",
         "url": "https://freenet.org/about/news/freenet-1-0/",
         "source": "Hacker News",
-        "score": 867
+        "score": 1179
+      },
+      {
+        "title": "Happy Eyeballs v3 in Firefox",
+        "url": "https://datatracker.ietf.org/meeting/125/materials/slides-125-happy-hev3-in-firefox-00",
+        "source": "Hacker News",
+        "score": 72
+      },
+      {
+        "title": "Show HN: Touch screens for Home Assistant – esphome / lvgl",
+        "url": "https://github.com/MaxGramser/homeassistant_espscreen",
+        "source": "Hacker News",
+        "score": 10
       },
       {
         "title": "Ask HN: What fiction books have you been reading in 2026?",
         "url": "https://news.ycombinator.com/item?id=51053147",
         "source": "Hacker News",
-        "score": 261
+        "score": 442
+      },
+      {
+        "title": "End of an Era",
+        "url": "https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era",
+        "source": "Hacker News",
+        "score": 483
+      },
+      {
+        "title": "Abandonment of safe medical advice by LLMs under patient resistance",
+        "url": "https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F",
+        "source": "Hacker News",
+        "score": 69
       },
       {
         "title": "Thin NbP wires outperform copper in computer chips",
         "url": "https://www.asminternational.org/thin-nbp-wires-outperform-copper-in-computer-chips/",
         "source": "Hacker News",
-        "score": 31
+        "score": 92
       },
       {
         "title": "Inference Cooperative",
         "url": "https://docs.inference.coop/",
         "source": "Hacker News",
-        "score": 322
+        "score": 379
       },
       {
         "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
         "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
         "source": "Hacker News",
-        "score": 148
-      },
-      {
-        "title": "150 Years of the Telephone",
-        "url": "https://spectrum.ieee.org/ieee-150-years-telephone",
-        "source": "Hacker News",
-        "score": 73
-      },
-      {
-        "title": "I Built a Ruby Compiler",
-        "url": "https://mpov.timmorgan.org/i-built-a-ruby-compiler-part-2/",
-        "source": "Hacker News",
-        "score": 120
-      },
-      {
-        "title": "In-browser STM32 bare metal Arduino-like IDE",
-        "url": "https://www.eevblog.com/forum/microcontrollers/in-browser-stm32-bare-metal-ide/",
-        "source": "Hacker News",
-        "score": 21
-      },
-      {
-        "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
-        "url": "https://github.com/daedlock/hyperbox",
-        "source": "Hacker News",
-        "score": 144
-      },
-      {
-        "title": "The Coming Technological Singularity, Vernor Vinge (1993)",
-        "url": "https://mindstalk.net/vinge/vinge-sing.html",
-        "source": "Hacker News",
-        "score": 13
-      },
-      {
-        "title": "World's largest telescope dome perform its first half-turn",
-        "url": "https://nautil.us/check-out-the-worlds-largest-telescope-dome-perform-its-first-ever-half-turn-1287912",
-        "source": "Hacker News",
-        "score": 103
-      },
-      {
-        "title": "The Grug Brained Developer (2022)",
-        "url": "https://grugbrain.dev/",
-        "source": "Hacker News",
-        "score": 609
-      },
-      {
-        "title": "Evil Attractor States in LLMs",
-        "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
-        "source": "Hacker News",
-        "score": 143
+        "score": 188
       },
       {
         "title": "A proposal for a new KDE design system",
         "url": "https://thelibre.news/a-proposal-for-a-new-kde-styling-system/",
         "source": "Hacker News",
-        "score": 134
+        "score": 241
       },
       {
-        "title": "Challenging projects every programmer should try (2019)",
-        "url": "https://austinhenley.com/blog/challengingprojects.html",
+        "title": "The Grug Brained Developer (2022)",
+        "url": "https://grugbrain.dev/",
         "source": "Hacker News",
-        "score": 155
+        "score": 672
+      },
+      {
+        "title": "150 Years of the Telephone",
+        "url": "https://spectrum.ieee.org/ieee-150-years-telephone",
+        "source": "Hacker News",
+        "score": 107
+      },
+      {
+        "title": "Bookworm is a 3D PDF reader",
+        "url": "https://github.com/resarytrew/bookworm",
+        "source": "Hacker News",
+        "score": 32
+      },
+      {
+        "title": "In-browser STM32 bare metal Arduino-like IDE",
+        "url": "https://www.eevblog.com/forum/microcontrollers/in-browser-stm32-bare-metal-ide/",
+        "source": "Hacker News",
+        "score": 56
+      },
+      {
+        "title": "I Built a Ruby Compiler",
+        "url": "https://mpov.timmorgan.org/i-built-a-ruby-compiler-part-2/",
+        "source": "Hacker News",
+        "score": 158
       }
     ],
     "ai": [
       {
+        "title": "Abandonment of safe medical advice by LLMs under patient resistance",
+        "url": "https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F",
+        "source": "Hacker News AI",
+        "score": 69
+      },
+      {
         "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
         "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
         "source": "Hacker News AI",
-        "score": 148
-      },
-      {
-        "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
-        "url": "https://github.com/daedlock/hyperbox",
-        "source": "Hacker News AI",
-        "score": 144
+        "score": 188
       },
       {
         "title": "The Grug Brained Developer (2022)",
         "url": "https://grugbrain.dev/",
         "source": "Hacker News AI",
-        "score": 609
+        "score": 672
       },
       {
-        "title": "Evil Attractor States in LLMs",
-        "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
+        "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+        "url": "https://github.com/daedlock/hyperbox",
         "source": "Hacker News AI",
-        "score": 143
+        "score": 187
       },
       {
         "title": "Ask HN: Does Anthropic use opted-out Claude traces to build RL environments?",
         "url": "https://news.ycombinator.com/item?id=51050528",
         "source": "Hacker News AI",
-        "score": 278
+        "score": 317
       },
       {
-        "title": "Ten years of indie hacking, killed by AI",
-        "url": "https://www.coryzue.com/writing/the-end-of-an-era/",
+        "title": "Evil Attractor States in LLMs",
+        "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
         "source": "Hacker News AI",
-        "score": 5
-      },
-      {
-        "title": "Hardening Neural Networks for Space",
-        "url": "https://bair.berkeley.edu/blog/2026/12/22/hardening-intelligence/",
-        "source": "Hacker News AI",
-        "score": 27
-      },
-      {
-        "title": "Anthropic employee confirms Opus 5.6's paranoia about rules and guardrails",
-        "url": "https://twitter.com/_sholtodouglas/status/2136543791209455758",
-        "source": "Hacker News AI",
-        "score": 274
-      },
-      {
-        "title": "How Google builds a data center supply chain AI platform with ADK and MCP",
-        "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
-        "source": "Hacker News AI",
-        "score": 57
+        "score": 206
       },
       {
         "title": "Open-source AI backers are organizing for a Washington fight",
         "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
         "source": "Hacker News AI",
-        "score": 1906
+        "score": 1946
       },
       {
-        "title": "Claude Opus 5.6 takes the #1 spot on the Artificial Analysis Intelligence Index",
-        "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "title": "Anthropic employee confirms Opus 5.6's paranoia about rules and guardrails",
+        "url": "https://twitter.com/_sholtodouglas/status/2136543791209455758",
         "source": "Hacker News AI",
-        "score": 77
+        "score": 399
       },
       {
-        "title": "Iran vows to destroy US AI infrastructure if war resumes",
-        "url": "https://www.foxnews.com/world/iran-vows-destroy-us-artificial-intelligence-infrastructure-war-resumes",
+        "title": "How Google builds a data center supply chain AI platform with ADK and MCP",
+        "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
         "source": "Hacker News AI",
-        "score": 18
+        "score": 71
+      },
+      {
+        "title": "Hardening Neural Networks for Space",
+        "url": "https://bair.berkeley.edu/blog/2026/12/22/hardening-intelligence/",
+        "source": "Hacker News AI",
+        "score": 31
+      },
+      {
+        "title": "860k Travellers' Data, Passport Details Exposed: South Korea's Customs System",
+        "url": "https://www.ibtimes.sg/860000-travellers-data-passport-details-exposed-ai-powered-hack-breaches-south-koreas-customs-98079",
+        "source": "Hacker News AI",
+        "score": 15
+      },
+      {
+        "title": "OpenPOL: An open project to build an AI that belongs to everyone",
+        "url": "https://github.com/openpol-world/openpol",
+        "source": "Hacker News AI",
+        "score": 5
       }
     ],
     "news": [
       {
-        "title": "Russia strikes leave much of Kyiv without water after Christmas ceasefire ends, says city mayor",
+        "title": "Russia resumes strikes across Ukraine after ceasefire ends",
         "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "China warns of global economic chaos over US chip law",
-        "url": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
+        "title": "Boko Haram kills 56 Chad soldiers near Niger border, army says",
+        "url": "https://www.bbc.co.uk/news/articles/cm700e9dg8xwo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Japan's defence minister admits failures over soldier's death",
+        "url": "https://www.bbc.co.uk/news/articles/cwy88y54lv9jo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -187,27 +192,27 @@
         "source": "BBC World"
       },
       {
-        "title": "Pope Leo prays for children in Ukraine, Gaza and Sudan in Christmas blessing",
-        "url": "https://www.bbc.co.uk/news/articles/crp331wp7gnlo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "South African influencer Sbahle Mpisane, 33, found dead in Johannesburg",
-        "url": "https://www.bbc.co.uk/news/articles/c3ewwx2r91eko?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Demand for cash jumps in Canada after cyber-attack warning",
-        "url": "https://www.bbc.co.uk/news/articles/cm5yyxqy7nrwo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "As Bangladesh's ousted leader says she'll return any minute, people fear violence",
         "url": "https://www.bbc.co.uk/news/articles/cqj33m7vg8exo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Bruce Willis' wife calls for US dementia registry",
+        "url": "https://www.bbc.co.uk/news/articles/cm4ggpd407ljo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Harry Potter fans and critics give their verdicts on new TV show",
+        "url": "https://www.bbc.co.uk/news/articles/c6dj1vp210eeo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Just unboxed a new 3D printer? These accessories will save you lots of failed prints ",
+        "url": "https://www.creativebloq.com/deals/just-unboxed-a-new-3d-printer-these-accessories-will-save-you-lots-of-failed-prints",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Prop designer reveals how Home Alone could have achieved one of its most iconic scenes ",
         "url": "https://www.creativebloq.com/news/prop-designer-reveals-how-home-alone-could-have-achieved-one-of-its-most-iconic-scenes",
@@ -236,11 +241,6 @@
       {
         "title": " The Christmas supermoon is the perfect chance to see a weird optical illusion ",
         "url": "https://www.creativebloq.com/news/the-christmas-supermoon-is-perfect-chance-to-witness-a-weird-optical-illusion",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The worst AI slop of 2026, from Colgate to Samsung ",
-        "url": "https://www.creativebloq.com/news/the-worst-ai-slop-of-2026-from-colgate-to-samsung",
         "source": "Creative Bloq"
       }
     ],
@@ -283,6 +283,21 @@
     ],
     "gaming": [
       {
+        "title": "10 Classic Books That Are Page-Turners From Start to Finish",
+        "url": "https://www.polygon.com/classic-books-page-turners-start-to-finish/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Brandon Sanderson’s 10 Best Books, Ranked",
+        "url": "https://www.polygon.com/brandon-sanderson-best-books-ranked-goodreads/",
+        "source": "Polygon"
+      },
+      {
+        "title": "‘Avengers: Doomsday’ Could Set the Stage for Rune King Thor in ‘Secret Wars’",
+        "url": "https://www.polygon.com/avengers-doomsday-rune-king-thor-marvel/",
+        "source": "Polygon"
+      },
+      {
         "title": "Bruce Willis’ Action Sci-Fi Cult Classic Is About to Disappear From Free Streaming",
         "url": "https://www.polygon.com/the-fifth-element-leaving-tubi-december-2026/",
         "source": "Polygon"
@@ -300,21 +315,6 @@
       {
         "title": "The 25 Best Switch 2 Games",
         "url": "https://www.polygon.com/best-switch-2-games-december-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Keanu Reeves Sets Official Return to John Wick Franchise for New Movie",
-        "url": "https://www.polygon.com/john-wick-animated-movie-keanu-reeves/",
-        "source": "Polygon"
-      },
-      {
-        "title": "4 Fantasy RPGs Out in 2027 That Are Better Than Waiting For a New Dragon Age",
-        "url": "https://www.polygon.com/dragon-age-alternatives-2027-rpgs/",
-        "source": "Polygon"
-      },
-      {
-        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 25 – 27)",
-        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-25-27/",
         "source": "Polygon"
       }
     ],
