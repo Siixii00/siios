@@ -4,7 +4,8 @@ import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
 import { setWallpaperTheme, setChatShopTheme } from '../../core/wallpapers.js';
 import { CHATS_TABS } from './chats-nav.js';
-import { askConfirm } from '../../core/dialogs.js';
+import { askConfirm, askForm } from '../../core/dialogs.js';
+import { pickFile, compressImage, blobToDataURL } from './chat-media.js';
 
 const THEMES = [
     { id: 't1', name: '星空', icon: '🌌', price: 0 },
@@ -23,6 +24,73 @@ export const EMOJIS = [
     { id: 'e5', name: '閃電', icon: '⚡', price: 50 },
     { id: 'e6', name: '皇冠', icon: '👑', price: 100 }
 ];
+
+// 自己上传的贴图：只存在这台设备（备份会一起带走）
+const CUSTOM_KEY = 'custom_stickers';
+const MAX_CUSTOM = 100;
+export async function loadCustomStickers() { const v = await SettingsDB.get(CUSTOM_KEY); return Array.isArray(v) ? v : []; }
+const saveCustomStickers = list => SettingsDB.set(CUSTOM_KEY, list);
+// 从聊天室「前往贴图商店」时直接停在贴图分页
+export function showStickerTab() { activeTab = 1; }
+
+async function addStickers(files) {
+    const list = await loadCustomStickers();
+    const added = [];
+    for (const f of files) {
+        if (list.length + added.length >= MAX_CUSTOM) { createToast('貼圖最多 ' + MAX_CUSTOM + ' 張，請先刪除一些'); break; }
+        try {
+            // GIF 保留原档才会动；其他缩到 320px（保留透明）
+            const src = f.type === 'image/gif' && f.size <= 1024 * 1024 ? await blobToDataURL(f) : await compressImage(f, 320, 1, true);
+            added.push({ id: 'cs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: (f.name || '貼圖').replace(/\.[^.]+$/, '').slice(0, 20), src });
+        } catch (e) { createToast(e.message || '讀取圖片失敗', 'error'); }
+    }
+    if (added.length) await saveCustomStickers([...added, ...list]);
+    return added.length;
+}
+
+function customStickerSection(custom) {
+    const box = createElement('div', 'mb-4');
+    const upload = createElement('button', 'w-full mb-3 py-3 rounded-xl text-sm font-medium bg-[var(--kakao-yellow)] text-[var(--kakao-brown)]', { textContent: '＋ 上傳貼圖（可一次選多張）' });
+    upload.onclick = async () => {
+        const files = await pickFile({ accept: 'image/*', multiple: true });
+        if (!files?.length) return;
+        const n = await addStickers(files);
+        if (!n) return;
+        createToast('已新增 ' + n + ' 張貼圖，點一下可以改名字');
+        Router.handleRoute();
+    };
+    box.appendChild(upload);
+    if (!custom.length) return box;
+
+    const grid = createElement('div', 'grid grid-cols-3 gap-3');
+    custom.forEach(s => {
+        const cell = createElement('div', 'rounded-xl p-3 text-center cursor-pointer bg-white border border-gray-200 shadow-sm');
+        cell.style.cssText = 'position:relative;min-width:0;';
+        const img = createElement('img', '', { src: s.src, alt: s.name });
+        img.style.cssText = 'width:100%;height:72px;object-fit:contain;display:block;margin-bottom:6px;';
+        const name = createElement('div', 'text-sm font-medium', { textContent: s.name });
+        name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        cell.append(img, name);
+        cell.onclick = async () => {
+            const out = await askForm({ title: '貼圖名稱', hint: '角色看到的是這個名字', submitLabel: '儲存', fields: [{ key: 'name', label: '名字', value: s.name, required: true }] });
+            if (!out) return;
+            await saveCustomStickers((await loadCustomStickers()).map(x => (x.id === s.id ? { ...x, name: out.name.slice(0, 20) } : x)));
+            Router.handleRoute();
+        };
+        const del = createElement('button', '', { textContent: '✕', 'aria-label': '刪除貼圖' });
+        del.style.cssText = 'position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:none;background:#888;color:#fff;font-size:12px;cursor:pointer;';
+        del.onclick = async e => {
+            e.stopPropagation();
+            if (!await askConfirm('刪除貼圖「' + s.name + '」？')) return;
+            await saveCustomStickers((await loadCustomStickers()).filter(x => x.id !== s.id));
+            Router.handleRoute();
+        };
+        cell.appendChild(del);
+        grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+    return box;
+}
 
 let ownedThemes = new Set();
 let ownedEmojis = new Set();
@@ -45,8 +113,8 @@ async function saveOwnedEmojis() {
 }
 
 async function renderShop() {
-    activeTab = 0;
     await loadOwned();
+    const custom = await loadCustomStickers();
     const container = createElement('div', 'app-container');
 
     const header = createElement('header', 'sticky top-0 z-50 bg-white');
@@ -132,6 +200,7 @@ async function renderShop() {
         });
         main.appendChild(grid);
     } else {
+        main.appendChild(customStickerSection(custom));
         const grid = createElement('div', 'grid grid-cols-3 gap-3');
         EMOJIS.forEach(e => {
             const isOwned = ownedEmojis.has(e.id);

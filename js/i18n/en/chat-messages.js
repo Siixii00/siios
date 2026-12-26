@@ -17,7 +17,7 @@ export default {
     '選擇要加入群組的角色（最多 4 個）': 'Choose characters to add (up to 4)', '(已加入)': '(added)', '加入': 'Add', '群組最多 4 個成員': 'A group holds up to 4 members', '已加入': 'Added', '已加入 {}': '{} added',
     '群組成員': 'Members', '{} 位成員': '{} members', '已啟用真實世界資訊': 'Real-world info on', '已停用真實世界資訊': 'Real-world info off',
     '確定要清空這個聊天室的所有訊息？此操作無法復原。': 'Delete every message in this chat? This cannot be undone.', '聊天記錄已清空': 'Chat cleared', '傳送失敗': 'Sending failed',
-    '還沒有任何貼圖，先到商店領取或購買吧': 'No stickers yet; get some at the shop', '前往貼圖商店': 'Open sticker shop', '思維鏈': 'Reasoning', '心聲': 'Inner voice', '生成總結': 'Summarise', '對話總結': 'Conversation summary',
+    '還沒有任何貼圖，先到商店上傳或領取吧': 'No stickers yet; upload or get some at the shop', '前往貼圖商店': 'Open sticker shop', '思維鏈': 'Reasoning', '心聲': 'Inner voice', '生成總結': 'Summarise', '對話總結': 'Conversation summary',
     '由 AI 整理，僅供閱覽，不會自動寫入記憶': 'Written by the AI for reading only; not saved to memory automatically', '相簿圖片': 'Photo', '拍照': 'Camera', '表情': 'Stickers', '日程': 'Schedule', '禮物': 'Gift', '地圖': 'Map', '功能選單': 'Menu',
     '記憶處理失敗：{}': 'Memory processing failed: {}', '無法載入聊天界面: {}': 'Could not load the chat: {}', '聊天錯誤': 'Chat error',
 
@@ -33,6 +33,8 @@ export default {
     '加入成員': 'Add member', '選擇角色加入群組': 'Choose a character to add', '沒有可加入的角色': 'No characters to add', '已停用 MCP 工具': 'MCP tools off', '已啟用 MCP 工具': 'MCP tools on',
 
     // 外觀商店
+    '＋ 上傳貼圖（可一次選多張）': '+ Upload stickers (pick several)', '貼圖最多 {} 張，請先刪除一些': 'Up to {} stickers; delete some first', '已新增 {} 張貼圖，點一下可以改名字': 'Added {} stickers; tap one to rename it',
+    '貼圖名稱': 'Sticker name', '角色看到的是這個名字': 'This is the name your character sees', '刪除貼圖': 'Delete sticker', '刪除貼圖「{}」？': 'Delete the sticker “{}”?',
     '笑臉': 'Smile', '愛心': 'Heart', '星星': 'Star', '彩虹': 'Rainbow', '閃電': 'Lightning', '皇冠': 'Crown', '已擁有': 'Owned', '已套用「{}」：聊天室與桌布都換了': '“{}” applied to chats and wallpaper',
     '購買「{}」主題？價格 {}，餘額 {}': 'Buy the “{}” theme? Price {}, balance {}', '已購買主題：{}': 'Theme bought: {}', '已領取主題：{}': 'Theme claimed: {}', '操作失敗': 'That did not work', '已擁有此貼圖': 'You already own this sticker',
     '購買「{}」貼圖？價格 {}，餘額 {}': 'Buy the “{}” sticker? Price {}, balance {}', '已購買貼圖：{}': 'Sticker bought: {}', '已領取貼圖：{}': 'Sticker claimed: {}', '購買失敗': 'Purchase failed',

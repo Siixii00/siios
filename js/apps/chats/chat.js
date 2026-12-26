@@ -3,7 +3,7 @@ import { createElement, createIcon, createKakaoBubble, createToast, createKakaoB
 import { dressChatRoom } from '../../core/chat-skin-store.js';
 import { ChatsDB, MessagesDB, SettingsDB, MemoryDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient, { describeMessageForAI } from '../../api.js';
-import { EMOJIS as STICKERS } from './shop.js';
+import { EMOJIS as STICKERS, loadCustomStickers, showStickerTab } from './shop.js';
 import { THEMES as CHAT_THEMES } from './chat-settings.js';
 import { getChatShopTheme } from '../../core/wallpapers.js';
 import { pickFile, prepareImage, prepareVideo, prepareFile, getLocationMessage, openRecorderSheet, openAlbumPicker } from './chat-media.js';
@@ -849,7 +849,7 @@ async function renderChat(params) {
     }
 
     function sendSticker(sticker) {
-        return sendRich({ type: 'sticker', content: sticker.icon, meta: { id: sticker.id, icon: sticker.icon, name: sticker.name } });
+        return sendRich({ type: 'sticker', content: sticker.icon || sticker.name, meta: { id: sticker.id, icon: sticker.icon, name: sticker.name, src: sticker.src } });
     }
 
     // 準備媒體（壓縮、讀檔…）並傳送；任何失敗都以 toast 告知，不會卡住輸入
@@ -869,22 +869,28 @@ async function renderChat(params) {
 
     async function openStickerPicker() {
         const owned = new Set(await SettingsDB.get('emoji_owned') || []);
-        const mine = STICKERS.filter(s => owned.has(s.id));
+        const mine = [...await loadCustomStickers(), ...STICKERS.filter(s => owned.has(s.id))];
 
         const content = createElement('div', 'p-4');
         let sheet;
         if (mine.length === 0) {
-            content.appendChild(createElement('div', 'text-sm text-gray-500 mb-3', { textContent: '還沒有任何貼圖，先到商店領取或購買吧' }));
+            content.appendChild(createElement('div', 'text-sm text-gray-500 mb-3', { textContent: '還沒有任何貼圖，先到商店上傳或領取吧' }));
             const shopBtn = createElement('button', 'px-3 py-2 rounded-lg bg-kakao-yellow text-kakao-brown text-sm font-medium', { textContent: '前往貼圖商店' });
-            shopBtn.onclick = () => { sheet.close(); Router.navigate('/chats/shop'); };
+            shopBtn.onclick = () => { sheet.close(); showStickerTab(); Router.navigate('/chats/shop'); };
             content.appendChild(shopBtn);
         } else {
             const grid = createElement('div', 'grid grid-cols-4 gap-3');
             mine.forEach(s => {
                 const cell = createElement('button', 'text-center');
                 cell.style.cssText = 'background:transparent;border:none;cursor:pointer;padding:4px;';
-                cell.appendChild(createElement('div', '', { textContent: s.icon }));
-                cell.firstChild.style.fontSize = '36px';
+                if (s.src) {
+                    const img = createElement('img', '', { src: s.src, alt: s.name });
+                    img.style.cssText = 'width:56px;height:56px;object-fit:contain;display:block;margin:0 auto;';
+                    cell.appendChild(img);
+                } else {
+                    cell.appendChild(createElement('div', '', { textContent: s.icon }));
+                    cell.firstChild.style.fontSize = '36px';
+                }
                 cell.appendChild(createElement('div', 'text-xs text-gray-500', { textContent: s.name }));
                 cell.onclick = () => { sheet.close(); sendSticker(s); };
                 grid.appendChild(cell);

@@ -17,11 +17,12 @@ export function formatBytes(n) {
 }
 
 // 開啟系統選檔／相機；使用者取消時回傳 null
-export function pickFile({ accept = '*/*', capture = null } = {}) {
+export function pickFile({ accept = '*/*', capture = null, multiple = false } = {}) {
     return new Promise(resolve => {
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = accept;
+        input.multiple = multiple;
         if (capture) input.setAttribute('capture', capture);
         input.style.display = 'none';
         let settled = false;
@@ -31,7 +32,7 @@ export function pickFile({ accept = '*/*', capture = null } = {}) {
             input.remove();
             resolve(file);
         };
-        input.addEventListener('change', () => done(input.files?.[0] || null));
+        input.addEventListener('change', () => done(multiple ? [...input.files] : input.files?.[0] || null));
         input.addEventListener('cancel', () => done(null));
         document.body.appendChild(input);
         input.click();

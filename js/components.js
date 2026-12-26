@@ -321,6 +321,11 @@ function formatTime(timestamp) {
 function createBubbleBody(content, type, meta) {
     meta = meta || {};
     if (type === 'sticker') {
+        if (meta.src) { // 自己上傳的貼圖
+            const img = createElement('img', 'kakao-bubble-sticker', { src: meta.src, alt: meta.name || content || '貼圖' });
+            img.style.cssText = 'width:120px;height:120px;object-fit:contain;';
+            return { el: img, framed: false };
+        }
         return { el: createElement('span', 'kakao-bubble-sticker', { textContent: meta.icon || content }), framed: false };
     }
     if (type === 'image' && meta.src) {
