@@ -32,14 +32,7 @@ export default {
     '開發者資訊': 'Developer info', '版本：{} 公測版': 'Version: {} (public beta)', '程式快取：尚未建立': 'App cache: not built yet', '程式快取：{}': 'App cache: {}',
 
     // 聊天 API
-    'API 設定': 'API settings', '連線設定': 'Connection', '免費聊天服務捷徑（新手）': 'Free chat service shortcuts (beginners)',
-    '— 第一次用？選一個服務，自動填入網址與模型 —': '— First time? Pick a service —',
-    '新手首選：Hugging Face 共用 Space（Qwen4 35B，免費）': 'Easiest start: shared Hugging Face Space (Qwen4 35B, free)',
-    'Groq（有免費層）': 'Groq (free tier)', 'OpenRouter（有免費模型）': 'OpenRouter (free models)', 'Mistral（Experiment 免費方案）': 'Mistral (free Experiment plan)',
-    'NVIDIA（免費試用；要先部署自己的轉接）': 'NVIDIA (free trial; deploy your own relay first)',
-    'Google Gemini（要先部署自己的轉接）': 'Google Gemini (deploy your own relay first)',
-    'Cloudflare Workers AI（要先部署自己的轉接，有免費額度）': 'Cloudflare Workers AI (deploy your own relay first; free allowance)',
-    'Ollama 雲端（要先部署自己的轉接，按量計費）': 'Ollama Cloud (deploy your own relay first; pay per use)',
+    'API 設定': 'API settings', '連線設定': 'Connection',
     '抓取模型': 'Fetch models', '嵌入模型設定': 'Embedding model', '維度': 'Dimensions', '免費嵌入服務捷徑': 'Free embedding shortcuts',
     '— 選擇一個服務，自動填入網址與模型 —': '— Pick a service —',
     'Cloudflare Workers AI（用你自己的 Worker，最推薦）': 'Cloudflare Workers AI (your own Worker, recommended)',

@@ -11,7 +11,7 @@ export default {
     '✅ 約會的小人已儲存': '✅ Dating avatar saved',
     '✅ 已把 {} 個角色綁定到這個面具': '✅ {} character(s) linked to this persona',
     '✅ AI 服務設定已儲存': '✅ AI service saved',
-    '還沒有 AI 服務：到「設定 → 聊天 API 串接設定」，第一次用可以從「免費聊天服務捷徑」選一個免費的開始；有自己的服務就直接填網址、金鑰和模型，角色才會回覆。': 'No AI service yet: go to Settings → Chat API. First time? Pick a free one under “Free chat service shortcuts”, or enter your own URL, key and model. Characters cannot reply until then.',
+    '還沒有 AI 服務：到「設定 → 聊天 API 串接設定」填上網址、金鑰和模型，角色才會回覆。': 'No AI service yet: go to Settings → Chat API and enter your URL, key and model. Characters cannot reply until then.',
     '還沒有角色：到「設定 → Char 設定」新增一個；想讓他用你的面具認識你，在角色頁的「綁定 User 面具」選它。': 'No character yet: add one in Settings → Characters. To have them know you through your persona, choose it under “Linked persona” on the character page.',
     '忘了某個功能怎麼用：「設定 → 使用說明」可以搜尋，還能直接開啟那個 App。': 'Forgot how something works? Search Settings → Help, where you can also open the app directly.',
     '想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。': 'Want characters to talk on Discord? See Settings → Discord.',

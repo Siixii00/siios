@@ -315,7 +315,6 @@ const APP_ASSETS = [
   '/siios/js/core/char-wiki.js',
   '/siios/js/core/character-sheet.js',
   '/siios/js/core/chat-mcp-handler.js',
-  '/siios/js/core/chat-presets.js',
   '/siios/js/core/chat-skin-store.js',
   '/siios/js/core/chat-skin.js',
   '/siios/js/core/co-read.js',

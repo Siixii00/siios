@@ -5,7 +5,6 @@
 import { SettingsDB, UsersDB, CharactersDB, ChatsDB } from '../db.js';
 import { isAdult } from './age-gate.js';
 import { normalizeApiBase } from './api-url.js';
-import { findChatPreset } from './chat-presets.js';
 import { STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, tourGroups, validatePersona, validateApi, bindingRows, summaryLines, hintLines } from './onboarding-core.js';
 import { spriteHtml, sanitizeLook, randomLook } from '../apps/dating/pixel.js';
 import { lookBox } from '../apps/dating/look-editor.js';
@@ -174,15 +173,6 @@ export async function startOnboarding({ replay = false } = {}) {
 
         api: () => `<h2>AI 服務</h2>
             <p>角色要靠你自己的 AI 服務回覆（OpenAI 相容的網址）。金鑰只存在這台裝置上。現在沒有也沒關係，之後到「設定 → 聊天 API 串接設定」再填。</p>
-            <details class="ob-guide"><summary>🆓 還沒有 AI 服務？點這裡看免費開始的方法</summary>
-              <ol>
-                <li>到 <a href="https://huggingface.co/join" target="_blank" rel="noopener">Hugging Face</a> 註冊一個免費帳號（信箱驗證就好，不用信用卡）。</li>
-                <li>到 <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Access Tokens 頁面</a>，建立一把專門給 SIIOS 用的金鑰（權限選「Read」），複製 hf_ 開頭的那串。</li>
-                <li>按下面的「套用免費新手方案」，再把金鑰貼到 API Key，按「測試連接」。</li>
-              </ol>
-              <button type="button" class="ob-small" style="margin-top:10px" data-ob-free>套用免費新手方案</button>
-              <p>要先知道：這個方案用的是別人（apathy-exe）架在 Hugging Face 上的個人服務。每天有免費額度，用完會變慢；它會先思考再回答，所以比較慢；對話會經過對方的伺服器，你貼的金鑰也可能一併送過去（所以第 2 步要建一把專門給這裡用的，不用時就刪掉）；它還可能隨時改版或下架。私密的內容，或之後想要更快更穩，到「設定 → 聊天 API 串接設定」的「免費聊天服務捷徑」換成 Groq、OpenRouter 等，或用你自己的服務。</p>
-            </details>
             <label>API 網址<input type="url" id="ob-apiurl" placeholder="https://api.openai.com" autocomplete="off" autocapitalize="off"></label>
             <label>API Key<input type="password" id="ob-apikey" placeholder="sk-..." autocomplete="off"></label>
             <label>模型<input type="text" id="ob-apimodel" placeholder="例如 gpt-4o-mini" autocomplete="off" autocapitalize="off"></label>
@@ -282,15 +272,6 @@ export async function startOnboarding({ replay = false } = {}) {
         }
     };
 
-    // 免費新手方案：只填網址和模型，金鑰要使用者自己貼
-    function applyFreePlan() {
-        const p = findChatPreset('hf-qwen4');
-        S.api.url = p.url; S.api.model = p.model;
-        $('#ob-apiurl').value = p.url; $('#ob-apimodel').value = p.model;
-        const el = $('#ob-err');
-        el.className = 'ob-err ob-ok'; el.textContent = '已填好網址和模型，接著把你的 Hugging Face 金鑰貼到 API Key。';
-    }
-
     async function testApi() {
         const v = validateApi(S.api);
         if (!v.ok || !v.data) return showErr(v.error || '先填 API 網址');
@@ -323,7 +304,6 @@ export async function startOnboarding({ replay = false } = {}) {
             if (t.closest('[data-ob-pick]')) return $('#ob-file').click();
             if (t.closest('[data-ob-rand]')) { S.look = { ...randomLook(), hairpin: S.look.hairpin, charm: S.look.charm, nailColor: S.look.nailColor }; S.lookTouched = true; return paintLook(); } // 收到的飾品與美甲不會被隨機掉
             if (t.closest('[data-ob-test]')) return testApi();
-            if (t.closest('[data-ob-free]')) return applyFreePlan();
             const tab = t.closest('[data-ltab]');
             if (tab) { S.lookTab = Number(tab.dataset.ltab); return paintLook(); }
             const opt = t.closest('[data-opt]');

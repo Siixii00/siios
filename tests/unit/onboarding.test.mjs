@@ -98,14 +98,13 @@ test('完成畫面：列出做了什麼；沒做的給提示，永遠提醒可�
         ['已建立面具「小明」', '約會的小人已儲存', '已把 2 個角色綁定到這個面具', 'AI 服務設定已儲存']);
     const bare = hintLines({}).join('\n');
     assert.match(bare, /聊天 API 串接/);
-    assert.match(bare, /免費聊天服務捷徑/, '新手要被指到免費捷徑');
+    assert.doesNotMatch(bare, /免費/, '不再推薦任何免費服務');
     assert.match(bare, /Char 設定/);
     assert.match(bare, /Discord/);
     assert.match(bare, /開發者社群/, '新手要被指到開發者社群');
     assert.match(bare, /新手引導/);
     const ready = hintLines({ hasCharacters: true, hasApi: true }).join('\n');
     assert.doesNotMatch(ready, /聊天 API 串接/);
-    assert.doesNotMatch(ready, /免費聊天服務捷徑/);
     assert.doesNotMatch(ready, /Char 設定/);
     assert.match(ready, /新手引導/);
     assert.match(ready, /設定 → 使用說明/, '忘了怎麼用要被指到使用說明');
