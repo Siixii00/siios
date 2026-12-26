@@ -18,34 +18,25 @@ test('各語言名字與拼音的角色卡都擋', () => {
     ]) assert.ok(blocked(card(name)), name);
 });
 
-test('換個卡名，但內文寫明就是他，一樣擋', () => {
+test('角色卡任何欄位出現他的名字就擋', () => {
     for (const extra of [
-        { description: '姓名：艾爾海森\n職業：書記官' },
-        { description: '【名字】：Al-Haitham' },
-        { description: '中文名：「艾爾海森」' },
-        { personality: '- Name: Alhaitham (Genshin)' },
-        { description: '名前：アルハイゼン' },
-        { scenario: '이름: 알하이탐' },
-        { description: '你是艾爾海森，須彌的書記官。' },
-        { first_message: '（扮演 大書記官艾爾海森）……有事？' },
-        { description: 'You are Alhaitham, the Scribe.' },
+        { description: '姓名：艾爾海森' },
+        { description: '須彌教令院的大書記官，名字是 Al-Haitham。' },
+        { description: '室友是艾爾海森，兩人常吵架。' },
+        { personality: "You are Alhaitham's roommate." },
+        { scenario: 'アルハイゼンの執務室' },
+        { first_message: '알하이탐: 무슨 일이지?' },
+        { tags: ['原神', '艾尔海森'] },
+        { creator_notes: '和艾爾海森搭配用' },
     ]) assert.ok(blocked(card('書記官', extra)), JSON.stringify(extra));
 });
 
-test('別的角色提到他、世界書、相近的字都不擋', () => {
+test('世界書不擋；沒寫到他、相近的字也不擋', () => {
     for (const c of [
-        card('卡維', { description: '姓名：卡維\n室友是艾爾海森，兩人常吵架。' }),
-        card('卡維', { description: '你是艾爾海森的室友。' }),
-        card('卡維', { description: '姓名：卡維。室友是艾爾海森。' }),
-        card('卡維', { description: '姓名：卡維，室友：艾爾海森' }),
-        card('卡維', { description: '姓名：卡維 室友：艾爾海森' }),
-        card('Kaveh', { description: 'Name: Kaveh. Roommate: Alhaitham.' }),
-        card('卡維', { description: '姓名：艾爾海森的室友卡維' }),
-        card('Kaveh', { description: "You are Alhaitham's roommate." }),
-        card('卡維', { tags: ['艾爾海森'], creator_notes: '和艾爾海森搭配用' }),
+        card('卡維', { description: '須彌的建築師。' }),
         card('卡維', { book: { entries: [entry('姓名：艾爾海森')] } }),
         card('海森堡'),
-        card('海瑟'),
+        card('海瑟', { description: '喜歡海森堡的物理課。', tags: ['Haitham'] }),
     ]) assert.deepEqual(findReservedCards(pkg([c])), [], c.name);
     assert.deepEqual(findReservedCards(pkg([], { name: '艾爾海森的背景', worldbook: { entries: [entry('姓名：艾爾海森。你是艾爾海森。')] } })), []);
 });

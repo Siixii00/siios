@@ -131,7 +131,7 @@ async function check(d, revision) {
         }
         const reserved = findReservedCards(pkg);
         if (reserved.length && !ADMIN) {
-            result.append(box('bad', `⛔ 書庫不開放上傳「艾爾海森」（原神）的角色卡：${reserved.join('、')}。背景世界書不受影響。`));
+            result.append(box('bad', `⛔ 書庫不開放上傳「艾爾海森」（原神）的角色卡。這些角色卡裡出現了他的名字：${reserved.join('、')}。要在背景提到他，請寫在世界書裡。`));
             return { ok: false, result };
         }
         const risk = assessPackageRisk(pkg), reminders = contentReminders(pkg);
