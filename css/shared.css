@@ -844,11 +844,16 @@ body.desktop-mode #app {
     transform: scale(0.9);
 }
 
-/* 桌布是圖片時：圖示底板要夠實，花紋才不會透上來蓋掉圖示（預設漸層與商店主題維持原本的樣式） */
+/* 桌布是圖片時：圖示用粉色實底，花紋才不會透上來蓋掉圖示（預設漸層與商店主題維持原本的樣式） */
 .home-screen.photo-wall .home-content .home-app-icon-bg,
 .home-screen.photo-wall .home-content .home-dock-icon-bg {
-    background: rgba(24, 26, 38, 0.68);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 228, 236, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 3px 10px rgba(110, 55, 75, 0.25);
+}
+.home-screen.photo-wall .home-content .home-app-icon-bg .text-white,
+.home-screen.photo-wall .home-content .home-dock-icon-bg .text-white {
+    color: #b0506e;
 }
 .home-screen.photo-wall .home-content .home-app-label {
     text-shadow: 0 0 4px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.9);
