@@ -1,7 +1,7 @@
 // 第一次開啟時的簡短免責聲明（DISCLAIMER）與致謝頁（CREDITS）的文字。App 裡的頁面（js/apps/legal）與網站上的 credits.html
 // （由 scripts/build-legal-pages.mjs 產生）都用這一份。完整的使用條款、隱私權政策與免責聲明在 legal-site/（獨立網站）。
 // 純資料、不碰瀏覽器，Node 也能讀。每個區塊：字串＝一段文字，陣列＝項目清單。
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-26';
 export const ISSUES_URL = 'https://github.com/Siixii00/siios/issues';
 export const SITE_URL = 'https://siixii00.github.io/siios/';
 export const REPO_URL = 'https://github.com/Siixii00/siios';
