@@ -9,13 +9,10 @@ function extractWorldbookId(filename) {
 class WorldbookInstaller {
     async scanWorldbooks() {
         const knownWorldbooks = [
-            'ivory_tower', '4o', 'gemini31', 'opus', 'claude42', 'claude46',
+            '4o', 'gemini31', 'opus', 'claude42', 'claude46',
             'deepseek', 'deepseek2', 'glm', 'kimi', 'kimi25', 'minimax',
             'sonnet', 'grok42', '5.2', 'literary_style', 'intimate',
             'eating', 'mino', 'universal_reset',
-            '象牙塔_條件預設', '象牙塔_核心預設', '象牙塔_劇場預設',
-            '蛾摩拉_lofter', '蛾摩拉_chat',
-            '月讀_theater', '月讀_lofter', '月讀_chat',
             'xeno_male', 'xeno_female', 'xeno_common',
             'toy_male', 'toy_female',
             'outfit_male', 'outfit_female',

@@ -22,9 +22,9 @@ test('SIIOS 內建世界書：每一本都能解析，且條目數與檔案一�
 });
 
 // 內建安裝（worldbook-installer.js）會把檔案裡的每一條原樣建成條目，空白的也會變成停用的空條目；
-// 只有這兩個是刻意留的「空位」，讓使用者自己填縫合思維鏈。其他只有標題的空白條目不留（這個測試也防止兩個空位被誤刪）。
-const BLANK_SLOTS = ['ivory_tower_worldbook.json / ✧─可自行缝合COT─✧', 'ivory_tower_worldbook.json / ✧─文中自检─✧'];
-test('SIIOS 內建世界書：內容全空的條目只有兩個刻意留的空位（可自行縫合 COT、文中自检），而且是停用的', () => {
+// 所以只有標題的空白條目不留在內建書裡。
+const BLANK_SLOTS = [];
+test('SIIOS 內建世界書：不留內容全空的條目（原本刻意留的兩個空位在象牙塔裡，已搬到書庫）', () => {
     const dir = new URL('../../worldbook/', import.meta.url);
     const blank = [];
     const walk = (o, where) => {
