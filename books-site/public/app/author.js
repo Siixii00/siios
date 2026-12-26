@@ -5,6 +5,7 @@ import { faq } from './faq.js';
 import { policy } from './policy.js';
 import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, findStContent, contentReminders, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
 import { decodeShare, shareFields } from '../js/core/chat-skin.js';
+import { findReservedCards } from './reserved.js';
 
 // admin.html 是同一個編輯器的後台模式：要先用寄到管理者信箱的登入碼登入，才能匯入檔案
 const ADMIN = document.body.dataset.admin === '1';
@@ -128,12 +129,18 @@ async function check(d, revision) {
             result.append(box('bad', `⛔ 書庫不接受 SillyTavern 現有的角色卡。這些地方寫著 SillyTavern、酒館角色卡之類的字眼，或角色卡帶有它特有的標記（{{char}}、{{user}}、<START>）：${st.join('、')}。你是原作者本人的話，看本頁最下面的常見問題。`));
             return { ok: false, result };
         }
+        const reserved = findReservedCards(pkg);
+        if (reserved.length && !ADMIN) {
+            result.append(box('bad', `⛔ 書庫不開放上傳「艾爾海森」（原神）的角色卡：${reserved.join('、')}。背景世界書不受影響。`));
+            return { ok: false, result };
+        }
         const risk = assessPackageRisk(pkg), reminders = contentReminders(pkg);
         const fp = await contentFingerprint(pkg);
         const bytes = new TextEncoder().encode(JSON.stringify(pkg)).length;
         result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡${pkg.skins ? `、${pkg.skins.length} 套聊天裝扮` : ''}，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
             ...warnings.map(w => box('warn', '⚠ ' + w)),
             st.length ? box('warn', `後台匯入：有酒館的字眼或標記（${st.join('、')}），照樣可以上傳。`) : null,
+            reserved.length ? box('warn', `後台匯入：有不開放上傳的角色（${reserved.join('、')}），照樣可以上傳。`) : null,
             risk.blocked ? box('bad', '⛔ 偵測到疑似涉及未成年角色的性內容：SIIOS App 不提供匯入這類內容，請改掉再上傳。') : null,
             pkg.author ? null : box('warn', '⚠ 還沒署名：上傳前要在「作者」欄填筆名'),
             ...reminders.map(r => box('warn', `⚠ ${r.label}：${r.hits.join('、')}（上傳前會再問你一次，讀者匯入時也會看到）`)),
