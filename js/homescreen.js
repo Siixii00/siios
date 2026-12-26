@@ -57,6 +57,7 @@ const HomeScreen = {
         const wallpaper = createElement('div', 'home-wallpaper');
         container.appendChild(wallpaper);
         await applyWallpaper(wallpaper, 'home');
+        if (wallpaper.style.background.includes('url(')) container.classList.add('photo-wall');
 
         const content = createElement('div', 'home-content');
 
