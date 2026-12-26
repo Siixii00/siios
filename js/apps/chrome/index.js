@@ -1,11 +1,11 @@
 ﻿import Router from '../../router.js';
-import { withReplyLanguage } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { isAdult } from '../../core/age-gate.js';
+import { plainReply, historyItems, interestItems } from '../../core/browser-content.js';
 
 const BOOKMARKS_KEY = 'chrome_bookmarks';
 const HISTORY_KEY = 'chrome_history';
@@ -22,6 +22,12 @@ let currentView = 'home';
 let viewStack = ['home'];   // 底部「上一頁／下一頁」：依序走過的畫面
 let viewPos = 0;
 let currentCharIndex = 0;
+// 只有最後一次按下的生成可以寫畫面：慢的舊回覆回來時直接丟掉
+let detailTicket = 0;
+let listTicket = 0;
+
+const UNREADABLE = 'AI 的回覆讀不出來，再按一次試試';
+const PLAIN_ONLY = '用純文字排版（可以換行），不要輸出 HTML 或 Markdown。';
 
 const INCOGNITO_SITES = [
     { id: 'nhentai', label: 'nhentai', icon: 'NH', query: 'nhentai 同人誌 漫畫', title: 'nhentai 同人誌' },
@@ -43,6 +49,17 @@ function escapeHTML(str = '') {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+}
+
+const textHTML = reply => escapeHTML(plainReply(reply)).replace(/\n/g, '<br>');
+
+// 四個生成入口共用：走 APIClient.complete（會濾掉思考內容、套回覆語言、把供應商的錯誤原因講清楚）
+async function generate(systemPrompt, userPrompt, temperature) {
+    const settings = await APIClient.getSettings();
+    return APIClient.complete([
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+    ], { temperature, maxTokens: APIClient.outputLimit(settings) });
 }
 
 async function loadChromeData() {
@@ -241,7 +258,7 @@ function renderHistoryList(container) {
             </div>
             <div class="history-item-content">
                 <div class="title">${escapeHTML(entry.title)}</div>
-                <div class="meta">${entry.site ? `[${entry.site}] ` : ''}${entry.time}</div>
+                <div class="meta">${entry.site ? `[${escapeHTML(entry.site)}] ` : ''}${escapeHTML(entry.time)}</div>
             </div>
             <div class="history-item-arrow">
                 <i class="fas fa-chevron-right"></i>
@@ -282,6 +299,7 @@ function openHistoryDetail(entry, container) {
 async function fetchDetailContent(entry, container) {
     const contentEl = container.querySelector('#detail-page-content');
     if (!contentEl) return;
+    const ticket = ++detailTicket;
 
     const settings = await APIClient.getSettings();
     if (!settings.api_url || !settings.api_key) {
@@ -302,10 +320,10 @@ async function fetchDetailContent(entry, container) {
     const adultPrompt = isAdult
         ? `
 
-你是一個模擬成人內容頁面生成器，請用繁體中文輸出條理分明的內容，模擬真實網頁的樣式。${adultLevel === 'explicit' ? '可使用露骨描述。' : '可以帶情慾氛圍但避免過度露骨。'}`
+你是一個模擬成人內容頁面生成器，請用繁體中文輸出條理分明的內容，模擬真實網頁的樣式。${PLAIN_ONLY}${adultLevel === 'explicit' ? '可使用露骨描述。' : '可以帶情慾氛圍但避免過度露骨。'}`
         : `
 
-你是一個模擬網頁內容生成器，請用繁體中文輸出條理分明的內容，模擬真實網頁的樣式。`;
+你是一個模擬網頁內容生成器，請用繁體中文輸出條理分明的內容，模擬真實網頁的樣式。${PLAIN_ONLY}`;
 
     const systemPrompt = baseSystemPrompt + adultPrompt;
 
@@ -315,31 +333,16 @@ async function fetchDetailContent(entry, container) {
 3. 3-5 個相關連結或段落`;
 
     try {
-        const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${settings.api_key}`
-            },
-            body: JSON.stringify({
-                model: settings.model || 'gpt-3.5-turbo',
-                messages: withReplyLanguage([
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userPrompt }
-                ]),
-                temperature: 0.7
-            })
-        });
-        const data = await response.json();
-        const content = data?.choices?.[0]?.message?.content || '生成內容失敗。';
-
+        const reply = await generate(systemPrompt, userPrompt, 0.7);
+        if (ticket !== detailTicket) return;
         contentEl.innerHTML = `
             <div class="page-result">
-                <div class="page-result-content">${content.replace(/\n/g, '<br>')}</div>
+                <div class="page-result-content">${textHTML(reply)}</div>
             </div>
         `;
     } catch (err) {
-        contentEl.innerHTML = `<div class="page-error">連線失敗：${err.message}</div>`;
+        if (ticket !== detailTicket) return;
+        contentEl.innerHTML = `<div class="page-error">生成失敗：${escapeHTML(err.message)}</div>`;
     }
 }
 
@@ -361,6 +364,7 @@ async function generateHistoryForChar(index, container) {
     }
 
     if (historyList) historyList.innerHTML = '<div class="status">正在生成瀏覽紀錄...</div>';
+    const ticket = ++listTicket;
 
     const settings = await APIClient.getSettings();
     if (!settings.api_url || !settings.api_key) {
@@ -395,47 +399,28 @@ async function generateHistoryForChar(index, container) {
 請生成 5-8 個搜尋紀錄，直接輸出 JSON 陣列。`;
 
     try {
-        const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${settings.api_key}`
-            },
-            body: JSON.stringify({
-                model: settings.model || 'gpt-3.5-turbo',
-                messages: withReplyLanguage([
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: `請為${charName}生成無痕模式下的瀏覽紀錄。` }
-                ]),
-                temperature: 0.8
-            })
-        });
-
-        const data = await response.json();
-        const content = data?.choices?.[0]?.message?.content || '';
-
-        const jsonMatch = content.match(/\[[\s\S]*\]/);
-        if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            historyEntries = parsed.map((item, i) => ({
-                id: `history_${Date.now()}_${i}`,
-                title: item.title || `${item.query} 相關`,
-                query: item.query,
-                time: item.time || `${i + 1} 小時前`,
-                summary: item.summary || `瀏覽了「${item.query}」`,
-                site: item.site || 'nhentai',
-                incognito: true,
-                adultLevel,
-                charName
-            }));
-            saveChromeData();
-            renderHistoryList(container);
-        } else {
-            generateFallbackHistory(char, charName, '', '', container);
-        }
+        const reply = await generate(systemPrompt, `請為${charName}生成無痕模式下的瀏覽紀錄。`, 0.8);
+        if (ticket !== listTicket) return;
+        const items = historyItems(reply);
+        if (!items.length) throw new Error(UNREADABLE);
+        historyEntries = items.map((item, i) => ({
+            id: `history_${Date.now()}_${i}`,
+            title: item.title || `${item.query} 相關`,
+            query: item.query,
+            time: item.time || `${i + 1} 小時前`,
+            summary: item.summary || `瀏覽了「${item.query}」`,
+            site: item.site || 'nhentai',
+            incognito: true,
+            adultLevel,
+            charName
+        }));
+        saveChromeData();
+        renderHistoryList(container);
     } catch (err) {
-        console.error('生成搜尋紀錄失敗:', err);
-        generateFallbackHistory(char, charName, '', '', container);
+        if (ticket !== listTicket) return;
+        console.warn('生成搜尋紀錄失敗:', err.message);
+        // 原本的紀錄留著，只在畫面上說哪裡出錯
+        if (historyList) historyList.innerHTML = `<div class="status error">生成失敗：${escapeHTML(err.message)}</div>`;
     }
 }
 
@@ -475,9 +460,12 @@ async function openUserInterestSite(site, container) {
     switchView('history', container);
     const historyList = container.querySelector('#history-list');
     if (historyList) historyList.innerHTML = '<div class="status">正在載入內容...</div>';
+    const ticket = ++listTicket;
 
     const context = await buildAppContext({});
     const baseSystemPrompt = context.systemPrompt;
+    const user = await getUserConfig();
+    const about = [`名稱：${user.name}`, user.personality && `性格：${user.personality}`, user.background && `背景：${user.background}`].filter(Boolean).join('\n');
 
     const typePrompts = {
         recommend: `根據用戶的興趣和個性，推薦他們可能感興趣的內容`,
@@ -487,6 +475,9 @@ async function openUserInterestSite(site, container) {
     };
 
     const systemPrompt = baseSystemPrompt + `
+
+# 用戶設定
+${about}
 
 內容類型：${typePrompts[site.type] || typePrompts.recommend}
 
@@ -508,69 +499,36 @@ async function openUserInterestSite(site, container) {
     const userPrompt = `請為用戶生成${site.label}內容。`;
 
     try {
-        const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${settings.api_key}`
-            },
-            body: JSON.stringify({
-                model: settings.model || 'gpt-3.5-turbo',
-                messages: withReplyLanguage([
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userPrompt }
-                ]),
-                temperature: 0.9
-            })
-        });
+        const reply = await generate(systemPrompt, userPrompt, 0.9);
+        if (ticket !== listTicket) return;
+        const items = interestItems(reply);
+        // 看起來是 JSON 卻讀不出來（多半被截斷）就不要把原始碼倒給使用者看；一般文字照樣顯示
+        if (!items.length && /\{\s*"/.test(reply)) throw new Error(UNREADABLE);
 
-        const data = await response.json();
-        const content = data?.choices?.[0]?.message?.content || '生成內容失敗';
-
-        const jsonMatch = content.match(/\[[\s\S]*\]/);
-        let items = [];
-
-        if (jsonMatch) {
-            try {
-                items = JSON.parse(jsonMatch[0]);
-            } catch (e) {
-                items = [];
-            }
-        }
-
-        if (items.length > 0 && historyList) {
-            historyList.innerHTML = `
-                <div class="incognito-content-page">
-                    <div class="incognito-site-header">
-                        <div class="site-icon">${site.icon}</div>
-                        <div class="site-title">${site.label}</div>
-                    </div>
+        const body = items.length ? `
                     <div class="interest-items">
                         ${items.map(item => `
                             <div class="interest-item">
-                                <div class="interest-category">${item.category || '推薦'}</div>
+                                <div class="interest-category">${escapeHTML(item.category || '推薦')}</div>
                                 <div class="interest-title">${escapeHTML(item.title)}</div>
                                 <div class="interest-desc">${escapeHTML(item.description)}</div>
                             </div>
                         `).join('')}
-                    </div>
-                </div>
-            `;
-        } else if (historyList) {
+                    </div>` : `
+                    <div class="incognito-site-content">${textHTML(reply)}</div>`;
+        if (historyList) {
             historyList.innerHTML = `
                 <div class="incognito-content-page">
                     <div class="incognito-site-header">
                         <div class="site-icon">${site.icon}</div>
                         <div class="site-title">${site.label}</div>
-                    </div>
-                    <div class="incognito-site-content">
-                        ${content.replace(/\n/g, '<br>')}
-                    </div>
+                    </div>${body}
                 </div>
             `;
         }
     } catch (err) {
-        if (historyList) historyList.innerHTML = `<div class="status error">載入失敗：${err.message}</div>`;
+        if (ticket !== listTicket) return;
+        if (historyList) historyList.innerHTML = `<div class="status error">載入失敗：${escapeHTML(err.message)}</div>`;
     }
 }
 
@@ -590,6 +548,7 @@ async function openIncognitoSite(site, container) {
     switchView('history', container);
     const historyList = container.querySelector('#history-list');
     if (historyList) historyList.innerHTML = '<div class="status">正在載入內容...</div>';
+    const ticket = ++listTicket;
 
     const adultLevel = getAdultLevel(char);
 
@@ -607,6 +566,7 @@ async function openIncognitoSite(site, container) {
 3. 3-5 個內容項目（標題和簡短描述）
 4. 每個項目都要有以${charName}視角的評論或感受
 
+${PLAIN_ONLY}
 可以帶有情慾氛圍，根據角色性格決定程度。${adultLevel === 'explicit' ? '可以使用較露骨的描述。' : '保持情趣但不過度露骨。'}`;
 
     const userPrompt = `請生成「${site.label}」網站的模擬內容。
@@ -614,24 +574,8 @@ async function openIncognitoSite(site, container) {
 
 請模擬一個成人向網站的首頁內容，以${charName}的視角呈現。${charName}正在瀏覽這個網站，請展現${charName}的反應和感受。`;
     try {
-        const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${settings.api_key}`
-            },
-            body: JSON.stringify({
-                model: settings.model || 'gpt-3.5-turbo',
-                messages: withReplyLanguage([
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userPrompt }
-                ]),
-                temperature: 0.9
-            })
-        });
-
-        const data = await response.json();
-        const content = data?.choices?.[0]?.message?.content || '生成內容失敗';
+        const content = plainReply(await generate(systemPrompt, userPrompt, 0.9));
+        if (ticket !== listTicket) return;
 
         if (historyList) {
             historyList.innerHTML = `
@@ -641,7 +585,7 @@ async function openIncognitoSite(site, container) {
                         <div class="site-title">${site.label}</div>
                     </div>
                     <div class="incognito-site-content">
-                        ${content.replace(/\n/g, '<br>')}
+                        ${textHTML(content)}
                     </div>
                 </div>
             `;
@@ -663,7 +607,8 @@ async function openIncognitoSite(site, container) {
             });
         }
     } catch (err) {
-        if (historyList) historyList.innerHTML = `<div class="status error">載入失敗：${err.message}</div>`;
+        if (ticket !== listTicket) return;
+        if (historyList) historyList.innerHTML = `<div class="status error">載入失敗：${escapeHTML(err.message)}</div>`;
     }
 }
 
