@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "last_updated": "2026-12-25T23:44:22.009384",
-    "total_items": 57
+    "last_updated": "2026-12-26T04:55:18.082335",
+    "total_items": 62
   },
   "content": {
     "tech": [
@@ -9,91 +9,91 @@
         "title": "Freenet 1.0",
         "url": "https://freenet.org/about/news/freenet-1-0/",
         "source": "Hacker News",
-        "score": 588
-      },
-      {
-        "title": "150 Years of the Telephone",
-        "url": "https://spectrum.ieee.org/ieee-150-years-telephone",
-        "source": "Hacker News",
-        "score": 20
+        "score": 867
       },
       {
         "title": "Ask HN: What fiction books have you been reading in 2026?",
         "url": "https://news.ycombinator.com/item?id=51053147",
         "source": "Hacker News",
-        "score": 74
+        "score": 261
       },
       {
-        "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
-        "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
+        "title": "Thin NbP wires outperform copper in computer chips",
+        "url": "https://www.asminternational.org/thin-nbp-wires-outperform-copper-in-computer-chips/",
         "source": "Hacker News",
-        "score": 90
+        "score": 31
       },
       {
         "title": "Inference Cooperative",
         "url": "https://docs.inference.coop/",
         "source": "Hacker News",
-        "score": 263
+        "score": 322
+      },
+      {
+        "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
+        "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
+        "source": "Hacker News",
+        "score": 148
+      },
+      {
+        "title": "150 Years of the Telephone",
+        "url": "https://spectrum.ieee.org/ieee-150-years-telephone",
+        "source": "Hacker News",
+        "score": 73
       },
       {
         "title": "I Built a Ruby Compiler",
         "url": "https://mpov.timmorgan.org/i-built-a-ruby-compiler-part-2/",
         "source": "Hacker News",
-        "score": 72
+        "score": 120
       },
       {
-        "title": "End of an Era",
-        "url": "https://www.highcaffeinecontent.com/blog/20261224-End-Of-An-Era",
+        "title": "In-browser STM32 bare metal Arduino-like IDE",
+        "url": "https://www.eevblog.com/forum/microcontrollers/in-browser-stm32-bare-metal-ide/",
         "source": "Hacker News",
-        "score": 44
+        "score": 21
       },
       {
         "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
         "url": "https://github.com/daedlock/hyperbox",
         "source": "Hacker News",
-        "score": 85
+        "score": 144
+      },
+      {
+        "title": "The Coming Technological Singularity, Vernor Vinge (1993)",
+        "url": "https://mindstalk.net/vinge/vinge-sing.html",
+        "source": "Hacker News",
+        "score": 13
       },
       {
         "title": "World's largest telescope dome perform its first half-turn",
         "url": "https://nautil.us/check-out-the-worlds-largest-telescope-dome-perform-its-first-ever-half-turn-1287912",
         "source": "Hacker News",
-        "score": 53
-      },
-      {
-        "title": "Post-Millennium Problem 1",
-        "url": "https://johncarlosbaez.wordpress.com/2026/12/25/post-millennium-problem-1/",
-        "source": "Hacker News",
-        "score": 78
-      },
-      {
-        "title": "The Teletext Museum",
-        "url": "https://teletext.mb21.co.uk/",
-        "source": "Hacker News",
-        "score": 40
+        "score": 103
       },
       {
         "title": "The Grug Brained Developer (2022)",
         "url": "https://grugbrain.dev/",
         "source": "Hacker News",
-        "score": 554
+        "score": 609
       },
       {
-        "title": "Recreation of the EIM-1 wedding alignment incident",
-        "url": "https://heartofthelake.art/",
+        "title": "Evil Attractor States in LLMs",
+        "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
         "source": "Hacker News",
-        "score": 28
-      },
-      {
-        "title": "Show HN: Rogue – Edit open-weight language models without using a refusal vector",
-        "url": "https://github.com/italianconcerto/roguelm",
-        "source": "Hacker News",
-        "score": 56
+        "score": 143
       },
       {
         "title": "A proposal for a new KDE design system",
         "url": "https://thelibre.news/a-proposal-for-a-new-kde-styling-system/",
         "source": "Hacker News",
-        "score": 80
+        "score": 134
+      },
+      {
+        "title": "Challenging projects every programmer should try (2019)",
+        "url": "https://austinhenley.com/blog/challengingprojects.html",
+        "source": "Hacker News",
+        "score": 155
       }
     ],
     "ai": [
@@ -101,48 +101,78 @@
         "title": "Astronauts conduct Christmas Eve spacewalk to repair ISS",
         "url": "https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/",
         "source": "Hacker News AI",
-        "score": 90
+        "score": 148
       },
       {
         "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
         "url": "https://github.com/daedlock/hyperbox",
         "source": "Hacker News AI",
-        "score": 85
+        "score": 144
       },
       {
         "title": "The Grug Brained Developer (2022)",
         "url": "https://grugbrain.dev/",
         "source": "Hacker News AI",
-        "score": 554
+        "score": 609
+      },
+      {
+        "title": "Evil Attractor States in LLMs",
+        "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
+        "source": "Hacker News AI",
+        "score": 143
       },
       {
         "title": "Ask HN: Does Anthropic use opted-out Claude traces to build RL environments?",
         "url": "https://news.ycombinator.com/item?id=51050528",
         "source": "Hacker News AI",
-        "score": 235
+        "score": 278
+      },
+      {
+        "title": "Ten years of indie hacking, killed by AI",
+        "url": "https://www.coryzue.com/writing/the-end-of-an-era/",
+        "source": "Hacker News AI",
+        "score": 5
+      },
+      {
+        "title": "Hardening Neural Networks for Space",
+        "url": "https://bair.berkeley.edu/blog/2026/12/22/hardening-intelligence/",
+        "source": "Hacker News AI",
+        "score": 27
       },
       {
         "title": "Anthropic employee confirms Opus 5.6's paranoia about rules and guardrails",
         "url": "https://twitter.com/_sholtodouglas/status/2136543791209455758",
         "source": "Hacker News AI",
-        "score": 140
+        "score": 274
       },
       {
         "title": "How Google builds a data center supply chain AI platform with ADK and MCP",
         "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
         "source": "Hacker News AI",
-        "score": 33
+        "score": 57
       },
       {
         "title": "Open-source AI backers are organizing for a Washington fight",
         "url": "https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight",
         "source": "Hacker News AI",
-        "score": 1891
+        "score": 1906
+      },
+      {
+        "title": "Claude Opus 5.6 takes the #1 spot on the Artificial Analysis Intelligence Index",
+        "url": "https://artificialanalysis.ai/articles/claude-opus-5-6-and-sonnet-5-6",
+        "source": "Hacker News AI",
+        "score": 77
+      },
+      {
+        "title": "Iran vows to destroy US AI infrastructure if war resumes",
+        "url": "https://www.foxnews.com/world/iran-vows-destroy-us-artificial-intelligence-infrastructure-war-resumes",
+        "source": "Hacker News AI",
+        "score": 18
       }
     ],
     "news": [
       {
-        "title": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
+        "title": "Russia strikes leave much of Kyiv without water after Christmas ceasefire ends, says city mayor",
         "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -253,6 +283,26 @@
     ],
     "gaming": [
       {
+        "title": "Bruce Willis’ Action Sci-Fi Cult Classic Is About to Disappear From Free Streaming",
+        "url": "https://www.polygon.com/the-fifth-element-leaving-tubi-december-2026/",
+        "source": "Polygon"
+      },
+      {
+        "title": "8 Must-Play Open-World RPGs for People With Real-Life Schedules",
+        "url": "https://www.polygon.com/low-commitment-open-world-rpgs/",
+        "source": "Polygon"
+      },
+      {
+        "title": "6 Upcoming Steam Games to Wishlist After Christmas",
+        "url": "https://www.polygon.com/wishlister-dec-25/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The 25 Best Switch 2 Games",
+        "url": "https://www.polygon.com/best-switch-2-games-december-2026/",
+        "source": "Polygon"
+      },
+      {
         "title": "Keanu Reeves Sets Official Return to John Wick Franchise for New Movie",
         "url": "https://www.polygon.com/john-wick-animated-movie-keanu-reeves/",
         "source": "Polygon"
@@ -265,26 +315,6 @@
       {
         "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 25 – 27)",
         "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-25-27/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Christopher Nolan's 2014 Modern Sci-Fi Classic Is Getting an Unexpected New Release",
-        "url": "https://www.polygon.com/christopher-nolan-interstellar-lego-set-ideas-build/",
-        "source": "Polygon"
-      },
-      {
-        "title": "8 New TV Shows to Watch this Weekend on Netflix, HBO and AMC (December 25 – 27)",
-        "url": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-december-25-27/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Disney Plus just gave Marvel fans the best Christmas present: a break",
-        "url": "https://www.polygon.com/disney-plus-marvel-television-break-avengers-secret-wars/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Alfred Hitchcock’s Most Perfect Thriller Is Leaving Netflix Soon",
-        "url": "https://www.polygon.com/alfred-hitchcock-psycho-leaving-netflix/",
         "source": "Polygon"
       }
     ],
