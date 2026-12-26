@@ -112,7 +112,7 @@
 .gz-emojis { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
 .gz-emoji { padding: 4px 0; font-size: 20px; background: none; border: 1px solid var(--gz-line); border-radius: 8px; cursor: pointer; }
 .gz-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.gz-actions .gz-btn { flex: 1; min-width: 0; padding: 10px 6px; white-space: nowrap; }
+.gz-actions .gz-btn { flex: 1; padding: 10px 6px; white-space: nowrap; }
 .gz-ghost { background: var(--guzi-card); color: var(--gz-ink); border: 1px solid var(--gz-line); }
 .gz-more { width: 100%; margin-top: 12px; }
 .gz-pickbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-shadow: 0 -12px 0 var(--guzi-bg); } /* 黏住時，頁面內距的空隙用底色蓋住，才不會露出捲動中的列 */
