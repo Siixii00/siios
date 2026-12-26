@@ -7,5 +7,6 @@ import settings from './settings.js';
 import chat from './chat.js';
 import messages from './messages.js';
 import chatMessages from './chat-messages.js';
+import miniApps from './mini-apps.js';
 
-export default { ...skin, ...common, ...onboarding, ...onboardingExtra, ...settings, ...chat, ...messages, ...chatMessages };
+export default { ...skin, ...common, ...onboarding, ...onboardingExtra, ...settings, ...chat, ...messages, ...chatMessages, ...miniApps };

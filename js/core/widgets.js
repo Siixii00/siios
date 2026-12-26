@@ -2,6 +2,7 @@ import { createElement } from '../components.js';
 import { SettingsDB } from '../db.js';
 import Router from '../router.js';
 import { normalizePrefs, sizeOf, hiddenBelow, normalizeFree } from './widget-layout.js';
+import { describeEvent, pickForWidget } from './countdown.js';
 
 export const WIDGETS = [
     { id: 'w1', name: '天氣', icon: '☁️', size: 'small', sizes: ['small', 'medium'], path: '/weather' },
@@ -9,7 +10,8 @@ export const WIDGETS = [
     { id: 'w3', name: '行事曆', icon: '📅', size: 'medium', sizes: ['medium', 'large'], path: '/timetree' },
     { id: 'w4', name: '音樂', icon: '🎵', size: 'medium', sizes: ['small', 'medium'], path: '/music' },
     { id: 'w5', name: '備忘錄', icon: '📝', size: 'small', sizes: ['small', 'medium', 'large'], path: null },
-    { id: 'w6', name: '健康', icon: '❤️', size: 'large', sizes: ['medium', 'large'], path: '/health' }
+    { id: 'w6', name: '健康', icon: '❤️', size: 'large', sizes: ['medium', 'large'], path: '/health' },
+    { id: 'w7', name: '盼日子', icon: '⏳', size: 'small', sizes: ['small', 'medium'], path: '/countdown' }
 ];
 
 const ACTIVE_KEY = 'widget_active';
@@ -122,7 +124,20 @@ function healthBody(body) {
     body.appendChild(createElement('div', 'hw-sub', { textContent: (d.getMonth() + 1) + '月' + d.getDate() + '日　點擊記錄用藥與經期' }));
 }
 
-const BODIES = { w1: weatherBody, w2: clockBody, w3: calendarBody, w4: musicBody, w5: memoBody, w6: healthBody };
+// 盼日子：置頂的那個日子，沒有置頂就是最近要到的
+async function countdownBody(body) {
+    const event = pickForWidget((await SettingsDB.get('countdown_events')) || []);
+    if (!event) {
+        body.appendChild(createElement('div', 'hw-sub', { textContent: '點擊新增期待的日子' }));
+        return;
+    }
+    body.appendChild(createElement('div', 'hw-main', { textContent: describeEvent(event).label }));
+    const title = createElement('div', 'hw-sub', { textContent: `${event.icon || '⭐'} ${event.title}` });
+    title.setAttribute('data-no-i18n', '');
+    body.appendChild(title);
+}
+
+const BODIES = { w1: weatherBody, w2: clockBody, w3: calendarBody, w4: musicBody, w5: memoBody, w6: healthBody, w7: countdownBody };
 
 export async function createWidgetElement(id, prefs = null) {
     const w = WIDGETS.find(x => x.id === id);

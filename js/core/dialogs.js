@@ -17,6 +17,20 @@ export function askForm({ title, fields, submitLabel = '確定', hint }) {
                 (f.options || []).forEach(o => input.appendChild(createElement('option', '', { value: o.value, textContent: o.label })));
             } else if (f.type === 'textarea') {
                 input = createElement('textarea', 'ios-input', { placeholder: f.placeholder || '', rows: 4 });
+            } else if (f.type === 'photo') { // f.pick()：選照片並回傳 data URL（取消是 null）
+                input = createElement('input', '', { type: 'hidden' });
+                const preview = createElement('img', '', { alt: '' });
+                preview.style.cssText = 'display:none;width:96px;height:96px;object-fit:cover;border-radius:10px;margin-bottom:6px;';
+                const show = url => { preview.src = url; preview.style.display = 'block'; };
+                const choose = createElement('button', 'px-3 py-2 rounded-lg border text-sm', { type: 'button', textContent: '選照片' });
+                choose.onclick = async () => {
+                    try {
+                        const url = await f.pick();
+                        if (url) { input.value = url; show(url); }
+                    } catch (e) { error.textContent = e.message; }
+                };
+                if (f.value) show(f.value);
+                wrap.append(preview, choose);
             } else {
                 input = createElement('input', 'ios-input', { type: f.type || 'text', placeholder: f.placeholder || '' });
                 if (f.type === 'number') { input.min = '1'; input.step = '1'; input.inputMode = 'numeric'; }
@@ -35,6 +49,7 @@ export function askForm({ title, fields, submitLabel = '確定', hint }) {
         let done = false;
         const finish = value => { if (!done) { done = true; resolve(value); } };
         const sheet = createKakaoBottomSheet([], { title, customContent: content });
+        if (fields.length > 4) sheet.sheet.style.maxHeight = '85%'; // 欄位多的表單給高一點
         const origClose = sheet.close;
         sheet.close = () => { finish(null); origClose(); };
         sheet.overlay.addEventListener('click', () => finish(null));
