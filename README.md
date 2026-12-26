@@ -416,7 +416,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 
 ## 跨裝置活動同步與瀏覽器擴充功能
 
-把**電腦瀏覽器**（Chrome／Edge，靠下面的擴充功能）上的活動（YouTube、Twitter、Instagram、Facebook）同步到 PWA，讓角色「知道你最近在看什麼」。資料先**端對端加密**（AES-256-GCM）再放進你自己 GitHub 帳號的私人 Gist，金鑰不會上傳。
+把**電腦瀏覽器**（Chrome／Edge，靠下面的擴充功能）上的活動（YouTube、Twitter、Instagram、Facebook、B站、微博、小紅書、抖音）同步到 PWA，讓角色「知道你最近在看什麼」。資料先**端對端加密**（AES-256-GCM）再放進你自己 GitHub 帳號的私人 Gist，金鑰不會上傳。
 
 **手機是怎麼運作的：**手機瀏覽器（Android 的 Chrome、iPhone 的 Safari／Chrome）裝不了這個擴充功能，所以**手機只負責接收**——手機上的 PWA 用「加入既有的同步」連到同一個 Gist，下載電腦上傳的活動、給角色看（打開 PWA 時會自動同步）；手機自己的瀏覽行為不會被記錄，只有在「活動同步」App 裡手動記的活動會上傳。
 

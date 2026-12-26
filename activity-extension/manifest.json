@@ -1,6 +1,6 @@
 {
   "name": "Siios Activity Sync",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "同步您的數位活動到 Siios PWA，讓 AI 角色更了解您",
   "manifest_version": 3,
   "permissions": [
@@ -13,7 +13,14 @@
     "https://x.com/*",
     "https://www.instagram.com/*",
     "https://www.facebook.com/*",
-    "https://www.youtube.com/*"
+    "https://www.youtube.com/*",
+    "https://www.bilibili.com/*",
+    "https://m.bilibili.com/*",
+    "https://weibo.com/*",
+    "https://www.weibo.com/*",
+    "https://m.weibo.cn/*",
+    "https://www.xiaohongshu.com/*",
+    "https://www.douyin.com/*"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js",
@@ -41,6 +48,19 @@
     {
       "matches": ["https://www.youtube.com/*"],
       "js": ["src/detectors/youtube.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://m.bilibili.com/*",
+        "https://weibo.com/*",
+        "https://www.weibo.com/*",
+        "https://m.weibo.cn/*",
+        "https://www.xiaohongshu.com/*",
+        "https://www.douyin.com/*"
+      ],
+      "js": ["src/detectors/cn-sites.js"],
       "run_at": "document_idle"
     }
   ],

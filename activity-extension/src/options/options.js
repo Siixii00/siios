@@ -3,6 +3,10 @@ const PLATFORMS = [
   { id: 'instagram', name: 'Instagram', color: '#E1306C', enabled: true },
   { id: 'facebook', name: 'Facebook', color: '#1877F2', enabled: true },
   { id: 'youtube', name: 'YouTube', color: '#FF0000', enabled: true },
+  { id: 'bilibili', name: 'B站', color: '#FB7299', enabled: true },
+  { id: 'weibo', name: '微博', color: '#E6162D', enabled: true },
+  { id: 'xiaohongshu', name: '小紅書', color: '#FF2442', enabled: true },
+  { id: 'douyin', name: '抖音', color: '#161823', enabled: true },
   { id: 'discord', name: 'Discord', color: '#5865F2', enabled: false },
   { id: 'tiktok', name: 'TikTok', color: '#000000', enabled: false }
 ];

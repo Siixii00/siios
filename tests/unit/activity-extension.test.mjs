@@ -113,7 +113,7 @@ test('db.js 的 ActivityDB.create／update 與同步合併都用 activityTitle�
 });
 
 // ───── 只要求用得到的權限（裝的時候 Chrome 會把每一項列成警告：tabs 會寫「讀取瀏覽記錄」，網站權限會寫「讀取並變更這些網站的資料」）─────
-test('外掛只要求用得到的權限：網站只有 GitHub 與有偵測器的四個平台，API 權限只有 storage 與 alarms', () => {
+test('外掛只要求用得到的權限：網站只有 GitHub 與有偵測器的平台，API 權限只有 storage 與 alarms', () => {
     const detected = new Set(manifest.content_scripts.flatMap(c => c.matches));
     for (const h of manifest.host_permissions) assert.ok(h === 'https://api.github.com/*' || detected.has(h), `${h} 沒有偵測器也不是 GitHub，不該要求`);
     assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'storage']);
@@ -121,4 +121,69 @@ test('外掛只要求用得到的權限：網站只有 GitHub 與有偵測器的
 
 test('外掛程式沒有呼叫 chrome.tabs／chrome.scripting（用了就得先把對應權限加回 manifest）', () => {
     for (const f of [...classic, ...modules]) assert.ok(!/chrome\.(tabs|scripting)\b/.test(read(f)), f);
+});
+
+// ───── 大陸常用網站：B站、微博、小紅書、抖音（2026-12-26）─────
+const CN = 'src/detectors/cn-sites.js';
+// 把 content script 放進假的網頁環境跑：tick() ＝ 偵測器的下一次定時檢查
+function runCn(href, title, { playing = false } = {}) {
+    const sent = [], timers = [];
+    const page = { href, title };
+    const ctx = vm.createContext({
+        URL,
+        location: { get href() { return page.href; } },
+        document: { get title() { return page.title; }, querySelectorAll: () => playing ? [{ paused: false }] : [] },
+        chrome: { runtime: { sendMessage: m => { sent.push(JSON.parse(JSON.stringify(m))); return Promise.resolve(); } } },
+        setInterval: fn => timers.push(fn)
+    });
+    vm.runInContext(read(join(EXT, CN)), ctx);
+    return { sent, page, tick: (n = 1) => { for (let i = 0; i < n; i++) timers.forEach(fn => fn()); } };
+}
+
+test('B站影片頁：記一次「觀看」（標題去掉網站尾巴）；播滿 30 秒再記一次 watch，之後不重複', () => {
+    const r = runCn('https://www.bilibili.com/video/BV1xx411c7mD/', '雨天書店_哔哩哔哩_bilibili', { playing: true });
+    r.tick();
+    assert.equal(r.sent.length, 0, '第一次先等標題換好');
+    r.tick();
+    assert.equal(r.sent.length, 1);
+    assert.equal(r.sent[0].type, 'ACTIVITY_DETECTED');
+    assert.deepEqual([r.sent[0].data.platform, r.sent[0].data.activity_type, r.sent[0].data.content_type, r.sent[0].data.title], ['bilibili', 'view', 'video', '雨天書店']);
+    r.tick(20);
+    assert.deepEqual(r.sent.map(m => m.data.activity_type), ['view', 'watch']);
+    assert.equal(r.sent[1].data.metadata.duration, 30);
+});
+
+test('四個網站的內容頁都認得；首頁、搜尋、個人頁不記', () => {
+    const hit = [
+        ['https://www.bilibili.com/bangumi/play/ep123', 'bilibili'],
+        ['https://weibo.com/1234567890/PaBcDeFg1', 'weibo'],
+        ['https://m.weibo.cn/detail/5012345678901234', 'weibo'],
+        ['https://www.xiaohongshu.com/explore/65a1b2c3d4e5f6', 'xiaohongshu'],
+        ['https://www.douyin.com/video/7301234567890123456', 'douyin'],
+        ['https://www.douyin.com/?modal_id=7301234567890123456', 'douyin']
+    ];
+    for (const [href, platform] of hit) { const r = runCn(href, '標題'); r.tick(3); assert.deepEqual(r.sent.map(m => m.data.platform), [platform], href); }
+    for (const href of ['https://www.bilibili.com/', 'https://search.bilibili.com/all?keyword=a', 'https://weibo.com/u/1234567890', 'https://www.xiaohongshu.com/explore', 'https://www.douyin.com/user/abc']) {
+        const r = runCn(href, '首頁'); r.tick(3); assert.equal(r.sent.length, 0, href);
+    }
+});
+
+test('這些網站換頁不重新載入：網址換了要重新記一次', () => {
+    const r = runCn('https://www.xiaohongshu.com/explore/aaa111', '貼文一 - 小红书');
+    r.tick(3);
+    r.page.href = 'https://www.xiaohongshu.com/explore/bbb222'; r.page.title = '貼文二 - 小红书';
+    r.tick(3);
+    assert.deepEqual(r.sent.map(m => m.data.title), ['貼文一', '貼文二']);
+});
+
+test('新網站有掛進 manifest、設定頁有開關、PWA 認得名稱', () => {
+    const cn = manifest.content_scripts.find(c => c.js.includes(CN));
+    for (const host of ['www.bilibili.com', 'weibo.com', 'm.weibo.cn', 'www.xiaohongshu.com', 'www.douyin.com']) {
+        assert.ok(cn.matches.includes(`https://${host}/*`), host);
+        assert.ok(manifest.host_permissions.includes(`https://${host}/*`), host);
+    }
+    const options = read(join(EXT, 'src/options/options.js')), page = read(join(ROOT, 'js/apps/activity/index.js'));
+    for (const id of ['bilibili', 'weibo', 'xiaohongshu', 'douyin']) { assert.ok(options.includes(`id: '${id}'`), id); assert.ok(page.includes(`id: '${id}'`), id); }
+    const ctx = formatActivityContext([{ platform: 'xiaohongshu', activity_type: 'view', title: '貓咪', timestamp: Date.now() }], { level: 'summary' });
+    assert.match(ctx, /小紅書：/);
 });

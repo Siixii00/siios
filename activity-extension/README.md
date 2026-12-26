@@ -1,6 +1,6 @@
 ﻿# Siios Activity Sync 瀏覽器擴充功能
 
-把電腦瀏覽器上的活動（Twitter/X、Instagram、Facebook、YouTube）同步到 Siios PWA，讓 AI 角色知道你最近在看什麼。
+把電腦瀏覽器上的活動（Twitter/X、Instagram、Facebook、YouTube、B站、微博、小紅書、抖音）同步到 Siios PWA，讓 AI 角色知道你最近在看什麼。
 
 活動先在本機依你選的**隱私等級**過濾，再用 **AES-256-GCM 加密**，合併進你自己 GitHub 帳號的私人 Gist（和 PWA「設定 → 跨裝置同步」是同一份資料）。金鑰不會離開你的裝置。
 
