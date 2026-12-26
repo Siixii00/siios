@@ -46,3 +46,10 @@ test('LOFTER 與 AO3 都有「分享給角色」按鈕，接到同一個函式',
     assert.match(ao3, /id="share-to-char"/);
     assert.match(ao3, /#share-to-char'\)\.onclick = \(\) => shareFanficToCharacter/);
 });
+
+test('聊天「分享」：連結角色看得到；沒填標題時文字不重複', () => {
+    const card = (content, meta) => describeMessageForAI({ type: 'card', content, meta });
+    assert.equal(card('好聽的歌', { title: '好聽的歌', desc: '副歌超讚', url: 'https://example.com/a' }), '[卡片：好聽的歌，副歌超讚，https://example.com/a]');
+    assert.equal(card('副歌超讚', { title: '', desc: '副歌超讚', url: '' }), '[卡片：副歌超讚]');
+    assert.equal(card('https://example.com/a', { title: 'https://example.com/a', desc: '', url: 'https://example.com/a' }), '[卡片：https://example.com/a]');
+});

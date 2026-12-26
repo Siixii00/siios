@@ -224,6 +224,12 @@ export function describeRecentShopping(records, characterId, now = Date.now()) {
 // 還沒處理、而且已經到時間的提議（重要日子：建立就看得到；回禮：要等到過幾天才出現）
 export const isShown = (p, now = Date.now()) => ['pending', 'ready'].includes(p.status) && (p.showAt ?? p.dueAt ?? 0) <= now;
 
+// 看得到的提議：到時間、角色還在、沒過期。浮出訊息、通知、購物清單都用這一份，提示了就一定點得到
+export function visibleProposals(list, characterIds, now = Date.now()) {
+    const ids = new Set(characterIds);
+    return pruneProposals(list, now).filter(p => isShown(p, now) && ids.has(p.characterId));
+}
+
 // ───── 你送給角色的禮物（虛擬禮物）─────
 // 送禮是一種互相往來的行為：角色會有反應、存成記憶，之後可能回禮
 export function describeGiftMessage(meta = {}, content = '') {

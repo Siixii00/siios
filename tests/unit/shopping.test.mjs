@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { SHOPS, SHOP_IDS, KINDS, normalizeKind, resolvePrefs, queryFor, isShopUrl, shopLinks, shopById } from '../../js/core/real-shops.js';
-import { buildIdeaMessages, parseIdeas, filterIdeas, formatPriceRange, detectOccasions, planProposals, pruneProposals, describeRecentShopping, FESTIVALS, OCCASIONS, describeGiftMessage, GIFT_REPLY_HINT, giftImportance, giftMemoryText, planReturnGift, isShown } from '../../js/core/gift-ideas.js';
+import { buildIdeaMessages, parseIdeas, filterIdeas, formatPriceRange, detectOccasions, planProposals, pruneProposals, describeRecentShopping, FESTIVALS, OCCASIONS, describeGiftMessage, GIFT_REPLY_HINT, visibleProposals, giftImportance, giftMemoryText, planReturnGift, isShown } from '../../js/core/gift-ideas.js';
 
 // ───── 平台與連結 ─────
 test('平台：使用者要的 10 個都在，每個都是 https 的搜尋連結，關鍵字被正確編碼（不會破壞網址）', () => {
@@ -319,4 +320,22 @@ test('年齡限制：R-18 要整個詞才算，不會誤擋型號', async () => 
     assert.equal(isAgeRestricted('R-18'), true);
     assert.equal(isAgeRestricted('Nikon R180 相機'), false);
     assert.equal(isAgeRestricted('star18 玩具'), false);
+});
+
+test('提示和清單看的是同一份：角色刪掉、放太久、處理過、還沒到時間的提議都不算', () => {
+    const now = Date.now(), DAY = 86400000;
+    const p = (id, extra = {}) => ({ id, characterId: 'a', status: 'pending', dueAt: now, showAt: now, createdAt: now, ...extra });
+    const list = [p('ok'), p('ready', { status: 'ready' }), p('gone', { characterId: 'deleted' }),
+        p('old', { dueAt: now - 20 * DAY, showAt: now - 20 * DAY }), p('done', { status: 'resolved', resolvedAt: now }), p('later', { showAt: now + DAY })];
+    assert.deepEqual(visibleProposals(list, ['a'], now).map(x => x.id), ['ok', 'ready']);
+    assert.deepEqual(visibleProposals(undefined, ['a'], now), []);
+});
+
+test('浮出訊息、安卓通知、購物清單都用同一個判斷（不然點進去會是空的）', () => {
+    const src = f => fs.readFileSync(new URL('../../js/' + f, import.meta.url), 'utf8');
+    for (const f of ['core/android-chrome.js', 'apps/taobao/index.js']) {
+        assert.match(src(f), /loadVisibleProposals\(/, f);
+        assert.doesNotMatch(src(f), /loadProposals\(\)\)\.filter/, f);
+    }
+    assert.match(src('core/shopping-store.js'), /return visibleProposals\(/);
 });

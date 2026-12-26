@@ -8,7 +8,7 @@ import { loadBirthdate, getBirthdate, isAdult } from './age-gate.js';
 import { loadEvents } from './calendar.js';
 import { loadDislikes } from './dislikes.js';
 import { resolvePrefs, shopLinks } from './real-shops.js';
-import { buildIdeaMessages, parseIdeas, filterIdeas, planProposals, pruneProposals, planReturnGift, isShown, pickProduct, OCCASIONS, formatPriceRange } from './gift-ideas.js';
+import { buildIdeaMessages, parseIdeas, filterIdeas, planProposals, pruneProposals, planReturnGift, visibleProposals, pickProduct, OCCASIONS, formatPriceRange } from './gift-ideas.js';
 
 const K = { prefs: 'shop_prefs', wishlist: 'shop_wishlist', records: 'shop_records', proposals: 'gift_proposals', char: 'shop_selected_char' };
 export const DEFAULT_BUDGET = { min: 100, max: 1500 };
@@ -76,6 +76,9 @@ export async function saveDecisionMemory(record, charName) {
 // ───── 主動提議 ─────
 export async function loadProposals() { const v = await SettingsDB.get(K.proposals); return Array.isArray(v) ? v : []; }
 export const saveProposals = list => SettingsDB.set(K.proposals, list);
+export async function loadVisibleProposals(now = Date.now()) {
+    return visibleProposals(await loadProposals(), (await CharactersDB.getAll()).map(c => c.id), now);
+}
 export function updateProposal(id, patch) {
     return serial(async () => { const list = (await loadProposals()).map(p => (p.id === id ? { ...p, ...patch } : p)); await saveProposals(list); return list.find(p => p.id === id); });
 }
@@ -98,14 +101,15 @@ export function refreshProposals(now = new Date()) {
         const chars = await CharactersDB.getAll();
         const chats = await ChatsDB.getAll();
         const since = id => chats.filter(c => !c.is_group && (c.character_id === id || (c.member_ids || []).includes(id))).reduce((m, c) => (c.created_at && (!m || c.created_at < m) ? c.created_at : m), 0) || null;
-        const existing = pruneProposals(await loadProposals(), now.getTime());
+        const stored = await loadProposals();
+        const existing = pruneProposals(stored, now.getTime());
         const fresh = planProposals({
             now, userBirthday: getBirthdate(), events: await loadEvents(), existing,
             characters: chars.map(c => ({ id: c.id, frequency: prefs.proactive[c.id] || c.gift_proactive || 'normal', anniversaryDate: c.anniversary_date || null, chatSince: since(c.id) }))
         });
         const all = [...existing, ...fresh];
-        if (fresh.length || all.length !== existing.length) await saveProposals(all);
-        return all.filter(p => isShown(p, now.getTime())).length;
+        if (fresh.length || existing.length !== stored.length) await saveProposals(all);
+        return visibleProposals(all, chars.map(c => c.id), now.getTime()).length;
     });
 }
 
@@ -148,4 +152,4 @@ export async function attachRealPrices(ideas, { timeoutMs = 8000 } = {}) {
     return ideas;
 }
 
-export { shopLinks, isShown };
+export { shopLinks };

@@ -8,7 +8,7 @@ import { OCCASIONS, FREQUENCIES, formatPriceRange } from '../../core/gift-ideas.
 import { ideaIsRestricted, AGE_NOTE } from '../../core/age-restricted.js';
 import {
     loadPrefs, savePrefs, loadSelectedChar, saveSelectedChar, loadWishlist, addWish, removeWish, loadRecords, addRecord, saveDecisionMemory,
-    loadProposals, updateProposal, refreshProposals, generateIdeas, NoApiError, DEFAULT_BUDGET, isShown
+    loadVisibleProposals, updateProposal, refreshProposals, generateIdeas, NoApiError, DEFAULT_BUDGET
 } from '../../core/shopping-store.js';
 import { loadGiftLog } from '../../core/gift-log.js';
 
@@ -68,7 +68,7 @@ async function renderShopping() {
         const name = charOf(charId)?.name || '角色';
 
         // 他想送你東西（重要日子的提議）
-        const props = (await loadProposals()).filter(p => isShown(p));
+        const props = await loadVisibleProposals();
         if (props.length) {
             const box = createElement('div', 'tb-card tb-props');
             box.appendChild(createElement('div', 'tb-label', { textContent: '💝 他想送你東西' }));
@@ -109,11 +109,18 @@ async function renderShopping() {
         drawIdeas(results);
     }
 
+    // 結果在一長串表單下面：捲過去，不然點了看起來像什麼都沒發生
+    const showResults = () => {
+        const el = page.querySelector('.tb-results');
+        if (el) page.scrollTop += el.getBoundingClientRect().top - page.getBoundingClientRect().top;
+    };
+
     async function pick({ occasion: oc, label, kindNames = [], proposalId = null, extra = '' }) {
         if (loading) return;
         loading = true; ideas = []; ideasMeta = { occasion: oc, label, proposalId, characterId: charId };
         const results = page.querySelector('.tb-results');
         if (results) results.innerHTML = '<div class="tb-loading">他正在想要送你什麼…</div>';
+        showResults();
         try {
             ideas = await generateIdeas({ characterId: charId, occasion: oc, label, budget: prefs.budget, kinds: kindNames, extra });
             decided = {}; reactions = {};
@@ -122,16 +129,18 @@ async function renderShopping() {
             ideasMeta = null;
             if (results) results.innerHTML = `<div class="tb-empty">${esc(e instanceof NoApiError ? e.message : (e?.message || '挑選失敗'))}</div>`;
             loading = false;
+            showResults();
             return;
         }
         loading = false;
         if (page.querySelector('.tb-results')) drawIdeas(page.querySelector('.tb-results'));
+        showResults();
     }
 
     async function openProposal(p) {
         charId = p.characterId; await saveSelectedChar(charId);
         ideas = []; decided = {}; reactions = {};
-        if (p.status === 'ready' && Array.isArray(p.ideas) && p.ideas.length) { ideas = p.ideas; ideasMeta = { occasion: p.occasion, label: p.label, proposalId: p.id, characterId: charId }; await draw(); return; }
+        if (p.status === 'ready' && Array.isArray(p.ideas) && p.ideas.length) { ideas = p.ideas; ideasMeta = { occasion: p.occasion, label: p.label, proposalId: p.id, characterId: charId }; await draw(); showResults(); return; }
         await draw();
         await pick({ occasion: p.occasion, label: p.label, proposalId: p.id, extra: p.extra || `今天是「${p.label}」` });
     }
@@ -310,6 +319,8 @@ async function renderShopping() {
 
     // 進來時順便檢查有沒有新的重要日子
     refreshProposals().catch(() => {}).finally(() => { if (tab === 'pick' && !loading && !ideas.length) draw(); });
+    // 有人想送禮時（浮出訊息、通知說的就是這個），一進來就停在看得到它的分頁
+    if ((await loadVisibleProposals()).length) tab = 'pick';
     await draw();
     return { element: container, cleanup: null };
 }

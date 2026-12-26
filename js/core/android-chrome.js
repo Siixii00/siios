@@ -21,8 +21,8 @@ const trackRecents = () => recordVisit(location.hash, getAllApps());
 async function gatherNotes() {
     const notes = [];
     try {
-        const { loadProposals, isShown } = await import('./shopping-store.js');
-        const shown = (await loadProposals()).filter(p => isShown(p));
+        const { loadVisibleProposals } = await import('./shopping-store.js');
+        const shown = await loadVisibleProposals();
         if (shown.length) notes.push({ icon: 'redeem', text: shown.length === 1 ? (shown[0].type === 'return' ? '有人想回送你一份禮物' : '有人想送你一份禮物：' + shown[0].label) : `有 ${shown.length} 位角色想送你禮物`, path: '/taobao' });
     } catch (_) { /* 沒有就算了 */ }
     try {
