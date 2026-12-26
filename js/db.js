@@ -314,7 +314,7 @@ const MessagesDB = {
             role,
             content,
             speaker_character_id: speakerCharacterId,
-            timestamp: Date.now()
+            timestamp: extra.timestamp || Date.now()
         };
         if (extra.type && extra.type !== 'text') message.type = extra.type;
         if (extra.meta) message.meta = extra.meta;

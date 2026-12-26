@@ -19,7 +19,7 @@ export function buildPingSection(char) {
     const cell = createElement('div', 'p-4');
     const body = createElement('div', 'mt-4');
 
-    cell.appendChild(switchRow('讓角色主動找我', '開啟後，隔了一陣子沒聊，你打開 App 時他會先傳一則訊息來，聊天列表出現紅點。App 沒開的時候不會有訊息（沒有推播）。預設關閉，沒開的角色完全不變。', state.enabled, v => { state.enabled = v; body.style.display = v ? '' : 'none'; }));
+    cell.appendChild(switchRow('讓角色主動找我', '開啟後，隔了一陣子沒聊，他會先傳一則訊息來，聊天列表出現紅點。要在 App 關著時收到，另外到「設定 → 推播通知」開啟（開了之後聊天停下來會先寫好下一則，一天最多呼叫 5 次 AI）；沒開推播就是打開 App 時才收到。預設關閉，沒開的角色完全不變。', state.enabled, v => { state.enabled = v; body.style.display = v ? '' : 'none'; }));
 
     body.appendChild(createElement('label', 'text-sm text-ios-muted mb-1 block', { textContent: `隔多久沒聊才找你（小時，${GAP_MIN}～${GAP_MAX}）` }));
     const gapInput = createElement('input', 'ios-input w-full', { type: 'number', min: String(GAP_MIN), max: String(GAP_MAX), value: String(state.gapHours) });

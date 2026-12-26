@@ -1,0 +1,16 @@
+name = "siios-push"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# 一個 Durable Object 當鬧鐘（免費方案可用），部署時自動建立，不用另外開資料庫
+[[durable_objects.bindings]]
+name = "SCHEDULER"
+class_name = "Scheduler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Scheduler"]
+
+# 部署步驟見 README.md：
+#   npx wrangler deploy
+#   npx wrangler secret put ACCESS_KEY    ← 自訂一組長亂數，App 的「推播通知」設定填同一組

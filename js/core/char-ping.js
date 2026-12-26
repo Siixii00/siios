@@ -34,6 +34,13 @@ export function inQuiet(min, sleep) {
 const isText = m => (m?.role === 'user' || m?.role === 'assistant') && (!m.type || m.type === 'text');
 export const textMessages = messages => (messages || []).filter(isText).sort((a, b) => a.timestamp - b.timestamp);
 
+// 推播：下一則主動訊息排在什麼時候（隔夠久、避開睡覺時間）
+export function nextPingAt({ lastTimestamp, gapHours, sleep, now, offsetMin }) {
+    let at = Math.max(lastTimestamp + gapHours * H, now + 60000);
+    for (let i = 0; i < 600 && inQuiet(localParts(at, offsetMin).min, sleep); i++) at += 5 * 60000;
+    return at;
+}
+
 // state：{ day, counts: { [角色 id]: 今天傳了幾則 }, tries: { [角色 id]: 今天失敗幾次 } }。不是今天的狀態就當作全部歸零
 // 依序判斷：開關、則數、上一則還沒被回、間隔、睡覺、每天上限、失敗次數。回傳 'ok' 或不傳的原因
 export function dueNow({ ping, state, charId, now, offsetMin, messages, sleep }) {

@@ -175,6 +175,13 @@ async function renderSettings() {
             path: '/settings/cross-device'
         },
         {
+            icon: 'notifications',
+            iconBg: 'bg-red-500',
+            title: '推播通知',
+            desc: '關掉 App 也收得到角色訊息與提醒',
+            path: '/settings/push'
+        },
+        {
             icon: 'move_to_inbox',
             iconBg: 'bg-amber-500',
             title: '匯入其他來源',

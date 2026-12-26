@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v402';
+const CACHE_NAME = 'sxios-v403';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -229,6 +229,7 @@ const APP_ASSETS = [
   '/siios/js/apps/settings/research-settings.js',
   '/siios/js/apps/settings/style.css',
   '/siios/js/apps/settings/synth-settings.js',
+  '/siios/js/apps/settings/push-settings.js',
   '/siios/js/apps/settings/user-mask-settings.js',
   '/siios/js/apps/smart-painter/index.js',
   '/siios/js/apps/smart-painter/style.css',
@@ -356,6 +357,8 @@ const APP_ASSETS = [
   '/siios/js/core/jobs.js',
   '/siios/js/core/json-extract.js',
   '/siios/js/core/phone-check.js',
+  '/siios/js/core/push-client.js',
+  '/siios/js/core/push-plan.js',
   '/siios/js/core/legal-text-en.js',
   '/siios/js/core/legal-text.js',
   '/siios/js/core/library-client.js',
@@ -525,6 +528,26 @@ const STATIC_ASSETS = [
   '/siios/js/core/memory-system/index.js',
   '/siios/manifest.json'
 ];
+
+// 推播：關掉 App 也收得到（設定 → 推播通知）
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data.json(); } catch (_) { /* 沒帶內容也要跳通知（iOS 規定） */ }
+  event.waitUntil(self.registration.showNotification(data.title || 'SIIOS', {
+    body: data.body || '你有一則新通知', icon: '/siios/assets/icons/icon-192.png', tag: data.id, data: { url: data.url || '' }
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = '/siios/' + (event.notification.data?.url || '');
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+    const open = windows.find((w) => new URL(w.url).pathname.startsWith('/siios/'));
+    if (!open) return self.clients.openWindow(url);
+    await open.focus();
+    if (event.notification.data?.url) await open.navigate(url).catch(() => {});
+  }));
+});
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'FORCE_UPDATE') {

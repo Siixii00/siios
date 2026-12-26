@@ -3,8 +3,10 @@
 import { SettingsDB, CharactersDB, ChatsDB, MessagesDB } from '../db.js';
 import APIClient from '../api.js';
 import { createToast } from '../components.js';
+import Router from '../router.js';
 import { buildAppContext } from './app-context-builder.js';
 import { createCharPing } from './char-ping-store.js';
+import { pushOn, syncPush } from './push-client.js';
 
 export const charPing = createCharPing({
     kv: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
@@ -15,13 +17,16 @@ export const charPing = createCharPing({
         .sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0))[0] || null,
     messagesIn: chat => MessagesDB.getByChatId(chat.id),
     // 存成一般的角色訊息（meta.proactive 讓下次檢查知道「這一則你還沒回」），聊天列表出現紅點與預覽
-    post: async ({ chat, text }) => {
-        const msg = await MessagesDB.create(chat.id, 'assistant', text, null, { meta: { proactive: true } });
+    post: async ({ chat, text, at }) => {
+        const msg = await MessagesDB.create(chat.id, 'assistant', text, null, { meta: { proactive: true }, timestamp: at });
         const fresh = await ChatsDB.getById(chat.id);
         await ChatsDB.update(chat.id, { last_message: text.substring(0, 50), unread: (fresh?.unread || 0) + 1 });
+        // 先寫好的那則到時間時你正開著這間聊天室：重畫讓它出現（打到一半的字不清掉，有字就等下次進來）
+        if (at && window.location.hash.startsWith('#/chat/' + chat.id) && !document.querySelector('.kakao-chat-textarea')?.value) Router.handleRoute();
         return msg;
     },
     complete: (messages, options) => APIClient.complete(messages, options),
+    pushOn,
     hasApi: async () => { const s = await APIClient.getSettings(); return !!(s.api_url && s.api_key); },
     contextFor: async charId => {
         const ctx = await buildAppContext({ characterId: charId, userMessage: '主動傳訊息給對方' });
@@ -32,6 +37,16 @@ export const charPing = createCharPing({
     isViewing: chat => window.location.hash.startsWith('#/chat/' + chat.id),
     notify: ({ char }) => createToast(`💬 ${char.name || '角色'}傳來一則訊息`, 'success')
 });
+
+// 推播開著時每 30 秒與切換前後景時呼叫：時間到的訊息放進聊天、聊天停下來就寫下一則、清單有變就交給伺服器。
+// 切到背景時只上傳清單（手機很快就會暫停 App，來不及等 AI）
+export async function pushTick() {
+    try {
+        if (!(await pushOn())) return;
+        if (!document.hidden) { await charPing.deliver(); await charPing.prepare(); }
+        await syncPush();
+    } catch (e) { console.warn('[推播] 略過：', e?.message || e); }
+}
 
 const MIN_GAP_MS = 10 * 60 * 1000;
 let lastRun = 0;

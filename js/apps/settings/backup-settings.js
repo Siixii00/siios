@@ -4,6 +4,7 @@ import { SettingsDB } from '../../db.js';
 import { backupManager } from '../../core/backup-manager.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
 import { requestWipe } from '../../core/data-reset.js';
+import { disablePush } from '../../core/push-client.js';
 
 const GOOGLE_CLIENT_ID = '686589886326-qsjf4d0f2pat2t58d6g17u0fm8e92thl.apps.googleusercontent.com';
 // 只要 Drive 的「應用程式專用資料夾」：這個 App 看不到使用者 Drive 裡的其他檔案
@@ -366,6 +367,7 @@ async function renderBackupSettings() {
         });
         if (!form) return;
         if (form.word.trim() !== '清除') { createToast('沒有輸入「清除」，所以沒有刪除任何資料', 'error'); return; }
+        await disablePush().catch(() => {}); // 不退訂的話，資料清掉後通知還會來
         requestWipe();
         createToast('正在清除資料…', 'info');
         setTimeout(() => location.reload(), 400);

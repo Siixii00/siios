@@ -227,6 +227,11 @@ const App = {
             const pingTick = () => import('./core/char-ping-live.js').then(m => m.pingTick()).catch(() => {});
             setTimeout(pingTick, 18000);
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pingTick(); });
+            // 推播（設定 → 推播通知，預設關閉）：沒開就什麼都不做
+            const pushTick = () => import('./core/char-ping-live.js').then(m => m.pushTick()).catch(() => {});
+            pushTick(); // 一開就先把時間到的訊息放進聊天室，趕在使用者回話之前
+            setInterval(pushTick, 30000);
+            document.addEventListener('visibilitychange', pushTick);
 
             console.log('[App] 註冊路由...');
             await registerRoutes();

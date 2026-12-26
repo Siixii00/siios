@@ -1,5 +1,14 @@
 // 聊天室按了才出現的提示：選單、轉帳、禮物、貼圖、群組、封鎖、商店、語音與地圖
 export default {
+    '推播通知': 'Push notifications', '關掉 App 也收得到角色訊息與提醒': 'Character messages and reminders even when the app is closed',
+    '關掉 App 後也能收到：角色主動找你（在 Char 設定打開）、行事曆提醒、外送送達。': 'Delivered even after you close the app: messages characters send first (turn on in Char settings), calendar reminders and delivery arrivals.',
+    '需要一台你自己的推播伺服器（Cloudflare 免費方案）。通知的文字會經過它，以及 Apple／Google 的推播服務。': 'You need your own push server (Cloudflare free plan). Notification text passes through it and through Apple / Google push services.',
+    '角色主動找你：聊完讓 App 開著約 1 分鐘，它會先寫好下一則（太快關掉就寫不到）。每次呼叫 1 次 AI，一個角色一天最多 5 次。': 'For messages characters send first: leave the app open for about a minute after chatting so it can write the next one (close it sooner and nothing is written). 1 AI call each, at most 5 a day per character.',
+    '怎麼部署推播伺服器': 'How to deploy the push server', 'iPhone／iPad 要先用 Safari「加入主畫面」，從主畫面的圖示打開，才能開推播（iOS 16.4 以上）。': 'On iPhone / iPad, add the app to the Home Screen with Safari and open it from that icon to turn on push (iOS 16.4 or later).',
+    '這個瀏覽器不支援推播。': 'This browser does not support push.', '推播伺服器網址': 'Push server URL', '密鑰（ACCESS_KEY）': 'Key (ACCESS_KEY)', '部署時自己取的那一組': 'The one you chose when deploying',
+    '狀態：已開啟': 'Status: on', '狀態：未開啟': 'Status: off', '重新連接': 'Reconnect', '開啟推播': 'Turn on push', '請填推播伺服器網址和密鑰': 'Enter the push server URL and key', '推播已開啟': 'Push is on',
+    '傳一則測試': 'Send a test', '已送出，稍等幾秒看通知': 'Sent. Watch for the notification in a few seconds', '關閉推播': 'Turn off push', '推播已關閉': 'Push is off', '處理中…': 'Working…', 'https://siios-push.你的帳號.workers.dev': 'https://siios-push.your-account.workers.dev',
+    '沒有允許通知': 'Notifications were not allowed', '連不到推播伺服器，請檢查網址': 'Cannot reach the push server. Check the URL', '推播伺服器的密鑰不對': 'Wrong push server key',
     '查手機': 'Check phones', '我看{}的手機': "Look at {}'s phone", '{}看我的手機': '{} checks my phone', '{}的手機': "{}'s phone", '找不到這個角色': 'Character not found',
     '查手機失敗': 'Phone check failed', '把手機交出去？': 'Hand over your phone?', '交給 TA': 'Hand it over', '手機裡還沒有可以看的東西': 'There is nothing to look at on your phone yet',
     '{}會翻你手機裡的：{}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。': '{} will look through: {}. This content is sent to the AI service you set up. You cannot use the phone while they look, but you can take it back at any time.',
