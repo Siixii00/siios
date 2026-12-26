@@ -1,5 +1,12 @@
 // 聊天室按了才出現的提示：選單、轉帳、禮物、貼圖、群組、封鎖、商店、語音與地圖
 export default {
+    '查手機': 'Check phones', '我看{}的手機': "Look at {}'s phone", '{}看我的手機': '{} checks my phone', '{}的手機': "{}'s phone", '找不到這個角色': 'Character not found',
+    '查手機失敗': 'Phone check failed', '把手機交出去？': 'Hand over your phone?', '交給 TA': 'Hand it over', '手機裡還沒有可以看的東西': 'There is nothing to look at on your phone yet',
+    '{}會翻你手機裡的：{}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。': '{} will look through: {}. This content is sent to the AI service you set up. You cannot use the phone while they look, but you can take it back at any time.',
+    '{}拿起了你的手機…': '{} picked up your phone…', '把手機拿回來': 'Take my phone back', '{}正在看你的{}': '{} is looking at your {}', '{}沒有回應，再試一次': '{} did not respond, try again',
+    '翻了你的手機': 'Looked through your phone', '我看了你的手機': 'I looked at your phone', '首頁': 'Home',
+    '備忘錄': 'Notes', '搜尋紀錄': 'Search history', '歌單': 'Playlist', '行程': 'Plans', '打好了、沒傳給你的訊息': 'Typed but never sent to you',
+    '告訴{}我看到了': 'Tell {} I saw it', '重新看一次（會再用一次 AI）': 'Look again (uses the AI again)', '正在拿起{}的手機…': "Picking up {}'s phone…", '沒看到東西，再試一次': 'Nothing showed up, try again',
     '完整模式': 'Full mode', '包含動作、場景、對話等描述，不少於 400 字': 'Actions, scenery and dialogue, at least 400 characters',
     '對話模式（單句回應）': 'Conversation (one sentence)', '每次只用一句話回應': 'Replies with one sentence', '用多句話自然回應': 'Replies naturally in several sentences',
     '自定義模式': 'Custom', '自行輸入想要的回應方式': 'Describe how you want replies', '聊天不存在': 'This chat does not exist', '找不到聊天 ID: {}': 'Chat not found: {}',

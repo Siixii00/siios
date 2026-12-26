@@ -12,6 +12,7 @@ import {askForm, askConfirm } from '../../core/dialogs.js';
 import { getBalance, charge, credit, formatMoney, WalletError } from '../../core/wallet.js';
 import { GIFTS, getInventoryCounts, consumeGift, addGift } from '../../core/gifts.js';
 import { openIconPicker, openSharePrompt, openPlaceSearch } from './chat-extras.js';
+import { openPhoneCheck } from './phone-check.js';
 import { getThought, getInnerVoice, generateSummary, openResultSheet, openDailyLogSheet } from './chat-ai-tools.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
 import { canExportCharacter } from '../../core/card-source.js';
@@ -904,6 +905,7 @@ async function renderChat(params) {
     const plusMenu = createKakaoBottomSheet([
         { icon: 'psychology', label: '思維鏈', onSelect: () => showRecall('thought') },
         { icon: 'favorite', label: '心聲', onSelect: () => showRecall('inner_voice') },
+        ...(currentChat.is_group ? [] : [{ icon: 'smartphone', label: '查手機', onSelect: async () => { const character = await CharactersDB.getById(currentChat.character_id); if (character) openPhoneCheck({ chat: currentChat, character }); else createToast('找不到這個角色', 'error'); } }]),
         { icon: 'summarize', label: '生成總結', onSelect: () => openResultSheet({ title: '對話總結', note: '由 AI 整理，僅供閱覽，不會自動寫入記憶', load: () => generateSummary(currentChat) }) },
         { icon: 'import_contacts', label: 'Wiki', onSelect: () => Router.navigate(currentChat.is_group || !currentChat.character_id ? '/personal-wiki' : '/personal-wiki/c/' + encodeURIComponent(currentChat.character_id)) },
         { icon: 'photo_library', label: '相簿', onSelect: () => openAlbumPicker(src => sendPrepared(() => prepareImage(src, '相簿圖片')), { onGenerate: () => openImageGenerator(sendRich) }) },
