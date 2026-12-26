@@ -31,6 +31,7 @@ async function open(key) {
                 h('button', { id: 'copy-key', text: '複製金鑰', onclick: async e => { e.target.textContent = (await copyText(key)) ? '已複製' : '複製失敗'; } }),
                 h('button', { id: 'copy-link', text: '複製分享連結', onclick: async e => { e.target.textContent = (await copyText(share)) ? '已複製' : '複製失敗'; } })),
             box('info', `要匯入 SIIOS App：World Info →「用金鑰導入」→ 按「從書庫取用」，貼上這把金鑰。匯入前會再檢查一次、要你確認。`),
+            pkg.skins ? box('info', '聊天裝扮也可以在 App 的「聊天裝扮 → 用金鑰取得」貼上這把金鑰。') : null,
             renderPackage(pkg),
             box('warn', h('strong', { text: '這是你的作品被別人照搬了嗎？ ' }), h('a', { id: 'to-claim', href: `claim.html#${key.replace(/\s+/g, '')}`, text: '原作者可以在這裡主張，讓這個包停止下載' }))));
     } catch (e) {

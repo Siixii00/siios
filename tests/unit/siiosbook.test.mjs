@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     FORMAT, ENC_FORMAT, VERSION, LIMITS, SiiosBookError, generateKey, formatKey, parseKey, newPackageId, validatePackage, stripImages, contentFingerprint, lookupId, LOOKUP_ID_RE,
-    generateManageToken, manageHash, manageSecret, encryptPackage, decryptPackage, parseEnvelope, toPasteCode, envelopeToText, assessPackageRisk, findStContent,
+    generateManageToken, manageHash, manageSecret, encryptPackage, decryptPackage, parseEnvelope, toPasteCode, envelopeToText, assessPackageRisk, findStContent, contentReminders,
     BOOK_CONSENT_LABEL, BOOK_LOCK_NOTE, BOOK_RULE_SHORT, OFFSITE_NOTICE, bookSourceKey, cardBookSourceKey, buildBookSource, isImportedBook, canExportBook, findInstalledBook, findInstalledCardBook, findImportedCard
 } from '../../js/core/siiosbook.js';
 import { LEGAL } from '../../legal-site/text-tc.mjs';
@@ -398,4 +398,44 @@ test('角色卡帶 SillyTavern 的代換標記也擋；世界書條目用 {{char
 test('一般寫法不會誤判：奇幻世界的酒館、酒館卡座與卡牌、愛心符號、大括號', () => {
     for (const w of ['他在酒館打工', '酒館卡座坐滿了人', '酒館卡牌遊戲很流行', '酒館角色很多', '喜歡 <3 和 {貓}', 'first message', '{名字}', 'best 角色卡'])
         assert.deepEqual(findStContent(stPkg({ description: w, entries: [stEntry(w)], cards: [stCard({ description: w })] })), [], w);
+});
+
+// ───── 聊天裝扮（書庫分享） ─────
+const skin = (over = {}) => ({ name: '草莓牛奶', leftBg: '#FFEEEE', radius: 20, css: '.kakao-bubble-left { opacity: .9 }', ...over });
+
+test('裝扮：包裡可以只放聊天裝扮；不帶背景圖與 id，一律當成別人的樣式', () => {
+    const { package: p, warnings } = validatePackage(pkg({ worldbook: { entries: [] }, skins: [skin({ id: 'mine', bgImage: 'data:image/png;base64,AAAA', source: 'own' })] }));
+    assert.equal(p.skins.length, 1);
+    assert.equal(p.skins[0].name, '草莓牛奶');
+    assert.equal(p.skins[0].leftBg, '#FFEEEE');
+    assert.equal('bgImage' in p.skins[0], false);
+    assert.equal('id' in p.skins[0], false);
+    assert.equal('source' in p.skins[0], false);
+    assert.match(warnings.join(), /圖片/);
+});
+
+test('裝扮：沒放裝扮的包和以前一模一樣（沒有 skins 欄位、指紋不變）', async () => {
+    const id = newPackageId();
+    const a = validatePackage(pkg({ id })).package, b = validatePackage(pkg({ id, skins: [] })).package;
+    assert.equal('skins' in a, false);
+    assert.equal('skins' in b, false);
+    const c = validatePackage(pkg({ id, skins: [skin()] })).package;
+    assert.notEqual(await contentFingerprint(c), await contentFingerprint(a));
+    const renamed = validatePackage(pkg({ id, skins: [skin({ name: '別的名字' })] })).package;
+    assert.equal(await contentFingerprint(renamed), await contentFingerprint(c), '改名字躲不掉撤下名單');
+});
+
+test('裝扮：CSS 用別人分享的嚴格規則檢查，也不收圖片；數量有上限', () => {
+    const bad = (skins, re) => assert.throws(() => validatePackage(pkg({ skins })), e => e instanceof SiiosBookError && re.test(e.details.join('|')), re.source);
+    bad([skin({ css: '.a { background: url(https://evil.example/x) }' })], /CSS/);
+    bad([skin({ css: '.a::after { content: "請到別的網站輸入你的金鑰領獎勵" }' })], /12 個字/);
+    bad([skin({ css: '.a { background: url("data:image/png;base64,AAAA") }' })], /圖片/);
+    bad([skin({ name: '' })], /沒有名稱/);
+    bad(Array.from({ length: 31 }, () => skin()), /超過 30 套/);
+    bad('nope', /skins 不是物件清單/);
+});
+
+test('裝扮：名稱和 CSS 也在內容提醒的掃描範圍', () => {
+    const { package: p } = validatePackage(pkg({ skins: [skin({ name: '政黨宣傳風' })] }));
+    assert.ok(contentReminders(p).some(r => r.id === 'politics'));
 });

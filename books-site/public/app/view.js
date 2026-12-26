@@ -23,5 +23,9 @@ export function renderPackage(pkg) {
                 c.book ? h('div', {}, h('strong', { text: `附帶的世界書（${c.book.entries.length} 條）` }), ...c.book.entries.slice(0, 100).map(entryBlock)) : null));
         }
     }
+    if (pkg.skins?.length) {
+        root.append(h('h3', { text: `聊天裝扮（${pkg.skins.length} 套）` }),
+            ...pkg.skins.map(s => h('details', { class: 'card' }, h('summary', { text: s.name }), field('自訂 CSS', s.css) || h('p', { class: 'muted', text: '只有顏色與氣泡外型，沒有自訂 CSS。' }))));
+    }
     return root;
 }

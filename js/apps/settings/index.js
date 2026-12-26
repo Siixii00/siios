@@ -9,6 +9,7 @@ import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
 import { APP_VERSION } from '../../core/app-version.js';
 import { LEGAL_SITE_URL } from '../../core/legal-text.js';
 import { LANGS, getLang, setLang } from '../../core/i18n.js';
+import { DEFAULT_LIBRARY_URL, LIBRARY_URL_KEY, normalizeLibraryUrl } from '../../core/library-config.js';
 
 // 選介面語言：三個名稱各用自己的文字寫，不翻不轉；選了就重新載入
 function chooseLanguage() {
@@ -67,6 +68,9 @@ async function renderSettings() {
     profileSection.appendChild(profileCard);
 
     main.appendChild(profileSection);
+
+    // 網址先讀好：按下去才讀的話，iOS 會把新分頁當成彈出視窗擋掉
+    const libraryUrl = normalizeLibraryUrl(await SettingsDB.get(LIBRARY_URL_KEY)) || DEFAULT_LIBRARY_URL;
 
     const cards = [
         {
@@ -176,6 +180,13 @@ async function renderSettings() {
             title: '匯入其他來源',
             desc: '從 SillyTavern、ChatGPT、Claude 等搬來聊天紀錄與人設',
             path: '/settings/import'
+        },
+        {
+            icon: 'menu_book',
+            iconBg: 'bg-sky-500',
+            title: '書庫',
+            desc: '分享與取得世界書、聊天裝扮（另開網頁）',
+            action: () => window.open(libraryUrl, '_blank', 'noopener,noreferrer')
         },
         ...(RESEARCH_ENDPOINT ? [{
             icon: 'science',

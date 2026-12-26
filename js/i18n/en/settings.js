@@ -15,6 +15,7 @@ export default {
     'Discord 整合': 'Discord', '讓 AI 角色在 Discord 上即時對話': 'Let your AI characters talk on Discord',
     '記錄手機活動，讓 AI 了解你的日常': 'Record phone activity so the AI knows your day',
     '跨裝置同步': 'Sync across devices', '讓活動記錄在電腦和手機間自動同步': 'Sync activity records between computer and phone',
+    '書庫': 'Library', '分享與取得世界書、聊天裝扮（另開網頁）': 'Share and get worldbooks and chat styles (opens a web page)',
     '匯入其他來源': 'Import from elsewhere', '從 SillyTavern、ChatGPT、Claude 等搬來聊天紀錄與人設': 'Bring chats and personas from SillyTavern, ChatGPT, Claude and others',
     '研究參與（選填）': 'Research participation (optional)', '匿名協助論文研究；預設關閉，可隨時退出': 'Help research anonymously; off by default, leave at any time',
     '資料備份與還原': 'Backup and restore', '本地 + GitHub + Google Drive 三重備份；清除所有資料': 'Local, GitHub and Google Drive backups; erase all data',

@@ -4,7 +4,8 @@
 // 內層（解密後）：
 //   { format: 'siios-package', version: 1, id: 'pkg_…', revision: 1, name, author, license, description, created_at, updated_at,
 //     worldbook: { entries: [{ name, content, keywords: [], target: 'global'|'keyword'|'theater', priority: 'front'|'middle'|'back', enabled }] },
-//     cards: [{ id: 'c1', name, description, personality, scenario, first_message, tags: [], creator, creator_notes, book?: { entries: [...] } }] }
+//     cards: [{ id: 'c1', name, description, personality, scenario, first_message, tags: [], creator, creator_notes, book?: { entries: [...] } }],
+//     skins?: [聊天裝扮（chat-skin.js 的 shareFields）] }   沒有裝扮的包不寫這個欄位
 //   不放任何圖片（版權考量）：頭像等圖片欄位、文字裡的圖片（data:image、<img>、![](…)）驗證時一律自動拿掉；要頭像，讀者在自己的 App 設，只存在本機。
 // 外層（檔案、貼上碼、雲端書庫存的）：{ format: 'siios-package-enc', version: 1, alg: 'AES-256-GCM', iv, data }（都是 Base64）
 //
@@ -13,6 +14,7 @@
 // 加密沿用跨裝置同步用的 Encryption（AES-256-GCM）：GCM 的驗證標籤同時驗證「金鑰對不對」與「內容有沒有被改」，錯了就不會給出半成品。
 import { Encryption } from './cross-device/encryption.js';
 import { assessCardRisk } from './importers/parse.js';
+import { checkSkinCss, shareFields } from './chat-skin.js';
 
 export const FORMAT = 'siios-package';
 export const ENC_FORMAT = 'siios-package-enc';
@@ -20,7 +22,7 @@ export const VERSION = 1;
 export const EXT = '.siiosbook';
 export const LIMITS = {
     entries: 2000, entryChars: 20000, bytes: 5 * 1024 * 1024, name: 80, author: 100, license: 200, description: 2000, keywords: 50, keywordChars: 80,
-    cards: 200, cardChars: 20000, cardNotes: 2000, tags: 20, tagChars: 40
+    cards: 200, cardChars: 20000, cardNotes: 2000, tags: 20, tagChars: 40, skins: 30
 };
 const MAX_ENVELOPE_CHARS = Math.ceil(LIMITS.bytes * 4 / 3) + 4096; // 5 MiB 的內容加密再轉 Base64 的長度上限
 const MAX_PASTE_CHARS = Math.ceil(MAX_ENVELOPE_CHARS * 4 / 3) + 16; // 貼上碼是外層再轉一次 Base64，又長 1/3
@@ -245,15 +247,31 @@ export function validatePackage(raw) {
             });
         }
     }
+    const skins = [];
+    if (raw.skins !== undefined) {
+        if (!Array.isArray(raw.skins) || raw.skins.some(s => !isObj(s))) errors.push('skins 不是物件清單');
+        else {
+            if (raw.skins.length > LIMITS.skins) errors.push(`聊天裝扮超過 ${LIMITS.skins} 套`);
+            raw.skins.slice(0, LIMITS.skins).forEach((s, i) => {
+                const at = `第 ${i + 1} 套聊天裝扮`;
+                if (hasValue(s.bgImage)) imageRemoved++; // 裝扮的 avatar 是「頭像形狀」不是圖片，不用 dropImageFields
+                const out = shareFields(s);
+                if (!out.name) errors.push(`${at}沒有名稱`);
+                const checked = checkSkinCss(out.css, { untrusted: true });
+                if (!checked.ok) errors.push(`${at}的 CSS 不能用：${checked.error}`);
+                skins.push(out);
+            });
+        }
+    }
     if (entryTotal > LIMITS.entries) errors.push(`條目超過 ${LIMITS.entries} 條（世界書加上角色卡附帶的書，共 ${entryTotal} 條）`);
-    if (!entries.length && !cards.length && !errors.length) errors.push('這個包裡沒有任何條目或角色卡');
+    if (!entries.length && !cards.length && !skins.length && !errors.length) errors.push('這個包裡沒有任何條目或角色卡');
     if (imageRemoved) warnings.push(`已自動拿掉 ${imageRemoved} 張圖片：資源包不放任何圖片（版權考量）。要頭像請在 SIIOS 的 Char 設定自己設，只存在你的手機上。`);
 
     const out = {
         format: FORMAT, version: VERSION, id, revision, name, author, license, description,
         created_at: Number.isFinite(raw.created_at) ? raw.created_at : 0,
         updated_at: Number.isFinite(raw.updated_at) ? raw.updated_at : 0,
-        worldbook: { entries }, cards
+        worldbook: { entries }, cards, ...(skins.length ? { skins } : {})
     };
     if (!errors.length) {
         const bytes = utf8(JSON.stringify(out)).length;
@@ -269,8 +287,10 @@ export function validatePackage(raw) {
 const nfc = s => String(s ?? '').normalize('NFC').trim();
 const entryKey = e => JSON.stringify([e.target, nfc(e.name), nfc(e.content), [...e.keywords].map(nfc).sort()]);
 const cardKey = c => JSON.stringify([nfc(c.name), nfc(c.description), nfc(c.personality), nfc(c.scenario), nfc(c.first_message), [...c.tags].map(nfc).sort(), c.book ? c.book.entries.map(entryKey).sort() : []]);
+const skinKey = ({ name, ...look }) => JSON.stringify(Object.keys(look).sort().map(k => [k, look[k]]));
 export async function contentFingerprint(pkg) {
-    const canonical = JSON.stringify({ e: pkg.worldbook.entries.map(entryKey).sort(), c: pkg.cards.map(cardKey).sort() });
+    // 沒有裝扮的包不加 s，指紋和以前算的一樣
+    const canonical = JSON.stringify({ e: pkg.worldbook.entries.map(entryKey).sort(), c: pkg.cards.map(cardKey).sort(), ...(pkg.skins?.length ? { s: pkg.skins.map(skinKey).sort() } : {}) });
     return hex(await sha256(utf8(canonical)));
 }
 
@@ -326,6 +346,7 @@ function packageTexts(pkg) {
         texts.push(c.name, c.description, c.personality, c.scenario, c.first_message, c.tags.join(' '), c.creator_notes);
         if (c.book) addEntries(c.book.entries);
     }
+    for (const s of pkg.skins || []) texts.push(s.name, s.css);
     return texts;
 }
 

@@ -5,7 +5,7 @@ import { splitTop } from './appearance-css.js';
 export const SKIN_COLORS = ['chatBg', 'leftBg', 'leftText', 'rightBg', 'rightText', 'headerBg', 'headerText', 'inputBg', 'inputText'];
 export const MAX_SKIN_CSS = 20000;
 export const MAX_DECOR_TEXT = 12; // 別人分享的樣式，引號裡最多放幾個字
-const SHARE_PREFIX = 'SIIOSKIN1:';
+export const SHARE_PREFIX = 'SIIOSKIN1:';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const BG_IMAGE = /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/;
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -18,10 +18,11 @@ export function normalizeSkin(raw) {
     const skin = {
         id: typeof r.id === 'string' ? r.id.slice(0, 40) : '',
         name: (typeof r.name === 'string' ? r.name.trim() : '').slice(0, 30),
-        source: r.source === 'import' ? 'import' : 'own',
+        source: ['import', 'library'].includes(r.source) ? r.source : 'own', // 不是自己做的一律用嚴格規則；library＝從書庫取得，不能再分享
         bgImage: typeof r.bgImage === 'string' && BG_IMAGE.test(r.bgImage) ? r.bgImage : '',
         bgTile: !!r.bgTile,
         bgTone: oneOf(r.bgTone, ['light', 'dark']),
+        author: r.source === 'library' && typeof r.author === 'string' ? r.author.trim().slice(0, 40) : '', // 作者筆名只認書庫給的
         radius: noRadius ? null : clamp(Math.round(Number(r.radius)), 0, 28),
         tail: oneOf(r.tail, ['tri', 'corner', 'none']),
         borderWidth: clamp(Math.round(Number(r.borderWidth)) || 0, 0, 4),
@@ -142,6 +143,7 @@ export function checkSkinCss(input, { untrusted = false } = {}) {
     const rest = css.replace(DATA_URL, ' ');
     const hit = FORBIDDEN.find(([re]) => re.test(rest));
     if (hit) return { ok: false, error: hit[1] };
+    if (untrusted && /data:/i.test(css)) return { ok: false, error: '分享來的樣式不能帶圖片（data:）' };
     const error = checkRules(css, untrusted);
     return error ? { ok: false, error } : { ok: true, css };
 }
@@ -186,7 +188,7 @@ export function skinCss(raw, scope) {
     else if (s.avatar) rules.push(`${at('.kakao-message-avatar')} { border-radius: ${AVATARS[s.avatar]} !important; }`);
     if (s.myFont) rules.push(`${scope}, ${scope} :where(*${NOT_ICON}) { font-family: "SxUserFont", "Noto Sans TC", sans-serif !important; }`);
 
-    const own = checkSkinCss(s.css, { untrusted: s.source === 'import' });
+    const own = checkSkinCss(s.css, { untrusted: s.source !== 'own' });
     if (own.ok && own.css.trim()) rules.push(scopeSkinCss(own.css, scope));
 
     // 保護：裝飾用的 ::before／::after 點得穿；返回鈕所在的標題列不會被藏掉或蓋住
@@ -212,8 +214,13 @@ export function skinTone(raw) {
 
 // ───── 分享碼（不帶背景圖） ─────
 
+// 分享出去的部分：不帶 id、來源、背景圖
+export function shareFields(raw) {
+    const { id, source, author, bgImage, bgTile, bgTone, ...rest } = normalizeSkin(raw);
+    return rest;
+}
 export function encodeShare(raw) {
-    const { id, source, bgImage, bgTile, bgTone, ...rest } = normalizeSkin(raw);
+    const rest = shareFields(raw);
     let bin = '';
     for (const byte of new TextEncoder().encode(JSON.stringify(rest))) bin += String.fromCharCode(byte);
     return SHARE_PREFIX + btoa(bin);
@@ -229,5 +236,5 @@ export function decodeShare(text) {
     if (!obj || typeof obj !== 'object') return { ok: false, error: '分享碼不完整或被改過' };
     const checked = checkSkinCss(obj.css, { untrusted: true });
     if (!checked.ok) return { ok: false, error: '裡面的 CSS 不能用：' + checked.error };
-    return { ok: true, skin: { ...normalizeSkin(obj), id: '', bgImage: '', source: 'import' } };
+    return { ok: true, skin: { ...normalizeSkin(obj), id: '', bgImage: '', source: 'import', author: '' } };
 }

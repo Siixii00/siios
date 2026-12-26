@@ -1,6 +1,6 @@
 // 聊天裝扮的存取與套用（瀏覽器部分）。樣式的規則與 CSS 檢查在 chat-skin.js。
 import { SettingsDB } from '../db.js';
-import { normalizeSkin, skinCss, skinTone } from './chat-skin.js';
+import { normalizeSkin, skinCss, skinTone, encodeShare } from './chat-skin.js';
 import { ensureUserFont } from './user-font.js';
 
 const LIST = 'chat_skins';
@@ -28,6 +28,20 @@ export async function saveSkin(raw) {
     }
     await SettingsDB.set(LIST, skins);
     return skin;
+}
+
+// 從書庫取得的裝扮加進「我的裝扮」；一模一樣的已經有了就略過
+export async function addLibrarySkins(skins, author) {
+    const have = new Set((await listSkins()).map(encodeShare));
+    let added = 0, skipped = 0;
+    for (const s of skins) {
+        const skin = normalizeSkin({ ...s, id: '', source: 'library', author });
+        const code = encodeShare(skin);
+        if (have.has(code)) { skipped++; continue; }
+        await saveSkin(skin);
+        have.add(code); added++;
+    }
+    return { added, skipped };
 }
 
 export async function deleteSkin(id) {

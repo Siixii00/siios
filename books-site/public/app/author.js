@@ -4,12 +4,13 @@ import { $, h, box, cfg, api, apiError, navBar, turnstile, askConfirm, copyText,
 import { faq } from './faq.js';
 import { policy } from './policy.js';
 import { generateKey, generateManageToken, manageHash, manageSecret, lookupId, newPackageId, validatePackage, encryptPackage, envelopeToText, contentFingerprint, assessPackageRisk, findStContent, contentReminders, SiiosBookError, FORMAT, LIMITS, EXT } from '../js/core/siiosbook.js';
+import { decodeShare, shareFields } from '../js/core/chat-skin.js';
 
 // admin.html 是同一個編輯器的後台模式：要先用寄到管理者信箱的登入碼登入，才能匯入檔案
 const ADMIN = document.body.dataset.admin === '1';
 const admin = ADMIN ? await import('./admin.js') : null;
 const LS_KEY = ADMIN ? 'siios_books_admin_drafts_v1' : 'siios_books_drafts_v1';
-const DECLARATION = ADMIN ? '我確認：這是我自己的創作，或是原作者本人請我代為匯入的。' : '我確認：這是我自己的創作，或已取得原作者同意轉載；角色卡不是 SillyTavern 現有的角色卡。';
+const DECLARATION = ADMIN ? '我確認：這是我自己的創作，或是原作者本人請我代為匯入的。' : '我確認：這是我自己的創作，或已取得原作者同意轉載；角色卡不是 SillyTavern 現有的角色卡；聊天裝扮是我自己做的，不是搬別人或小手機／其他 App 的。';
 const TARGET = { global: '全域', keyword: '關鍵字', theater: '劇場' }, PRIORITY = { front: '前置', middle: '中置', back: '後置' };
 const app = $('#app');
 let store = { drafts: [], current: null };
@@ -23,7 +24,7 @@ const newEntry = () => ({ name: '新條目', content: '', keywords: [], target: 
 
 const toPackage = (d, revision = d.revision) => ({
     format: FORMAT, version: 1, id: d.id, revision, name: d.name, author: d.author, license: d.license, description: d.description, created_at: d.created_at, updated_at: Date.now(),
-    worldbook: { entries: d.entries }, cards: d.cards.map(c => ({ ...c, book: c.book || undefined }))
+    worldbook: { entries: d.entries }, cards: d.cards.map(c => ({ ...c, book: c.book || undefined })), ...(d.skins?.length ? { skins: d.skins } : {})
 });
 const siteRoot = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
 
@@ -91,6 +92,32 @@ function cardsEditor(d) {
     return wrap;
 }
 
+// 聊天裝扮：在 App 的「聊天裝扮」按「分享」拿到分享碼（SIIOSKIN1:…），貼在這裡
+function addSkin(d, code) {
+    const r = decodeShare(code);
+    if (!r.ok) return r.error;
+    const skin = shareFields(r.skin);
+    skin.name = skin.name || '聊天裝扮';
+    (d.skins ||= []).push(skin);
+    persist();
+    return '';
+}
+function skinsEditor(d) {
+    const wrap = h('div', { id: 'skins' });
+    const draw = (error = '') => {
+        const code = h('textarea', { id: 'skin-code', placeholder: '貼上分享碼（SIIOSKIN1:…）' });
+        wrap.replaceChildren(...present(
+            h('p', { class: 'muted', text: '聊天氣泡、顏色與 CSS。在 App「聊天裝扮 → 我的裝扮 → 分享」複製分享碼貼在這裡。背景圖片不會放進來。' }),
+            box('warn', h('span', { text: '提醒：禁止把別人做的、或小手機／其他 App 的氣泡搬過來，也禁止使用未經授權的版權圖片，請尊重別人製作的辛勞。有抄襲嫌疑或因此產生的任何後果由上傳者自行負責，開發者概不負責。' })),
+            ...(d.skins || []).map((s, i) => h('div', { class: 'card' }, h('strong', { text: s.name }),
+                h('div', { class: 'row' }, h('button', { class: 'danger', text: '拿掉這套', onclick: () => { d.skins.splice(i, 1); persist(); draw(); } })))),
+            code, error ? box('bad', error) : null,
+            h('div', { class: 'row' }, h('button', { id: 'add-skin', text: '＋ 加入這套', onclick: () => draw(addSkin(d, code.value)) }))));
+    };
+    draw();
+    return wrap;
+}
+
 // ───── 檢查（驗證、圖片、風險）─────
 async function check(d, revision) {
     const result = h('div', { id: 'check-result' });
@@ -104,7 +131,7 @@ async function check(d, revision) {
         const risk = assessPackageRisk(pkg), reminders = contentReminders(pkg);
         const fp = await contentFingerprint(pkg);
         const bytes = new TextEncoder().encode(JSON.stringify(pkg)).length;
-        result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
+        result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡${pkg.skins ? `、${pkg.skins.length} 套聊天裝扮` : ''}，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
             ...warnings.map(w => box('warn', '⚠ ' + w)),
             st.length ? box('warn', `後台匯入：有酒館的字眼或標記（${st.join('、')}），照樣可以上傳。`) : null,
             risk.blocked ? box('bad', '⛔ 偵測到疑似涉及未成年角色的性內容：SIIOS App 不提供匯入這類內容，請改掉再上傳。') : null,
@@ -144,7 +171,7 @@ function render() {
     const importing = ADMIN ? admin.importPanel(d, () => { persist(); $('#cards').replaceWith(cardsEditor(d)); $('#wb-entries').replaceWith(entriesEditor(d.entries, 'wb')); }) : null;
     app.replaceChildren(...present(navBar(ADMIN ? '' : 'author'), h('h1', { text: ADMIN ? '後台匯入' : '我要上傳（作者）' }),
         ADMIN ? h('div', { class: 'row' }, h('button', { id: 'admin-logout', text: '登出後台', onclick: async () => { await admin.logout(); render(); } })) : null,
-        box('info', '在這裡編輯世界書與角色卡，在你的瀏覽器裡加密後上傳。書庫只存加密後的內容；讀者拿到金鑰才看得到。不放任何圖片：圖片會自動拿掉。'),
+        box('info', '在這裡編輯世界書與角色卡（也可以放聊天裝扮），在你的瀏覽器裡加密後上傳。書庫只存加密後的內容；讀者拿到金鑰才看得到。不放任何圖片：圖片會自動拿掉。'),
         persistFailed ? box('warn', '這個瀏覽器存不下草稿（可能是無痕模式），關掉頁面草稿就沒了。') : null,
         draftBar,
         h('h2', { text: '基本資料' }),
@@ -154,8 +181,21 @@ function render() {
         ADMIN ? null : policy(),
         h('h2', { text: '世界書' }), entriesEditor(d.entries, 'wb'),
         h('h2', { text: '角色卡' }), cardsEditor(d),
+        h('h2', { text: '聊天裝扮' }), skinsEditor(d),
         h('h2', { text: '上傳' }), h('div', { class: 'row' }, checkBtn), checkBox, publishPanel(d, say, render), msg, ADMIN ? null : faq(), FOOTER()));
     if (d.publish) refreshStatus(d);
+}
+// App 的「上傳到書庫」會帶 #skin=分享碼 過來：放進一份空草稿（目前這份有內容就另開一份），然後把網址上的分享碼拿掉
+function takeSkinFromLink() {
+    if (ADMIN || !location.hash.startsWith('#skin=')) return;
+    const code = decodeURIComponent(location.hash.slice(6));
+    history.replaceState(null, '', location.pathname + location.search);
+    const r = decodeShare(code);
+    if (!r.ok) return;
+    let d = cur();
+    if (d.publish || d.entries.length || d.cards.length || d.skins?.length) { d = newDraft(); store.drafts.push(d); store.current = d.id; }
+    d.name = r.skin.name || '聊天裝扮';
+    addSkin(d, code);
 }
 // ───── 上傳與管理 ─────
 function publishPanel(d, say, rerender) {
@@ -252,4 +292,5 @@ async function refreshStatus(d) {
     } catch (e) { box_.replaceChildren(box('bad', e.message)); }
 }
 
+takeSkinFromLink();
 render();

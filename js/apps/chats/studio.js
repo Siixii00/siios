@@ -5,7 +5,10 @@ import { createElement, createToast, createKakaoBottomSheet } from '../../compon
 import { ChatsDB, SettingsDB } from '../../db.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { normalizeSkin, checkSkinCss, skinCss, encodeShare, decodeShare, SKIN_COLORS } from '../../core/chat-skin.js';
-import { listSkins, saveSkin, deleteSkin, getActiveSkinId, setActiveSkin, skinForChat } from '../../core/chat-skin-store.js';
+import { listSkins, saveSkin, deleteSkin, getActiveSkinId, setActiveSkin, skinForChat, addLibrarySkins } from '../../core/chat-skin-store.js';
+import { decryptPackage, assessPackageRisk, contentFingerprint } from '../../core/siiosbook.js';
+import { fetchPackage, fetchBlocklist } from '../../core/library-client.js';
+import { DEFAULT_LIBRARY_URL, LIBRARY_URL_KEY, normalizeLibraryUrl } from '../../core/library-config.js';
 import { paletteFromPixels, skinColors, VARIANTS } from '../../core/image-palette.js';
 import { loadImage, pixelsOf, imageTone, pickImageFile } from '../../core/image-tools.js';
 import { fileToDataUrl } from '../../core/appearance-media.js';
@@ -52,6 +55,7 @@ const PAGE_CSS = `
 .sx-studio .st-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; margin-bottom: 8px; }`;
 
 const el = (tag, className, attrs) => createElement(tag, className, attrs);
+const libraryUrl = async () => normalizeLibraryUrl((await SettingsDB.get(LIBRARY_URL_KEY)) || DEFAULT_LIBRARY_URL);
 const button = (text, onClick, className = 'st-btn') => el('button', className, { textContent: text, onClick, type: 'button' });
 
 async function themeVars() {
@@ -265,7 +269,7 @@ async function renderStudio(params) {
         help.appendChild(document.createTextNode('　'));
     }
     cssBox.appendChild(help);
-    hint(cssBox, '可以用 data: 圖片，不能放網址和 @import；想改整個 App 的樣子，請到「外觀」的自訂 CSS。');
+    hint(cssBox, '自己用可以放 data: 圖片（分享給別人時不能帶圖）；不能放網址和 @import。想改整個 App 的樣子，請到「外觀」的自訂 CSS。');
 
     // ───── 儲存 ─────
     const saveBox = section('存起來');
@@ -274,7 +278,7 @@ async function renderStudio(params) {
     saveBox.appendChild(nameInput);
     const saveRow = el('div', 'st-row', { style: 'margin-top:8px' });
     const save = async (apply, asNew = false) => {
-        const checked = checkSkinCss(draft.css, { untrusted: draft.source === 'import' });
+        const checked = checkSkinCss(draft.css, { untrusted: draft.source !== 'own' });
         if (!checked.ok) return createToast('CSS 有問題：' + checked.error, 'error');
         try {
             draft = await saveSkin({ ...draft, id: asNew ? '' : draft.id, name: draft.name.trim() || '我的裝扮' });
@@ -305,6 +309,7 @@ async function renderStudio(params) {
     mine.appendChild(list);
     const listRow = el('div', 'st-row');
     listRow.appendChild(button('貼上分享碼', openImport));
+    listRow.appendChild(button('用金鑰取得（書庫）', openLibrary));
     listRow.appendChild(button('全部聊天室停用裝扮', async () => { await setActiveSkin(null); createToast('已停用'); renderList(); }));
     if (chat) listRow.appendChild(button('這個聊天室不套用', async () => { await ChatsDB.update(chatId, { skin_id: 'none' }); chat.skin_id = 'none'; createToast('這個聊天室用原本的樣子'); renderList(); }));
     mine.appendChild(listRow);
@@ -323,11 +328,12 @@ async function renderStudio(params) {
             if (skin.id === active) title.appendChild(el('span', 'st-hint', { textContent: '全部聊天室使用中' }));
             if (chat && chat.skin_id === skin.id) title.appendChild(el('span', 'st-hint', { textContent: '這個聊天室使用中' }));
             card.appendChild(title);
+            if (skin.author) hint(card, `作者：${skin.author}`);
             const row = el('div', 'st-row', { style: 'margin-top:6px' });
             row.appendChild(button('套用', async () => { await useEverywhere(skin.id); renderList(); }));
             if (chat) row.appendChild(button('只套這裡', async () => { await useHere(skin.id); renderList(); }));
             row.appendChild(button('編輯', () => { draft = normalizeSkin(skin); refresh(); main.scrollTop = 0; }));
-            row.appendChild(button('分享', () => openShare(skin)));
+            if (skin.source !== 'library') row.appendChild(button('分享', () => openShare(skin))); // 書庫拿到的不能再分享（和匯入的書一樣）
             row.appendChild(button('刪除', async () => {
                 if (!await askConfirm(`刪除「${skin.name}」？`)) return;
                 await deleteSkin(skin.id);
@@ -339,13 +345,15 @@ async function renderStudio(params) {
         }
     }
 
-    function openShare(skin) {
+    async function openShare(skin) {
+        if (/data:/i.test(skin.css)) return createToast('CSS 裡有圖片（data:），別人匯入不了；把圖片拿掉再分享', 'error');
         const code = encodeShare(skin);
+        const url = await libraryUrl();
         const content = el('div', 'p-4 flex flex-col gap-3');
         content.appendChild(el('p', 'text-xs text-gray-500', { textContent: '把這串分享碼傳給朋友，對方在「聊天裝扮」按「貼上分享碼」就能用。背景圖片不會跟著分享。' }));
-        const box = el('textarea', 'w-full', { readonly: 'readonly', rows: 5, style: 'font-size:11px;border:1px solid #d1d5db;border-radius:8px;padding:8px' });
+        const box = el('textarea', 'w-full', { readonly: 'readonly', rows: 2, style: 'font-size:11px;border:1px solid #d1d5db;border-radius:8px;padding:8px' });
         box.value = code;
-        content.appendChild(box);
+        content.appendChild(el('p', 'text-xs', { textContent: '提醒：禁止把別人做的、或小手機／其他 App 的氣泡搬過來，也禁止使用未經授權的版權圖片，請尊重別人製作的辛勞。有抄襲嫌疑或因此產生的任何後果由上傳者自行負責，開發者概不負責。上傳書庫要填筆名署名。', style: 'background:#fff4e5;color:#7a4a00;border-radius:8px;padding:8px 10px' }));
         content.appendChild(el('button', 'w-full py-3 rounded-xl text-sm font-bold', {
             textContent: '複製分享碼', type: 'button', style: 'background:#1c1c1e;color:#fff',
             onClick: async () => {
@@ -353,7 +361,49 @@ async function renderStudio(params) {
                 catch { box.select(); createToast('請長按選取後複製'); }
             }
         }));
-        createKakaoBottomSheet([], { title: '分享裝扮', customContent: content }).open();
+        if (url) {
+            // 上傳要過人機驗證，所以在書庫網頁做；分享碼放在 # 後面，瀏覽器不會把它送給伺服器
+            const up = el('a', 'w-full py-3 rounded-xl text-sm font-bold', { textContent: '上傳到書庫，用金鑰分享', href: `${url}/author.html#skin=${code}`, style: 'display:block;text-align:center;border:1px solid #1c1c1e;color:#1c1c1e' });
+            up.setAttribute('target', '_blank');
+            up.setAttribute('rel', 'noopener');
+            content.appendChild(up);
+        }
+        content.appendChild(box); // 分享碼放最下面：面板只有半個畫面高，按鈕要先看得到
+        const sheet = createKakaoBottomSheet([], { title: '分享裝扮', customContent: content });
+        content.closest('.kakao-bottom-sheet').style.maxHeight = '85%'; // 預設只有半個畫面高，提醒和按鈕會被擠到看不到
+        sheet.open();
+    }
+
+    function openLibrary() {
+        const content = el('div', 'p-4 flex flex-col gap-3');
+        content.appendChild(el('p', 'text-xs text-gray-500', { textContent: '貼上別人給你的書庫金鑰（SC1 開頭）。內容在你的裝置上解開；書庫裡拿到的裝扮不能再分享。' }));
+        const key = el('input', 'w-full', { type: 'text', placeholder: 'SC1-XXXXX-XXXXX-…', style: 'font-size:13px;border:1px solid #d1d5db;border-radius:8px;padding:10px' });
+        key.setAttribute('autocapitalize', 'characters');
+        key.setAttribute('autocomplete', 'off');
+        const message = el('div', 'text-xs', { style: 'color:#dc2626' });
+        content.append(key, message);
+        const get = el('button', 'w-full py-3 rounded-xl text-sm font-bold', {
+            textContent: '取得', type: 'button', style: 'background:#1c1c1e;color:#fff',
+            onClick: async () => {
+                message.textContent = '';
+                get.disabled = true;
+                try {
+                    const url = await libraryUrl();
+                    const { package: pkg } = await decryptPackage(await fetchPackage(url, key.value), key.value);
+                    if ((await fetchBlocklist(url).catch(() => new Set())).has(await contentFingerprint(pkg))) throw new Error('這份內容已被原作者要求撤下，不能匯入');
+                    if (assessPackageRisk(pkg).blocked) throw new Error('這個包含有不提供匯入的內容');
+                    if (!pkg.skins?.length) throw new Error('這把金鑰裡沒有聊天裝扮（世界書和角色卡請到 World Info 的「用金鑰導入」）');
+                    const { added, skipped } = await addLibrarySkins(pkg.skins, pkg.author);
+                    sheet.close();
+                    refresh();
+                    createToast(added ? `加了 ${added} 套裝扮，按「套用」才會生效` : skipped ? '這些裝扮之前就加過了' : '沒有加到任何裝扮');
+                } catch (e) { message.textContent = e.message || '取得失敗'; }
+                get.disabled = false;
+            }
+        });
+        content.appendChild(get);
+        const sheet = createKakaoBottomSheet([], { title: '用金鑰取得', customContent: content });
+        sheet.open();
     }
 
     function openImport() {
@@ -394,7 +444,7 @@ async function renderStudio(params) {
         tileButton.classList.toggle('on', draft.bgTile);
         fontButton?.classList.toggle('on', draft.myFont);
         if (area.value !== draft.css) area.value = draft.css;
-        const checked = checkSkinCss(draft.css, { untrusted: draft.source === 'import' });
+        const checked = checkSkinCss(draft.css, { untrusted: draft.source !== 'own' });
         error.textContent = checked.ok ? '' : checked.error;
         if (nameInput.value !== draft.name) nameInput.value = draft.name;
         saveNew.hidden = !draft.id;

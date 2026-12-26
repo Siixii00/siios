@@ -4,6 +4,7 @@ import { CharactersDB, SettingsDB } from '../../db.js';
 import { listBooks, createBook, updateBook, deleteBook, entriesOfBook, ENTRY_STORES } from '../../core/worldbook-store.js';
 import { decryptPackage, assessPackageRisk, findStContent, contentReminders, contentFingerprint, formatKey, parseKey, findInstalledBook, findInstalledCardBook, findImportedCard, SiiosBookError, LIMITS, EXT, BOOK_CONSENT_LABEL, BOOK_RULE_SHORT, OFFSITE_NOTICE } from '../../core/siiosbook.js';
 import { installPackage, installCards } from '../../core/siiosbook-install.js';
+import { addLibrarySkins } from '../../core/chat-skin-store.js';
 import { CONSENT_LABEL } from '../../core/card-source.js';
 import { fetchPackage, fetchBlocklist } from '../../core/library-client.js';
 import { DEFAULT_LIBRARY_URL, LIBRARY_URL_KEY, normalizeLibraryUrl } from '../../core/library-config.js';
@@ -114,13 +115,14 @@ async function renderImportKey() {
         const [books, chars] = await Promise.all([listBooks(), CharactersDB.getAll()]);
         const existingBook = findInstalledBook(books, pkg.id);
         const hasWb = pkg.worldbook.entries.length > 0;
-        const sel = { wb: hasWb, wbConsent: false, offsite: false, acked: new Set(), cards: new Map() }; // cards: id → { import, consent, book }
+        const skinCount = pkg.skins?.length || 0;
+        const sel = { wb: hasWb, wbConsent: false, skins: skinCount > 0, offsite: false, acked: new Set(), cards: new Map() }; // cards: id → { import, consent, book }
         for (const c of pkg.cards) sel.cards.set(c.id, { import: false, consent: false, book: false, existing: findImportedCard(chars, pkg.id, c.id) });
 
         const head = createElement('div', 'ios-grouped-list'); head.style.cssText = 'margin-top:16px;padding:14px;';
         head.appendChild(createElement('div', 'text-base font-semibold', { textContent: pkg.name }));
         const counts = Object.entries(TARGET_LABEL).map(([k, l]) => [l, pkg.worldbook.entries.filter(e => e.target === k).length]).filter(x => x[1]).map(([l, n]) => `${l} ${n}`).join('、');
-        head.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: `${hasWb ? `世界書 ${pkg.worldbook.entries.length} 條（${counts}）` : ''}${hasWb && pkg.cards.length ? ' · ' : ''}${pkg.cards.length ? `角色卡 ${pkg.cards.length} 張` : ''} · 版本 ${pkg.revision}` }));
+        head.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: `${hasWb ? `世界書 ${pkg.worldbook.entries.length} 條（${counts}）` : ''}${hasWb && pkg.cards.length ? ' · ' : ''}${pkg.cards.length ? `角色卡 ${pkg.cards.length} 張` : ''}${skinCount ? `${hasWb || pkg.cards.length ? ' · ' : ''}聊天裝扮 ${skinCount} 套` : ''} · 版本 ${pkg.revision}` }));
         head.appendChild(createElement('div', 'text-sm', { textContent: `作者：${pkg.author || '（沒有註明）'}` })).style.marginTop = '6px';
         if (pkg.license) head.appendChild(createElement('div', 'text-sm', { textContent: `授權：${pkg.license}` }));
         if (pkg.description) head.appendChild(createElement('div', 'text-sm', { textContent: pkg.description })).style.cssText = 'margin-top:6px;white-space:pre-wrap;word-break:break-word;';
@@ -145,7 +147,7 @@ async function renderImportKey() {
         importBtn.style.cssText = PRIMARY;
         const refresh = () => {
             const wbOk = !sel.wb || sel.wbConsent;
-            let any = sel.wb, cardsOk = true;
+            let any = sel.wb || sel.skins, cardsOk = true;
             for (const s of sel.cards.values()) { const act = s.import || (s.book && s.existing); if (act) { any = true; if (!s.consent) cardsOk = false; } }
             const ok = !blocked && any && wbOk && cardsOk && (from === 'library' || sel.offsite) && mustAck.every(r => sel.acked.has(r.id));
             importBtn.disabled = !ok; importBtn.style.opacity = ok ? '1' : '0.5';
@@ -201,11 +203,20 @@ async function renderImportKey() {
             }
             out.appendChild(sec);
         }
+        // 聊天裝扮（顏色與 CSS；加進「我的裝扮」，不會自動套用）
+        if (skinCount) {
+            const sec = createElement('div'); sec.style.marginTop = '14px';
+            sec.appendChild(createElement('div', 'text-base font-semibold', { textContent: '聊天裝扮' }));
+            pkg.skins.forEach(s => sec.appendChild(createElement('div', 'text-sm text-ios-muted', { textContent: s.name })));
+            if (!blocked) sec.appendChild(check('sbk-skins', `加進「我的裝扮」（${skinCount} 套，不會自動套用）`, true, v => { sel.skins = v; }));
+            out.appendChild(sec);
+        }
         if (from !== 'library' && !blocked) { const o = check('sbk-offsite', OFFSITE_NOTICE, false, v => { sel.offsite = v; }, { bold: true }); o.style.cssText += 'padding:10px;border:1px solid #f5a623;border-radius:8px;background:#fff4e5;color:#7a4a00;'; out.appendChild(o); }
 
         if (!blocked) for (const r of mustAck) out.appendChild(check(`sbk-ack-${r.id}`, `我知道這個包${r.label}`, false, v => { if (v) sel.acked.add(r.id); else sel.acked.delete(r.id); }, { bold: true }));
 
         importBtn.disabled = true; importBtn.style.opacity = '0.5';
+        refresh(); // 依預設勾選重算：只有聊天裝扮的包沒有必勾的同意，這裡就能按
         importBtn.onclick = async () => {
             refresh(); if (importBtn.disabled) { createToast('請先勾選要匯入的項目與同意', 'error'); return; }
             importBtn.disabled = true; importBtn.textContent = '匯入中…';
@@ -215,15 +226,16 @@ async function renderImportKey() {
                 const wbRes = sel.wb ? await installPackage(pkg, deps, { libraryKey }) : null;
                 const selections = [...sel.cards].map(([cardId, s]) => ({ cardId, importCard: s.import, withBook: s.book })).filter(x => x.importCard || x.withBook);
                 const cardRes = selections.length ? await installCards(pkg, selections, deps, { libraryKey }) : [];
+                const skinRes = sel.skins ? await addLibrarySkins(pkg.skins, pkg.author) : null;
                 keyIn.value = ''; paste.value = ''; fileText = ''; fileName.textContent = '';
-                done(wbRes, cardRes);
+                done(wbRes, cardRes, skinRes);
             } catch (e) { createToast('匯入失敗：' + (e?.message || e), 'error'); importBtn.disabled = false; importBtn.textContent = '匯入'; refresh(); }
         };
         out.appendChild(importBtn);
         if (blocked) importBtn.style.display = 'none';
     }
 
-    function done(wb, cards) {
+    function done(wb, cards, skins) {
         out.replaceChildren();
         const boxEl = createElement('div', 'ios-grouped-list', { id: 'sbk-done' }); boxEl.style.cssText = 'margin-top:16px;padding:14px;';
         boxEl.appendChild(createElement('div', 'text-base font-semibold', { textContent: '匯入完成' }));
@@ -233,6 +245,10 @@ async function renderImportKey() {
             if (r.book) parts.push(r.book.mode === 'updated' ? `附帶的世界書已更新（${r.book.created} 條）` : `附帶的世界書已匯入（${r.book.created} 條）`);
             if (r.bookError) parts.push(`附帶的世界書沒有匯入成功：${r.bookError}`);
             boxEl.appendChild(createElement('div', 'text-sm', { textContent: `「${r.name}」：${parts.filter(Boolean).join('；')}` })).style.marginTop = '4px';
+        }
+        if (skins) {
+            boxEl.appendChild(createElement('div', 'text-sm', { textContent: skins.added ? `加了 ${skins.added} 套聊天裝扮` : '這些聊天裝扮之前就加過了' })).style.marginTop = '4px';
+            const go = createElement('button', 'ios-btn', { textContent: '到聊天裝扮套用' }); go.style.cssText = BTN + 'margin-top:10px;width:100%;'; go.onclick = () => Router.navigate('/chats/studio'); boxEl.appendChild(go);
         }
         boxEl.appendChild(createElement('div', 'text-xs text-ios-muted', { textContent: '匯入的書與卡標示了來源與作者，依規則不能匯出或分享。匯入的角色沒有頭像，可以到「設定 → Char 設定」自己設（只存在這支手機）。' })).style.marginTop = '6px';
         if (wb) { const go = createElement('button', 'ios-btn', { textContent: '打開這本書' }); go.style.cssText = BTN + 'margin-top:10px;width:100%;'; go.onclick = () => Router.navigate('/worldbook/' + wb.book.id); boxEl.appendChild(go); }

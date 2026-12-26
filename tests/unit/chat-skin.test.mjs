@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeSkin, checkSkinCss, scopeSkinCss, skinCss, encodeShare, decodeShare } from '../../js/core/chat-skin.js';
+import { normalizeSkin, checkSkinCss, scopeSkinCss, skinCss, encodeShare, decodeShare, SHARE_PREFIX } from '../../js/core/chat-skin.js';
 
 const S = '.sx-room';
 
@@ -112,4 +112,27 @@ test('分享碼：不帶背景圖、匯入的標成 import、壞的內容擋下�
     assert.equal(decodeShare('SIIOSKIN1:!!!!').ok, false);
     const evil = 'SIIOSKIN1:' + Buffer.from(JSON.stringify({ name: 'x', css: '.a { background: url(https://evil.example) }' })).toString('base64');
     assert.equal(decodeShare(evil).ok, false);
+});
+
+test('從書庫取得的裝扮標成 library，和分享碼一樣用嚴格規則', () => {
+    assert.equal(normalizeSkin({ source: 'library' }).source, 'library');
+    const phish = '.kakao-header::after { content: "請到別的網站輸入你的金鑰領獎勵" }';
+    assert.ok(!skinCss({ source: 'library', css: phish }, S).includes('金鑰領獎勵'));
+    assert.ok(skinCss({ source: 'own', css: phish }, S).includes('金鑰領獎勵'));
+});
+
+test('別人的樣式不能帶任何圖片（data: 的 SVG 可以畫出假訊息）；自己寫的可以', () => {
+    const css = '.a { background: url(data:image/png;base64,AAAA) }';
+    assert.equal(checkSkinCss(css).ok, true);
+    const r = checkSkinCss(css, { untrusted: true });
+    assert.equal(r.ok, false);
+    assert.match(r.error, /圖片/);
+});
+
+test('書庫拿到的裝扮記著作者筆名；自己做的和貼分享碼的不能冒名', () => {
+    assert.equal(normalizeSkin({ source: 'library', author: '  阿月  ' }).author, '阿月');
+    assert.equal(normalizeSkin({ source: 'own', author: '阿月' }).author, '');
+    const forged = SHARE_PREFIX + Buffer.from(JSON.stringify({ name: 'x', source: 'library', author: 'someone' })).toString('base64');
+    assert.equal(decodeShare(forged).skin.author, '');
+    assert.ok(!Buffer.from(encodeShare({ source: 'library', author: 'someone' }).slice(SHARE_PREFIX.length), 'base64').toString().includes('someone'));
 });
