@@ -387,6 +387,12 @@ function createBubbleBody(content, type, meta) {
         if (meta.url && /^https?:\/\//i.test(meta.url)) {
             card.appendChild(createElement('a', 'kakao-bubble-card-link', { textContent: meta.url, href: meta.url, target: '_blank', rel: 'noopener noreferrer' }));
         }
+        if (meta.callId) {
+            const replay = createElement('button', 'kakao-bubble-card-link', { textContent: '▶ 聽通話錄音' });
+            replay.style.cssText = 'background:none;border:none;padding:0;cursor:pointer;';
+            replay.onclick = e => { e.stopPropagation(); import('./apps/chats/call-replay.js').then(m => m.openCallReplay(meta.callId)); };
+            card.appendChild(replay);
+        }
         return { el: card, framed: true };
     }
     const text = createElement('span', 'kakao-bubble-text', { textContent: content });

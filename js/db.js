@@ -190,6 +190,11 @@ async function initDB() {
     }
 }
 
+// 通話紀錄卡有附錄音的話，訊息刪掉時錄音一起刪
+function dropCallAudio(message) {
+    if (message?.meta?.callId) import('./core/call-audio.js').then(m => m.deleteCall(message.meta.callId)).catch(() => {});
+}
+
 function generateId() {
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 9);
 }
@@ -328,6 +333,7 @@ const MessagesDB = {
 
     async delete(id) {
         const database = await initDB();
+        dropCallAudio(await database.get('messages', id));
         await database.delete('messages', id);
     },
 
@@ -336,6 +342,7 @@ const MessagesDB = {
         const messages = await database.getAllFromIndex('messages', 'chat_id', chatId);
         const tx = database.transaction('messages', 'readwrite');
         for (const msg of messages) {
+            dropCallAudio(msg);
             await tx.store.delete(msg.id);
         }
     },
@@ -345,6 +352,7 @@ const MessagesDB = {
         const messages = await database.getAllFromIndex('messages', 'chat_id', chatId);
         const tx = database.transaction('messages', 'readwrite');
         for (const msg of messages) {
+            dropCallAudio(msg);
             await tx.store.delete(msg.id);
         }
     },

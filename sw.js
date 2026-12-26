@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v403';
+const CACHE_NAME = 'sxios-v404';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -230,6 +230,8 @@ const APP_ASSETS = [
   '/siios/js/apps/settings/style.css',
   '/siios/js/apps/settings/synth-settings.js',
   '/siios/js/apps/settings/push-settings.js',
+  '/siios/js/apps/settings/voice-call-settings.js',
+  '/siios/js/apps/chats/voice-call.js',
   '/siios/js/apps/settings/user-mask-settings.js',
   '/siios/js/apps/smart-painter/index.js',
   '/siios/js/apps/smart-painter/style.css',
@@ -359,6 +361,10 @@ const APP_ASSETS = [
   '/siios/js/core/phone-check.js',
   '/siios/js/core/push-client.js',
   '/siios/js/core/push-plan.js',
+  '/siios/js/core/voice-call.js',
+  '/siios/js/core/voice-services.js',
+  '/siios/js/core/call-audio.js',
+  '/siios/js/apps/chats/call-replay.js',
   '/siios/js/core/legal-text-en.js',
   '/siios/js/core/legal-text.js',
   '/siios/js/core/library-client.js',

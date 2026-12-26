@@ -38,7 +38,7 @@ test('按過之後：列出的資料庫與備用名單全部刪掉、localStorag
     assert.equal(wipePending(local), true);
     let reloaded = false;
     assert.equal(await runPendingWipe({ idb, local, session, reload: () => { reloaded = true; } }), true);
-    assert.deepEqual([...idb.deleted].sort(), ['ios-classic-ai', 'siios-fonts', 'something-else', 'sxios']);
+    assert.deepEqual([...idb.deleted].sort(), ['ios-classic-ai', 'siios-call-audio', 'siios-fonts', 'something-else', 'sxios']);
     assert.equal(local.size, 0, '旗標也要一起清掉，不然每次開啟都會再清一次');
     assert.equal(session.size, 0);
     assert.equal(reloaded, true);
@@ -48,7 +48,7 @@ test('瀏覽器不支援列出資料庫時，至少刪掉已知的資料庫（�
     const local = storage(), idb = fakeIdb();
     requestWipe(local);
     await runPendingWipe({ idb, local, session: storage(), reload: () => {} });
-    assert.deepEqual([...idb.deleted].sort(), ['ios-classic-ai', 'siios-fonts', 'sxios']);
+    assert.deepEqual([...idb.deleted].sort(), ['ios-classic-ai', 'siios-call-audio', 'siios-fonts', 'sxios']);
 });
 
 test('被其他分頁佔住：明講在等，不當成失敗；別的分頁放手後自己完成、清空儲存、重新載入', async () => {

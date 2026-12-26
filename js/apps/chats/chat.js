@@ -905,6 +905,7 @@ async function renderChat(params) {
     const plusMenu = createKakaoBottomSheet([
         { icon: 'psychology', label: '思維鏈', onSelect: () => showRecall('thought') },
         { icon: 'favorite', label: '心聲', onSelect: () => showRecall('inner_voice') },
+        ...(currentChat.is_group ? [] : [{ icon: 'call', label: '語音通話', onSelect: async () => { const character = await CharactersDB.getById(currentChat.character_id); if (character) (await import('./voice-call.js')).openVoiceCall({ chat: currentChat, character }); } }]),
         ...(currentChat.is_group ? [] : [{ icon: 'smartphone', label: '查手機', onSelect: async () => { const character = await CharactersDB.getById(currentChat.character_id); if (character) openPhoneCheck({ chat: currentChat, character }); else createToast('找不到這個角色', 'error'); } }]),
         { icon: 'summarize', label: '生成總結', onSelect: () => openResultSheet({ title: '對話總結', note: '由 AI 整理，僅供閱覽，不會自動寫入記憶', load: () => generateSummary(currentChat) }) },
         { icon: 'import_contacts', label: 'Wiki', onSelect: () => Router.navigate(currentChat.is_group || !currentChat.character_id ? '/personal-wiki' : '/personal-wiki/c/' + encodeURIComponent(currentChat.character_id)) },

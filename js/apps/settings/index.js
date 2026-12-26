@@ -182,6 +182,13 @@ async function renderSettings() {
             path: '/settings/push'
         },
         {
+            icon: 'call',
+            iconBg: 'bg-green-500',
+            title: '語音通話',
+            desc: '和角色講電話',
+            path: '/settings/voice-call'
+        },
+        {
             icon: 'move_to_inbox',
             iconBg: 'bg-amber-500',
             title: '匯入其他來源',
