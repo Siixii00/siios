@@ -69,6 +69,8 @@ html {
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
+    /* 往右滑翻桌面／分頁時，別讓瀏覽器當成「上一頁」 */
+    overscroll-behavior-x: none;
 }
 
 body {

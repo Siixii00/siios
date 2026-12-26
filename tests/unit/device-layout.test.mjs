@@ -52,3 +52,11 @@ test('寬的手機（摺疊機）也要能在頁面裡捲動：捲動規則不�
     assert.doesNotMatch(css, /@media \(max-width: 767px\) \{\s*\.app-container/);
     assert.match(css, /:where\(body:not\(\.desktop-mode\)\) \.app-container \{\s*height: var\(--app-h/);
 });
+
+// 主畫面往右滑翻回上一頁時，Chrome 的觸控會把這一下當成「瀏覽器上一頁」整個離開 App；根元素要關掉這個手勢。
+test('往右滑翻桌面不會變成瀏覽器的「上一頁」：html 有 overscroll-behavior-x: none', () => {
+    const css = src('css/shared.css');
+    const html = css.match(/(?:^|\n)html \{[^}]*\}/);
+    assert.ok(html, '找不到 html 規則');
+    assert.match(html[0], /overscroll-behavior-x:\s*none;/);
+});
