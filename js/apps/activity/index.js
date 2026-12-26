@@ -2,6 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIcon, createIOSNavBar, createToast } from '../../components.js';
 import { ActivityDB, ActivitySourcesDB, ActivitySettingsDB } from '../../db.js';
 import { askConfirm } from '../../core/dialogs.js';
+import { activityTypeLabel } from '../../core/activity-format.js';
 
 const PLATFORMS = [
     { id: 'line', name: 'LINE', icon: 'chat', color: '#00B900' },
@@ -209,7 +210,7 @@ async function renderActivitySync() {
             platformBadge.textContent = platformInfo.name;
             itemHeader.appendChild(platformBadge);
             
-            const typeInfo = ACTIVITY_TYPES.find(t => t.id === activity.activity_type) || { name: activity.activity_type };
+            const typeInfo = ACTIVITY_TYPES.find(t => t.id === activity.activity_type) || { name: activityTypeLabel(activity.activity_type) };
             itemHeader.appendChild(createElement('span', 'text-sm text-ios-muted', { textContent: typeInfo.name }));
             
             const time = new Date(activity.timestamp);

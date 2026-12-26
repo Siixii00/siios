@@ -19,6 +19,8 @@ const ago = (ts, now) => {
 };
 
 // 活動的標題：瀏覽器擴充功能的「摘要」等級把標題放在 summary.title，其他來源（手動記錄、「詳細」等級）放在 title。存進資料庫時用它，標題才不會被丟掉
+export const activityTypeLabel = id => TYPE_LABEL[id] || id;
+
 export const activityTitle = a => a?.title || a?.summary?.title || '';
 
 export function formatActivityContext(activities, { level = 'basic', hours = 24, now = Date.now(), maxItems = 8 } = {}) {

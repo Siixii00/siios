@@ -1017,6 +1017,7 @@ async function renderChat(params) {
                         const finalBubble = createKakaoBubble('ai', fullContent, avatar, name, memberId);
                         setupBubbleLongPress(finalBubble, msg.id, 'assistant');
                         placeholder.replaceWith(finalBubble);
+                        main.scrollTop = main.scrollHeight;
                         streamingPlaceholders.delete(memberId);
                     }
                     
@@ -1143,6 +1144,7 @@ async function renderChat(params) {
                     const aiBubble = createKakaoBubble('ai', fullContent, currentChat.character_avatar, currentChat.character_name);
                     setupBubbleLongPress(aiBubble, msg.id, 'assistant');
                     streamingBubble.replaceWith(aiBubble);
+                    main.scrollTop = main.scrollHeight;
                     
                     await ChatsDB.update(chatId, { last_message: fullContent.substring(0, 50) });
                     

@@ -187,3 +187,11 @@ test('新網站有掛進 manifest、設定頁有開關、PWA 認得名稱', () =
     const ctx = formatActivityContext([{ platform: 'xiaohongshu', activity_type: 'view', title: '貓咪', timestamp: Date.now() }], { level: 'summary' });
     assert.match(ctx, /小紅書：/);
 });
+
+test('活動頁的類型名稱：擴充功能送的 watch／tweet 顯示成中文，不認得的照原樣', async () => {
+    const { activityTypeLabel } = await import('../../js/core/activity-format.js');
+    assert.equal(activityTypeLabel('watch'), '觀看');
+    assert.equal(activityTypeLabel('tweet'), '發推');
+    assert.equal(activityTypeLabel('something_new'), 'something_new');
+    assert.match(read(join(ROOT, 'js/apps/activity/index.js')), /\|\| \{ name: activityTypeLabel\(activity\.activity_type\) \}/);
+});
