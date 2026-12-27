@@ -20,8 +20,7 @@ const PRIVACY_LEVELS = [
         id: 'detailed', 
         name: '詳細資訊', 
         desc: '記錄通知內容摘要、搜尋關鍵字',
-        examples: ['收到「會議提醒」通知', '搜尋「某關鍵字」'],
-        requiresPassword: true
+        examples: ['收到「會議提醒」通知', '搜尋「某關鍵字」']
     }
 ];
 
@@ -176,12 +175,6 @@ async function renderActivityPrivacySettings() {
         const levelInfo = createElement('div', 'flex-1 ml-3');
         levelInfo.appendChild(createElement('h3', 'font-semibold text-sm', { textContent: level.name }));
         levelInfo.appendChild(createElement('p', 'text-xs text-ios-muted mt-0.5', { textContent: level.desc }));
-        
-        if (level.requiresPassword) {
-            const badge = createElement('span', 'ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded');
-            badge.textContent = '需密碼';
-            levelInfo.appendChild(badge);
-        }
         
         levelHeader.appendChild(radioInput);
         levelHeader.appendChild(radioVisual);

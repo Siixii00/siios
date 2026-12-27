@@ -112,19 +112,29 @@ class YouTubeDetector {
   }
 
   checkForNewContent(nodes) {
-    nodes.forEach(node => {
-      if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (![...nodes].some(node => node.nodeType === Node.ELEMENT_NODE)) return;
 
-      // Check for video page
-      if (window.location.pathname.includes('/watch')) {
-        this.recordActivity('view', 'video');
-      }
+    // 同一支影片只記一次，換影片才再記
+    const video = this.currentVideo();
+    if (!video || video === this.viewedVideo) return;
+    this.viewedVideo = video;
 
-      // Check for shorts
-      if (window.location.pathname.includes('/shorts')) {
-        this.recordActivity('view', 'short');
+    // 換頁不重新載入，剛換時標題可能還是上一支的：等 2 秒再記，這期間就離開的不算
+    clearTimeout(this.viewTimer);
+    this.viewTimer = setTimeout(() => {
+      if (this.currentVideo() !== video) {
+        this.viewedVideo = null;
+        return;
       }
-    });
+      this.recordActivity('view', window.location.pathname.includes('/shorts') ? 'short' : 'video');
+    }, 2000);
+  }
+
+  // 目前開著哪一支：watch 看 ?v=，shorts 看路徑；其他頁面是 null
+  currentVideo() {
+    const path = window.location.pathname;
+    if (path.includes('/watch')) return this.getVideoId();
+    return path.includes('/shorts') ? path : null;
   }
 
   attachClickListeners() {

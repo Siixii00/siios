@@ -195,3 +195,54 @@ test('活動頁的類型名稱：擴充功能送的 watch／tweet 顯示成中�
     assert.equal(activityTypeLabel('something_new'), 'something_new');
     assert.match(read(join(ROOT, 'js/apps/activity/index.js')), /\|\| \{ name: activityTypeLabel\(activity\.activity_type\) \}/);
 });
+
+// ───── 同一個內容只記一次「觀看」（以前每多一批新元素就多記一筆，次數灌水）─────
+// 把偵測器放進假的網頁環境：change(node) ＝ 隔 1.4 秒畫面多了一個元素；wait() ＝ 讓延後的記錄執行
+function runDetector(name, href) {
+    const sent = [], timers = [];
+    let notify, clock = 0;
+    const page = { url: new URL(href) };
+    const ctx = vm.createContext({
+        URL, URLSearchParams, console: { log() {}, warn() {}, error() {} },
+        Node: { ELEMENT_NODE: 1 },
+        Date: { now: () => clock },
+        MutationObserver: class { constructor(fn) { notify = fn; } observe() {} },
+        window: { get location() { return page.url; }, addEventListener() {} },
+        document: { body: {}, addEventListener() {}, querySelector: () => null },
+        chrome: { runtime: { sendMessage: m => { sent.push(JSON.parse(JSON.stringify(m.data))); return Promise.resolve(); } }, storage: { local: { get: async () => ({}), set: async () => {} } } },
+        setInterval() {},
+        setTimeout: fn => timers.push(fn),
+        clearTimeout: id => { if (id) timers[id - 1] = null; }
+    });
+    vm.runInContext(read(join(EXT, `src/detectors/${name}.js`)), ctx);
+    const el = (selector = '', found = null) => ({ nodeType: 1, matches: () => false, closest: s => selector && s.includes(selector) ? found : null });
+    return {
+        sent, el,
+        go: path => { page.url = new URL(path, page.url); },
+        change: (node = el()) => { clock += 1400; notify([{ type: 'childList', addedNodes: [node] }]); },
+        wait: () => timers.splice(0).forEach(fn => fn && fn())
+    };
+}
+
+test('YouTube：同一支影片畫面一直在變也只記一次「觀看」；換影片才再記，Shorts 一樣', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    const seen = () => { r.wait(); return r.sent.map(a => `${a.content_type}:${a.metadata.url.split('youtube.com')[1]}`); };
+    r.change(); r.change(); r.change();
+    assert.deepEqual(seen(), ['video:/watch?v=AAA']);
+    r.change();
+    assert.equal(seen().length, 1);
+    r.go('/watch?v=BBB'); r.change(); r.change();
+    r.go('/watch?v=AAA'); r.change(); seen();
+    r.go('/shorts/s1'); r.change(); r.change(); seen();
+    r.go('/shorts/s2'); r.change(); r.change();
+    // BBB 在延後的記錄執行前就換走了，不算
+    assert.deepEqual(seen(), ['video:/watch?v=AAA', 'video:/watch?v=AAA', 'short:/shorts/s1', 'short:/shorts/s2']);
+});
+
+test('YouTube：延後記錄前就離開影片頁的不算；之後回來看同一支要記得到', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    r.change(); r.go('/'); r.change(); r.wait();
+    assert.equal(r.sent.length, 0);
+    r.go('/watch?v=AAA'); r.change(); r.wait();
+    assert.equal(r.sent.length, 1);
+});
