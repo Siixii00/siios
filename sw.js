@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v407';
+const CACHE_NAME = 'sxios-v408';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -319,6 +319,7 @@ const APP_ASSETS = [
   '/siios/js/core/arcade-income.js',
   '/siios/js/core/assistive-touch.js',
   '/siios/js/core/backup-manager.js',
+  '/siios/js/core/backup-secrets.js',
   '/siios/js/core/browser-content.js',
   '/siios/js/core/calendar.js',
   '/siios/js/core/call-audio.js',
