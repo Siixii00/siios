@@ -11,6 +11,60 @@
     <title>SIIOS</title>
     <meta name="description" content="和 AI 角色聊天、一起玩遊戲、逛虛擬 App 的手機風格 PWA。資料都存在你自己的裝置上，免費、可離線使用。">
 
+    <script>
+        // 打不開時（12 秒後畫面上還是沒有任何字）顯示原因，讓使用者截圖回報。
+        // 放在最前面、不靠其他檔案、只用舊瀏覽器也看得懂的寫法；App 之後開起來會自己消失。
+        (function () {
+            var errors = [], steps = [], version = '', box = null, waited = 0, originals = {}, wrappers = {};
+            function add(list, text) { list.push(String(text).slice(0, 200)); if (list.length > 8) list.shift(); }
+            window.addEventListener('error', function (e) {
+                if (e.message) add(errors, e.message + ' @ ' + String(e.filename || '').split('/').pop() + ':' + e.lineno);
+                else if (e.target && (e.target.src || e.target.href)) add(errors, '載入失敗 ' + (e.target.src || e.target.href));
+            }, true);
+            window.addEventListener('unhandledrejection', function (e) { add(errors, (e.reason && e.reason.message) || e.reason); });
+            // 只記「[App]…」「[DB]…」這類開頭文字，不記後面帶的資料，看卡在哪一步
+            ['log', 'warn', 'error'].forEach(function (k) {
+                originals[k] = console[k];
+                console[k] = wrappers[k] = function (first) {
+                    if (typeof first === 'string' && first.charAt(0) === '[') add(steps, first);
+                    return originals[k].apply(console, arguments);
+                };
+            });
+            if (window.caches) caches.keys().then(function (keys) { version = keys.join(','); });
+
+            function blank() {
+                var ignore = /^(debug-logger-btn|debug-logger-container|toast-container|boot-fail)$/;
+                return !Array.prototype.some.call(document.body.children, function (el) {
+                    return el.tagName !== 'SCRIPT' && !ignore.test(el.id) && (el.innerText || '').trim();
+                });
+            }
+            function render() {
+                box.textContent = 'SIIOS 還沒打開\n網路慢的話再等一下。一直停在這裡，請截圖這一頁傳給開發者。\n'
+                    + 'SIIOS did not open. If this stays, please send a screenshot to the developer.\n\n'
+                    + '版本：' + (version || '?') + (navigator.onLine ? '' : '（離線）') + '\n瀏覽器：' + navigator.userAgent
+                    + '\n\n錯誤：\n' + (errors.join('\n') || '（沒有）') + '\n\n最後步驟：\n' + (steps.join('\n') || '（沒有）');
+            }
+            var timer = setInterval(function () {
+                waited++;
+                if (!document.body) return;
+                if (!blank()) {
+                    clearInterval(timer);
+                    if (box) box.parentNode.removeChild(box);
+                    // debug-logger 有再包一層的話就留著，拿掉會連它的一起拿掉
+                    Object.keys(wrappers).forEach(function (k) { if (console[k] === wrappers[k]) console[k] = originals[k]; });
+                } else if (waited >= 12) {
+                    if (!box) {
+                        box = document.createElement('div');
+                        box.id = 'boot-fail';
+                        box.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;overflow:auto;background:#fff;color:#111;padding:40px 18px;font:14px/1.6 sans-serif;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text';
+                        document.body.appendChild(box);
+                    }
+                    render();
+                }
+            }, 1000);
+        })();
+    </script>
+
     <link rel="manifest" href="/siios/manifest.json">
     <link rel="icon" type="image/x-icon" href="/siios/assets/icons/favicon.ico">
     <link rel="icon" type="image/svg+xml" href="/siios/assets/icons/icon.svg">
