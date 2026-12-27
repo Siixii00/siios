@@ -31,3 +31,23 @@ test('推薦內容：沒有標題的丟掉，缺的欄位是空字串', () => {
     assert.deepEqual(interestItems('[{"title":"冬季星空"},{"description":"沒標題"},"字串"]'),
         [{ title: '冬季星空', description: '', category: '' }]);
 });
+
+test('角色生成瀏覽紀錄不蓋掉使用者自己的搜尋：只換掉角色的那幾筆', async () => {
+    const { withCharHistory, shownHistory } = await import('../../js/core/browser-content.js');
+    const mine = [{ id: 'u1', query: '拉麵' }, { id: 'u2', query: '天氣' }];
+    const first = withCharHistory(mine, [{ id: 'a1', charName: '阿一' }]);
+    assert.deepEqual(first.map(e => e.id), ['a1', 'u1', 'u2']);
+    // 換一個角色生成：前一個角色的換掉，自己的還在
+    const second = withCharHistory(first, [{ id: 'b1', charName: '阿二' }]);
+    assert.deepEqual(second.map(e => e.id), ['b1', 'u1', 'u2']);
+    // 一般模式只看自己的，無痕模式只看角色的
+    assert.deepEqual(shownHistory(second, false).map(e => e.id), ['u1', 'u2']);
+    assert.deepEqual(shownHistory(second, true).map(e => e.id), ['b1']);
+});
+
+test('Chrome App 兩個生成入口（AI 與沒有 API 時的備用內容）都不直接換掉整份紀錄', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../../js/apps/chrome/index.js', import.meta.url), 'utf8');
+    assert.equal(src.match(/historyEntries = withCharHistory\(/g)?.length, 2);
+    assert.ok(!/historyEntries = (items|topics)\b/.test(src));
+});

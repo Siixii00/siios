@@ -11,6 +11,10 @@ export function plainReply(reply) {
     return fenced ? fenced[1].trim() : s;
 }
 
+// 瀏覽紀錄裡帶 charName 的是 AI 幫角色生成的，沒有的是使用者自己搜尋或手動加的。生成時只換掉角色的，畫面依模式分開列
+export const withCharHistory = (all, generated) => [...generated, ...all.filter(e => !e.charName)];
+export const shownHistory = (all, incognito) => all.filter(e => Boolean(e.charName) === incognito);
+
 export function historyItems(reply) {
     return objects(reply)
         .map(x => ({ query: str(x.query) || str(x.title), title: str(x.title), summary: str(x.summary), site: str(x.site), time: str(x.time) }))

@@ -5,7 +5,7 @@ import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { isAdult } from '../../core/age-gate.js';
-import { plainReply, historyItems, interestItems } from '../../core/browser-content.js';
+import { plainReply, historyItems, interestItems, withCharHistory, shownHistory } from '../../core/browser-content.js';
 
 const BOOKMARKS_KEY = 'chrome_bookmarks';
 const HISTORY_KEY = 'chrome_history';
@@ -246,12 +246,16 @@ function renderHistoryList(container) {
     const list = container.querySelector('#history-list');
     if (!list) return;
 
-    if (historyEntries.length === 0) {
+    const shown = shownHistory(historyEntries, isIncognito());
+    const title = container.querySelector('.history-panel .panel-title');
+    if (title) title.textContent = isIncognito() && shown.length ? `${shown[0].charName} 的瀏覽紀錄` : '瀏覽歷史';
+
+    if (shown.length === 0) {
         list.innerHTML = '<div class="status">尚無瀏覽記錄</div>';
         return;
     }
 
-    list.innerHTML = historyEntries.map(entry => `
+    list.innerHTML = shown.map(entry => `
         <div class="history-item" data-id="${entry.id}">
             <div class="history-item-icon">
                 <i class="fas fa-search"></i>
@@ -403,7 +407,7 @@ async function generateHistoryForChar(index, container) {
         if (ticket !== listTicket) return;
         const items = historyItems(reply);
         if (!items.length) throw new Error(UNREADABLE);
-        historyEntries = items.map((item, i) => ({
+        historyEntries = withCharHistory(historyEntries, items.map((item, i) => ({
             id: `history_${Date.now()}_${i}`,
             title: item.title || `${item.query} 相關`,
             query: item.query,
@@ -413,7 +417,7 @@ async function generateHistoryForChar(index, container) {
             incognito: true,
             adultLevel,
             charName
-        }));
+        })));
         saveChromeData();
         renderHistoryList(container);
     } catch (err) {
@@ -429,7 +433,7 @@ function generateFallbackHistory(char, charName, charPersonality, charBackground
     const sites = ['nhentai', 'av.com', 'dreams'];
     const topics = ['浪漫', '幻想', '故事', '藝術', '角色', '創作'];
 
-    historyEntries = topics.slice(0, 6).map((topic, i) => {
+    historyEntries = withCharHistory(historyEntries, topics.slice(0, 6).map((topic, i) => {
         const site = sites[i % 3];
         return {
             id: `history_${Date.now()}_${i}`,
@@ -442,7 +446,7 @@ function generateFallbackHistory(char, charName, charPersonality, charBackground
             adultLevel,
             charName
         };
-    });
+    }));
 
     saveChromeData();
     renderHistoryList(container);
@@ -705,7 +709,7 @@ function showTabOverview(container) {
         { icon: 'home', label: '首頁', onSelect: () => switchView('home', container) },
         { icon: 'bookmark', label: '書籤', onSelect: () => switchView('bookmarks', container) },
         { icon: 'history', label: '歷史', onSelect: () => switchView('history', container) },
-        ...historyEntries.slice(0, 5).map(entry => ({ icon: 'search', label: entry.title, onSelect: () => openHistoryDetail(entry, container) }))
+        ...shownHistory(historyEntries, isIncognito()).slice(0, 5).map(entry => ({ icon: 'search', label: entry.title, onSelect: () => openHistoryDetail(entry, container) }))
     ];
     createKakaoBottomSheet(items, { title: '最近的頁面' }).open();
 }
@@ -743,6 +747,7 @@ function toggleMode(container) {
     if (normalGrid) normalGrid.hidden = next === 'incognito';
     if (incognitoGrid) incognitoGrid.hidden = next !== 'incognito';
 
+    renderHistoryList(container); // 兩種模式看的紀錄不同
     bindQuickTileEvents(container);
 }
 
