@@ -1,7 +1,7 @@
 // Discord Bot Worker - 支援角色綁定、記憶同步、斜線指令、插嘴 (Interject)
 // Worker 版本：PWA「Discord 整合」頁會拿它和自己期待的版本比對（js/apps/settings/discord-guide-data.js 的 EXPECTED_WORKER_VERSION），
 // 不一致就提醒使用者重新貼上最新程式碼。改了 Worker 行為時一起更新兩邊。
-const WORKER_VERSION = '2026.12.20';
+const WORKER_VERSION = '2026.12.27';
 
 // 資料表（全部 IF NOT EXISTS，可重複執行；既有資料庫不受影響）。新使用者不用手動建表。
 const SCHEMA_STATEMENTS = [
@@ -1558,6 +1558,7 @@ You are FORBIDDEN from:
 ## §3 LANGUAGE COMPLIANCE
 - Match the language of user's input
 - NO code snippets, markdown syntax, or technical artifacts
+- Do NOT reuse sentences, metaphors, wording or scene descriptions from your previous replies; use new phrasing and new details every time
 
 ## §4 USER PHYSIQUE SETTINGS
 - IF user is female AND no physique description: Default to HEALTHY FEMALE BODY
