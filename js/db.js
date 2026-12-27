@@ -26,14 +26,11 @@ async function initDB() {
         
         if (db) {
             try {
-                const stores = db.objectStoreNames;
-                if (!stores.contains('users')) {
-                    console.log('[DB] 存儲結構不完整，重新初始化');
-                    db.close();
-                    db = null;
-                }
+                // 實際開一個交易來試：系統把連線關掉（iPhone 切到別的 App 再回來很常見）或存儲結構不完整時會丟錯，丟錯就重開
+                db.transaction('users').done.catch(() => {});
             } catch (e) {
-                console.error('[DB] 檢查存儲失敗:', e);
+                console.warn('[DB] 舊連線不能用了，重新開啟:', e.message);
+                db.close();
                 db = null;
             }
         }

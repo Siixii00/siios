@@ -56,7 +56,8 @@ export function missingSetting(provider, kind, cfg) {
 export function voiceIdFrom(provider, input) {
     const text = String(input || '').trim();
     if (provider === 'fish') return extractVoiceId(text);
-    if (provider === 'eleven') return text.match(/(?<![A-Za-z0-9])[A-Za-z0-9]{20}(?![A-Za-z0-9])/)?.[0] || '';
+    // 不用 (?<! )：iOS 16.4 以前看不懂，這個檔啟動就會載入，整個 App 會一片白
+    if (provider === 'eleven') return text.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9]{20})(?![A-Za-z0-9])/)?.[1] || '';
     return text;
 }
 
