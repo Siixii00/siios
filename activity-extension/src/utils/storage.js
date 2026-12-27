@@ -1,13 +1,22 @@
 const STORAGE_KEY = 'siios_activities';
 const SETTINGS_KEY = 'siios_settings';
 
+let writing = Promise.resolve();
+
 class ActivityStorage {
   static async getActivities() {
     const result = await chrome.storage.local.get(STORAGE_KEY);
     return result[STORAGE_KEY] || [];
   }
 
-  static async addActivity(activity) {
+  // 常常好幾筆同時送到，各自讀出、改、寫回會互相蓋掉，所以排隊寫
+  static addActivity(activity) {
+    const write = writing.then(() => this.appendActivity(activity));
+    writing = write.catch(() => {});
+    return write;
+  }
+
+  static async appendActivity(activity) {
     const activities = await this.getActivities();
     activities.push({
       ...activity,

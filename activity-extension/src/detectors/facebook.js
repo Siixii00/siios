@@ -6,6 +6,7 @@ class FacebookDetector {
      this.queueKey = 'facebook_activity_queue';
      this.queue = [];
      this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
+     this.viewed = new WeakSet(); // 記過「觀看」的貼文
      this.init();
      this.initQueue();
    }
@@ -113,9 +114,10 @@ class FacebookDetector {
     nodes.forEach(node => {
       if (node.nodeType !== Node.ELEMENT_NODE) return;
 
-      // Check for post view
-      if (this.isElement(node, '[data-pagelet="FeedSection"]') ||
-          this.isElement(node, '[data-ad-preview="message"]')) {
+      // Check for post view（同一則只記一次）
+      const post = node.closest('[data-pagelet="FeedSection"], [data-ad-preview="message"]');
+      if (post && !this.viewed.has(post)) {
+        this.viewed.add(post);
         this.recordActivity('view', 'post');
       }
     });

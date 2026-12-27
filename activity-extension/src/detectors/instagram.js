@@ -6,6 +6,7 @@ class InstagramDetector {
      this.queueKey = 'instagram_activity_queue';
      this.queue = [];
      this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
+     this.viewed = new WeakSet(); // 記過「觀看」的貼文
      this.init();
      this.initQueue();
    }
@@ -114,25 +115,33 @@ class InstagramDetector {
     nodes.forEach(node => {
       if (node.nodeType !== Node.ELEMENT_NODE) return;
 
-      // Check for post view
-      if (this.isElement(node, 'article[role="presentation"]') ||
-          this.isElement(node, 'article._ab6k')) {
+      // Check for post view（同一則只記一次）
+      const post = node.closest('article[role="presentation"], article._ab6k');
+      if (post && !this.viewed.has(post)) {
+        this.viewed.add(post);
         this.recordActivity('view', 'post');
       }
 
       // Check for story view
       if (this.isElement(node, '[role="dialog"]')) {
         if (window.location.pathname.includes('/stories/')) {
-          this.recordActivity('view', 'story');
+          this.recordPageView('story');
         }
       }
 
       // Check for Reels
       if (window.location.pathname.includes('/reels/') || 
           window.location.pathname.includes('/reel/')) {
-        this.recordActivity('view', 'reel');
+        this.recordPageView('reel');
       }
     });
+  }
+
+  // 限動與 Reels 每一則的網址不同：同一個網址只記一次
+  recordPageView(contentType) {
+    if (window.location.pathname === this.viewedPath) return;
+    this.viewedPath = window.location.pathname;
+    this.recordActivity('view', contentType);
   }
 
   attachClickListeners() {

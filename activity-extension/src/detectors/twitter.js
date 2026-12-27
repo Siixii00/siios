@@ -6,6 +6,7 @@ class TwitterDetector {
      this.queueKey = 'twitter_activity_queue';
      this.queue = [];
      this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
+     this.viewed = new Set(); // 記過「觀看」的推文
      this.init();
      this.initQueue();
    }
@@ -114,12 +115,17 @@ class TwitterDetector {
       if (node.nodeType !== Node.ELEMENT_NODE) return;
 
       // Check for tweet view
-      if (this.isElement(node, 'article[data-testid="tweet"]')) {
+      // 同一則只記一次。先認推文連結：X 捲回去時會重新長出元素
+      const tweet = node.closest('article[data-testid="tweet"]');
+      const key = tweet && (tweet.querySelector('a[href*="/status/"]')?.getAttribute('href') || tweet);
+      if (key && !this.viewed.has(key)) {
+        this.viewed.add(key);
         this.recordActivity('view', 'tweet');
       }
 
-      // Check for timeline load
-      if (this.isElement(node, '[data-testid="primaryColumn"]')) {
+      // Check for timeline load（同一頁只記一次，換頁才再記）
+      if (this.isElement(node, '[data-testid="primaryColumn"]') && window.location.pathname !== this.timelinePath) {
+        this.timelinePath = window.location.pathname;
         this.recordActivity('view', 'timeline');
       }
     });

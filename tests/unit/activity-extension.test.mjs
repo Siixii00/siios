@@ -246,3 +246,56 @@ test('YouTube：延後記錄前就離開影片頁的不算；之後回來看同�
     r.go('/watch?v=AAA'); r.change(); r.wait();
     assert.equal(r.sent.length, 1);
 });
+
+test('Twitter／Facebook／Instagram：同一則貼文裡面一直在變也只記一次，新的一則才再記', () => {
+    for (const [name, href, selector] of [
+        ['twitter', 'https://x.com/home', 'article[data-testid="tweet"]'],
+        ['facebook', 'https://www.facebook.com/', '[data-ad-preview="message"]'],
+        ['instagram', 'https://www.instagram.com/', 'article[role="presentation"]']
+    ]) {
+        const r = runDetector(name, href);
+        const post = () => ({ querySelector: () => null });
+        const first = r.el(selector, post()), second = r.el(selector, post());
+        r.change(first); r.change(first); r.change(first);
+        assert.equal(r.sent.length, 1, name);
+        r.change(second); r.change(first);
+        assert.equal(r.sent.length, 2, name);
+    }
+});
+
+test('Twitter：捲回去時 X 重新長出同一則推文（新元素、同一個連結）不再記；時間軸同一頁只記一次', () => {
+    const r = runDetector('twitter', 'https://x.com/home');
+    const tweet = () => ({ querySelector: () => ({ getAttribute: () => '/u/status/1' }) });
+    r.change(r.el('article[data-testid="tweet"]', tweet()));
+    r.change(r.el('article[data-testid="tweet"]', tweet()));
+    assert.equal(r.sent.length, 1);
+    const column = r.el('[data-testid="primaryColumn"]', {});
+    r.change(column); r.change(column);
+    r.go('/explore'); r.change(column);
+    assert.deepEqual(r.sent.slice(1).map(a => a.content_type), ['timeline', 'timeline']);
+});
+
+test('Instagram：Reels 與限動每一個網址只記一次', () => {
+    const r = runDetector('instagram', 'https://www.instagram.com/reels/r1/');
+    r.change(); r.change();
+    r.go('/reels/r2/'); r.change(); r.change();
+    r.go('/stories/u/1/');
+    const dialog = r.el('[role="dialog"]', {});
+    r.change(dialog); r.change(dialog);
+    assert.deepEqual(r.sent.map(a => a.content_type), ['reel', 'reel', 'story']);
+});
+
+test('同時送來的紀錄全部存得下來（以前各自讀出、改、寫回，互相蓋掉，5 筆只剩 1 筆）', async () => {
+    const store = {};
+    globalThis.chrome = { storage: { local: {
+        get: async k => structuredClone({ [k]: store[k] }),
+        set: async o => { Object.assign(store, structuredClone(o)); }
+    } } };
+    try {
+        const { ActivityStorage } = await import('../../activity-extension/src/utils/storage.js');
+        await Promise.all([1, 2, 3, 4, 5].map(i => ActivityStorage.addActivity({ title: 't' + i })));
+        assert.deepEqual(store.siios_activities.map(a => a.title), ['t1', 't2', 't3', 't4', 't5']);
+    } finally {
+        delete globalThis.chrome;
+    }
+});
