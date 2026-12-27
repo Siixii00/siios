@@ -3,7 +3,6 @@ class YouTubeDetector {
      this.platform = 'youtube';
      this.lastActivityTime = 0;
      this.minInterval = 1000;
-     this.videoWatchTime = {};
      this.queueKey = 'youtube_activity_queue';
      this.queue = [];
      this.maxQueueSize = 100; // 最大隊列大小，防止存儲過大
@@ -205,31 +204,19 @@ class YouTubeDetector {
   }
 
   observeVideoPlayback() {
-    const checkInterval = setInterval(() => {
-      const video = document.querySelector('video');
-      
-      if (video && window.location.pathname.includes('/watch')) {
-        const videoId = this.getVideoId();
-        
-        if (videoId && !this.videoWatchTime[videoId]) {
-          this.videoWatchTime[videoId] = {
-            startTime: Date.now(),
-            duration: 0
-          };
-        }
-
-        if (videoId && this.videoWatchTime[videoId]) {
-          this.videoWatchTime[videoId].duration += 5;
-
-          // Record when watched for more than 30 seconds
-          if (this.videoWatchTime[videoId].duration >= 30 && 
-              this.videoWatchTime[videoId].duration % 30 === 0) {
-            this.recordActivity('watch', 'video', {
-              duration: this.videoWatchTime[videoId].duration
-            });
-          }
-        }
+    // 只在影片真的在播時累計秒數；同一支播滿 30 秒記一次，換影片重來（和 cn-sites.js 一樣）
+    let watching = null, seconds = 0;
+    setInterval(() => {
+      const videoId = window.location.pathname.includes('/watch') ? this.getVideoId() : null;
+      if (videoId !== watching) { // 剛換片，播放器可能還是上一支的：下一次才開始算
+        watching = videoId;
+        seconds = 0;
+        return;
       }
+      if (!videoId || seconds >= 30) return;
+      if (![...document.querySelectorAll('video')].some(v => !v.paused)) return;
+      seconds += 5;
+      if (seconds >= 30) this.recordActivity('watch', 'video', { duration: seconds });
     }, 5000);
   }
 

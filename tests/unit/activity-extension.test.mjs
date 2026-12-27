@@ -198,9 +198,10 @@ test('活動頁的類型名稱：擴充功能送的 watch／tweet 顯示成中�
 
 // ───── 同一個內容只記一次「觀看」（以前每多一批新元素就多記一筆，次數灌水）─────
 // 把偵測器放進假的網頁環境：change(node) ＝ 隔 1.4 秒畫面多了一個元素；wait() ＝ 讓延後的記錄執行
+// videos ＝ 頁面上的 video 元素；pass(sec) ＝ 過了幾秒（定時器照各自的間隔執行）
 function runDetector(name, href) {
-    const sent = [], timers = [];
-    let notify, clock = 0;
+    const sent = [], timers = [], intervals = [], videos = [];
+    let notify, clock = 0, elapsed = 0;
     const page = { url: new URL(href) };
     const ctx = vm.createContext({
         URL, URLSearchParams, console: { log() {}, warn() {}, error() {} },
@@ -208,21 +209,54 @@ function runDetector(name, href) {
         Date: { now: () => clock },
         MutationObserver: class { constructor(fn) { notify = fn; } observe() {} },
         window: { get location() { return page.url; }, addEventListener() {} },
-        document: { body: {}, addEventListener() {}, querySelector: () => null },
+        document: { body: {}, addEventListener() {}, querySelector: s => s === 'video' ? videos[0] || null : null, querySelectorAll: s => s === 'video' ? videos : [] },
         chrome: { runtime: { sendMessage: m => { sent.push(JSON.parse(JSON.stringify(m.data))); return Promise.resolve(); } }, storage: { local: { get: async () => ({}), set: async () => {} } } },
-        setInterval() {},
+        setInterval: (fn, ms) => intervals.push({ fn, every: ms / 1000 }),
         setTimeout: fn => timers.push(fn),
         clearTimeout: id => { if (id) timers[id - 1] = null; }
     });
     vm.runInContext(read(join(EXT, `src/detectors/${name}.js`)), ctx);
     const el = (selector = '', found = null) => ({ nodeType: 1, matches: () => false, closest: s => selector && s.includes(selector) ? found : null });
     return {
-        sent, el,
+        sent, el, videos,
         go: path => { page.url = new URL(path, page.url); },
         change: (node = el(), after = 1400) => { clock += after; notify([{ type: 'childList', addedNodes: [node] }]); },
-        wait: () => timers.splice(0).forEach(fn => fn && fn())
+        wait: () => timers.splice(0).forEach(fn => fn && fn()),
+        pass: seconds => { for (let i = 0; i < seconds; i++) { elapsed++; clock += 1000; intervals.forEach(t => elapsed % t.every === 0 && t.fn()); } }
     };
 }
+
+// ───── watch 只算真的在播的時間（以前停在影片頁就每 30 秒記一筆，暫停也算）─────
+test('YouTube：暫停中不記 watch（以前暫停 10 分鐘記 20 筆）', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    r.videos.push({ paused: true });
+    r.pass(600);
+    assert.equal(r.sent.length, 0);
+});
+
+test('YouTube：播放秒數累計滿 30 秒記一次 watch，暫停的時間不算，之後繼續播也不再記', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    const video = { paused: false };
+    r.videos.push(video);
+    r.pass(20);
+    video.paused = true; r.pass(600);
+    assert.equal(r.sent.length, 0, '只播了不到 30 秒');
+    video.paused = false; r.pass(20);
+    r.pass(600);
+    assert.deepEqual(r.sent.map(a => [a.activity_type, a.metadata.video_id, a.metadata.duration]), [['watch', 'AAA', 30]]);
+});
+
+test('YouTube：watch 換影片重新算秒數；離開影片頁（小播放器還在播）不記', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    r.videos.push({ paused: false });
+    r.pass(20);
+    r.go('/watch?v=BBB'); r.pass(25);
+    assert.equal(r.sent.length, 0, '前一支的秒數不能帶到下一支');
+    r.pass(20);
+    r.go('/'); r.pass(600);
+    r.go('/watch?v=AAA'); r.pass(60);
+    assert.deepEqual(r.sent.map(a => a.metadata.video_id), ['BBB', 'AAA']);
+});
 
 test('YouTube：同一支影片畫面一直在變也只記一次「觀看」；換影片才再記，Shorts 一樣', () => {
     const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
