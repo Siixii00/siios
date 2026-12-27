@@ -4,6 +4,8 @@ import { CloudSync } from '../utils/cloud-sync.js';
 
 const MAX_ACTIVITIES = 1000;
 
+let syncing = Promise.resolve();
+
 // 把本機累積的活動，合併進 PWA 使用的加密 GitHub Gist（跟 PWA「跨裝置同步」是同一份資料）。
 // 需要在擴充功能設定填 GitHub Token、Gist ID、加密金鑰（都從 PWA 的「設定 → 跨裝置同步」複製）。
 class ActivitySync {
@@ -22,7 +24,15 @@ class ActivitySync {
     return Array.from(byId.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, MAX_ACTIVITIES);
   }
 
-  static async sync() {
+  // 同步一次只跑一個：定時同步和「立即同步」重疊時，晚到的上傳會蓋掉另一次的，那幾筆本機和雲端都沒了。
+  // 不能排 storage 那條寫入佇列：傳輸期間會卡住寫入，裡面的刪除還會等到自己
+  static sync() {
+    const run = syncing.then(() => this.runSync());
+    syncing = run.catch(() => {});
+    return run;
+  }
+
+  static async runSync() {
     const settings = await ActivityStorage.getSettings();
 
     if (!settings.enabled || !this.isConfigured(settings)) {

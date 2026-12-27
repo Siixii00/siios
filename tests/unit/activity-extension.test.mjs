@@ -378,8 +378,8 @@ async function withSync(run, { remote = [], onUpload, onUploaded } = {}) {
     } } };
     globalThis.fetch = async (url, options = {}) => {
         if (options.method !== 'PATCH') return { ok: true, json: async () => ({ files: { 'activities.json': { content: gist } } }) };
+        await onUpload?.(ActivityStorage, ActivitySync);
         gist = JSON.parse(options.body).files['activities.json'].content;
-        await onUpload?.(ActivityStorage);
         return { ok: true, json: async () => { onUploaded?.(ActivityStorage); return {}; } };
     };
     try {
@@ -425,6 +425,23 @@ test('同步：被 1000 筆上限擠掉、沒有真的傳上去的紀錄留在�
         assert.ok((await uploaded()).every(a => a.id.startsWith('pwa_')));
         assert.deepEqual(local(), ['擠不上去']);
     }, { remote: newer });
+});
+
+test('同步：兩次重疊不能掉紀錄（定時同步傳到一半又按「立即同步」，以前晚到的上傳會蓋掉另一次的）', async () => {
+    let second;
+    await withSync(async ({ ActivityStorage, ActivitySync, local, uploaded }) => {
+        await ActivityStorage.addActivity({ title: '第一次' });
+        assert.equal((await ActivitySync.sync()).success, true);
+        assert.equal((await second).success, true);
+        assert.deepEqual(local(), []);
+        assert.equal((await uploaded()).length, 2);
+    }, { onUpload: async (storage, sync) => {
+        if (second) return;
+        await storage.addActivity({ title: '第二次' });
+        second = sync.sync();
+        // 第一次的上傳慢一點才到：沒有排隊的話，第二次會在這段時間裡整個跑完
+        await new Promise(resolve => setTimeout(resolve, 100));
+    } });
 });
 
 test('背景存好紀錄一定要回覆偵測器（以前宣告要回覆卻沒回，偵測器當成傳送失敗，每 30 秒重送一次，次數一直長）', async () => {
