@@ -3,6 +3,7 @@ import { createElement, createIcon, createKakaoBottomSheet, createToast } from '
 import { SettingsDB } from '../db.js';
 import { ICON_KEY, SYMBOLS, TILE_COLORS, SYMBOL_COLORS, normalizeIcons, iconLook, setIcon, colorAll } from './app-icons.js';
 import { fileToDataUrl } from './appearance-media.js';
+import { appName } from './i18n.js';
 
 const IMAGE_EDGE = 192;
 
@@ -108,5 +109,5 @@ export function openIconEditor({ app, prefs, onChange }) {
         all, reset
     );
     draw();
-    createKakaoBottomSheet([], { title: app.label, customContent: content }).open();
+    createKakaoBottomSheet([], { title: appName(app.label), customContent: content }).open();
 }

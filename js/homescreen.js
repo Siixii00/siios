@@ -5,7 +5,7 @@ import { applyWallpaper } from './core/wallpapers.js';
 import { loadWidgetCards, buildWidgetStrip, watchWidgetOverflow, setActiveWidgetIds, setWidgetFree, createWidgetElement, WIDGETS } from './core/widgets.js';
 import { placeFree, autoPlace } from './core/widget-layout.js';
 import { SettingsDB } from './db.js';
-import { getLang, localText } from './core/i18n.js';
+import { getLang, localText, appName } from './core/i18n.js';
 import { loadIconPrefs, paintIcon, openIconEditor } from './core/app-icon-editor.js';
 import { normalizeIcons } from './core/app-icons.js';
 import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DOCK } from './core/home-layout.js';
@@ -125,15 +125,15 @@ const HomeScreen = {
         handle.onclick = () => this.closeDrawer();
         const input = createElement('input', 'home-drawer-search', { type: 'search', placeholder: '搜尋 App' });
         const list = createElement('div', 'home-drawer-grid');
-        const sorted = [...this.apps].sort((a, b) => String(a.label).localeCompare(String(b.label), 'zh-Hant'));
+        const sorted = [...this.apps].sort((a, b) => String(appName(a.label)).localeCompare(String(appName(b.label)), 'zh-Hant'));
         const draw = () => {
             const q = input.value.trim().toLowerCase();
             list.replaceChildren();
-            sorted.filter(a => !q || localText(a.label).toLowerCase().includes(localText(q))).forEach(app => {
+            sorted.filter(a => !q || [appName(a.label), a.label].some(n => localText(n).toLowerCase().includes(localText(q)))).forEach(app => {
                 const item = createElement('div', 'home-app-icon');
                 const bg = createElement('div', 'home-app-icon-bg');
                 paintIcon(bg, app, this.icons, 'text-3xl');
-                item.append(bg, createElement('span', 'home-app-label', { textContent: app.label }));
+                item.append(bg, createElement('span', 'home-app-label', { textContent: appName(app.label) }));
                 item.onclick = () => { this.closeDrawer(); Router.navigate(app.path); };
                 list.appendChild(item);
             });
@@ -187,7 +187,7 @@ const HomeScreen = {
             this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: '點圖示可以換樣子和顏色' }));
             this.trayEl.appendChild(createElement('span', 'home-tray-label', { textContent: hidden.length ? '已隱藏（點一下放回）' : '長按拖曳可以換位置；點 ✕ 可以隱藏' }));
             hidden.forEach(app => {
-                const chip = createElement('button', 'home-tray-chip', { textContent: '＋ ' + app.label });
+                const chip = createElement('button', 'home-tray-chip', { textContent: '＋ ' + appName(app.label) });
                 chip.onclick = () => this.update(l => setHidden(this.apps, l, app.path, false));
                 this.trayEl.appendChild(chip);
             });
@@ -335,7 +335,7 @@ const HomeScreen = {
         paintIcon(iconBg, app, this.icons, 'text-3xl');
         iconContainer.appendChild(iconBg);
 
-        const label = createElement('span', 'home-app-label', { textContent: app.label });
+        const label = createElement('span', 'home-app-label', { textContent: appName(app.label) });
         iconContainer.appendChild(label);
 
         const x = createElement('button', 'home-icon-x', { textContent: '✕', title: '隱藏' });

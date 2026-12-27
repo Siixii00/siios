@@ -19,7 +19,7 @@ async function renderChatsList() {
     header.appendChild(backBtn);
     
     const title = createElement('h1', 'menu-title');
-    title.textContent = 'Chat';
+    title.textContent = '聊天';
     header.appendChild(title);
     
     const actions = createElement('div', 'header-actions');

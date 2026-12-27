@@ -6,6 +6,7 @@ import { createElement } from '../components.js';
 import { getAllApps } from '../apps/registry.js';
 import { loadRecents, saveRecents, recordVisit, timeAgo, appForPath, loadThumbs, saveThumb, removeThumb, clearThumbs } from './recents.js';
 import { snapshot } from './thumbnail.js';
+import { appName } from './i18n.js';
 
 const OPEN_DISTANCE = 80;     // 橫條往上拖超過這麼多 px 放開，就打開切換器
 const HOLD_MS = 450;          // 長按橫條這麼久也會打開（備用，手勢和 Safari 的邊緣手勢打架時用）；要比手機瀏覽器長按選單（約 500ms）快
@@ -146,7 +147,7 @@ function buildCard(r, shot, onRemoved) {
     const card = createElement('div', 'sx-sw-card');
     card.style.setProperty('--sw-h', [...r.path].reduce((s, c) => s + c.charCodeAt(0) * 37, 0) % 360);
     const head = createElement('div', 'sx-sw-head');
-    head.append(createElement('span', 'material-symbols-outlined sx-sw-ico', { textContent: r.icon || 'apps' }), createElement('span', 'sx-sw-name', { textContent: r.label }));
+    head.append(createElement('span', 'material-symbols-outlined sx-sw-ico', { textContent: r.icon || 'apps' }), createElement('span', 'sx-sw-name', { textContent: appName(r.label) }));
     const body = createElement('div', 'sx-sw-body');
     if (shot) { // 有縮圖就顯示畫面（深色模式時縮圖存的是反相前的顏色，套上當時 #app 的濾鏡）；沒有就是圖示卡片
         const img = createElement('img', 'sx-sw-shot', { src: shot.url, alt: '', draggable: false });

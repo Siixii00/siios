@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage } from '../../js/core/i18n.js';
+import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage, appName } from '../../js/core/i18n.js';
 
 const tr = makeTranslator({
     '返回': 'Back',
@@ -134,4 +134,15 @@ test('簡體介面：送給 AI 的請求要求用簡體回覆', () => {
     const out = withReplyLanguage([{ role: 'user', content: '你好' }], 'zh-Hans');
     assert.match(out[0].content, /回复语言：简体中文/);
     assert.match(out[0].content, /其他语言时照用户的/);
+});
+
+test('中文介面的 App 名稱顯示中文，其他語言照原名', () => {
+    for (const [en, zh] of [['Chats', '聊天'], ['World Info', '世界書'], ['Settings', '設定'], ['Memory', '記憶'], ['Bubble', '氣泡']]) {
+        assert.equal(appName(en, 'zh'), zh);
+        assert.equal(appName(en, 'zh-Hans'), zh); // 簡體再由翻譯器轉一次
+        assert.equal(appName(en, 'en'), en);
+        assert.equal(appName(en, 'ja'), en);
+    }
+    assert.equal(appName('Twitter', 'zh'), 'Twitter');
+    assert.equal(appName('toString', 'zh'), 'toString');
 });

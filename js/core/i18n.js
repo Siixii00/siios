@@ -113,6 +113,10 @@ let translator = null;
 // 把程式內建的字換成目前介面語言（搜尋內建資料、或要存起來又顯示在不轉換區域的預設名稱用）
 export const localText = text => translator?.(String(text)) ?? String(text);
 
+// 這幾個 App 的名稱在中文介面顯示中文（簡體再由翻譯器轉一次）。只改顯示的字：主畫面排版是用英文名稱記的
+const ZH_APP_NAMES = new Map([['Chats', '聊天'], ['World Info', '世界書'], ['Settings', '設定'], ['Memory', '記憶'], ['Bubble', '氣泡']]);
+export const appName = (label, lang = getLang()) => (lang === 'zh' || lang === 'zh-Hans') && ZH_APP_NAMES.get(label) || label;
+
 // 開啟 App 時呼叫一次。繁體介面什麼都不做（對照表與轉換檔都不載入）
 export async function initI18n({ newUser = false } = {}) {
     try {

@@ -14,6 +14,7 @@ import { wallpaperBackground, setWallpaperTheme, setWallpaperImage, resetWallpap
 import { MAX_IMAGES } from '../../core/appearance-rules.js';
 import { userFontName, ensureUserFont, saveUserFont, removeUserFont } from '../../core/user-font.js';
 import { openTileMaker } from './tile-maker.js';
+import { appName } from '../../core/i18n.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -320,7 +321,7 @@ async function renderAppearance() {
     const b = createElement('button', 'ap-icon', { type: 'button' });
     const tile = createElement('div', 'home-app-icon-bg');
     paintIcon(tile, app, icons, 'text-3xl');
-    b.append(tile, createElement('span', '', { textContent: app.label }));
+    b.append(tile, createElement('span', '', { textContent: appName(app.label) }));
     b.onclick = () => openIconEditor({ app, prefs: icons, onChange: next => { icons = next; drawIcons(); } });
     return b;
   }));
