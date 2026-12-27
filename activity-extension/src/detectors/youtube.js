@@ -124,11 +124,11 @@ class YouTubeDetector {
     }, 2000);
   }
 
-  // 目前開著哪一支：watch 看 ?v=，shorts 看路徑；其他頁面是 null
+  // 目前開著哪一支：watch 看 ?v=，shorts 看路徑（還沒跳到某一支的 /shorts 不算）；其他頁面是 null
   currentVideo() {
     const path = window.location.pathname;
     if (path.includes('/watch')) return this.getVideoId();
-    return path.includes('/shorts') ? path : null;
+    return path.startsWith('/shorts/') ? path : null;
   }
 
   attachClickListeners() {
@@ -249,6 +249,10 @@ class YouTubeDetector {
   }
 
   getVideoTitle() {
+    // Shorts 頁面上的 h1 是空的，或是之前那支 watch 影片留下的：改用分頁標題（去掉通知數和網站名）
+    if (window.location.pathname.includes('/shorts')) {
+      return document.title.replace(/^\(\d+\)\s*/, '').replace(/(^|\s*-\s*)YouTube$/, '').trim();
+    }
     const titleElement = document.querySelector('h1.ytd-watch-metadata yt-formatted-string') ||
                          document.querySelector('h1.title') ||
                          document.querySelector('title');

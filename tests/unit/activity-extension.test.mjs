@@ -200,16 +200,17 @@ test('活動頁的類型名稱：擴充功能送的 watch／tweet 顯示成中�
 // 把偵測器放進假的網頁環境：change(node) ＝ 隔 1.4 秒畫面多了一個元素；wait() ＝ 讓延後的記錄執行
 // videos ＝ 頁面上的 video 元素；pass(sec) ＝ 過了幾秒（定時器照各自的間隔執行）
 function runDetector(name, href) {
-    const sent = [], timers = [], intervals = [], videos = [];
+    const sent = [], timers = [], intervals = [], videos = [], elements = {};
     let notify, clock = 0, elapsed = 0;
     const page = { url: new URL(href) };
+    const document = { body: {}, title: '', addEventListener() {}, querySelector: s => s === 'video' ? videos[0] || null : elements[s] || null, querySelectorAll: s => s === 'video' ? videos : [] };
     const ctx = vm.createContext({
         URL, URLSearchParams, console: { log() {}, warn() {}, error() {} },
         Node: { ELEMENT_NODE: 1 },
         Date: { now: () => clock },
         MutationObserver: class { constructor(fn) { notify = fn; } observe() {} },
         window: { get location() { return page.url; }, addEventListener() {} },
-        document: { body: {}, addEventListener() {}, querySelector: s => s === 'video' ? videos[0] || null : null, querySelectorAll: s => s === 'video' ? videos : [] },
+        document,
         chrome: { runtime: { sendMessage: m => { sent.push(JSON.parse(JSON.stringify(m.data))); return Promise.resolve(); } }, storage: { local: { get: async () => ({}), set: async () => {} } } },
         setInterval: (fn, ms) => intervals.push({ fn, every: ms / 1000 }),
         setTimeout: fn => timers.push(fn),
@@ -218,7 +219,7 @@ function runDetector(name, href) {
     vm.runInContext(read(join(EXT, `src/detectors/${name}.js`)), ctx);
     const el = (selector = '', found = null) => ({ nodeType: 1, matches: () => false, closest: s => selector && s.includes(selector) ? found : null });
     return {
-        sent, el, videos,
+        sent, el, videos, elements, document,
         go: path => { page.url = new URL(path, page.url); },
         change: (node = el(), after = 1400) => { clock += after; notify([{ type: 'childList', addedNodes: [node] }]); },
         wait: () => timers.splice(0).forEach(fn => fn && fn()),
@@ -278,6 +279,31 @@ test('YouTube：延後記錄前就離開影片頁的不算；之後回來看同�
     r.change(); r.go('/'); r.change(); r.wait();
     assert.equal(r.sent.length, 0);
     r.go('/watch?v=AAA'); r.change(); r.wait();
+    assert.equal(r.sent.length, 1);
+});
+
+test('YouTube：Shorts 的標題用分頁標題（以前抓到 watch 版面的 h1：看完影片再滑 Shorts 會記成那支影片的名字，直接打開是空白）', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/shorts/s1');
+    const titleOf = (tab, h1) => {
+        r.elements['h1.ytd-watch-metadata yt-formatted-string'] = { textContent: h1 };
+        r.document.title = tab;
+        r.change(); r.wait();
+        return r.sent.at(-1).title;
+    };
+    assert.equal(titleOf('第一支短片 - YouTube', '之前看過的影片'), '第一支短片');
+    r.go('/shorts/s2');
+    assert.equal(titleOf('(3) 第二支短片 - YouTube', ''), '第二支短片');
+    r.go('/shorts/s3');
+    assert.equal(titleOf('YouTube', ''), '', '分頁標題還沒換好時留空，不能記成「YouTube」');
+    r.go('/watch?v=AAA');
+    assert.equal(titleOf('分頁上的字 - YouTube', '影片頁的標題'), '影片頁的標題', '影片頁照舊');
+});
+
+test('YouTube：打開 /shorts 還沒跳到某一支之前不記（以前跳轉慢過 2 秒，同一支會多記一筆）', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/shorts');
+    r.change(); r.wait();
+    assert.equal(r.sent.length, 0);
+    r.go('/shorts/s1'); r.change(); r.wait();
     assert.equal(r.sent.length, 1);
 });
 
