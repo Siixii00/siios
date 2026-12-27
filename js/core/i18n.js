@@ -29,9 +29,12 @@ export function makeTranslator(dict) {
     const exact = new Map(), patterns = [];
     for (const [k, v] of Object.entries(dict)) {
         const key = k.trim();
-        if (!key.includes('{}')) { exact.set(key, v); continue; }
-        const parts = key.split('{}');
-        patterns.push({ re: new RegExp('^' + parts.map(escapeRe).join('([\\s\\S]*?)') + '$'), v, weight: parts.join('').length });
+        if (!/\{n?\}/.test(key)) { exact.set(key, v); continue; }
+        const parts = key.split(/\{n?\}/), holes = key.match(/\{n?\}/g); // {n} 只收數字（量詞句型用）
+        // 固定字很少的句型（「現在{}」）容易撞到一般句子：緊貼中文字的空格只收沒有中文、或查得到的內容
+        const few = (parts.join('').match(/[\u3400-\u9fff]/g) || []).length < 3;
+        const strict = parts.slice(1).map((after, i) => few && (CJK.test(parts[i].slice(-1)) || CJK.test(after.slice(0, 1))));
+        patterns.push({ re: new RegExp('^' + parts.map((p, i) => (i ? (holes[i - 1] === '{n}' ? '(\\d[\\d,.]*)' : '([\\s\\S]*?)') : '') + escapeRe(p)).join('') + '$'), v, strict, weight: parts.join('').length, part: parts.reduce((a, b) => (b.length > a.length ? b : a)) });
     }
     patterns.sort((a, b) => b.weight - a.weight); // 固定字多的句型先比
     function translate(text, depth = 0) {
@@ -39,15 +42,22 @@ export function makeTranslator(dict) {
         const core = text.trim();
         let out = exact.get(core);
         for (let p = 0; out === undefined && p < patterns.length; p++) {
+            if (!core.includes(patterns[p].part)) continue; // 連最長的固定字都沒有，不用跑正規式
             const m = patterns[p].re.exec(core);
-            if (!m) continue;
+            if (!m || patterns[p].strict.some((s, i) => s && CJK.test(m[i + 1]) && translate(m[i + 1], depth + 1) === null)) continue;
             let next = 1;
             out = patterns[p].v.replace(/\{(\d*)\}/g, (_, n) => {
                 const got = m[n ? Number(n) : next++] ?? '';
                 return depth < 2 ? (translate(got, depth + 1) ?? got) : got;
             });
         }
-        if (out === undefined) return null;
+        if (out === undefined) {
+            // 前面是圖示的詞（🍛咖哩雞飯）：圖示留著，只翻後面的字
+            const icon = /^([\p{Extended_Pictographic}\uFE0F\u200D]+\s*)([\s\S]+)$/u.exec(core);
+            const rest = icon && translate(icon[2], depth);
+            if (!rest) return null;
+            out = icon[1] + rest;
+        }
         return text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0];
     }
     return translate;
@@ -116,6 +126,9 @@ export const localText = text => translator?.(String(text)) ?? String(text);
 // 這幾個 App 的名稱在中文介面顯示中文（簡體再由翻譯器轉一次）。只改顯示的字：主畫面排版是用英文名稱記的
 const ZH_APP_NAMES = new Map([['Chats', '聊天'], ['World Info', '世界書'], ['Settings', '設定'], ['Memory', '記憶'], ['Bubble', '氣泡']]);
 export const appName = (label, lang = getLang()) => (lang === 'zh' || lang === 'zh-Hans') && ZH_APP_NAMES.get(label) || label;
+
+// 星期表頭的「日」：單獨一個「日」在對照表裡是日期的「日」（Day），英文的星期天要分開給
+export const weekdayHead = (w, lang = getLang()) => (lang === 'en' && w === '日' ? 'Sun' : w);
 
 // 開啟 App 時呼叫一次。繁體介面什麼都不做（對照表與轉換檔都不載入）
 export async function initI18n({ newUser = false } = {}) {

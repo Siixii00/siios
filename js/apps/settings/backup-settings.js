@@ -367,7 +367,7 @@ async function renderBackupSettings() {
             submitLabel: '清除所有資料'
         });
         if (!form) return;
-        if (form.word.trim() !== '清除') { createToast('沒有輸入「清除」，所以沒有刪除任何資料', 'error'); return; }
+        if (!['清除', 'clear'].includes(form.word.trim().toLowerCase())) { createToast('沒有輸入「清除」，所以沒有刪除任何資料', 'error'); return; }
         await disablePush().catch(() => {}); // 不退訂的話，資料清掉後通知還會來
         requestWipe();
         createToast('正在清除資料…', 'info');

@@ -3,6 +3,7 @@ import { createElement, createIcon, createToast } from '../../components.js';
 import { HealthDB, UsersDB } from '../../db.js';
 import { PeriodCalculator } from '../../core/period-calculator.js';
 import { askConfirm } from '../../core/dialogs.js';
+import { weekdayHead } from '../../core/i18n.js';
 
 const SYMPTOM_TAGS = ['經痛', '腰痠背痛', '頭痛', '疲倦', '腹脹', '情緒起伏', '食慾改變', '失眠', '胸部脹痛'];
 const MOOD_TAGS = ['易怒', '低落', '焦慮', '敏感', '疲憊', '想吃東西'];
@@ -213,7 +214,7 @@ async function renderPeriodCalendar(container) {
     html += '<span>' + year + ' 年 ' + (month + 1) + ' 月</span>';
     html += '</div>';
     html += '<div class="calendar-grid">';
-    html += '<div class="calendar-row header"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>';
+    html += '<div class="calendar-row header"><span>' + weekdayHead('日') + '</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>';
 
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();

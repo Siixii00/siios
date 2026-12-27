@@ -4,6 +4,7 @@ import {askForm, askConfirm } from '../../core/dialogs.js';
 import { loadEvents, addEvent, updateEvent, deleteEvent, eventsOn, dateKey } from '../../core/calendar.js';
 import { CharactersDB } from '../../db.js';
 import { normalizeWork, workBlocks, labelDays, KIND_ICON, fmt } from '../../core/char-schedule.js';
+import { weekdayHead } from '../../core/i18n.js';
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -40,7 +41,7 @@ async function renderTimetree() {
         <button class="cal-next" aria-label="下個月">›</button>
       </div>
       <div class="calendar-grid">
-        <div class="calendar-weekdays">${WEEKDAYS.map(w => `<span>${w}</span>`).join('')}</div>
+        <div class="calendar-weekdays">${WEEKDAYS.map(w => `<span>${weekdayHead(w)}</span>`).join('')}</div>
         <div class="calendar-days"></div>
       </div>
       <div class="day-events">
@@ -105,7 +106,7 @@ async function renderTimetree() {
     }
 
     const [sy, sm, sd] = selected.split('-').map(Number);
-    dayTitle.textContent = sm + ' 月 ' + sd + ' 日（週' + WEEKDAYS[new Date(sy, sm - 1, sd).getDay()] + '）' + (selected === todayKey ? ' 今天' : '');
+    dayTitle.textContent = sm + ' 月 ' + sd + ' 日（週' + weekdayHead(WEEKDAYS[new Date(sy, sm - 1, sd).getDay()]) + '）' + (selected === todayKey ? ' 今天' : '');
     listEl.replaceChildren();
     infoEl.replaceChildren();
     addBtn.innerHTML = char ? '<i class="fas fa-plus"></i> 幫' + escapeText(char.name || '角色') + '加行程' : '<i class="fas fa-plus"></i> 新增事件';

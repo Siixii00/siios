@@ -4,6 +4,7 @@ import { SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { compressImage } from '../../utils/image.js';
 import { escapeHtml, debounce } from '../../utils/html.js';
+import { weekdayHead } from '../../core/i18n.js';
 
 const MOOD_OPTIONS = [
   { id: 'sunny', label: '晴朗', icon: '🌤️' },
@@ -188,7 +189,7 @@ function renderCalendar(container) {
         <div class="diary-calendar-weekday">四</div>
         <div class="diary-calendar-weekday">五</div>
         <div class="diary-calendar-weekday">六</div>
-        <div class="diary-calendar-weekday">日</div>
+        <div class="diary-calendar-weekday">${weekdayHead('日')}</div>
       </div>
       <div class="diary-calendar-grid">${dayCells}</div>
     </div>

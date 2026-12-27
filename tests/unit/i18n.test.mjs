@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage, appName } from '../../js/core/i18n.js';
+import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage, appName, weekdayHead } from '../../js/core/i18n.js';
 
 const tr = makeTranslator({
     '返回': 'Back',
@@ -145,4 +145,39 @@ test('中文介面的 App 名稱顯示中文，其他語言照原名', () => {
     }
     assert.equal(appName('Twitter', 'zh'), 'Twitter');
     assert.equal(appName('toString', 'zh'), 'toString');
+});
+
+test('固定字很少的句型：緊貼中文的空格只收沒有中文或查得到的內容', () => {
+    const t = makeTranslator({ '現在{}': 'Now {}', '購買{}': 'Buy {}', '玉米': 'Corn', '{}說：「{}」': '{} says: “{}”', '作者：{}': 'Author: {}', '{}的衣櫥': '{}’s wardrobe' });
+    assert.equal(t('購買玉米'), 'Buy Corn');
+    assert.equal(t('現在10:30'), 'Now 10:30');
+    assert.equal(t('現在幾點了？'), null);
+    assert.equal(t('購買了很多東西'), null);
+    assert.equal(t('他說：「我喜歡你」'), null);
+    // 沒有緊貼中文字、或固定字夠多的句型照舊（裡面可以是人名）
+    assert.equal(t('作者：小明'), 'Author: 小明');
+    assert.equal(t('阿樹的衣櫥'), '阿樹’s wardrobe');
+});
+
+test('前面是圖示的詞：拿掉圖示查得到就翻，圖示留著', () => {
+    const t = makeTranslator({ '咖哩雞飯': 'Chicken curry rice', '（我做了{}）': '(I made {})' });
+    assert.equal(t('🍛咖哩雞飯'), '🍛Chicken curry rice');
+    assert.equal(t('⚙️ 咖哩雞飯'), '⚙️ Chicken curry rice');
+    assert.equal(t('（我做了🍛咖哩雞飯）'), '(I made 🍛Chicken curry rice)');
+    assert.equal(t('🍛沒收錄的菜'), null);
+});
+
+test('星期表頭的「日」在英文介面寫 Sun，其他語言照舊', () => {
+    assert.equal(weekdayHead('日', 'en'), 'Sun');
+    assert.equal(weekdayHead('一', 'en'), '一');
+    for (const lang of ['zh', 'zh-Hans', 'ja', 'ko', 'vi']) assert.equal(weekdayHead('日', lang), '日');
+});
+
+test('{n} 只收數字：量詞句型不會撞到一般句子', () => {
+    const tr = makeTranslator({ '{n} 天': '{} days', '{n}-{n} 分': '{}-{} min', '{n}年 {n}月': '{1}-{2}' });
+    assert.equal(tr('30 天'), '30 days');
+    assert.equal(tr('25-35 分'), '25-35 min');
+    assert.equal(tr('2026年 12月'), '2026-12');
+    assert.equal(tr('預設保留 30 天'), null);
+    assert.equal(tr('那是很美好的一 天'), null);
 });

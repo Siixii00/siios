@@ -1,5 +1,5 @@
 ﻿import Router from '../../router.js';
-import { withReplyLanguage } from '../../core/i18n.js';
+import { withReplyLanguage, weekdayHead } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB, ChatsDB, MemoryDB } from '../../db.js';
 import { rememberActivity } from '../../core/activity-memory.js';
@@ -599,7 +599,7 @@ function formatTime(timestamp) {
     if (diff < 60000) return '剛剛';
     if (diff < 3600000) return `${Math.floor(diff / 60000)} 分鐘前`;
     if (diff < 86400000) return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-    if (diff < 604800000) return ['日', '一', '二', '三', '四', '五', '六'][date.getDay()];
+    if (diff < 604800000) return weekdayHead(['日', '一', '二', '三', '四', '五', '六'][date.getDay()]);
     
     return `${date.getMonth() + 1}/${date.getDate()}`;
 }

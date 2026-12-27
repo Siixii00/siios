@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGS, langForNewUser, withReplyLanguage } from '../../js/core/i18n.js';
-import en from '../../js/i18n/en/index.js';
+import { core as en } from '../../js/i18n/en/index.js';
 
 const NEW = ['ja', 'ko', 'vi'];
 const holes = s => (String(s).match(/\{\d*\}/g) || []).length;
