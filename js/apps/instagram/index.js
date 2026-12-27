@@ -12,7 +12,7 @@ import { askConfirm, askForm } from '../../core/dialogs.js';
 import { shareCardToCharacter } from '../../core/fanfic-share.js';
 import { burst } from '../../core/motion.js';
 import { compressImage } from '../../utils/image.js';
-import { penaltyParams, postChat } from '../../core/penalty.js';
+import { postChat } from '../../core/penalty.js';
 
 const STORAGE_KEYS = {
     stories: 'instagram_stories',
@@ -194,8 +194,7 @@ async function callAPIWithMessages(systemPrompt, userPrompt, temperature = 0.85)
         model: settings.model || 'gpt-3.5-turbo',
         messages: withReplyLanguage(messages),
         temperature: temperature,
-        top_p: settings.top_p || 1.0,
-        ...penaltyParams(settings)
+        top_p: settings.top_p || 1.0
     });
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));

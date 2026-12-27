@@ -51,7 +51,10 @@ export function stripSecrets(data) {
             if (SECRET_SETTING.test(name)) { delete settings[name]; continue; }
             for (const [record, , [key]] of secretSpots(name, value)) if (record?.[key]) record[key] = '';
         }
-        if (settings.push_config) settings.push_config.enabled = false; // 沒有密鑰、也沒訂閱，新手機要自己重新開啟
+        if (settings.push_config) {
+            settings.push_config.enabled = false; // 沒有密鑰、也沒訂閱，新手機要自己重新開啟
+            delete settings.push_config.deviceId; // 帶到別台會蓋掉原本那台在伺服器上的登記
+        }
         out.settings = settings;
     }
     if (data.mcpConfigs) out.mcpConfigs = data.mcpConfigs.map(config => ({ ...config, apiKey: '' }));
@@ -66,6 +69,12 @@ export function settingsForRestore(incoming, local = {}) {
     }
     for (const [name, value] of Object.entries(settings)) {
         for (const spot of secretSpots(name, value, local[name])) keepLocal(...spot);
+    }
+    const push = settings.push_config;
+    if (push) { // 裝置 ID 只用這台自己的；舊備份裡帶的不拿來用
+        delete push.deviceId;
+        if (local.push_config?.deviceId) push.deviceId = local.push_config.deviceId;
+        else push.enabled = false;
     }
     return settings;
 }

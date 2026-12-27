@@ -561,8 +561,7 @@ const APIClient = {
                 model: settings.model || 'gpt-3.5-turbo',
                 messages: withReplyLanguage(verifyMessages),
                 temperature: settings.temperature || 0.7,
-                top_p: settings.top_p || 1.0,
-                ...penaltyParams(settings),
+                top_p: settings.top_p || 1.0, // 不帶 penalty：這裡要模型能原樣重複
                 max_tokens: this.outputLimit(settings),
                 stream: true
             });

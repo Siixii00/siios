@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { makeTranslator, makeSimplifier, langForNewUser, withReplyLanguage, appName, weekdayHead } from '../../js/core/i18n.js';
 
 const tr = makeTranslator({
@@ -170,7 +171,18 @@ test('前面是圖示的詞：拿掉圖示查得到就翻，圖示留著', () =>
 test('星期表頭的「日」在英文介面寫 Sun，其他語言照舊', () => {
     assert.equal(weekdayHead('日', 'en'), 'Sun');
     assert.equal(weekdayHead('一', 'en'), '一');
-    for (const lang of ['zh', 'zh-Hans', 'ja', 'ko', 'vi']) assert.equal(weekdayHead('日', lang), '日');
+    for (const lang of ['zh', 'zh-Hans']) assert.equal(weekdayHead('日', lang), '日');
+});
+
+test('星期表頭：日韓越整週都用自己的字，各個行事曆每一格都經過它', () => {
+    const week = lang => [...'日一二三四五六'].map(w => weekdayHead(w, lang)).join(' ');
+    assert.equal(week('ja'), '日 月 火 水 木 金 土');
+    assert.equal(week('ko'), '일 월 화 수 목 금 토');
+    assert.equal(week('vi'), 'CN T2 T3 T4 T5 T6 T7');
+    for (const app of ['health', 'exchange-diary']) {
+        const src = readFileSync(new URL(`../../js/apps/${app}/index.js`, import.meta.url), 'utf8');
+        assert.doesNotMatch(src, />[一二三四五六]<\//, app);
+    }
 });
 
 test('{n} 只收數字：量詞句型不會撞到一般句子', () => {

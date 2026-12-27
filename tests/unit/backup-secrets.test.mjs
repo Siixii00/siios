@@ -37,7 +37,7 @@ test('備份檔裡沒有任何金鑰、權杖或 Cookie，其他資料照舊；�
     assert.equal(out.settings.synth_config.kinds.tts.voice, 'alloy');
     assert.equal(out.settings.voice_call.openaiUrl, 'https://voice.example');
     assert.deepEqual(out.settings.passkey_keys, data.settings.passkey_keys); // Passkey 是使用者自己產生的內容，不是服務金鑰
-    assert.deepEqual(out.settings.push_config, { enabled: false, url: 'https://push.example', key: '', deviceId: 'dev1' });
+    assert.deepEqual(out.settings.push_config, { enabled: false, url: 'https://push.example', key: '' }); // 裝置 ID 是這台的，不能帶到別台
     assert.equal(out.mcpConfigs[0].endpoint, 'https://mcp.example');
     assert.deepEqual(out.characters, data.characters);
     assert.deepEqual(data, device());
@@ -94,10 +94,16 @@ test('以前做的舊備份檔裡本來就有金鑰：照舊還原', () => {
     const restored = settingsForRestore(device().settings, {});
     assert.equal(restored.api_key, 'SECRET-main');
     assert.equal(restored.synth_config.token, 'SECRET-synth');
-    assert.equal(restored.push_config.enabled, true);
+    assert.ok(!('deviceId' in restored.push_config)); // 舊備份裡的裝置 ID 不拿來用
+    assert.equal(restored.push_config.enabled, false); // 這台沒訂閱過，要自己重新開啟
 });
 
 test('備份管理器匯出和匯入都有經過上面的處理', () => {
     const src = readFileSync(new URL('../../js/core/backup-manager.js', import.meta.url), 'utf8');
     assert.ok(src.includes('stripSecrets(data.data)') && src.includes('settingsForRestore(') && src.includes('mcpForRestore('));
+});
+
+test('舊備份帶著別台的裝置 ID：這台已經開過推播就繼續用自己的', () => {
+    const local = { push_config: { enabled: true, url: 'https://push.example', key: 'k', deviceId: 'mine' } };
+    assert.equal(settingsForRestore(device().settings, local).push_config.deviceId, 'mine');
 });

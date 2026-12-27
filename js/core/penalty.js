@@ -1,7 +1,14 @@
 // 防止重複：聊天室回覆送給模型的 frequency_penalty／presence_penalty，0＝不送。
 // Discord 機器人（scripts/discord-bot-worker.js）是單一檔案，有自己的一份，預設值要一致。
-export const DEFAULT_FREQUENCY_PENALTY = 0.3; // 照出現次數累加，調太高連中文的「的、了」都會被壓掉
+export const DEFAULT_FREQUENCY_PENALTY = 0.1; // 照出現次數累加，調太高長回覆裡的標點和「的、了」都會被壓掉
 export const DEFAULT_PRESENCE_PENALTY = 0.5;
+
+// 讀出設定時整理：存成 null＝沒調過；0.3 是舊預設（v418 按過一次「儲存」就會寫進去），沒有新版記號時當成沒調過
+export function cleanStoredPenalties(settings) {
+    if (settings.frequency_penalty === 0.3 && !settings.penalty_default_v2) delete settings.frequency_penalty;
+    for (const key of ['frequency_penalty', 'presence_penalty']) if (settings[key] === null) delete settings[key];
+    return settings;
+}
 
 export function penaltyParams(settings = {}) {
     const params = {

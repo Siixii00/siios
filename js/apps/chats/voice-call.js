@@ -56,7 +56,9 @@ export async function openVoiceCall({ chat, character }) {
     let heardAudio = null;
     let alive = false, ended = false, muted = false, startedAt = 0, ticker = null;
     let ctx = null, stream = null, recorder = null, recognition = null, playing = null, wakeLock = null;
-    let finishUtterance = () => {};
+    let finishUtterance = () => {}; // 這句說完了，送出去
+    let dropUtterance = () => {};   // 這句不要了（靜音）
+    let dialing = false;
     const seconds = () => startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0;
 
     function caption(who, text) {
@@ -152,6 +154,7 @@ export async function openVoiceCall({ chat, character }) {
                 else resolve(text.trim());
             };
             finishUtterance = () => { try { r.stop(); } catch { /* 已停止 */ } };
+            dropUtterance = () => { text = ''; try { r.abort(); } catch { /* 已停止 */ } };
             r.start();
         });
     }
@@ -172,6 +175,7 @@ export async function openVoiceCall({ chat, character }) {
             let keep = false, heard = false, poll = null;
             const stop = send => { keep = send; clearInterval(poll); if (rec.state === 'recording') rec.stop(); };
             finishUtterance = () => stop(true);
+            dropUtterance = () => stop(false);
             rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
             rec.onstop = () => { source.disconnect(); recorder = null; resolve(keep && alive && chunks.length ? new Blob(chunks, { type: rec.mimeType }) : null); };
             rec.start();
@@ -203,7 +207,7 @@ export async function openVoiceCall({ chat, character }) {
                 if (!alive) break;
                 if (!text) {
                     // 有些手機的內建辨識一開就結束，別讓它原地空轉
-                    empties = Date.now() - began < 1000 ? empties + 1 : 0;
+                    empties = !muted && Date.now() - began < 1000 ? empties + 1 : 0;
                     if (empties >= 6) throw Object.assign(new Error('聽不到聲音。到「設定 → 語音通話」換一種聽寫方式'), { fatal: true });
                     await sleep(300);
                     continue;
@@ -222,6 +226,8 @@ export async function openVoiceCall({ chat, character }) {
     }
 
     async function dial() {
+        if (dialing) return; // 等麥克風授權時又按了一次
+        dialing = true;
         try {
             // 在點按的當下建立音訊，iPhone 之後才放得出聲音
             ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -238,6 +244,12 @@ export async function openVoiceCall({ chat, character }) {
         } catch (e) {
             createToast(e.name === 'NotAllowedError' ? '沒有允許使用麥克風' : e.message || '無法通話', 'error');
             ctx?.close().catch(() => {});
+            dialing = false;
+            return;
+        }
+        if (ended) { // 授權框還開著就取消或離開了：麥克風關掉，不要撥
+            stream?.getTracks().forEach(t => t.stop());
+            ctx?.close().catch(() => {});
             return;
         }
         alive = true;
@@ -245,7 +257,7 @@ export async function openVoiceCall({ chat, character }) {
         ticker = setInterval(() => { const s = seconds(); timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500);
         navigator.wakeLock?.request('screen').then(lock => { wakeLock = lock; }).catch(() => {}); // 通話中螢幕不要暗掉
 
-        const mute = roundButton('靜音', '#4a5366', () => { muted = !muted; mute.textContent = muted ? '取消靜音' : '靜音'; if (muted) finishUtterance(); });
+        const mute = roundButton('靜音', '#4a5366', () => { muted = !muted; mute.textContent = muted ? '取消靜音' : '靜音'; if (muted) dropUtterance(); });
         buttons.replaceChildren(mute, roundButton('說完了', '#4a5366', () => finishUtterance()), roundButton('掛斷', '#e5484d', hangUp));
         avatar.onclick = stopSpeaking;
         status.textContent = '接通中…';

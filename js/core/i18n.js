@@ -127,8 +127,9 @@ export const localText = text => translator?.(String(text)) ?? String(text);
 const ZH_APP_NAMES = new Map([['Chats', '聊天'], ['World Info', '世界書'], ['Settings', '設定'], ['Memory', '記憶'], ['Bubble', '氣泡']]);
 export const appName = (label, lang = getLang()) => (lang === 'zh' || lang === 'zh-Hans') && ZH_APP_NAMES.get(label) || label;
 
-// 星期表頭的「日」：單獨一個「日」在對照表裡是日期的「日」（Day），英文的星期天要分開給
-export const weekdayHead = (w, lang = getLang()) => (lang === 'en' && w === '日' ? 'Sun' : w);
+// 行事曆星期表頭。英文的其他六天由對照表翻；「日」在對照表裡是日期的「日」（Day），要分開給。日韓越整週在這裡給
+const WEEK_HEADS = { ja: ['日', '月', '火', '水', '木', '金', '土'], ko: ['일', '월', '화', '수', '목', '금', '토'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] };
+export const weekdayHead = (w, lang = getLang()) => (lang === 'en' && w === '日' ? 'Sun' : WEEK_HEADS[lang]?.['日一二三四五六'.indexOf(w)] ?? w);
 
 // 開啟 App 時呼叫一次。繁體介面什麼都不做（對照表與轉換檔都不載入）
 export async function initI18n({ newUser = false } = {}) {

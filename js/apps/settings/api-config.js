@@ -414,8 +414,11 @@ async function renderApiConfig() {
             'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model', 'verify_reply_enabled', 'frequency_penalty', 'presence_penalty'
         ];
         for (const key of keys) {
-            await SettingsDB.set(key, settings[key]);
+            // penalty 沒改就存 null：之後調整預設值時這些人跟得上
+            const unchanged = key.endsWith('_penalty') && settings[key] === defaults[key];
+            await SettingsDB.set(key, unchanged ? null : settings[key]);
         }
+        await SettingsDB.set('penalty_default_v2', true);
         // 立即套用到執行中的記憶系統（原本要重開 App 才會生效）
         const memory = window.App?.memorySystem;
         if (memory) {

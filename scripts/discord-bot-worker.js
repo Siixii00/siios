@@ -1,7 +1,7 @@
 // Discord Bot Worker - 支援角色綁定、記憶同步、斜線指令、插嘴 (Interject)
 // Worker 版本：PWA「Discord 整合」頁會拿它和自己期待的版本比對（js/apps/settings/discord-guide-data.js 的 EXPECTED_WORKER_VERSION），
 // 不一致就提醒使用者重新貼上最新程式碼。改了 Worker 行為時一起更新兩邊。
-const WORKER_VERSION = '2026.12.27.2';
+const WORKER_VERSION = '2026.12.28';
 
 // 資料表（全部 IF NOT EXISTS，可重複執行；既有資料庫不受影響）。新使用者不用手動建表。
 const SCHEMA_STATEMENTS = [
@@ -1483,8 +1483,8 @@ ${!environ.isDM && environ.isNsfw ? '- 此頻道已標記為成人(NSFW)頻道�
 
     const body = { model: aiModel, messages: allMessages, temperature: 0.7, max_tokens: modeCfg.maxTokens };
     // 防止重複：預設和 PWA 一樣（js/core/penalty.js）；環境變數 FREQUENCY_PENALTY／PRESENCE_PENALTY 可改，0＝不送
-    for (const [name, value] of Object.entries({ FREQUENCY_PENALTY: 0.3, PRESENCE_PENALTY: 0.5 })) {
-        const penalty = Number(await getConfig(env, name) ?? value);
+    for (const [name, value] of Object.entries({ FREQUENCY_PENALTY: 0.1, PRESENCE_PENALTY: 0.5 })) {
+        const penalty = Number(await getConfig(env, name) ?? env[name] ?? value); // getConfig 會把數字 0 當沒設定
         if (penalty) body[name.toLowerCase()] = penalty;
     }
     if (options.reroll) {
@@ -1571,7 +1571,7 @@ You are FORBIDDEN from:
 ## §3 LANGUAGE COMPLIANCE
 - Match the language of user's input
 - NO code snippets, markdown syntax, or technical artifacts
-- Do NOT reuse sentences, metaphors, wording or scene descriptions from your previous replies; use new phrasing and new details every time
+- Do NOT reuse sentences, metaphors, wording or scene descriptions from your previous replies; use new phrasing and new details every time (the character's signature catchphrases and terms of address are exceptions)
 
 ## §4 USER PHYSIQUE SETTINGS
 - IF user is female AND no physique description: Default to HEALTHY FEMALE BODY

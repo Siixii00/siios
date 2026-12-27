@@ -183,13 +183,7 @@ function renderCalendar(container) {
         </div>
       </div>
       <div class="diary-calendar-weekdays">
-        <div class="diary-calendar-weekday">一</div>
-        <div class="diary-calendar-weekday">二</div>
-        <div class="diary-calendar-weekday">三</div>
-        <div class="diary-calendar-weekday">四</div>
-        <div class="diary-calendar-weekday">五</div>
-        <div class="diary-calendar-weekday">六</div>
-        <div class="diary-calendar-weekday">${weekdayHead('日')}</div>
+        ${[...'一二三四五六日'].map(w => `<div class="diary-calendar-weekday">${weekdayHead(w)}</div>`).join('')}
       </div>
       <div class="diary-calendar-grid">${dayCells}</div>
     </div>

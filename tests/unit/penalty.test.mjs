@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY, penaltyParams, postChat } from '../../js/core/penalty.js';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY, penaltyParams, postChat, cleanStoredPenalties } from '../../js/core/penalty.js';
 
 // 假的聊天服務：statusFor(body) 決定回什麼狀態碼，記下每次送出的內容
 async function withFetch(statusFor, run) {
@@ -48,4 +49,23 @@ test('跟 penalty 無關的錯誤：401 不重送；400 重送也失敗就回報
         assert.equal(calls.length, 4);
         assert.ok('frequency_penalty' in calls[2]);
     });
+});
+
+test('frequency 預設要小：它按出現次數累加，長回覆裡標點和「的」會被壓掉', () => {
+    assert.ok(DEFAULT_FREQUENCY_PENALTY <= 0.1);
+});
+
+test('讀出設定：舊預設 0.3 和沒調過的 null 都當成沒設定；使用者自己存的照用', () => {
+    assert.deepEqual(cleanStoredPenalties({ frequency_penalty: 0.3, presence_penalty: null }), {});
+    assert.deepEqual(cleanStoredPenalties({ frequency_penalty: 0.3, penalty_default_v2: true }), { frequency_penalty: 0.3, penalty_default_v2: true });
+    assert.deepEqual(cleanStoredPenalties({ frequency_penalty: 1, presence_penalty: 0 }), { frequency_penalty: 1, presence_penalty: 0 });
+});
+
+test('要模型原樣重複、要模型輸出 JSON 的請求不帶 penalty', () => {
+    const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    const api = read('js/api.js');
+    const at = api.indexOf('直接原樣重複一次');
+    assert.ok(at > 0);
+    assert.doesNotMatch(api.slice(at, api.indexOf('if (!response.ok)', at)), /penaltyParams/);
+    assert.doesNotMatch(read('js/apps/instagram/index.js'), /penaltyParams/);
 });

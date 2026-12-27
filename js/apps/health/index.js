@@ -214,7 +214,7 @@ async function renderPeriodCalendar(container) {
     html += '<span>' + year + ' 年 ' + (month + 1) + ' 月</span>';
     html += '</div>';
     html += '<div class="calendar-grid">';
-    html += '<div class="calendar-row header"><span>' + weekdayHead('日') + '</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>';
+    html += '<div class="calendar-row header">' + [...'日一二三四五六'].map(w => '<span>' + weekdayHead(w) + '</span>').join('') + '</div>';
 
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();

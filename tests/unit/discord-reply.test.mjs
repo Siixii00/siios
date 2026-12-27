@@ -65,7 +65,7 @@ function makeEnv() {
 
 async function runPoll(userMessages, aiReplies, discordHistory = [], setup = () => {}) {
     const { db, env } = makeEnv();
-    setup(db);
+    setup(db, env);
     const sent = [], aiCalls = [];
     let reply = 0;
     const realFetch = globalThis.fetch;
@@ -143,6 +143,11 @@ test('輪詢：設成 0 就不送 penalty', async () => {
     const r = await runPoll(['你好'], ['嗯'], [], db => {
         for (const key of ['FREQUENCY_PENALTY', 'PRESENCE_PENALTY']) db.prepare(`INSERT INTO globalSettings (id, name, content, keys, priority, enabled) VALUES (?, ?, '0', '', 'middle', 1)`).run('cfg-' + key, 'bot_config_' + key);
     });
+    assert.ok(!('frequency_penalty' in r.aiCalls[0]) && !('presence_penalty' in r.aiCalls[0]));
+});
+
+test('輪詢：環境變數寫數字 0 也算關掉', async () => {
+    const r = await runPoll(['你好'], ['嗯'], [], (db, env) => Object.assign(env, { FREQUENCY_PENALTY: 0, PRESENCE_PENALTY: 0 }));
     assert.ok(!('frequency_penalty' in r.aiCalls[0]) && !('presence_penalty' in r.aiCalls[0]));
 });
 
