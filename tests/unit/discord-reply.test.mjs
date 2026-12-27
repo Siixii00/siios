@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { DatabaseSync } from 'node:sqlite';
+import { DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY } from '../../js/core/penalty.js';
 
 const workerUrl = new URL('../../scripts/discord-bot-worker.js', import.meta.url);
 const worker = (await import(workerUrl.href)).default;
@@ -75,6 +76,7 @@ async function runPoll(userMessages, aiReplies, discordHistory = [], setup = () 
             if (body.messages.length <= 3) return Response.json({ choices: [{ message: { content: '' } }] }); // 記憶萃取、摘要等小呼叫
             aiCalls.push(body);
             const r = aiReplies[Math.min(reply++, aiReplies.length - 1)];
+            if (typeof r === 'function') return r(body); // 要自己決定狀態碼的測試
             return Response.json({ choices: [{ message: { content: r }, finish_reason: 'stop' }] });
         }
         if (u.includes('/channels/chan1/messages?limit=60')) return Response.json(discordHistory); // 讀上下文
@@ -128,6 +130,28 @@ test('輪詢：連續拒絕時回報錯誤訊息，不存拒絕內容，而且�
     assert.equal(r.sent[1], '第二則的回覆');
     assert.ok(!r.stored.some(m => m.role === 'assistant' && /语言模型/.test(m.content)));
     assert.equal(r.body.replied, 1);
+});
+
+// ───── 防重複：penalty ─────
+test('輪詢：聊天回覆帶防重複的 penalty，預設值和 PWA 一樣', async () => {
+    const r = await runPoll(['你好'], ['嗯']);
+    assert.equal(r.aiCalls[0].frequency_penalty, DEFAULT_FREQUENCY_PENALTY);
+    assert.equal(r.aiCalls[0].presence_penalty, DEFAULT_PRESENCE_PENALTY);
+});
+
+test('輪詢：設成 0 就不送 penalty', async () => {
+    const r = await runPoll(['你好'], ['嗯'], [], db => {
+        for (const key of ['FREQUENCY_PENALTY', 'PRESENCE_PENALTY']) db.prepare(`INSERT INTO globalSettings (id, name, content, keys, priority, enabled) VALUES (?, ?, '0', '', 'middle', 1)`).run('cfg-' + key, 'bot_config_' + key);
+    });
+    assert.ok(!('frequency_penalty' in r.aiCalls[0]) && !('presence_penalty' in r.aiCalls[0]));
+});
+
+test('輪詢：服務不收 penalty（400）就拿掉重送，回覆照樣送出', async () => {
+    const r = await runPoll(['你好'], [body => ('frequency_penalty' in body
+        ? new Response('{"error":{"message":"Penalty is not enabled for this model"}}', { status: 400 })
+        : Response.json({ choices: [{ message: { content: '嗯' }, finish_reason: 'stop' }] }))]);
+    assert.equal(r.aiCalls.length, 2);
+    assert.deepEqual(r.sent, ['嗯']);
 });
 
 // ───── /clear 細項：只刪罐頭／錯誤訊息、只刪最近幾則 ─────

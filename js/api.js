@@ -9,6 +9,7 @@ import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withRespons
 import { stripReasoning } from './core/reasoning-filter.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
 import { normalizeApiBase, apiErrorMessage } from './core/api-url.js';
+import { penaltyParams, postChat } from './core/penalty.js';
 import { buildMemoryFilters } from './core/memory-prefs.js';
 import { loadActivityContext } from './core/activity-context.js';
 import { MEMORY_SOURCES } from './core/memory-sources.js';
@@ -367,26 +368,21 @@ const APIClient = {
                 messages: withReplyLanguage(apiMessages),
                 temperature: settings.temperature || 0.7,
                 top_p: settings.top_p || 1.0,
-                frequency_penalty: settings.frequency_penalty || 0,
-                presence_penalty: settings.presence_penalty || 0,
+                ...penaltyParams(settings),
                 max_tokens: this.outputLimit(settings),
                 stream: true
             };
-            
+
             if (mcpTools.length > 0) {
                 requestBody.tools = mcpTools;
                 requestBody.tool_choice = 'auto';
             }
-            
-            const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${settings.api_key}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
+
+            const response = await postChat(`${settings.api_url}/v1/chat/completions`, {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${settings.api_key}`
+            }, requestBody);
+
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(apiErrorMessage(settings.api_url, response.status, errorData.error?.message || `API 錯誤: ${response.status}`, errorData.error?.metadata));
@@ -558,24 +554,19 @@ const APIClient = {
         ];
         
         try {
-            const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${settings.api_key}`
-                },
-                body: JSON.stringify({
-                    model: settings.model || 'gpt-3.5-turbo',
-                    messages: withReplyLanguage(verifyMessages),
-                    temperature: settings.temperature || 0.7,
-                    top_p: settings.top_p || 1.0,
-                    frequency_penalty: settings.frequency_penalty || 0,
-                    presence_penalty: settings.presence_penalty || 0,
-                    max_tokens: this.outputLimit(settings),
-                    stream: true
-                })
+            const response = await postChat(`${settings.api_url}/v1/chat/completions`, {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${settings.api_key}`
+            }, {
+                model: settings.model || 'gpt-3.5-turbo',
+                messages: withReplyLanguage(verifyMessages),
+                temperature: settings.temperature || 0.7,
+                top_p: settings.top_p || 1.0,
+                ...penaltyParams(settings),
+                max_tokens: this.outputLimit(settings),
+                stream: true
             });
-            
+
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.error?.message || `API 錯誤: ${response.status}`);
@@ -649,24 +640,19 @@ const APIClient = {
         }
         
         try {
-            const followUpResponse = await fetch(`${settings.api_url}/v1/chat/completions`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${settings.api_key}`
-                },
-                body: JSON.stringify({
-                    model: settings.model || 'gpt-3.5-turbo',
-                    messages: withReplyLanguage(apiMessages),
-                    temperature: settings.temperature || 0.7,
-                    top_p: settings.top_p || 1.0,
-                    frequency_penalty: settings.frequency_penalty || 0,
-                    presence_penalty: settings.presence_penalty || 0,
-                    max_tokens: this.outputLimit(settings),
-                    stream: true
-                })
+            const followUpResponse = await postChat(`${settings.api_url}/v1/chat/completions`, {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${settings.api_key}`
+            }, {
+                model: settings.model || 'gpt-3.5-turbo',
+                messages: withReplyLanguage(apiMessages),
+                temperature: settings.temperature || 0.7,
+                top_p: settings.top_p || 1.0,
+                ...penaltyParams(settings),
+                max_tokens: this.outputLimit(settings),
+                stream: true
             });
-            
+
             if (!followUpResponse.ok) {
                 const errorData = await followUpResponse.json().catch(() => ({}));
                 throw new Error(apiErrorMessage(settings.api_url, followUpResponse.status, errorData.error?.message || `API 錯誤: ${followUpResponse.status}`, errorData.error?.metadata));

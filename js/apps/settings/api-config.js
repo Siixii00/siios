@@ -364,6 +364,24 @@ async function renderApiConfig() {
     main.appendChild(visionSection);
     main.appendChild(visionGroup);
 
+    // 防止重複：聊天回覆送給模型的兩個 penalty（js/core/penalty.js），0＝不送
+    const repeatSection = createElement('div', 'mb-2 ml-8 mt-6');
+    repeatSection.appendChild(createElement('p', 'ios-section-header', { textContent: '回覆重複' }));
+    const repeatGroup = createElement('div', 'ios-grouped-list mx-4');
+    for (const [key, label] of [['frequency_penalty', '少用已經用過的詞（frequency_penalty）'], ['presence_penalty', '多換新的說法（presence_penalty）']]) {
+        const cell = createElement('div', 'p-4');
+        cell.appendChild(createElement('label', 'text-sm text-ios-muted mb-2 block', { textContent: label }));
+        const input = createElement('input', 'ios-input', { type: 'number', step: '0.1', min: '0', max: '2', value: String(settings[key]) });
+        input.oninput = (e) => settings[key] = e.target.value === '' ? defaults[key] : Math.min(2, Math.max(0, Number(e.target.value) || 0));
+        cell.appendChild(input);
+        repeatGroup.appendChild(cell);
+    }
+    repeatGroup.appendChild(createElement('p', 'text-xs text-ios-muted p-4', {
+        textContent: '數值越高越不容易重複，0 是關掉。調太高句子可能變怪，建議 1 以下。主要壓的是同一則回覆裡的重複。遇到不支援這兩個值的服務或模型，App 會自動拿掉再送一次。'
+    }));
+    main.appendChild(repeatSection);
+    main.appendChild(repeatGroup);
+
     // 回覆自我檢查：每則聊天回覆多打一次 API，預設關閉
     const verifySection = createElement('div', 'mb-2 ml-8 mt-6');
     verifySection.appendChild(createElement('p', 'ios-section-header', { textContent: '回覆檢查' }));
@@ -393,7 +411,7 @@ async function renderApiConfig() {
         const keys = [
             'api_url', 'api_key', 'model',
             'embedding_url', 'embedding_model', 'embedding_dimensions', 'embedding_api_key',
-            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model', 'verify_reply_enabled'
+            'memory_enabled', 'memory_decay_rate', 'memory_threshold', 'memory_api_url', 'memory_api_key', 'memory_model', 'memory_digest_prompt', 'vision_enabled', 'vision_api_url', 'vision_api_key', 'vision_api_model', 'verify_reply_enabled', 'frequency_penalty', 'presence_penalty'
         ];
         for (const key of keys) {
             await SettingsDB.set(key, settings[key]);

@@ -12,6 +12,7 @@ import { askConfirm, askForm } from '../../core/dialogs.js';
 import { shareCardToCharacter } from '../../core/fanfic-share.js';
 import { burst } from '../../core/motion.js';
 import { compressImage } from '../../utils/image.js';
+import { penaltyParams, postChat } from '../../core/penalty.js';
 
 const STORAGE_KEYS = {
     stories: 'instagram_stories',
@@ -186,20 +187,15 @@ async function callAPIWithMessages(systemPrompt, userPrompt, temperature = 0.85)
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }
     ];
-    const response = await fetch(`${settings.api_url}/v1/chat/completions`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${settings.api_key}`
-        },
-        body: JSON.stringify({
-            model: settings.model || 'gpt-3.5-turbo',
-            messages: withReplyLanguage(messages),
-            temperature: temperature,
-            top_p: settings.top_p || 1.0,
-            frequency_penalty: settings.frequency_penalty || 0,
-            presence_penalty: settings.presence_penalty || 0
-        })
+    const response = await postChat(`${settings.api_url}/v1/chat/completions`, {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${settings.api_key}`
+    }, {
+        model: settings.model || 'gpt-3.5-turbo',
+        messages: withReplyLanguage(messages),
+        temperature: temperature,
+        top_p: settings.top_p || 1.0,
+        ...penaltyParams(settings)
     });
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));

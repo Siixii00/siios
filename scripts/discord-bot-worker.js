@@ -1,7 +1,7 @@
 // Discord Bot Worker - 支援角色綁定、記憶同步、斜線指令、插嘴 (Interject)
 // Worker 版本：PWA「Discord 整合」頁會拿它和自己期待的版本比對（js/apps/settings/discord-guide-data.js 的 EXPECTED_WORKER_VERSION），
 // 不一致就提醒使用者重新貼上最新程式碼。改了 Worker 行為時一起更新兩邊。
-const WORKER_VERSION = '2026.12.27';
+const WORKER_VERSION = '2026.12.27.2';
 
 // 資料表（全部 IF NOT EXISTS，可重複執行；既有資料庫不受影響）。新使用者不用手動建表。
 const SCHEMA_STATEMENTS = [
@@ -1482,6 +1482,11 @@ ${!environ.isDM && environ.isNsfw ? '- 此頻道已標記為成人(NSFW)頻道�
     const allMessages = [...systemMessages, ...conversationMessages, ...backMessages];
 
     const body = { model: aiModel, messages: allMessages, temperature: 0.7, max_tokens: modeCfg.maxTokens };
+    // 防止重複：預設和 PWA 一樣（js/core/penalty.js）；環境變數 FREQUENCY_PENALTY／PRESENCE_PENALTY 可改，0＝不送
+    for (const [name, value] of Object.entries({ FREQUENCY_PENALTY: 0.3, PRESENCE_PENALTY: 0.5 })) {
+        const penalty = Number(await getConfig(env, name) ?? value);
+        if (penalty) body[name.toLowerCase()] = penalty;
+    }
     if (options.reroll) {
         body.seed = Math.floor(Math.random() * 999999);
         body.temperature = 1.2;
@@ -1499,10 +1504,18 @@ ${!environ.isDM && environ.isNsfw ? '- 此頻道已標記為成人(NSFW)頻道�
             seed: Math.floor(Math.random() * 999999),
             temperature: Math.max(body.temperature || 0.7, 1.0)
         };
-        const response = await fetch(`${aiUrl}/v1/chat/completions`, {
+        const send = payload => fetch(`${aiUrl}/v1/chat/completions`, {
             method: 'POST', headers: { 'Authorization': `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(attemptBody)
+            body: JSON.stringify(payload)
         });
+        let response = await send(attemptBody);
+        // 有些服務或模型不收 penalty：拿掉重送（之後的重試也不帶）
+        if ((response.status === 400 || response.status === 422) && ('frequency_penalty' in attemptBody || 'presence_penalty' in attemptBody)) {
+            const { frequency_penalty, presence_penalty, ...plain } = attemptBody;
+            delete body.frequency_penalty;
+            delete body.presence_penalty;
+            response = await send(plain);
+        }
 
         if (!response.ok) {
             const errBody = await response.text().catch(() => '');

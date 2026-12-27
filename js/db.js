@@ -2,6 +2,7 @@
 import { openDB, deleteDB } from './vendor/idb.js';
 import { activityTitle } from './core/activity-format.js';
 import { normalizeApiBase, normalizeApiKey } from './core/api-url.js';
+import { DEFAULT_FREQUENCY_PENALTY, DEFAULT_PRESENCE_PENALTY } from './core/penalty.js';
 
 const DB_NAME = 'sxios';
 const DB_VERSION = 14;
@@ -746,8 +747,8 @@ const SettingsDB = {
             system_prompt: 'You are a helpful AI assistant.',
             temperature: 0.7,
             top_p: 1.0,
-            frequency_penalty: 0,
-            presence_penalty: 0,
+            frequency_penalty: DEFAULT_FREQUENCY_PENALTY,
+            presence_penalty: DEFAULT_PRESENCE_PENALTY,
             context_size: 4096,
             embedding_url: '',
             embedding_model: '',
