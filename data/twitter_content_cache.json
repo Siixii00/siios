@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-27T01:14:33.142109",
+    "last_updated": "2026-12-27T08:21:20.171542",
     "total_items": 60
   },
   "content": {
     "tech": [
       {
+        "title": "Dav1d 1.6.0 Concorde",
+        "url": "https://jbkempf.com/blog/2026/dav1d-1.6.0/",
+        "source": "Hacker News",
+        "score": 38
+      },
+      {
         "title": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
         "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
         "source": "Hacker News",
-        "score": 763
+        "score": 986
       },
       {
-        "title": "Is buffer overflow detection already clean in Qwen3-32B?",
-        "url": "https://www.lesswrong.com/posts/iq55dAWX7m2EYP6SZ/is-buffer-overflow-detection-already-clean-in-qwen3-32b",
+        "title": "Filling arbitrary shapes with non-overlapping procedural floral patterns",
+        "url": "https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/",
         "source": "Hacker News",
-        "score": 111
+        "score": 237
       },
       {
-        "title": "UK Pirate Radio – Archive of British pirate radio stations",
-        "url": "https://ukpirateradio.co.uk/",
+        "title": "Meta-review identifies what works and what doesn't, to reduce crime and violence",
+        "url": "https://bsos.umd.edu/featured-content/largest-ever-meta-review-identifies-what-works-and-what-doesnt-reduce-crime-and",
         "source": "Hacker News",
-        "score": 124
+        "score": 75
+      },
+      {
+        "title": "Stryker – What is mutation testing?",
+        "url": "https://stryker-mutator.io/docs/",
+        "source": "Hacker News",
+        "score": 27
+      },
+      {
+        "title": "Revisiting Windows NT circa April 1991",
+        "url": "https://www.pcjs.org/blog/2026/12/21/",
+        "source": "Hacker News",
+        "score": 48
+      },
+      {
+        "title": "You Can't Force People to Fix Things: An Interview with Colin Percival",
+        "url": "https://www.saasmag.com/you-cant-force-people-to-fix-things-colin-percival-tarsnap/",
+        "source": "Hacker News",
+        "score": 25
+      },
+      {
+        "title": "WorldFlow – Large-scale Text-to-Video Generation in Representation Space",
+        "url": "https://tianxingwu.github.io/pages/WorldFlow/",
+        "source": "Hacker News",
+        "score": 47
+      },
+      {
+        "title": "Intel GPU D270: Software Ready for Evolving AI Models",
+        "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
+        "source": "Hacker News",
+        "score": 28
       },
       {
         "title": "Tell HN: Everyone is building something and no one is using anything",
         "url": "https://news.ycombinator.com/item?id=51061881",
         "source": "Hacker News",
-        "score": 1266
+        "score": 1637
+      },
+      {
+        "title": "Dither is a programming language for creative coding",
+        "url": "https://dither-lang.netlify.app/",
+        "source": "Hacker News",
+        "score": 61
+      },
+      {
+        "title": "Experimental Rust verifier for the SHRINCS signature scheme",
+        "url": "https://github.com/yuvadm/shrincs",
+        "source": "Hacker News",
+        "score": 5
       },
       {
         "title": "Pill designed to remove radioactive metals well tolerated in first human trial",
         "url": "https://www.michiganmedicine.org/health-lab/pill-designed-remove-radioactive-metals-well-tolerated-first-human-trial",
         "source": "Hacker News",
-        "score": 249
+        "score": 312
       },
       {
-        "title": "The Art of the Holzhausen",
-        "url": "https://slate.com/life/2026/01/holzhausen-woodpile-stack-house-german-scandinavian.html",
+        "title": "UK Pirate Radio – Archive of British pirate radio stations",
+        "url": "https://ukpirateradio.co.uk/",
         "source": "Hacker News",
-        "score": 23
+        "score": 179
       },
       {
-        "title": "C/C++: Faster Than Light Compiler",
-        "url": "https://rysana.com/ftlc",
+        "title": "Varifocal liquid lens slims and speeds photography optics",
+        "url": "https://newatlas.com/photography/flat-liquid-lens-nanoparticles/",
         "source": "Hacker News",
-        "score": 110
-      },
-      {
-        "title": "Pebble mosaic found at the school where Aristotle taught Alexander the Great",
-        "url": "https://archaeologymag.com/2026/12/pebble-mosaic-found-at-the-school-mieza-greece/",
-        "source": "Hacker News",
-        "score": 160
-      },
-      {
-        "title": "Proxmox VE flaw lets container console users run commands as root on the host",
-        "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
-        "source": "Hacker News",
-        "score": 139
-      },
-      {
-        "title": "The bitter lesson of biology: Compute doesn’t always win",
-        "url": "https://aaronfeller.substack.com/p/the-bitter-lesson-of-biology",
-        "source": "Hacker News",
-        "score": 258
-      },
-      {
-        "title": "We Built the Saturn V",
-        "url": "https://www.smithsonianmag.com/air-space-magazine/we-built-saturn-v-180964759/",
-        "source": "Hacker News",
-        "score": 110
-      },
-      {
-        "title": "Roughly Here: Finds where you are from network delay alone",
-        "url": "https://roughlyhere.com/",
-        "source": "Hacker News",
-        "score": 209
-      },
-      {
-        "title": "Reflections on Gandhi (1949)",
-        "url": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/reflections-on-gandhi/",
-        "source": "Hacker News",
-        "score": 34
-      },
-      {
-        "title": "Simpler, Faster, Alternative to Nix",
-        "url": "https://namios.dev/#",
-        "source": "Hacker News",
-        "score": 320
-      },
-      {
-        "title": "Project Skymetal: Incrementally Porting Bazel from Java to Rust",
-        "url": "https://github.com/bazelbuild/bazel/issues/32824",
-        "source": "Hacker News",
-        "score": 122
+        "score": 17
       }
     ],
     "ai": [
@@ -101,67 +101,77 @@
         "title": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
         "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
         "source": "Hacker News AI",
-        "score": 763
+        "score": 986
+      },
+      {
+        "title": "WorldFlow – Large-scale Text-to-Video Generation in Representation Space",
+        "url": "https://tianxingwu.github.io/pages/WorldFlow/",
+        "source": "Hacker News AI",
+        "score": 47
+      },
+      {
+        "title": "Intel GPU D270: Software Ready for Evolving AI Models",
+        "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
+        "source": "Hacker News AI",
+        "score": 28
+      },
+      {
+        "title": "OSAI Defense",
+        "url": "https://osaidefense.org/",
+        "source": "Hacker News AI",
+        "score": 113
       },
       {
         "title": "Pebble mosaic found at the school where Aristotle taught Alexander the Great",
         "url": "https://archaeologymag.com/2026/12/pebble-mosaic-found-at-the-school-mieza-greece/",
         "source": "Hacker News AI",
-        "score": 160
+        "score": 220
       },
       {
         "title": "Proxmox VE flaw lets container console users run commands as root on the host",
         "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
         "source": "Hacker News AI",
-        "score": 139
+        "score": 187
       },
       {
-        "title": "Reflections on Gandhi (1949)",
-        "url": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/reflections-on-gandhi/",
+        "title": "Ask HN: How Would AI Smell?",
+        "url": "https://news.ycombinator.com/item?id=51069669",
         "source": "Hacker News AI",
-        "score": 34
-      },
-      {
-        "title": "US bill would require identity checks to download certain AI models",
-        "url": "https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models",
-        "source": "Hacker News AI",
-        "score": 31
-      },
-      {
-        "title": "Abandonment of safe medical advice by LLMs under patient resistance",
-        "url": "https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F",
-        "source": "Hacker News AI",
-        "score": 180
+        "score": 62
       },
       {
         "title": "CosyAI: Cooperative Self-Hosting",
         "url": "https://cosyai.org/cooperative-self-hosting/",
         "source": "Hacker News AI",
-        "score": 111
+        "score": 144
       },
       {
-        "title": "Made a tiny hosting and mail panel for 256-512MB VPS boxes",
-        "url": "https://github.com/goigarg/shivpanel",
+        "title": "Reflections on Gandhi (1949)",
+        "url": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/reflections-on-gandhi/",
         "source": "Hacker News AI",
-        "score": 3
+        "score": 59
       },
       {
-        "title": "Show HN: WholeChip – Swift Metal 4.1 FP8 training (2.1–2.4× MLX) & M6 probes",
-        "url": "https://github.com/RavenscarAI/WholeChip",
+        "title": "Ask HN: How are you hoping to build a business in the AI era?",
+        "url": "https://news.ycombinator.com/item?id=51063812",
         "source": "Hacker News AI",
-        "score": 17
-      },
-      {
-        "title": "zLLM: CPU, GPU and NVMe acceleration primitives for local LLMs (Apache-2.0",
-        "url": "https://github.com/MuhammadSadiyev/zllm",
-        "source": "Hacker News AI",
-        "score": 11
+        "score": 182
       }
     ],
     "news": [
       {
-        "title": "Hezbollah's top military commander targeted in air strike, Israel says",
+        "title": "Hezbollah's top military commander killed in Israeli air strike",
         "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Scores injured as Pro-Netanyahu protesters clash with Israeli police",
+        "url": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
+        "url": "https://www.bbc.co.uk/news/articles/cmn44xd9ndxzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -175,27 +185,22 @@
         "source": "BBC World"
       },
       {
-        "title": "Turkey put Hamas chief under protection over Israel assassination fears, Palestinian official tells BBC",
-        "url": "https://www.bbc.co.uk/news/articles/crz99gl7dpdzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Scores injured as Pro-Netanyahu protesters clash with Israeli police",
-        "url": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
         "title": "Beirut suspends all flights as protests block roads again after Christmas pause ",
         "url": "https://www.bbc.co.uk/news/articles/c6y44ped40gzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Unrest grows in Bangladesh border town ahead of Sheikh Hasina's planned return",
-        "url": "https://www.bbc.co.uk/news/articles/cqrkk011ggjno?at_medium=RSS&at_campaign=rss",
+        "title": "Nine people killed in crush at Cameroon stadium before Tiakola concert",
+        "url": "https://www.bbc.co.uk/news/articles/cv5yye85lrrro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " Elon Musk is fighting over the Twitter logo again ",
+        "url": "https://www.creativebloq.com/news/elon-musk-is-fighting-over-the-twitter-logo-again",
+        "source": "Creative Bloq"
+      },
       {
         "title": " Got an iPad for Christmas? Make it complete with 38% off essential accessories ",
         "url": "https://www.creativebloq.com/deals/got-an-ipad-for-christmas-make-it-complete-with-38-percent-off-essential-accessories",
@@ -224,11 +229,6 @@
       {
         "title": " The best movie posters of 2026 ",
         "url": "https://www.creativebloq.com/features/the-best-movie-posters-of-2026",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Just unboxed a new 3D printer? These accessories will save you lots of failed prints ",
-        "url": "https://www.creativebloq.com/deals/just-unboxed-a-new-3d-printer-these-accessories-will-save-you-lots-of-failed-prints",
         "source": "Creative Bloq"
       }
     ],
@@ -271,6 +271,16 @@
     ],
     "gaming": [
       {
+        "title": "3 Elite Movies To Watch on Netflix This Weekend  ",
+        "url": "https://www.polygon.com/elite-movies-watch-netflix-weekend/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Netflix Officially Confirms New Twilight Series for Two Seasons",
+        "url": "https://www.polygon.com/twilight-netflix-new-series-midnight-sun/",
+        "source": "Polygon"
+      },
+      {
         "title": "11 Ways Star Wars Proved It’s Far From Dead in 2026",
         "url": "https://www.polygon.com/star-wars-2026-best-movies-shows-books-series/",
         "source": "Polygon"
@@ -293,16 +303,6 @@
       {
         "title": "Marvel is Officially Rebooting The Hulk in 2027",
         "url": "https://www.polygon.com/hulk-new-series-2027-free-comic-book-day/",
-        "source": "Polygon"
-      },
-      {
-        "title": "J.K. Rowling Takes a Subtle Jab at the 'Harry Potter' Movies While Praising HBO’s New Reboot",
-        "url": "https://www.polygon.com/jk-rowling-jabs-the-harry-potter-movies-while-praising-hbos-new-reboot/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Heath Ledger’s 132-Minute Medieval Adventure Is Officially Back on Netflix",
-        "url": "https://www.polygon.com/a-knights-tale-heath-ledger-netflix/",
         "source": "Polygon"
       }
     ],
