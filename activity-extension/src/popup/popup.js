@@ -95,7 +95,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       syncBtn.disabled = true;
     }
 
-    const pending = activities.length;
+    // 傳出去了、還在等下次同步確認的（有 sent_at）不算待同步
+    const pending = activities.filter(a => !a.sent_at).length;
     pendingCount.textContent = pending;
 
     const today = new Date().toDateString();

@@ -363,7 +363,8 @@ test('同時送來的紀錄全部存得下來（以前各自讀出、改、寫�
 // ───── 同步只刪掉真的傳上去的紀錄（以前上傳完整包清空，上傳期間新增的沒傳就不見了）─────
 const tick = () => new Promise(resolve => setTimeout(resolve, 2));
 // 假的 chrome.storage（讀寫要花時間，和真的一樣）＋假的 GitHub Gist；真的跑 ActivitySync.sync()（含加解密）
-// onUpload：上傳還沒回來時做的事；onUploaded：回應剛讀完、馬上要刪本機紀錄時做的事
+// onUpload：上傳還沒回來時做的事；onUploaded：回應剛讀完、馬上要改本機紀錄時做的事
+// overwrite：模擬別台裝置的 PWA 把 Gist 整包寫成它手上的內容；uploads：外掛寫了 Gist 幾次
 async function withSync(run, { remote = [], onUpload, onUploaded } = {}) {
     const { ActivityStorage } = await import('../../activity-extension/src/utils/storage.js');
     const { ActivitySync } = await import('../../activity-extension/src/utils/sync.js');
@@ -372,6 +373,7 @@ async function withSync(run, { remote = [], onUpload, onUploaded } = {}) {
     const store = { siios_settings: { enabled: true, github_token: 't', gist_id: 'g', encryption_key: key, privacy_level: 'basic' } };
     let gist = JSON.stringify(await CloudSync.encrypt({ activities: remote }, key));
     const realFetch = globalThis.fetch;
+    let uploads = 0;
     globalThis.chrome = { storage: { local: {
         get: async k => { const value = structuredClone(store[k]); await tick(); return { [k]: value }; },
         set: async o => { const copy = structuredClone(o); await tick(); Object.assign(store, copy); }
@@ -380,13 +382,16 @@ async function withSync(run, { remote = [], onUpload, onUploaded } = {}) {
         if (options.method !== 'PATCH') return { ok: true, json: async () => ({ files: { 'activities.json': { content: gist } } }) };
         await onUpload?.(ActivityStorage, ActivitySync);
         gist = JSON.parse(options.body).files['activities.json'].content;
+        uploads++;
         return { ok: true, json: async () => { onUploaded?.(ActivityStorage); return {}; } };
     };
     try {
         await run({
             ActivityStorage, ActivitySync,
             local: () => (store.siios_activities || []).map(a => a.title),
-            uploaded: async () => (await CloudSync.decrypt(JSON.parse(gist), key)).activities
+            uploaded: async () => (await CloudSync.decrypt(JSON.parse(gist), key)).activities,
+            overwrite: async activities => { gist = JSON.stringify(await CloudSync.encrypt({ activities }, key)); },
+            uploads: () => uploads
         });
     } finally {
         delete globalThis.chrome;
@@ -394,27 +399,71 @@ async function withSync(run, { remote = [], onUpload, onUploaded } = {}) {
     }
 }
 
-test('同步：上傳期間新增的紀錄不能跟著刪掉，下一次同步才送出去', async () => {
+test('同步：上傳期間新增的紀錄不能跟著刪掉，下一次同步才送出去', async t => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
     let late = true;
     await withSync(async ({ ActivityStorage, ActivitySync, local, uploaded }) => {
         await ActivityStorage.addActivity({ title: '上傳前 1' });
         await ActivityStorage.addActivity({ title: '上傳前 2' });
         assert.deepEqual(await ActivitySync.sync(), { success: true, synced: 2, total: 2 });
-        assert.deepEqual(local(), ['上傳期間']);
+        assert.deepEqual(local(), ['上傳前 1', '上傳前 2', '上傳期間']);
+        t.mock.timers.tick(60_000);
         assert.deepEqual(await ActivitySync.sync(), { success: true, synced: 1, total: 3 });
+        assert.deepEqual(local(), ['上傳期間']);
+        t.mock.timers.tick(60_000);
+        await ActivitySync.sync();
         assert.deepEqual(local(), []);
         assert.equal((await uploaded()).length, 3);
     }, { onUpload: async storage => { if (late) { late = false; await storage.addActivity({ title: '上傳期間' }); } } });
 });
 
-test('同步：刪紀錄和寫紀錄排同一條隊（上傳剛回來的那一刻進來的紀錄，不能和刪除互相蓋掉）', async () => {
+test('同步：傳完又被別台的 PWA 用舊內容蓋掉，下一次同步要補回去（PWA 開著跨裝置同步會自己寫同一個 Gist）', async () => {
+    await withSync(async ({ ActivityStorage, ActivitySync, uploaded, overwrite }) => {
+        await ActivityStorage.addActivity({ title: '外掛記的' });
+        await ActivitySync.sync();
+        await overwrite([{ id: 'pwa_1', timestamp: 1 }]); // PWA 在外掛上傳前下載、上傳後才寫回
+        assert.deepEqual(await ActivitySync.sync(), { success: true, synced: 1, total: 2 });
+        assert.equal((await uploaded()).length, 2);
+    });
+});
+
+test('同步：傳出去滿 60 秒、雲端還在才刪本機的；雲端都有就不重寫', async t => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+    await withSync(async ({ ActivityStorage, ActivitySync, local, uploads }) => {
+        await ActivityStorage.addActivity({ title: '一筆' });
+        await ActivitySync.sync();
+        t.mock.timers.tick(59_000);
+        assert.deepEqual(await ActivitySync.sync(), { success: true, synced: 0, total: 1 });
+        assert.deepEqual(local(), ['一筆'], '剛傳的先留著：PWA 可能正拿著舊內容要寫回來');
+        t.mock.timers.tick(1_000);
+        await ActivitySync.sync();
+        assert.deepEqual(local(), []);
+        assert.equal(uploads(), 1);
+    });
+});
+
+test('同步：改紀錄和寫紀錄排同一條隊（上傳剛回來的那一刻進來的紀錄，不能和「記下已傳出」互相蓋掉）', async () => {
     let write;
     await withSync(async ({ ActivityStorage, ActivitySync, local }) => {
         await ActivityStorage.addActivity({ title: '上傳前' });
         await ActivitySync.sync();
         await write;
-        assert.deepEqual(local(), ['剛回來']);
+        assert.deepEqual(local(), ['上傳前', '剛回來']);
     }, { onUploaded: storage => { write = storage.addActivity({ title: '剛回來' }); } });
+});
+
+test('彈窗的「待同步」只算還沒傳出去的（傳了、還在等確認的不算）', async () => {
+    const els = {};
+    const el = id => els[id] ||= { textContent: '', classList: { add() {}, remove() {} }, addEventListener() {} };
+    let ready;
+    const now = Date.now();
+    vm.runInContext(read(join(EXT, 'src/popup/popup.js')), vm.createContext({
+        document: { getElementById: el, addEventListener: (_, fn) => { ready = fn; } },
+        chrome: { storage: { local: { get: async () => ({ siios_activities: [{ timestamp: now, sent_at: now }, { timestamp: now }] }) } } }
+    }));
+    await ready();
+    assert.equal(String(els['pending-count'].textContent), '1');
+    assert.equal(String(els['today-count'].textContent), '2');
 });
 
 test('同步：被 1000 筆上限擠掉、沒有真的傳上去的紀錄留在本機', async () => {
@@ -433,7 +482,7 @@ test('同步：兩次重疊不能掉紀錄（定時同步傳到一半又按「�
         await ActivityStorage.addActivity({ title: '第一次' });
         assert.equal((await ActivitySync.sync()).success, true);
         assert.equal((await second).success, true);
-        assert.deepEqual(local(), []);
+        assert.deepEqual(local(), ['第一次', '第二次']); // 傳了，等確認
         assert.equal((await uploaded()).length, 2);
     }, { onUpload: async (storage, sync) => {
         if (second) return;

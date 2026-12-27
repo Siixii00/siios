@@ -38,14 +38,11 @@ class ActivityStorage {
     return activities;
   }
 
-  // 只刪掉指定 id 的紀錄，回傳刪了幾筆
-  static removeActivities(ids) {
-    const remove = new Set(ids);
+  // 在同一條佇列裡改整份紀錄：change 拿到目前的清單，回傳改好的清單
+  static updateActivities(change) {
     return this.queue(async () => {
       const activities = await this.getActivities();
-      const kept = activities.filter(a => !remove.has(a.id));
-      await chrome.storage.local.set({ [STORAGE_KEY]: kept });
-      return activities.length - kept.length;
+      await chrome.storage.local.set({ [STORAGE_KEY]: change(activities) });
     });
   }
 

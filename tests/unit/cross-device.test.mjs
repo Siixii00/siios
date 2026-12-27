@@ -45,7 +45,7 @@ test('PWA 與瀏覽器擴充功能的加密互通：任一邊加密、另一邊�
     await assert.rejects(() => Encryption.decrypt(sealed, wrongKey));
 });
 
-test('擴充功能同步：下載遠端、合併去重、加密上傳；本機清空；PWA 解得開', async () => {
+test('擴充功能同步：下載遠端、合併去重、加密上傳；本機先留著等確認；PWA 解得開', async () => {
     const key = await Encryption.generateKey();
     const remote = [{ id: 'pwa1', platform: 'twitter', activity_type: 'view', timestamp: 1000 }, { id: 'ext_old', platform: 'youtube', activity_type: 'watch', timestamp: 2000 }];
     const gists = { g1: { files: { 'metadata.json': { content: '{"devices":[]}' }, 'activities.json': { content: JSON.stringify(await Encryption.encrypt({ activities: remote }, key)) } } } };
@@ -60,9 +60,9 @@ test('擴充功能同步：下載遠端、合併去重、加密上傳；本機�
     try {
         const r = await ActivitySync.sync();
         assert.equal(r.success, true, JSON.stringify(r));
-        assert.equal(r.synced, 2);
+        assert.equal(r.synced, 1); // ext_old 雲端本來就有
         assert.equal(r.total, 3); // pwa1、ext_old（去重）、ext_new
-        assert.deepEqual(local, []);
+        assert.deepEqual(local.map(a => [a.id, !!a.sent_at]), [['ext_new', true], ['ext_old', true]]);
         const uploaded = await Encryption.decrypt(JSON.parse(gists.g1.files['activities.json'].content), key);
         assert.deepEqual(uploaded.activities.map(a => a.id), ['ext_new', 'ext_old', 'pwa1']); // 最新的在前
         assert.equal(uploaded.activities[0].title, '新影片');

@@ -3,6 +3,8 @@ import { PrivacyFilter } from '../utils/privacy-filter.js';
 import { CloudSync } from '../utils/cloud-sync.js';
 
 const MAX_ACTIVITIES = 1000;
+// 傳出去滿這麼久、雲端還在，才算送到。要長過 PWA 一次「下載→合併→寫回」
+const CONFIRM_AFTER_MS = 60000;
 
 let syncing = Promise.resolve();
 
@@ -48,12 +50,22 @@ class ActivitySync {
     const filtered = activities.map(activity => PrivacyFilter.filter(activity, settings.privacy_level));
 
     try {
+      const checkedAt = Date.now();
       const remote = await CloudSync.downloadFromGitHub(settings.github_token, settings.gist_id, settings.encryption_key);
+      const inCloud = new Set((remote.activities || []).map(a => a.id));
       const merged = this.merge(remote.activities || [], filtered);
-      await CloudSync.uploadToGitHub(merged, settings.github_token, settings.gist_id, settings.encryption_key);
-      // 只刪真的在上傳內容裡的：上傳期間新進來的、被 MAX_ACTIVITIES 切掉的都留著
-      const synced = await ActivityStorage.removeActivities(merged.map(a => a.id));
-      return { success: true, synced, total: merged.length };
+      // 雲端少了哪幾筆（還沒傳的，或傳過卻被蓋掉的）；都在就不用寫
+      const missing = activities.filter(a => !inCloud.has(a.id));
+      if (missing.length > 0) {
+        await CloudSync.uploadToGitHub(merged, settings.github_token, settings.gist_id, settings.encryption_key);
+      }
+      // 傳上去不代表留得住：PWA 可能正拿著舊內容要寫回同一個 Gist，所以先記下傳出的時間（sent_at），
+      // 之後下載時雲端還在才刪。上傳期間新進來的、被 MAX_ACTIVITIES 切掉的不在 merged 裡，原樣留著
+      const sent = new Set(merged.map(a => a.id));
+      await ActivityStorage.updateActivities(list => list
+        .filter(a => !(inCloud.has(a.id) && checkedAt - a.sent_at >= CONFIRM_AFTER_MS))
+        .map(a => sent.has(a.id) && !(inCloud.has(a.id) && a.sent_at) ? { ...a, sent_at: Date.now() } : a));
+      return { success: true, synced: missing.filter(a => sent.has(a.id)).length, total: merged.length };
     } catch (error) {
       console.error('[ActivitySync] Sync failed:', error);
       return { success: false, error: error.message };
