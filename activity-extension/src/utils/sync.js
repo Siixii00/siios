@@ -41,8 +41,9 @@ class ActivitySync {
       const remote = await CloudSync.downloadFromGitHub(settings.github_token, settings.gist_id, settings.encryption_key);
       const merged = this.merge(remote.activities || [], filtered);
       await CloudSync.uploadToGitHub(merged, settings.github_token, settings.gist_id, settings.encryption_key);
-      await ActivityStorage.clearActivities();
-      return { success: true, synced: activities.length, total: merged.length };
+      // 只刪真的在上傳內容裡的：上傳期間新進來的、被 MAX_ACTIVITIES 切掉的都留著
+      const synced = await ActivityStorage.removeActivities(merged.map(a => a.id));
+      return { success: true, synced, total: merged.length };
     } catch (error) {
       console.error('[ActivitySync] Sync failed:', error);
       return { success: false, error: error.message };

@@ -53,10 +53,10 @@ test('擴充功能同步：下載遠端、合併去重、加密上傳；本機�
     // 假的 chrome.storage
     let local = [{ id: 'ext_new', platform: 'youtube', activity_type: 'watch', title: '新影片', content: 'x', timestamp: 3000 }, { id: 'ext_old', platform: 'youtube', activity_type: 'watch', timestamp: 2000 }];
     const settings = { enabled: true, github_token: 't', gist_id: 'g1', encryption_key: key, privacy_level: 'detailed' };
-    const origGet = ActivityStorage.getSettings, origActs = ActivityStorage.getActivities, origClear = ActivityStorage.clearActivities;
+    const origGet = ActivityStorage.getSettings, origActs = ActivityStorage.getActivities;
     ActivityStorage.getSettings = async () => settings;
     ActivityStorage.getActivities = async () => local;
-    ActivityStorage.clearActivities = async () => { local = []; };
+    globalThis.chrome = { storage: { local: { set: async o => { local = o.siios_activities; } } } };
     try {
         const r = await ActivitySync.sync();
         assert.equal(r.success, true, JSON.stringify(r));
@@ -68,7 +68,8 @@ test('擴充功能同步：下載遠端、合併去重、加密上傳；本機�
         assert.equal(uploaded.activities[0].title, '新影片');
         assert.equal(gists.g1.files['metadata.json'].content, '{"devices":[]}'); // 不動 PWA 的裝置資訊
     } finally {
-        ActivityStorage.getSettings = origGet; ActivityStorage.getActivities = origActs; ActivityStorage.clearActivities = origClear;
+        ActivityStorage.getSettings = origGet; ActivityStorage.getActivities = origActs;
+        delete globalThis.chrome;
         fake.restore();
     }
 });

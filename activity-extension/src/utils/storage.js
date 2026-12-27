@@ -10,10 +10,14 @@ class ActivityStorage {
   }
 
   // 常常好幾筆同時送到，各自讀出、改、寫回會互相蓋掉，所以排隊寫
-  static addActivity(activity) {
-    const write = writing.then(() => this.appendActivity(activity));
+  static queue(task) {
+    const write = writing.then(task);
     writing = write.catch(() => {});
     return write;
+  }
+
+  static addActivity(activity) {
+    return this.queue(() => this.appendActivity(activity));
   }
 
   static async appendActivity(activity) {
@@ -34,8 +38,15 @@ class ActivityStorage {
     return activities;
   }
 
-  static async clearActivities() {
-    await chrome.storage.local.set({ [STORAGE_KEY]: [] });
+  // 只刪掉指定 id 的紀錄，回傳刪了幾筆
+  static removeActivities(ids) {
+    const remove = new Set(ids);
+    return this.queue(async () => {
+      const activities = await this.getActivities();
+      const kept = activities.filter(a => !remove.has(a.id));
+      await chrome.storage.local.set({ [STORAGE_KEY]: kept });
+      return activities.length - kept.length;
+    });
   }
 
   static async getSettings() {
