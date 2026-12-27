@@ -1,200 +1,201 @@
 {
   "metadata": {
-    "last_updated": "2026-12-27T15:54:54.521894",
-    "total_items": 63
+    "last_updated": "2026-12-27T20:26:08.791997",
+    "total_items": 64
   },
   "content": {
     "tech": [
       {
-        "title": "New Collision Attacks on SHA-512 (37- and 38-step practical collisions)",
+        "title": "JSON Huang: an algorithm for parsing JSON on GPUs",
+        "url": "http://chunkofcoal.com/posts/gpu-json/",
+        "source": "Hacker News",
+        "score": 272
+      },
+      {
+        "title": "Pulling Up the Ladder, Locking Down the Future",
+        "url": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/",
+        "source": "Hacker News",
+        "score": 399
+      },
+      {
+        "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+        "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+        "source": "Hacker News",
+        "score": 275
+      },
+      {
+        "title": "New Collision Attacks on SHA-512",
         "url": "https://eprint.iacr.org/2026/3595",
         "source": "Hacker News",
-        "score": 281
+        "score": 452
       },
       {
         "title": "Tinyapps.org: catalog of <1.44MB software for Windows and Mac",
         "url": "https://tinyapps.org/",
         "source": "Hacker News",
-        "score": 64
-      },
-      {
-        "title": "Dedicated Cryptanalysis Safeguards for Gemini",
-        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-        "source": "Hacker News",
-        "score": 58
-      },
-      {
-        "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
-        "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
-        "source": "Hacker News",
-        "score": 52
-      },
-      {
-        "title": "Asahi Linux Progress Linux 7.4",
-        "url": "https://asahilinux.org/2026/12/progress-report-7-4/",
-        "source": "Hacker News",
-        "score": 235
-      },
-      {
-        "title": "I spent 4 days trying to fake a human mouse",
-        "url": "https://sylvestre.dev/blog/human-mouse-movement",
-        "source": "Hacker News",
-        "score": 171
-      },
-      {
-        "title": "He was one of the World's most wanted men. So he bought a west African country",
-        "url": "https://unwall.app/www.economist.com/interactive/1843/2026/09/18/cocaine-trafficking-sierra-leone",
-        "source": "Hacker News",
-        "score": 104
+        "score": 237
       },
       {
         "title": "Model_Citizens: 40th Chaos Communication Congress",
         "url": "https://events.ccc.de/congress/2026/infos/startpage.html",
         "source": "Hacker News",
-        "score": 7
+        "score": 146
+      },
+      {
+        "title": "New stool test detects 90% of colorectal cancer cases",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220230524.htm",
+        "source": "Hacker News",
+        "score": 82
+      },
+      {
+        "title": "Asahi Linux Progress Linux 7.4",
+        "url": "https://asahilinux.org/2026/12/progress-report-7-4/",
+        "source": "Hacker News",
+        "score": 377
+      },
+      {
+        "title": "Predictive store forwarding on Zen 3",
+        "url": "https://hexrat.cc/pages/blog/2026_12_23",
+        "source": "Hacker News",
+        "score": 29
+      },
+      {
+        "title": "I spent 4 days trying to fake a human mouse",
+        "url": "https://sylvestre.dev/blog/human-mouse-movement",
+        "source": "Hacker News",
+        "score": 282
       },
       {
         "title": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
         "url": "https://github.com/LewisOrton/tailremote",
         "source": "Hacker News",
-        "score": 32
+        "score": 88
+      },
+      {
+        "title": "Jucheware: The Everyday Software of North Korean IT Workers [video]",
+        "url": "https://media.ccc.de/v/40c3-3595-jucheware-inside-the-everyday-software-of-north-korean-it-workers",
+        "source": "Hacker News",
+        "score": 34
+      },
+      {
+        "title": "AI debt insurance cost surges to record level",
+        "url": "https://www.ft.com/content/919bc3ef-13a5-41d0-8871-afe4666240de",
+        "source": "Hacker News",
+        "score": 22
       },
       {
         "title": "Dav1d 1.6.0 Concorde",
         "url": "https://jbkempf.com/blog/2026/dav1d-1.6.0/",
         "source": "Hacker News",
-        "score": 204
+        "score": 241
       },
       {
-        "title": "Ask HN: What is your favorite deep, elegant, or beautiful explanation?",
-        "url": "https://news.ycombinator.com/item?id=51073273",
+        "title": "He was one of the world’s most wanted men, so he bought a west African country",
+        "url": "https://pulitzercenter.org/stories/he-was-one-worlds-most-wanted-men-so-he-bought-west-african-country",
         "source": "Hacker News",
-        "score": 100
-      },
-      {
-        "title": "Filling arbitrary shapes with non-overlapping procedural floral patterns",
-        "url": "https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/",
-        "source": "Hacker News",
-        "score": 462
-      },
-      {
-        "title": "How Does the P-85 EPiano2 Bark?",
-        "url": "https://www.jefftk.com/p/how-does-the-p-85-epiano2-bark",
-        "source": "Hacker News",
-        "score": 7
-      },
-      {
-        "title": "Japan's word of the year is 'gyurareru', a term for losing your job to AI",
-        "url": "https://www.nippon.com/en/articles/-/58275",
-        "source": "Hacker News",
-        "score": 294
-      },
-      {
-        "title": "Meta-review identifies what works and what doesn't, to reduce crime and violence",
-        "url": "https://bsos.umd.edu/featured-content/largest-ever-meta-review-identifies-what-works-and-what-doesnt-reduce-crime-and",
-        "source": "Hacker News",
-        "score": 152
+        "score": 228
       }
     ],
     "ai": [
       {
-        "title": "Dedicated Cryptanalysis Safeguards for Gemini",
-        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-        "source": "Hacker News AI",
-        "score": 58
-      },
-      {
         "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
         "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
         "source": "Hacker News AI",
-        "score": 52
+        "score": 275
       },
       {
         "title": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
         "url": "https://github.com/LewisOrton/tailremote",
         "source": "Hacker News AI",
-        "score": 32
+        "score": 88
+      },
+      {
+        "title": "AI debt insurance cost surges to record level",
+        "url": "https://www.ft.com/content/919bc3ef-13a5-41d0-8871-afe4666240de",
+        "source": "Hacker News AI",
+        "score": 22
       },
       {
         "title": "Ask HN: What is your favorite deep, elegant, or beautiful explanation?",
         "url": "https://news.ycombinator.com/item?id=51073273",
         "source": "Hacker News AI",
-        "score": 100
+        "score": 272
+      },
+      {
+        "title": "Things AI won't do in 2027",
+        "url": "https://arnoldkling.substack.com/p/25-things-ai-wont-do-in-2027",
+        "source": "Hacker News AI",
+        "score": 63
+      },
+      {
+        "title": "Dedicated Cryptanalysis Safeguards for Gemini",
+        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+        "source": "Hacker News AI",
+        "score": 144
       },
       {
         "title": "Japan's word of the year is 'gyurareru', a term for losing your job to AI",
         "url": "https://www.nippon.com/en/articles/-/58275",
         "source": "Hacker News AI",
-        "score": 294
-      },
-      {
-        "title": "Rust's LLM policy doesn't work",
-        "url": "https://txt.ltdk.xyz/rusts-llm-policy-doesnt-work/",
-        "source": "Hacker News AI",
-        "score": 9
+        "score": 442
       },
       {
         "title": "Intel GPU D270: Software Ready for Evolving AI Models",
         "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
         "source": "Hacker News AI",
-        "score": 94
-      },
-      {
-        "title": "Neural nets, fluids and splats on a 1988 console [video]",
-        "url": "https://twitter.com/gandamu_ml/status/2136341459129565560",
-        "source": "Hacker News AI",
-        "score": 15
-      },
-      {
-        "title": "WorldFlow – Large-scale Text-to-Video Generation in Representation Space",
-        "url": "https://tianxingwu.github.io/pages/WorldFlow/",
-        "source": "Hacker News AI",
-        "score": 97
+        "score": 132
       },
       {
         "title": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
         "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
         "source": "Hacker News AI",
-        "score": 1119
+        "score": 1155
       },
       {
-        "title": "Pebble mosaic found at the school where Aristotle taught Alexander the Great",
-        "url": "https://archaeologymag.com/2026/12/pebble-mosaic-found-at-the-school-mieza-greece/",
+        "title": "Neural nets, fluids and splats on a 1988 console [video]",
+        "url": "https://twitter.com/gandamu_ml/status/2136341459129565560",
         "source": "Hacker News AI",
-        "score": 259
+        "score": 29
+      },
+      {
+        "title": "WorldFlow – Large-scale Text-to-Video Generation in Representation Space",
+        "url": "https://tianxingwu.github.io/pages/WorldFlow/",
+        "source": "Hacker News AI",
+        "score": 107
+      },
+      {
+        "title": "Pushing to main from an unmerged PR in oh-my-pi's review bot",
+        "url": "https://threat.exposed/pushing-to-main-from-an-unmerged-pr-in-oh-my-pi",
+        "source": "Hacker News AI",
+        "score": 5
       },
       {
         "title": "Proxmox VE flaw lets container console users run commands as root on the host",
         "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
         "source": "Hacker News AI",
-        "score": 211
+        "score": 214
       },
       {
-        "title": "OSAI Defense",
-        "url": "https://osaidefense.org/",
+        "title": "Weaponized AI makes cybersecurity my top play in 2027 – investor Rick Heitzmann",
+        "url": "https://news.ycombinator.com/item?id=51076089",
         "source": "Hacker News AI",
-        "score": 152
+        "score": 8
       }
     ],
     "news": [
       {
-        "title": "Funeral taking place for Hezbollah commander killed in Israeli strike",
+        "title": "Funeral held for Hezbollah commander killed in Israeli strike",
         "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Polls close in Serbia's election for new president weeks after Vučić ousted",
+        "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
         "url": "https://www.bbc.co.uk/news/articles/cmn44xd9ndxzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Scores injured as pro-Netanyahu protesters clash with Israeli police",
-        "url": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
-        "url": "https://www.bbc.co.uk/news/articles/cmrllk3glgp1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -211,9 +212,19 @@
         "title": "More than 20 killed in crush at Cameroon stadium before Tiakola concert",
         "url": "https://www.bbc.co.uk/news/articles/cv5yye85lrrro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
+      },
+      {
+        "title": "Historic Paris BHV department store closes after 170 years",
+        "url": "https://www.bbc.co.uk/news/articles/c60rrq5gnxpro?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " The best animated films of 2026, from Pixar's Hoppers to Laika's Wildwood ",
+        "url": "https://www.creativebloq.com/news/the-best-animated-films-of-2026-from-pixars-hoppers-to-laikas-wildwood",
+        "source": "Creative Bloq"
+      },
       {
         "title": " 2026 was the year AI finally became a PR disaster for brands ",
         "url": "https://www.creativebloq.com/news/2026-was-the-year-ai-finally-became-a-pr-disaster-for-brands",
@@ -242,11 +253,6 @@
       {
         "title": " Adobe spent the year upsetting creatives... but finally I think they've got it right ",
         "url": "https://www.creativebloq.com/features/adobe-spent-the-year-upsetting-creatives-but-finally-i-think-theyve-got-it-right",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2027 could be the year digital artists take back control ",
-        "url": "https://www.creativebloq.com/features/2027-could-be-the-year-digital-artists-take-back-control",
         "source": "Creative Bloq"
       }
     ],
@@ -282,45 +288,45 @@
         "source": "Science Daily"
       },
       {
-        "title": "UNESCO warns that a Mediterranean tsunami is inevitable",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261221073211.htm",
+        "title": "Blocking just one protein supercharges the immune system against cancer",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222011858.htm",
         "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "8 Most Entertaining Sci-Fi Books of the 21st Century That Are Impossible to Put Down",
-        "url": "https://www.polygon.com/most-fun-best-sci-fi-books-21st-century-so-far/",
+        "title": "Fortnite's Final Fantasy 7 Remake Collab Is Packed with Skins, Insider Says",
+        "url": "https://www.polygon.com/fortnite-final-fantasy-7-ff7-remake-collab-january-2027/",
         "source": "Polygon"
       },
       {
-        "title": "Move Over, Scalebound. PlatinumGames Shelved Another Promising Project",
-        "url": "https://www.polygon.com/platinum-games-cancels-project-gg/",
+        "title": "The 8 Best Cozy Games for People with Real-Life Schedules",
+        "url": "https://www.polygon.com/best-cozy-games-real-life-schedules/",
         "source": "Polygon"
       },
       {
-        "title": "'Reacher' Star Alan Ritchson's Critically Panned Christmas Movie Just Shattered a Massive Prime Video Streaming Record",
-        "url": "https://www.polygon.com/man-with-the-bag-alan-ritchson-streaming-prime-video/",
+        "title": "Vindictus: Defying Fate Team Surprised by Western Love of Beautiful Characters",
+        "url": "https://www.polygon.com/vindictus-defying-fate-global-approach/",
         "source": "Polygon"
       },
       {
-        "title": "Don't Expect A Metaphor: ReFantazio Follow Up Announcement Anytime Soon",
-        "url": "https://www.polygon.com/metaphor-refantazio-director-new-project/",
+        "title": "The Wait for the Next Dungeon Crawler Carl Book Was Too Long, So Fans Took Matters Into Their Own Hands",
+        "url": "https://www.polygon.com/dungeon-crawler-carl-rpg-fan-made-game/",
         "source": "Polygon"
       },
       {
-        "title": "The 9 Biggest Gaming Disappointments of 2026",
-        "url": "https://www.polygon.com/biggest-gaming-disappointments-2026/",
+        "title": "5 Essential ‘X-Files’ Episodes to Watch Before the Sci-Fi Classic Leaves Pluto TV",
+        "url": "https://www.polygon.com/best-x-files-episodes-leaving-pluto-tv/",
         "source": "Polygon"
       },
       {
-        "title": "Russo Brothers Debunk 'Avengers: Doomsday' Extended Cut Rumors",
-        "url": "https://www.polygon.com/russo-brothers-avengers-doomsday-directors-cut/",
+        "title": "2026's Big Hidden Gem RPG Stole From a Legendary Unreleased Game",
+        "url": "https://www.polygon.com/earthbound-mother-like-rpg-hermit-pig/",
         "source": "Polygon"
       },
       {
-        "title": "The Best Video Game Music of 2026, Ranked",
-        "url": "https://www.polygon.com/best-video-game-music-2026/",
+        "title": "Jumanji And Angry Birds Can't Dethrone Avengers: Doomsday At The Christmas Weekend Box Office",
+        "url": "https://www.polygon.com/avengers-doomsday-jumanji-angry-birds-christmas-box-office/",
         "source": "Polygon"
       }
     ],
