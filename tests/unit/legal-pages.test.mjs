@@ -128,9 +128,9 @@ test('使用條款：年齡、AI 生成內容、第三方商標、免責', () =>
 
 test('免責聲明：不追蹤、AI 生成內容、非專業意見、內容自負、依現況提供，而且和程式實際行為一致', () => {
     const t = text(DISCLAIMER);
-    for (const must of ['不追蹤', '追蹤程式', 'AI', '虛構', '不是醫療', '不審查', '自己負責', '依現況', '備份'])
+    for (const must of ['不追蹤', '追蹤程式', 'AI', '虛構', '不是醫療', '不審查', '自己負責', '依現況', '備份', '新手', '不是客服', '沒有收任何錢'])
         assert.ok(t.includes(must), `免責聲明應該提到「${must}」`);
-    assert.equal(DISCLAIMER.sections.length, 5);
+    assert.equal(DISCLAIMER.sections.length, 6);
     // 「不追蹤」的例外要講清楚：研究參與是選填、預設關閉
     assert.ok(t.includes('研究參與') && t.includes('預設關閉'));
     assert.ok(read('js/core/research.js').includes('enabled: false'), '研究參與預設是關閉的（若改了預設值，免責聲明要一起改）');
