@@ -445,6 +445,7 @@ A：到 Cloudflare 該 Worker 的 Variables and Secrets 換一組新的，再回
 - GitHub：自動建立私人 repo `siios-backup`，存成 `siios-backup.json`（需要有 `repo` 權限的 Token）。
 - Google Drive。
 - 可設定自動備份間隔。
+- **備份檔不含 API 金鑰、登入權杖和 Cookie**（三種備份都一樣），換裝置還原後要重新填寫；有專用金鑰的嵌入模型與記憶消化服務，網址和模型也要重填。2026-12-27 以前做的備份檔仍含金鑰，請收好或刪掉。Passkey App 裡自己產生的字串不是服務金鑰，仍在備份裡。
 
 **清除所有資料**：同一頁最下面的「清除所有資料」按鈕，會刪掉這台裝置上的聊天、角色、記憶、設定、API 金鑰與出生日期，不能復原；要輸入「清除」才會執行，刪完回到第一次開啟的樣子。已經備份到 GitHub、Google Drive、Notion 或你的 Worker 的資料不會被刪，要到那些服務自己刪；如果別的分頁開著 SIIOS，會等它們關掉才完成。
 

@@ -60,6 +60,7 @@ async function renderBackupSettings() {
     const localSection = createElement('div', 'ios-grouped-list mx-4 mt-4');
     localSection.appendChild(createElement('p', 'ios-section-header mb-2', { textContent: '本地備份' }));
     localSection.appendChild(createElement('p', 'text-xs text-ios-muted mb-2', { textContent: '備份檔只用來還原你自己的資料，內容是純文字，請不要交給別人。裡面包含你匯入的別人的角色卡，依規則不能轉給別人或公開。' }));
+    localSection.appendChild(createElement('p', 'text-xs text-ios-muted mb-2', { textContent: '備份檔不含 API 金鑰、登入權杖和 Cookie（本機、GitHub、Google Drive 都一樣）。換手機還原後，請到各自的設定頁重新填寫；有另外填金鑰的嵌入模型與記憶消化服務，網址和模型也要重填。' }));
 
     const localCard = createElement('div', 'bg-white rounded-xl shadow-sm');
 
@@ -187,7 +188,7 @@ async function renderBackupSettings() {
             createToast('正在從 GitHub 下載...', 'info');
             try {
                 const result = await backupManager.pullFromGitHub();
-                createToast(`還原完成，匯入了 ${result.report.imported.chats || 0} 個聊天室`, 'success');
+                createToast(`還原完成，匯入了 ${result.report.imported.chats || 0} 個聊天室。備份不含金鑰，換手機要重填`, 'success');
                 Router.navigate('/chats');
             } catch (e) {
                 createToast('還原失敗：' + e.message, 'error');
@@ -274,7 +275,7 @@ async function renderBackupSettings() {
             createToast('正在從 Google Drive 下載...', 'info');
             try {
                 const result = await backupManager.downloadFromGoogleDrive();
-                createToast(`還原完成，匯入了 ${result.report.imported.chats || 0} 個聊天室`, 'success');
+                createToast(`還原完成，匯入了 ${result.report.imported.chats || 0} 個聊天室。備份不含金鑰，換手機要重填`, 'success');
                 Router.navigate('/chats');
             } catch (e) {
                 createToast('還原失敗：' + e.message, 'error');
@@ -414,7 +415,7 @@ function showImportDialog(container) {
             
             const report = await backupManager.importAllData(data);
             
-            createToast(`還原完成，共匯入 ${Object.values(report.imported).reduce((a, b) => a + b, 0)} 筆資料`, 'success');
+            createToast(`還原完成，共匯入 ${Object.values(report.imported).reduce((a, b) => a + b, 0)} 筆資料。備份不含金鑰，換手機要重填`, 'success');
             overlay.remove();
             Router.navigate('/chats');
         } catch (e) {

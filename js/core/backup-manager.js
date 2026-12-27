@@ -10,6 +10,7 @@ import {
 } from '../db.js';
 import { APP_VERSION } from './app-version.js';
 import { mergeBooks } from './worldbooks.js';
+import { stripSecrets, settingsForRestore, mcpForRestore } from './backup-secrets.js';
 
 const BACKUP_VERSION = 1;
 const GITHUB_REPO_NAME = 'siios-backup';
@@ -57,6 +58,8 @@ class BackupManager {
             data.data.messages.push(...messages);
         }
 
+        // 本機檔、GitHub、Google Drive 都走這裡：金鑰一律不進備份檔
+        data.data = stripSecrets(data.data);
         return data;
     }
 
@@ -95,7 +98,9 @@ class BackupManager {
 
             // 匯入設定
             if (backupData.data.settings) {
-                for (const [key, value] of Object.entries(backupData.data.settings)) {
+                // 備份檔沒有金鑰：這台裝置已經填好的不能被洗掉
+                const settings = settingsForRestore(backupData.data.settings, await SettingsDB.getAll());
+                for (const [key, value] of Object.entries(settings)) {
                     if (key === 'user_birthdate') continue; // 年齡確認以這台裝置填的為準，還原備份不能覆蓋
                     try {
                         // 世界書的書：和本機的合併，不整份覆蓋（不然本機獨有的書消失，它的條目就變成所有角色都用得到的一般條目）
@@ -252,7 +257,7 @@ class BackupManager {
             if (backupData.data.mcpConfigs) {
                 for (const mcp of backupData.data.mcpConfigs) {
                     try {
-                        await database.put('mcpConfigs', mcp);
+                        await database.put('mcpConfigs', mcpForRestore(mcp, await database.get('mcpConfigs', mcp.id)));
                         report.imported.mcpConfigs = (report.imported.mcpConfigs || 0) + 1;
                     } catch (e) {
                         report.errors.push(`MCP 設定 ${mcp.name || mcp.id} 匯入失敗: ${e.message}`);
