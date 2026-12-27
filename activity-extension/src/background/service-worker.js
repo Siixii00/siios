@@ -6,7 +6,10 @@ let syncInterval = null;
 
 chrome.runtime.onInstalled.addListener(async () => {
   console.log('[Service Worker] Extension installed');
-  
+
+  // 1.1.0 以前背景不回覆，偵測器把存好的紀錄也留在重送佇列裡；更新時清掉，免得再記一次
+  await chrome.storage.local.remove(['twitter', 'instagram', 'facebook', 'youtube'].map(p => `${p}_activity_queue`));
+
   const settings = await ActivityStorage.getSettings();
   
   if (settings.enabled) {
@@ -34,7 +37,8 @@ chrome.storage.onChanged.addListener(async (changes, areaName) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'ACTIVITY_DETECTED') {
-    handleActivityDetected(message.data, sender.tab);
+    // 存好一定要回覆：不回覆的話偵測器當成傳送失敗，會一直重送、一直多記
+    handleActivityDetected(message.data, sender.tab).then(() => sendResponse({ ok: true }));
     return true;
   }
   

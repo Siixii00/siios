@@ -299,3 +299,36 @@ test('同時送來的紀錄全部存得下來（以前各自讀出、改、寫�
         delete globalThis.chrome;
     }
 });
+
+test('背景存好紀錄一定要回覆偵測器（以前宣告要回覆卻沒回，偵測器當成傳送失敗，每 30 秒重送一次，次數一直長）', async () => {
+    const store = { siios_settings: { enabled: true, platforms: { youtube: { enabled: true } } } };
+    const listeners = {}, on = name => ({ addListener: fn => { listeners[name] = fn; } });
+    globalThis.chrome = {
+        runtime: { onInstalled: on('installed'), onStartup: on('startup'), onMessage: on('message') },
+        storage: { onChanged: on('changed'), local: {
+            get: async k => structuredClone({ [k]: store[k] }),
+            set: async o => { Object.assign(store, structuredClone(o)); },
+            remove: async keys => { for (const k of keys) delete store[k]; }
+        } },
+        alarms: { onAlarm: on('alarm'), create() {}, clear() {} },
+        action: { setBadgeText() {}, setBadgeBackgroundColor() {} }
+    };
+    try {
+        await import('../../activity-extension/src/background/service-worker.js');
+        const send = platform => new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('背景沒有回覆')), 500);
+            const keep = listeners.message({ type: 'ACTIVITY_DETECTED', data: { platform, activity_type: 'view' } }, {}, reply => { clearTimeout(timer); resolve(reply); });
+            assert.equal(keep, true);
+        });
+        assert.deepEqual(await send('youtube'), { ok: true });
+        assert.equal(store.siios_activities.length, 1);
+        assert.deepEqual(await send('facebook'), { ok: true }, '沒開的平台不記，但一樣要回覆');
+        assert.equal(store.siios_activities.length, 1);
+
+        store.youtube_activity_queue = [{ platform: 'youtube' }];
+        await listeners.installed({ reason: 'update' });
+        assert.ok(!('youtube_activity_queue' in store), '舊版堆下來的重送佇列要在更新時清掉');
+    } finally {
+        delete globalThis.chrome;
+    }
+});
