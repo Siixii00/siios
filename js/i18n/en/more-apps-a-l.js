@@ -972,7 +972,6 @@ export default {
     "失敗了，請再試一次": "That didn’t work, please try again",
     "沒有符合的食譜。可以按「AI 生成」請 AI 想一道。": "No matching recipe. Tap “AI generate” to have the AI think of one.",
     "移除收藏：{}": "Removed from saved: {}",
-    "請 {} 挑一道": "Ask {} to pick one",
     "可以留白。分類或搜尋有選的話，只從那個範圍挑": "You can leave this empty. If a category or search is set, the pick comes only from that range",
     "今天想吃什麼（選填）": "What do you feel like eating? (optional)",
     "例如：清爽一點、家裡只有雞蛋和番茄": "e.g. something light, only eggs and tomatoes at home",
