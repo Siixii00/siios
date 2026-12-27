@@ -99,11 +99,6 @@ class YouTubeDetector {
   }
 
   handleMutations(mutations) {
-    const now = Date.now();
-    if (now - this.lastActivityTime < this.minInterval) {
-      return;
-    }
-
     for (const mutation of mutations) {
       if (mutation.type === 'childList') {
         this.checkForNewContent(mutation.addedNodes);

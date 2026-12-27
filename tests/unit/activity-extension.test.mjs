@@ -219,7 +219,7 @@ function runDetector(name, href) {
     return {
         sent, el,
         go: path => { page.url = new URL(path, page.url); },
-        change: (node = el()) => { clock += 1400; notify([{ type: 'childList', addedNodes: [node] }]); },
+        change: (node = el(), after = 1400) => { clock += after; notify([{ type: 'childList', addedNodes: [node] }]); },
         wait: () => timers.splice(0).forEach(fn => fn && fn())
     };
 }
@@ -331,4 +331,11 @@ test('背景存好紀錄一定要回覆偵測器（以前宣告要回覆卻沒�
     } finally {
         delete globalThis.chrome;
     }
+});
+
+test('YouTube：前一支剛記完 1 秒內就換片，新的那支也要記得到（不能被畫面變化的節流整批略過）', () => {
+    const r = runDetector('youtube', 'https://www.youtube.com/watch?v=AAA');
+    r.change(); r.wait();
+    r.go('/watch?v=BBB'); r.change(r.el(), 300); r.wait();
+    assert.deepEqual(r.sent.map(a => a.metadata.url.slice(-5)), ['v=AAA', 'v=BBB']);
 });
