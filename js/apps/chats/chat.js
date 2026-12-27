@@ -980,6 +980,13 @@ async function renderChat(params) {
     generateBtn.style.color = '#6B6B6B';
     generateBtn.title = '生成回應';
     
+    // 回覆進來時改動訊息區：本來就停在最底下才跟著捲到最新；自己往上翻舊訊息時不拉回去
+    function followIfAtBottom(change) {
+        const atBottom = main.scrollHeight - main.scrollTop - main.clientHeight < 40;
+        change();
+        if (atBottom) main.scrollTop = main.scrollHeight;
+    }
+    
     async function startGroupResponses(userMessage) {
         const memberIds = currentChat.member_ids || [];
         if (memberIds.length === 0) return;
@@ -1013,10 +1020,9 @@ async function renderChat(params) {
                     if (placeholder) {
                         const bubbleText = placeholder.querySelector('.kakao-bubble-text');
                         if (bubbleText) {
-                            bubbleText.textContent = fullContent;
+                            followIfAtBottom(() => { bubbleText.textContent = fullContent; });
                         }
                     }
-                    main.scrollTop = main.scrollHeight;
                 },
                 onComplete: async (fullContent) => {
                     const msg = await MessagesDB.create(chatId, 'assistant', fullContent, memberId);
@@ -1025,8 +1031,7 @@ async function renderChat(params) {
                     if (placeholder) {
                         const finalBubble = createKakaoBubble('ai', fullContent, avatar, name, memberId);
                         setupBubbleLongPress(finalBubble, msg.id, 'assistant');
-                        placeholder.replaceWith(finalBubble);
-                        main.scrollTop = main.scrollHeight;
+                        followIfAtBottom(() => placeholder.replaceWith(finalBubble));
                         streamingPlaceholders.delete(memberId);
                     }
                     
@@ -1139,21 +1144,20 @@ async function renderChat(params) {
             streamingBubble.classList.remove('hidden');
             const bubbleText = streamingBubble.querySelector('.kakao-bubble-text');
             bubbleText.textContent = '…'; // 想完才一次顯示最終的對話，等待時只顯示這個
+            main.scrollTop = main.scrollHeight; // 剛按了生成：讓「…」露在輸入列上面
             
             await APIClient.stream(
                 chatId,
                 content,
                 (chunk, fullContent) => {
-                    bubbleText.textContent = fullContent;
-                    main.scrollTop = main.scrollHeight;
+                    followIfAtBottom(() => { bubbleText.textContent = fullContent; });
                 },
                 async (fullContent) => {
                     const msg = await MessagesDB.create(chatId, 'assistant', fullContent);
                     
                     const aiBubble = createKakaoBubble('ai', fullContent, currentChat.character_avatar, currentChat.character_name);
                     setupBubbleLongPress(aiBubble, msg.id, 'assistant');
-                    streamingBubble.replaceWith(aiBubble);
-                    main.scrollTop = main.scrollHeight;
+                    followIfAtBottom(() => streamingBubble.replaceWith(aiBubble));
                     
                     await ChatsDB.update(chatId, { last_message: fullContent.substring(0, 50) });
                     
