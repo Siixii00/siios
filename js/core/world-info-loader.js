@@ -1,4 +1,5 @@
-﻿import { GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB, CharactersDB, UsersDB, ChatsDB, SettingsDB } from '../db.js';
+﻿import { inRoom, roomBooks } from './chat-rooms.js';
+import { GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB, CharactersDB, UsersDB, ChatsDB, SettingsDB } from '../db.js';
 import { listBooks } from './worldbook-store.js';
 import { filterEntries } from './worldbooks.js';
 
@@ -71,8 +72,9 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
     const results = [];
     
     // 「書」的綁定看現在是哪個角色在說話（群聊每位成員回覆時各自帶自己的編號）；呼叫端沒給就用聊天室的角色，兩邊都沒有就只帶不限角色的書
-    const books = await listBooks();
-    const bookCharId = options.characterId || (chatId ? (await ChatsDB.getById(chatId))?.character_id : null) || null;
+    const chat = chatId ? await ChatsDB.getById(chatId) : null;
+    const bookCharId = options.characterId || chat?.character_id || null;
+    const books = roomBooks(await listBooks(), await ChatsDB.getAll(), { chat, characterId: bookCharId });
     const inBooks = entries => filterEntries(entries, books, bookCharId);
 
     const globalSettings = inBooks(await GlobalSettingsDB.getAll());
@@ -99,6 +101,7 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
         } else {
             characterData = await getCharacterData(chatId);
         }
+        characterData = inRoom(characterData, chat);
         if (characterData) {
             if (characterData.personality) {
                 results.push({

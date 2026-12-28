@@ -1,3 +1,4 @@
+import { isWorldRoom } from '../../core/chat-rooms.js';
 import { CharactersDB, ChatsDB, MessagesDB, MemoryDB, SettingsDB, WikiRecordsDB } from '../../db.js';
 import { createBlock } from './templates.js';
 
@@ -92,7 +93,7 @@ export function buildCharacterAutoBlocks(char) {
 }
 
 async function syncChatLogs(existingRecords, characterRecords, charactersMap) {
-    const chats = await ChatsDB.getAll();
+    const chats = (await ChatsDB.getAll()).filter(c => !isWorldRoom(c));
     const chatLogRecords = existingRecords.filter(r => r.page_type === 'chat-log');
     const chatLogMap = new Map();
 
@@ -381,7 +382,8 @@ function buildSocialLogBlocks(charName, interactions) {
 
 async function syncMemories(existingRecords, characterRecords, charactersMap, chatsMap) {
     const memories = await MemoryDB.getAll();
-    const highImportance = memories.filter(m => (m.importance || 0) >= 0.5);
+    const worlds = new Set((await ChatsDB.getAll()).filter(isWorldRoom).map(c => c.id));
+    const highImportance = memories.filter(m => (m.importance || 0) >= 0.5 && !worlds.has(m.chat_id));
 
     const chatIdToCharId = new Map();
     for (const [charId, chatIds] of (chatsMap || new Map())) {

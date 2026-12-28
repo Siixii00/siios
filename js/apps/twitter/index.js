@@ -1,4 +1,5 @@
 ﻿import Router from '../../router.js';
+import { isWorldRoom } from '../../core/chat-rooms.js';
 import { withReplyLanguage, weekdayHead } from '../../core/i18n.js';
 import { createElement, createIcon, createToast, createEmptyState, createKakaoSideMenu, createKakaoBottomSheet } from '../../components.js';
 import { SettingsDB, CharactersDB, UsersDB, ChatsDB, MemoryDB } from '../../db.js';
@@ -310,7 +311,7 @@ async function inferFollowingFromMemory(selectedCharacterId) {
     
     const allChats = await ChatsDB.getAll();
     const relevantChats = allChats.filter(chat => 
-        chat.character_name === character.name
+        chat.character_name === character.name && !isWorldRoom(chat)
     );
     
     const allMemories = await MemoryDB.getAll();

@@ -23,7 +23,7 @@ export function buildFanficShare({ title, author = '', source = '', text = '' })
 
 // 找這位角色的聊天室，沒有就照聊天室「通訊錄」的做法建一間
 async function chatForCharacter(char) {
-    const existing = (await ChatsDB.getAll()).find(c => c.character_id === char.id);
+    const existing = (await ChatsDB.getAll()).find(c => c.character_id === char.id && !c.is_room);
     if (existing) return existing;
     return ChatsDB.create({
         character_id: char.id,

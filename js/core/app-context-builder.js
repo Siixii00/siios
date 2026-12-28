@@ -1,10 +1,11 @@
 ﻿import { minorSafetyPrompt } from './age-gate.js';
 import { characterSheet, worldTriggerText } from './character-sheet.js';
 import { modelPrompt } from './model-identity.js';
-import { CharactersDB, UsersDB, SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, KeywordSettingsDB } from '../db.js';
+import { CharactersDB, UsersDB, SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, KeywordSettingsDB, ChatsDB } from '../db.js';
 import { listBooks } from './worldbook-store.js';
 import { filterEntries } from './worldbooks.js';
 import { buildMemoryFilters } from './memory-prefs.js';
+import { inRoom, isWorldRoom, roomBooks } from './chat-rooms.js';
 import { getDislikePrompt } from './dislikes.js';
 import { describeRecentShopping } from './gift-ideas.js';
 import { fundPromptFor } from './fund.js';
@@ -29,8 +30,9 @@ async function buildAppContext(options = {}) {
         systemPrompt: ''
     };
 
+    const room = chatId ? await ChatsDB.getById(chatId).catch(() => null) : null;
     if (characterId) {
-        context.character = await CharactersDB.getById(characterId);
+        context.character = inRoom(await CharactersDB.getById(characterId), room);
     }
 
     if (userId) {
@@ -40,7 +42,7 @@ async function buildAppContext(options = {}) {
     }
 
     // 世界書的「書」：整本停用，或綁給別的角色時，這個角色用不到它的條目
-    const books = await listBooks();
+    const books = roomBooks(await listBooks(), await ChatsDB.getAll(), { chat: room, characterId });
     const inBooks = entries => filterEntries(entries, books, characterId);
 
     const globalSettings = inBooks(await GlobalSettingsDB.getAll());
@@ -82,7 +84,7 @@ async function buildAppContext(options = {}) {
         try {
             // Build memory filters based on chat settings
             // 以使用者的「記憶設定」為底，呼叫端（例如劇場）可以覆蓋個別項目
-            const memoryFilters = await buildMemoryFilters({ characterId, options });
+            const memoryFilters = await buildMemoryFilters({ characterId, chatId, options });
 
             const memories = await window.App.memorySystem.retrieveMemories(
                 userMessage || '', 
@@ -98,7 +100,7 @@ async function buildAppContext(options = {}) {
 
     context.systemPrompt = buildSystemPrompt(context);
     // 最近在購物 App 的事（收下、真的買了、不需要的禮物）
-    if (characterId) {
+    if (characterId && !isWorldRoom(room)) {
         const shopText = describeRecentShopping(await SettingsDB.get('shop_records'), characterId);
         if (shopText) context.systemPrompt += '\n\n' + shopText;
         const fundText = fundPromptFor(await SettingsDB.get('shared_funds'), context.character);

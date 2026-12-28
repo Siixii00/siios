@@ -14,6 +14,8 @@ import { GIFTS, getInventoryCounts, consumeGift, addGift } from '../../core/gift
 import { openIconPicker, openSharePrompt, openPlaceSearch } from './chat-extras.js';
 import { openPhoneCheck } from './phone-check.js';
 import { getThought, getInnerVoice, generateSummary, openResultSheet, openDailyLogSheet } from './chat-ai-tools.js';
+import { openRoomForm } from './rooms.js';
+import { isWorldRoom, roomTitle } from '../../core/chat-rooms.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
 import { canExportCharacter } from '../../core/card-source.js';
 import { MEDIA_SIZE_KEY, applyMediaSize } from './media-size.js';
@@ -146,7 +148,8 @@ async function renderChat(params) {
         titleRow.appendChild(avatarStack);
         header.appendChild(titleRow);
     } else {
-        title.textContent = currentChat.character_name;
+        title.textContent = roomTitle(currentChat);
+        if (currentChat.is_room) title.setAttribute('data-no-i18n', ''); // 房名是使用者寫的
         header.appendChild(title);
     }
     
@@ -647,6 +650,16 @@ async function renderChat(params) {
         createToast('已清除記憶');
     }
     
+    // 只有開出來的房間能整間刪掉；訊息和記憶一起刪（記憶留著會跑回原本的世界）
+    async function deleteRoom() {
+        if (!await askConfirm(`刪除「${currentChat.room_name}」這間聊天室？裡面的訊息和記憶會一起刪掉，無法復原。`)) return;
+        for (const m of await MemoryDB.getByChatId(chatId)) await MemoryDB.delete(m.id);
+        await MessagesDB.clearByChatId(chatId);
+        await ChatsDB.delete(chatId);
+        createToast('已刪除聊天室');
+        Router.navigate('/chats');
+    }
+
     async function openGroupMemberSheet() {
         const characters = await CharactersDB.getAll();
         const memberIds = currentChat.member_ids || [];
@@ -713,6 +726,14 @@ async function renderChat(params) {
         { icon: 'account_circle', label: '使用者形象', onClick: () => Router.navigate(currentChat.bound_user_id ? '/settings/user/' + currentChat.bound_user_id : '/settings/user') },
         { icon: 'public', label: '世界觀設定', onClick: () => Router.navigate('/world-info') }
     ];
+
+    if (!currentChat.is_group && currentChat.character_id) {
+        sideMenuItems.push({ icon: 'add_comment', label: '開新的聊天室', onClick: async () => {
+            const character = await CharactersDB.getById(currentChat.character_id);
+            if (character) openRoomForm({ character }); else createToast('找不到這個角色', 'error');
+        } });
+        if (currentChat.is_room) sideMenuItems.push({ icon: 'edit_note', label: '這間的名稱與世界觀', onClick: () => openRoomForm({ chat: currentChat, onSaved: () => Router.handleRoute() }) });
+    }
     
     if (currentChat.is_group) {
         const memberIds = currentChat.member_ids || [];
@@ -725,7 +746,7 @@ async function renderChat(params) {
     }
     
     const sideMenu = createKakaoSideMenu({
-        title: currentChat.is_group ? '群組聊天' : currentChat.character_name,
+        title: currentChat.is_group ? '群組聊天' : roomTitle(currentChat),
         sections: [
             {
                 title: '資訊',
@@ -776,7 +797,8 @@ async function renderChat(params) {
                         createToast('聊天記錄已清空');
                         Router.navigate('/chats');
                     }},
-                    { icon: 'delete_forever', label: '清除記憶', danger: true, onClick: clearMemory }
+                    { icon: 'delete_forever', label: '清除記憶', danger: true, onClick: clearMemory },
+                    ...(currentChat.is_room ? [{ icon: 'delete_sweep', label: '刪除這間聊天室', danger: true, onClick: deleteRoom }] : [])
                 ]
             }
         ]
@@ -1216,7 +1238,7 @@ async function renderChat(params) {
     }, 100);
     
     // 這個角色有開工作時間：補算今天的日常，並在聊天室留一張「今天的行程」卡片（背景進行，不擋畫面；沒開的角色不會載入這段）
-    if (!currentChat.is_group && currentChat.character_id) {
+    if (!currentChat.is_group && currentChat.character_id && !isWorldRoom(currentChat)) {
         const chatForCard = currentChat;
         CharactersDB.getById(chatForCard.character_id).then(async char => {
             if (!char?.work?.enabled) return;

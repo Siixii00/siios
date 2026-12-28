@@ -1,5 +1,6 @@
 // 角色主動找你的接線（需要瀏覽器：資料庫、AI、聊天、通知）。邏輯在 char-ping.js 與 char-ping-store.js。
 // 只有在 Char 設定裡打開「主動找你」的角色才會被處理；沒有角色開啟時，pingTick 只讀一次角色清單就結束，不會呼叫 AI。
+import { sharedChats } from './chat-rooms.js';
 import { SettingsDB, CharactersDB, ChatsDB, MessagesDB } from '../db.js';
 import APIClient from '../api.js';
 import { createToast } from '../components.js';
@@ -12,8 +13,7 @@ export const charPing = createCharPing({
     kv: { get: k => SettingsDB.get(k), set: (k, v) => SettingsDB.set(k, v) },
     chars: () => CharactersDB.getAll(),
     // 這個角色最近有動靜的單人聊天室（群聊不算）
-    chatFor: async char => (await ChatsDB.getAll())
-        .filter(c => !c.is_group && c.character_id === char.id)
+    chatFor: async char => sharedChats(await ChatsDB.getAll(), char.id)
         .sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0))[0] || null,
     messagesIn: chat => MessagesDB.getByChatId(chat.id),
     // 存成一般的角色訊息（meta.proactive 讓下次檢查知道「這一則你還沒回」），聊天列表出現紅點與預覽

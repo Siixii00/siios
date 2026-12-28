@@ -1,4 +1,5 @@
-﻿import Router from './router.js';
+﻿import { roomTitle } from './core/chat-rooms.js';
+import Router from './router.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { getLang } from './core/i18n.js';
 
@@ -284,7 +285,7 @@ function createKakaoChatCell(chat, onClick) {
     const content = createElement('div', 'kakao-chat-cell-content');
     
     const topRow = createElement('div', 'kakao-chat-cell-top');
-    topRow.appendChild(createElement('span', 'kakao-chat-cell-name', { textContent: chat.character_name }));
+    topRow.appendChild(createElement('span', 'kakao-chat-cell-name', { textContent: roomTitle(chat) }));
     topRow.appendChild(createElement('span', 'kakao-chat-cell-time', { textContent: formatTime(chat.last_updated) }));
     content.appendChild(topRow);
     

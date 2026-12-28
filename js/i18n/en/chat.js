@@ -15,5 +15,21 @@ export default {
     '訊息操作': 'Message', '編輯該句聊天': 'Edit this message', '刪除該句聊天': 'Delete this message', '設定為重要記憶': 'Save as important memory',
     '清除': 'Clear', '往上滑：切換 App': 'Swipe up: switch apps', '隱藏': 'Hide', '向上滑動以解鎖': 'Swipe up to unlock',
     '{}月{}日 星期日': 'Sunday, {1}/{2}', '{}月{}日 星期一': 'Monday, {1}/{2}', '{}月{}日 星期二': 'Tuesday, {1}/{2}', '{}月{}日 星期三': 'Wednesday, {1}/{2}',
-    '{}月{}日 星期四': 'Thursday, {1}/{2}', '{}月{}日 星期五': 'Friday, {1}/{2}', '{}月{}日 星期六': 'Saturday, {1}/{2}'
+    '{}月{}日 星期四': 'Thursday, {1}/{2}', '{}月{}日 星期五': 'Friday, {1}/{2}', '{}月{}日 星期六': 'Saturday, {1}/{2}',
+    "開新的聊天室": "Start a new room",
+    "這間的名稱與世界觀": "This room’s name and world",
+    "刪除這間聊天室": "Delete this room",
+    "房名（可以不填）": "Room name (optional)",
+    "建立聊天室": "Create room",
+    "已開新的聊天室": "New room opened",
+    "選聊天室": "Choose a room",
+    "聊天室 {n}": "Room {}",
+    "刪除「{}」這間聊天室？裡面的訊息和記憶會一起刪掉，無法復原。": "Delete the room “{}”? Its messages and memories are deleted too. This cannot be undone.",
+    "已刪除聊天室": "Room deleted",
+    "世界觀（從世界書選）": "World (from World Info)",
+    "選了世界書，這間就自成一個世界：記憶不和其他聊天室互通，那本書也改成只有選它的聊天室會讀。": "With a world book, this room is its own world: memories are not shared with other rooms, and only the rooms that choose that book read it.",
+    "不選（和原本同一個世界）": "None (same world as before)",
+    "（原本選的書已刪除）": "(the chosen book was deleted)",
+    "還沒有世界書，到「世界書」新增一本": "No world books yet. Add one in World Info",
+    "（這本書停用中）": " (book is off)"
 };

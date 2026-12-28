@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v426';
+const CACHE_NAME = 'sxios-v427';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -56,6 +56,7 @@ const APP_ASSETS = [
   '/siios/js/apps/chats/index.js',
   '/siios/js/apps/chats/media-size.js',
   '/siios/js/apps/chats/phone-check.js',
+  '/siios/js/apps/chats/rooms.js',
   '/siios/js/apps/chats/shop.js',
   '/siios/js/apps/chats/studio.js',
   '/siios/js/apps/chats/style.css',
@@ -340,6 +341,7 @@ const APP_ASSETS = [
   '/siios/js/core/char-wiki.js',
   '/siios/js/core/character-sheet.js',
   '/siios/js/core/chat-mcp-handler.js',
+  '/siios/js/core/chat-rooms.js',
   '/siios/js/core/chat-skin-store.js',
   '/siios/js/core/chat-skin.js',
   '/siios/js/core/co-read.js',

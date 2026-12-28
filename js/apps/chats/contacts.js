@@ -2,6 +2,7 @@ import Router from '../../router.js';
 import { createElement, createIcon, createKakaoBottomNav, createKakaoBottomSheet, createEmptyState, createToast } from '../../components.js';
 import { CharactersDB, ChatsDB } from '../../db.js';
 import { CHATS_TABS } from './chats-nav.js';
+import { openRoomPicker } from './rooms.js';
 
 async function renderContacts() {
     const container = createElement('div', 'app-container');
@@ -49,6 +50,8 @@ async function renderContacts() {
         characters.forEach(char => {
             const cell = createElement('div', 'kakao-chat-cell');
             cell.onclick = async () => {
+                const rooms = allChats.filter(c => c.character_id === char.id && !c.is_group);
+                if (rooms.length > 1) { openRoomPicker(char, rooms); return; }
                 const existing = allChats.find(c => c.character_id === char.id);
                 if (existing) {
                     Router.navigate('/chat/' + existing.id);

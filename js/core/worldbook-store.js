@@ -1,7 +1,8 @@
 // 世界書的「書」的讀寫。書很少、很小，存在設定庫（備份與還原自動跟著走，不用升級資料庫）；
 // 條目在原本的四個清單裡，各自用 book_id 指向書。判斷邏輯在 worldbooks.js。
-import { SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB } from '../db.js';
+import { SettingsDB, GlobalSettingsDB, GlobalForbiddenDB, TheaterSettingsDB, KeywordSettingsDB, ChatsDB } from '../db.js';
 import { filterEntries } from './worldbooks.js';
+import { roomBooks } from './chat-rooms.js';
 
 const KEY = 'worldbooks';
 
@@ -90,5 +91,6 @@ export async function deleteBook(id, { withEntries = false, disableEntries = fal
 
 // 這個角色現在該帶入的條目
 export async function filterByBooks(entries, characterId) {
-    return filterEntries(entries, await listBooks(), characterId);
+    // 聊天室挑走當世界觀的書，各 App（原本那個世界）不帶
+    return filterEntries(entries, roomBooks(await listBooks(), await ChatsDB.getAll(), { characterId }), characterId);
 }

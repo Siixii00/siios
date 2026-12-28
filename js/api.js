@@ -11,6 +11,7 @@ import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, desc
 import { normalizeApiBase, apiErrorMessage } from './core/api-url.js';
 import { penaltyParams, postChat } from './core/penalty.js';
 import { buildMemoryFilters } from './core/memory-prefs.js';
+import { inRoom, isWorldRoom } from './core/chat-rooms.js';
 import { loadActivityContext } from './core/activity-context.js';
 import { MEMORY_SOURCES } from './core/memory-sources.js';
 import { buildRealWorldContext } from './core/real-world-context.js';
@@ -71,7 +72,7 @@ const APIClient = {
         if (!chat || !chat.character_id) return null;
         
         const character = await CharactersDB.getById(chat.character_id);
-        return character;
+        return inRoom(character, chat);
     },
     
     async getUserData(chatId) {
@@ -266,7 +267,8 @@ const APIClient = {
         // 用戶剛送了禮物的那一輪：提醒要自然反應（不誇張、不立刻回禮）
         if (lastStored?.type === 'gift' && lastStored.role === 'user') backMessages.push({ role: 'system', content: GIFT_REPLY_HINT });
         // 最近在購物 App 的事（收下、真的買了、不需要的禮物）：讓角色可以自然地帶到
-        if (characterData?.id) {
+        const otherWorld = isWorldRoom(chat);
+        if (characterData?.id && !otherWorld) {
             const shopText = describeRecentShopping(await SettingsDB.get('shop_records'), characterData.id);
             if (shopText) backMessages.push({ role: 'system', content: shopText });
             const fundText = fundPromptFor(await SettingsDB.get('shared_funds'), characterData);
@@ -275,7 +277,7 @@ const APIClient = {
             if (incomeText) backMessages.push({ role: 'system', content: incomeText });
         }
         // 對方現在戴著的美甲（約會的美甲店做的）：聊天室的角色也看得到，可以自然地帶到。只有做過美甲才會載入約會的模組
-        if (characterData?.id && !isRestricted('dating')) {
+        if (characterData?.id && !otherWorld && !isRestricted('dating')) {
             try {
                 const key = userData?.id || 'me';
                 const [salonAll, oldAll] = await Promise.all([SettingsDB.get('dating_nailsalon'), SettingsDB.get('dating_nails')]);
@@ -331,7 +333,7 @@ const APIClient = {
         
         let characterData = null;
         if (options.characterId) {
-            characterData = await CharactersDB.getById(options.characterId);
+            characterData = inRoom(await CharactersDB.getById(options.characterId), chat);
         } else {
             characterData = await this.getCharacterData(chatId);
         }
@@ -349,7 +351,7 @@ const APIClient = {
                 // 只取這個角色自己的記憶，避免其他角色的對話內容混進來
                 // 套用「記憶設定」的來源／虛構內容偏好；其他 App 寫入的記憶會標示來源
                 memoryContext = await window.App.memorySystem.retrieveMemories(
-                    userMessage, chatId, 5, await buildMemoryFilters({ characterId: characterData?.id })
+                    userMessage, chatId, 5, await buildMemoryFilters({ characterId: characterData?.id, chatId })
                 );
             } catch {
                 memoryContext = null;

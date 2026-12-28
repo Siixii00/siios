@@ -1,5 +1,6 @@
 // 角色自己寫 Wiki 的接線（需要瀏覽器：資料庫、AI、Wiki、Notion、通知）。邏輯在 char-wiki.js 與 char-wiki-store.js。
 // 只有在「角色 Wiki」設定裡開了、而且勾選這個角色，聊天室才會載入這裡；沒開的人行為完全不變。
+import { sharedChats } from './chat-rooms.js';
 import { SettingsDB, MessagesDB, ChatsDB, WikiRecordsDB } from '../db.js';
 import APIClient from '../api.js';
 import { createToast } from '../components.js';
@@ -30,7 +31,7 @@ export const charWiki = createCharWiki({
     },
     // 這個角色的所有單人聊天室（群聊不算）
     messagesFor: async char => {
-        const chats = (await ChatsDB.getAll()).filter(c => !c.is_group && c.character_id === char.id);
+        const chats = sharedChats(await ChatsDB.getAll(), char.id);
         return (await Promise.all(chats.map(c => MessagesDB.getByChatId(c.id)))).flat();
     },
     push: async record => (await import('../apps/personal-wiki/index.js')).syncRecordToNotion(record),

@@ -254,6 +254,10 @@ export class MemorySystem {
             );
         }
 
+        // 多聊天室：世界觀房只讀自己那間的記憶，其他地方讀不到世界觀房的（見 chat-rooms.js 的 memoryScope）
+        if (filters.only_chat_id) filteredMemories = filteredMemories.filter(m => m.chat_id === filters.only_chat_id);
+        else if (filters.exclude_chat_ids) filteredMemories = filteredMemories.filter(m => !filters.exclude_chat_ids.includes(m.chat_id));
+
         // Filter by theater_ids
         if (filters.theater_id !== undefined) {
             const theaterId = filters.theater_id;

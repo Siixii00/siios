@@ -1,6 +1,7 @@
 import { createElement, createToast, createKakaoBottomSheet } from '../../components.js';
 import { MessagesDB, SettingsDB, CharactersDB, UsersDB, ChatsDB } from '../../db.js';
 import APIClient, { describeMessageForAI } from '../../api.js';
+import { inRoom } from '../../core/chat-rooms.js';
 
 const TRANSCRIPT_LIMIT = 40;
 
@@ -11,7 +12,7 @@ function dateKey(ts) {
 
 async function loadCharacter(chat, characterId) {
     const id = characterId || chat.character_id;
-    return id ? await CharactersDB.getById(id) : null;
+    return id ? inRoom(await CharactersDB.getById(id), chat) : null;
 }
 
 function personaPrompt(char) {

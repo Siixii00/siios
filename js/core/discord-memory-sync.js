@@ -2,6 +2,7 @@
 //   推：PWA 的記憶 → Worker（機器人回覆時會讀到，見 worker 的 character_id 比對）
 //   拉：Worker 上機器人累積的記憶 → PWA（不含對話日誌、也不含本來就是從 PWA 推上去的）
 // 只送精簡欄位（不帶向量與感官等大欄位），並用 pushed_at 做增量，避免每次整包上傳。
+import { isWorldRoom } from './chat-rooms.js';
 import { MemoryDB, SettingsDB, CharactersDB, ChatsDB } from '../db.js';
 import { workerFetch, testWorkerAccess } from './discord-worker-client.js';
 import { loadDislikes, formatDislikePrompt, mergeRemoteDislikes } from './dislikes.js';
@@ -44,8 +45,9 @@ export async function pushMemories(workerUrl, { all = false } = {}) {
         return id || '';
     };
     const out = [];
+    const worlds = new Set((await ChatsDB.getAll()).filter(isWorldRoom).map(c => c.id));
     for (const m of await MemoryDB.getAll()) {
-        if (!m.content || isFromDiscord(m)) continue;
+        if (!m.content || isFromDiscord(m) || worlds.has(m.chat_id)) continue;
         if ((m.created_at || m.timestamp || 0) <= last) continue;
         const characterId = await owner(m);
         if (!characterId || (allowed && !allowed.has(characterId))) continue;
