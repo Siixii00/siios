@@ -249,13 +249,19 @@ async function renderHome() {
   }
 
   let chars = [];
-  function draw() {
-    container.innerHTML = `
+  let shown = ''; // 目前畫面用的 HTML
+  const view = () => `
       <header class="ios-header"><button class="ios-back-btn" data-act="back"><i class="fas fa-chevron-left"></i> 返回</button><h1 class="menu-title">Stay</h1><span class="h-wallet">${formatMoney(balance)}</span></header>
       <div class="page">${status()}
         <nav class="h-tabs">${[['room', '房間'], ['act', '活動'], ['visit', '朋友'], ['task', '任務']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}${k === 'task' && TASKS.some(t => (s.tasks.progress[t.id] || 0) >= t.goal && !s.tasks.claimed[t.id]) ? ' •' : ''}</button>`).join('')}</nav>
         ${tab === 'room' ? roomHtml() : tab === 'act' ? activitiesHtml() : tab === 'visit' ? visitsHtml(chars) : tasksHtml()}
       </div>${sheetHtml()}`;
+
+  // 整頁重畫會讓捲動位置歸零，所以先記下來再放回去
+  function draw() {
+    const at = ['.page', '.shop-strip', '.h-rooms', '.h-subtabs', '.h-sheet'].map(q => { const el = container.querySelector(q); return el && [q, el.scrollTop, el.scrollLeft]; }).filter(Boolean);
+    container.innerHTML = shown = view();
+    for (const [q, top, left] of at) { const el = container.querySelector(q); if (el) { el.scrollTop = top; el.scrollLeft = left; } }
   }
 
   async function run(fn) {
@@ -362,8 +368,8 @@ async function renderHome() {
     if (el.dataset.act === 'closesheet' && el.classList.contains('h-sheet-bg') && e.target !== el) return;
     const { act, id } = el.dataset;
     if (act === 'back') return Router.back();
-    if (act === 'tab') { tab = el.dataset.tab; return draw(); }
-    if (act === 'room') { room = id; sel = null; if (room === 'out') await loadOutside(); return draw(); }
+    if (act === 'tab') { tab = el.dataset.tab; draw(); container.querySelector('.page').scrollTop = 0; return; }
+    if (act === 'room') { room = id; sel = null; if (room === 'out') await loadOutside(); draw(); const strip = container.querySelector('.shop-strip'); if (strip) strip.scrollLeft = 0; return; }
     if (act === 'out') { outPlace = id; if (id === 'storage') await loadOutside(); return draw(); }
     if (act === 'closesheet') { sheet = null; return draw(); }
     if (act === 'slot') { sheet = { slot: id }; return draw(); }
@@ -479,7 +485,7 @@ async function renderHome() {
       s.tasks = { date: today(), progress: {}, claimed: {}, lowSeen: s.energy < 60 };
       save();
     }
-    draw();
+    if (view() !== shown) draw(); // 沒有東西變就不重畫
   }, 5000);
   return { element: container, cleanup: () => { alive = false; clearInterval(timer); } };
 }
