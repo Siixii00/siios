@@ -30,17 +30,17 @@ const DEFAULT_PLACED = { bed: 'bed1', desk: 'desk1' };
 
 // need：需要房間裡有這個格子的家具才能做（我的房間或客廳都算）；energy：做完後精力變化
 const ACTIVITIES = [
-  { id: 'a3', name: '聽音樂', icon: '🎵', energy: 1 },
-  { id: 'a6', name: '吃零食', icon: '🍿', energy: 1 },
-  { id: 'a5', name: '小睡', icon: '😴', energy: 3, need: 'bed' },
-  { id: 'a2', name: '打遊戲', icon: '🎮', energy: -2, need: 'desk' },
-  { id: 'a1', name: '看電影', icon: '🎬', energy: -1, need: 'tv' },
-  { id: 'a4', name: '閱讀', icon: '📖', energy: 2, need: 'shelf' },
-  { id: 'a7', name: '窩沙發放空', icon: '🛋️', energy: 2, need: 'sofa' },
-  { id: 'a8', name: '照顧植物', icon: '🪴', energy: 1, need: 'plant' },
-  { id: 'a9', name: '做瑜珈', icon: '🧘', energy: 2, need: 'rug' },
-  { id: 'a10', name: '泡茶', icon: '🍵', energy: 1, need: 'lamp' },
-  { id: 'a11', name: '茶室品茶', icon: '🍵', energy: 3, wa: TEA_AT } // 和風度到 TEA_AT 才解鎖
+  { id: 'a3', name: '聽音樂', icon: 'music_note', energy: 1 },
+  { id: 'a6', name: '吃零食', icon: 'cookie', energy: 1 },
+  { id: 'a5', name: '小睡', icon: 'bedtime', energy: 3, need: 'bed' },
+  { id: 'a2', name: '打遊戲', icon: 'sports_esports', energy: -2, need: 'desk' },
+  { id: 'a1', name: '看電影', icon: 'movie', energy: -1, need: 'tv' },
+  { id: 'a4', name: '閱讀', icon: 'menu_book', energy: 2, need: 'shelf' },
+  { id: 'a7', name: '窩沙發放空', icon: 'weekend', energy: 2, need: 'sofa' },
+  { id: 'a8', name: '照顧植物', icon: 'potted_plant', energy: 1, need: 'plant' },
+  { id: 'a9', name: '做瑜珈', icon: 'self_improvement', energy: 2, need: 'rug' },
+  { id: 'a10', name: '泡茶', icon: 'local_cafe', energy: 1, need: 'lamp' },
+  { id: 'a11', name: '茶室品茶', icon: 'emoji_food_beverage', energy: 3, wa: TEA_AT } // 和風度到 TEA_AT 才解鎖
 ];
 
 const TASKS = [
@@ -54,6 +54,11 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.ge
 const fmtTime = ts => { const d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const fmtLeft = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? Math.ceil(s / 60) + ' 分' : s + ' 秒'; };
 const clamp = n => Math.max(0, Math.min(100, n));
+const sym = (name, cls = '') => `<span class="material-symbols-outlined ${cls}" aria-hidden="true">${name}</span>`;
+const TABS = [['room', '房間', 'chair'], ['act', '活動', 'sports_esports'], ['visit', '朋友', 'group'], ['task', '任務', 'task_alt']];
+const VEHICLE_ICONS = { bike: 'pedal_bike', scooter: 'moped', car: 'directions_car', convertible: 'speed' };
+const HISTORY_ICONS = { visit: 'home', visitroom: 'meeting_room', drive: 'directions_car' };
+const face = c => c.avatar ? `<img class="v-face" src="${esc(c.avatar)}" alt="">` : `<span class="v-face" data-no-i18n>${esc([...(c.name || '')][0] || '')}</span>`;
 
 async function loadState() {
   const saved = (await SettingsDB.get(STATE_KEY)) || {};
@@ -121,9 +126,9 @@ async function renderHome() {
 
   function status() {
     const c = comfortOf(s), wa = waTotal(s);
-    return `<div class="energy-bar"><span class="energy-label">精力值</span><div class="energy-track"><div class="energy-fill" style="width:${s.energy}%"></div></div><span class="energy-value">${s.energy}%</span></div>
+    return `<section class="h-status"><div class="energy-bar">${sym('bolt')}<span class="energy-label">精力值</span><div class="energy-track"><div class="energy-fill" style="width:${s.energy}%"></div></div><span class="energy-value">${s.energy}%</span></div>
       <div class="h-chips"><span class="h-chip">舒適度 ${c}</span><span class="h-chip">和風度 ${wa}</span><small>${wa >= TEA_AT ? '茶室已解鎖' : '再 +' + (TEA_AT - wa) + ' 解鎖茶室'}</small></div>
-      <div class="status-msg">${s.energy > 70 ? '精神飽滿！' : s.energy > 30 ? '還行，繼續宅吧～' : '該休息了...'}　·　每 ${Math.round(regenMs(s) / 60000 * 10) / 10} 分鐘恢復 1 點</div>`;
+      <div class="status-msg">${s.energy > 70 ? '精神飽滿！' : s.energy > 30 ? '還行，繼續宅吧～' : '該休息了...'}　·　每 ${Math.round(regenMs(s) / 60000 * 10) / 10} 分鐘恢復 1 點</div></section>`;
   }
 
   // 素材表上 (c, r) 開始、w×h 塊的圖塊；每塊分開畫，避免素材的 1px 間隙出現在家具中間
@@ -140,12 +145,11 @@ async function renderHome() {
 
   // 一個房間的畫面。editable：可以點、拖曳（角色的房間只能看）
   function boardHtml(r, editable) {
-    const floor = Array.from({ length: ROWS * COLS }, (_, i) => tiles(24, 4 + (i % COLS + Math.floor(i / COLS)) % 2, 1, 1)).join('');
     const furniture = Object.keys(r.placed).map(slot => {
       const a = ART[r.placed[slot]], p = r.pos[slot];
       return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x};--y:${p.y};z-index:${a.flat ? 1 : 2 + p.y}`, `${a.flat ? 'flat' : ''} ${editable && sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
     }).join('');
-    return `<div class="r-board"><div class="r-wall" style="--wall:${WALLS[r.wall]?.hex || WALLS[0].hex}">${piece(20, 12, 2, 1, '--x:1.5;--y:.4', 'deco')}${piece(19, 12, 1, 1, '--x:5;--y:.4', 'deco')}</div><div class="r-floor ${editable && sel ? 'sel' : ''}" ${editable ? 'data-act="floor"' : ''}>${floor}${furniture}</div></div>`;
+    return `<div class="r-board sx-keep"><div class="r-wall" style="--wall:${WALLS[r.wall]?.hex || WALLS[0].hex}">${piece(20, 12, 2, 1, '--x:1.5;--y:.4', 'deco')}${piece(19, 12, 1, 1, '--x:5;--y:.4', 'deco')}</div><div class="r-floor ${editable && sel ? 'sel' : ''}" ${editable ? 'data-act="floor"' : ''}>${furniture}</div></div>`;
   }
 
   function roomTabs() {
@@ -166,7 +170,7 @@ async function renderHome() {
     const wallBar = `<div class="r-walls"><small>牆色</small>${WALLS.map((w, i) => `<button class="r-wallbtn ${r.wall === i ? 'on' : ''}" data-act="wall" data-id="${i}" style="background:${w.hex}" aria-label="${w.name}"></button>`).join('')}</div>`;
     const shop = itemsOfRoom(room).filter(i => r.placed[i.slot] !== i.id).sort((a, b) => a.price - b.price).map(it => {
       const a = ART[it.id], owned = it.price === 0 || s.owned.includes(it.id);
-      return `<button class="shop-card" data-act="place" data-id="${it.id}"><span class="shop-spr" style="--w:${a.w}">${tiles(a.tile[0], a.tile[1], a.w, a.h)}</span><span class="shop-name">${it.name}</span><small>舒適 ${it.comfort}</small><b>${owned ? '放置' : formatMoney(it.price)}</b></button>`;
+      return `<button class="shop-card" data-act="place" data-id="${it.id}"><span class="shop-spr sx-keep" style="--w:${a.w}">${tiles(a.tile[0], a.tile[1], a.w, a.h)}</span><span class="shop-name">${it.name}</span><small>舒適 ${it.comfort}</small><b>${owned ? '放置' : formatMoney(it.price)}</b></button>`;
     }).join('');
     const note = { mine: '自己的房間。', shared: '你們共用的客廳：家具會算進舒適度與和風度，邀請朋友來的時候，大家會在這裡。', kids: '小孩的房間，可以放床、地毯、燈、植物和書櫃。' }[room];
     return `${boardHtml(r, true)}${bar}${wallBar}
@@ -197,7 +201,7 @@ async function renderHome() {
     if (!s.built.garage) return `${chips}<div class="h-build"><h3>車庫</h3><p>家門外還沒有車庫。蓋好之後可以買車，開車載朋友去兜風。</p><button class="h-btn" data-act="build" data-id="garage">蓋車庫（${formatMoney(GARAGE_BUILD)}）</button></div>`;
     const rows = VEHICLES.map(v => {
       const owned = s.garage.owned.includes(v.id), on = s.garage.current === v.id;
-      return `<div class="visit-row"><span class="v-name">${v.icon} ${v.name}<small>${owned ? (on ? '現在開的這台' : '已經買了') : formatMoney(v.price)}</small></span>${owned ? (on ? '<small>使用中</small>' : `<button class="h-btn ghost" data-act="curveh" data-id="${v.id}">開這台</button>`) : `<button class="h-btn" data-act="buyveh" data-id="${v.id}">購買</button>`}</div>`;
+      return `<div class="visit-row">${sym(VEHICLE_ICONS[v.id] || 'directions_car', 'v-icon')}<span class="v-name">${v.name}<small>${owned ? (on ? '現在開的這台' : '已經買了') : formatMoney(v.price)}</small></span>${owned ? (on ? '<small>使用中</small>' : `<button class="h-btn ghost" data-act="curveh" data-id="${v.id}">開這台</button>`) : `<button class="h-btn" data-act="buyveh" data-id="${v.id}">購買</button>`}</div>`;
     }).join('');
     const veh = vehicleById(s.garage.current);
     const drive = veh ? chars.map(c => {
@@ -216,23 +220,26 @@ async function renderHome() {
     return `<div class="activity-grid">${ACTIVITIES.map(a => {
       const ok = available(a), left = (s.cooldowns[a.id] || 0) + COOLDOWN_MS - Date.now();
       const need = a.need && !has(a.need) ? '需要' + SLOTS.find(x => x.id === a.need).name : '需要和風度 ' + a.wa;
-      return `<button class="activity-btn ${ok ? '' : 'locked'}" data-act="do" data-id="${a.id}" ${ok && left <= 0 ? '' : 'disabled'}><span class="activity-icon">${a.icon}</span><span class="activity-name">${a.name}（${a.energy > 0 ? '+' : ''}${a.energy}）</span>${!ok ? `<small>${need}</small>` : left > 0 ? `<small>${fmtLeft(left)}後可再做</small>` : ''}</button>`;
+      return `<button class="activity-btn ${ok ? '' : 'locked'}" data-act="do" data-id="${a.id}" ${ok && left <= 0 ? '' : 'disabled'}>${sym(a.icon, 'activity-icon')}<span class="activity-text"><span class="activity-name">${a.name}</span>${!ok ? `<small>${need}</small>` : left > 0 ? `<small>${fmtLeft(left)}後可再做</small>` : ''}</span>${ok ? `<b class="activity-gain ${a.energy < 0 ? 'down' : ''}">${a.energy > 0 ? '+' : ''}${a.energy}</b>` : sym('lock', 'activity-lock')}</button>`;
     }).join('')}</div>
-    <div class="home-history"><h3>最近活動</h3>${s.activities.slice(-6).reverse().map(h => `<div class="history-row">${esc(h.icon || '')} ${esc(h.text || (ACTIVITIES.find(x => x.id === h.id)?.name || ''))}　${fmtTime(h.time)}</div>`).join('') || '<div class="empty-history">還沒有活動紀錄</div>'}</div>`;
+    <div class="home-history"><h3>最近活動</h3>${s.activities.slice(-6).reverse().map(h => {
+      const act = ACTIVITIES.find(x => x.id === h.id); // 角色寫的內容不要拿去翻譯
+      return `<div class="history-row">${sym(act?.icon || HISTORY_ICONS[h.id] || 'home')}<span${act ? '' : ' data-no-i18n'}>${esc(h.text || act?.name || '')}</span><small>${fmtTime(h.time)}</small></div>`;
+    }).join('') || '<div class="empty-history">還沒有活動紀錄</div>'}</div>`;
   }
 
   function visitsHtml(list) {
     if (!list.length) return '<div class="empty-history">還沒有角色可以邀請。</div>';
     return list.map(c => {
       const left = (s.visits[c.id] || 0) + VISIT_COOLDOWN_MS - Date.now();
-      return `<div class="visit-row"><span class="v-name">${esc(c.name)}</span>${left > 0 ? `<small>${fmtLeft(left)}後可再邀請</small>` : `<button class="h-btn" data-act="invite" data-id="${c.id}">邀請來家裡</button>`}</div>`;
+      return `<div class="visit-row">${face(c)}<span class="v-name">${esc(c.name)}</span>${left > 0 ? `<small>${fmtLeft(left)}後可再邀請</small>` : `<button class="h-btn" data-act="invite" data-id="${c.id}">邀請來家裡</button>`}</div>`;
     }).join('') + '<p class="hint">朋友會依你的客廳佈置與精力和你一起度過時光，並記住這次相處。</p>';
   }
 
   function tasksHtml() {
     return TASKS.map(t => {
       const p = Math.min(t.goal, s.tasks.progress[t.id] || 0), done = p >= t.goal, claimed = s.tasks.claimed[t.id];
-      return `<div class="visit-row"><span class="v-name">${t.name}<small>${p}/${t.goal} · 獎勵 ${formatMoney(t.reward)}</small></span>${claimed ? '<small>已領取</small>' : `<button class="h-btn" data-act="claim" data-id="${t.id}" ${done ? '' : 'disabled'}>領取</button>`}</div>`;
+      return `<div class="visit-row"><span class="v-name">${t.name}<small>${p}/${t.goal} · 獎勵 ${formatMoney(t.reward)}</small><i class="task-bar"><i style="width:${p / t.goal * 100}%"></i></i></span>${claimed ? '<small>已領取</small>' : `<button class="h-btn" data-act="claim" data-id="${t.id}" ${done ? '' : 'disabled'}>領取</button>`}</div>`;
     }).join('') + '<p class="hint">任務每天重置，獎勵直接進「支付」錢包。</p>';
   }
 
@@ -242,7 +249,8 @@ async function renderHome() {
     const sl = SLOTS.find(x => x.id === sheet.slot), r = cur();
     const rows = sl.items.map(it => {
       const owned = it.price === 0 || s.owned.includes(it.id), on = r.placed[sl.id] === it.id;
-      return `<button class="shop-row" data-act="place" data-id="${it.id}" ${on ? 'disabled' : ''}><span>${it.icon} ${it.name}<small>舒適度 +${it.comfort}</small></span><b>${on ? '使用中' : owned ? '放置' : formatMoney(it.price)}</b></button>`;
+      const a = ART[it.id];
+      return `<button class="shop-row" data-act="place" data-id="${it.id}" ${on ? 'disabled' : ''}><i class="spr-box"><span class="shop-spr sx-keep" style="--w:${a.w}">${tiles(a.tile[0], a.tile[1], a.w, a.h)}</span></i><span class="shop-info">${it.name}<small>舒適度 +${it.comfort}</small></span><b>${on ? '使用中' : owned ? '放置' : formatMoney(it.price)}</b></button>`;
     }).join('');
     const clear = !(room === 'mine' && Object.keys(DEFAULT_PLACED).includes(sl.id)) && r.placed[sl.id] ? '<button class="shop-row" data-act="remove"><span>移除這件家具</span><b></b></button>' : '';
     return `<div class="h-sheet-bg" data-act="closesheet"><div class="h-sheet"><h3>${sl.name}</h3>${rows}${clear}<button class="h-wide" data-act="closesheet">關閉</button></div></div>`;
@@ -253,9 +261,9 @@ async function renderHome() {
   const view = () => `
       <header class="ios-header"><button class="ios-back-btn" data-act="back"><i class="fas fa-chevron-left"></i> 返回</button><h1 class="menu-title">Stay</h1><span class="h-wallet">${formatMoney(balance)}</span></header>
       <div class="page">${status()}
-        <nav class="h-tabs">${[['room', '房間'], ['act', '活動'], ['visit', '朋友'], ['task', '任務']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}${k === 'task' && TASKS.some(t => (s.tasks.progress[t.id] || 0) >= t.goal && !s.tasks.claimed[t.id]) ? ' •' : ''}</button>`).join('')}</nav>
         ${tab === 'room' ? roomHtml() : tab === 'act' ? activitiesHtml() : tab === 'visit' ? visitsHtml(chars) : tasksHtml()}
-      </div>${sheetHtml()}`;
+      </div>
+      <nav class="h-nav">${TABS.map(([k, l, icon]) => `<button data-act="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${sym(icon)}<span>${l}</span>${k === 'task' && TASKS.some(t => (s.tasks.progress[t.id] || 0) >= t.goal && !s.tasks.claimed[t.id]) ? '<i class="h-dot"></i>' : ''}</button>`).join('')}</nav>${sheetHtml()}`;
 
   // 整頁重畫會讓捲動位置歸零，所以先記下來再放回去
   function draw() {
@@ -427,7 +435,7 @@ async function renderHome() {
       s.energy = clamp(s.energy + a.energy);
       s.energyTs = Date.now();
       s.cooldowns[id] = Date.now();
-      s.activities.push({ id, icon: a.icon, text: a.name, time: Date.now() });
+      s.activities.push({ id, text: a.name, time: Date.now() });
       s.activities = s.activities.slice(-MAX_HISTORY);
       bump('t1');
     });

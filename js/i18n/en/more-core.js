@@ -372,7 +372,7 @@ export default {
     "分頁換行顯示": "Wrap tabs",
     "對話面板拉高": "Taller dialogue panel",
     "房間分頁換行顯示": "Wrap room tabs",
-    "上面的分頁改直排": "Vertical top tabs",
+    "底部分頁只留圖示": "Bottom tabs: icons only",
     "農場畫面放大": "Bigger farm view",
     "工具列分兩排": "Two-row toolbar",
     "這個元素在最外層，不能調整順序": "This element is outermost and can’t be reordered",

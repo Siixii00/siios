@@ -1,33 +1,44 @@
 .home-app { position: relative; --home-bg: var(--sx-bg, #fce4ec); --home-card: var(--sx-card, #fff); --home-text: var(--sx-ink, #880e4f); --home-muted: var(--sx-ink-soft, #ad1457); --home-accent: var(--sx-accent, #ec407a); --home-soft: var(--sx-accent-soft, #f8bbd9); --home-sub: var(--sx-ink-soft, #a0506f); --home-on: var(--sx-on-accent, #fff); --home-sheet: var(--sx-bg, #fff0f5); }
 :where(body[data-app="stay"]) .home-app .page { background: var(--home-bg); min-height: calc(var(--app-h, 100vh) - 96px); padding: 16px; }
-.energy-bar { background: var(--home-card); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
-.energy-label { font-size: 14px; font-weight: 600; color: var(--home-text); }
-.energy-track { flex: 1; height: 12px; background: var(--home-soft); border-radius: 6px; overflow: hidden; }
+.h-status { background: var(--home-card); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+.energy-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.home-app .energy-bar > .material-symbols-outlined { font-size: 18px; color: var(--home-accent); font-variation-settings: 'FILL' 1; }
+.energy-label { font-size: 13px; font-weight: 700; color: var(--home-text); }
+.energy-track { flex: 1; height: 10px; background: var(--home-soft); border-radius: 5px; overflow: hidden; }
 .energy-fill { height: 100%; background: var(--home-accent); transition: width 0.3s; }
-.energy-value { font-size: 14px; font-weight: 700; color: var(--home-text); }
-.activity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.activity-btn { background: var(--home-card); border: none; border-radius: 12px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.activity-icon { font-size: 32px; }
-.activity-name { font-size: 12px; color: var(--home-text); }
-.status-msg { text-align: center; padding: 16px; font-size: 14px; color: var(--home-muted); }
-.home-history { background: var(--home-card); border-radius: 12px; padding: 14px; }
-.home-history h3 { font-size: 14px; color: var(--home-muted); margin: 0 0 8px; }
-.history-row { padding: 6px 0; font-size: 13px; color: var(--home-text); border-bottom: 1px solid var(--home-soft); }
+.energy-value { font-size: 14px; font-weight: 800; color: var(--home-text); }
+.status-msg { margin-top: 6px; font-size: 12px; color: var(--home-muted); }
+.activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.activity-btn { display: flex; align-items: center; gap: 9px; padding: 10px; border: none; border-radius: 14px; background: var(--home-card); text-align: left; font: inherit; cursor: pointer; }
+.home-app .activity-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--home-soft); color: var(--home-text); font-size: 22px; }
+.activity-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.activity-name { font-size: 13px; font-weight: 700; color: var(--home-text); }
+.activity-gain { font-size: 13px; font-weight: 800; color: var(--home-accent); }
+.activity-gain.down { color: var(--home-sub); }
+.home-app .activity-lock { font-size: 16px; color: var(--home-sub); }
+.home-history { background: var(--home-card); border-radius: 14px; padding: 12px 14px; }
+.home-history h3 { font-size: 13px; color: var(--home-muted); margin: 0 0 4px; }
+.history-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; color: var(--home-text); border-bottom: 1px solid var(--home-soft); }
+.history-row:last-child { border-bottom: none; }
+.history-row > span:not(.material-symbols-outlined) { flex: 1; min-width: 0; }
+.history-row small { flex: none; font-size: 11px; color: var(--home-sub); }
+.home-app .history-row .material-symbols-outlined { flex: none; font-size: 18px; color: var(--home-sub); }
 :where(body[data-app="stay"]) .empty-history { color: var(--home-muted); font-size: 13px; padding: 8px 0; }
 
 /* 宅家擴充：房間、分頁、朋友、任務、面板 */
 .h-wallet { font-size: 13px; font-weight: 700; color: var(--home-text); }
-.home-app .energy-bar { margin-bottom: 8px; }
-.home-app .status-msg { padding: 4px 0 12px; font-size: 12px; }
-.h-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-.h-tabs button { flex: 1; padding: 9px 0; border: none; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-weight: 700; font-size: 13px; cursor: pointer; }
-.h-tabs button.on { background: var(--home-accent); color: var(--home-on); }
+/* 底部四個分頁；下緣要讓出手勢橫條 */
+.h-nav { display: flex; flex: none; padding: 6px 8px max(18px, env(safe-area-inset-bottom)); background: var(--home-card); border-top: 1px solid var(--home-soft); }
+.h-nav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; border: none; background: none; color: var(--home-sub); font-size: 11px; font-weight: 700; cursor: pointer; }
+.h-nav button.on { color: var(--home-accent); }
+.h-nav button.on .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+.h-dot { position: absolute; top: 3px; left: calc(50% + 9px); width: 7px; height: 7px; border-radius: 50%; background: var(--home-accent); }
 /* 房間：7×8 格（牆 2 格、地板 6 格）。圖塊來自 Kenney Roguelike Indoor pack（CC0），--t 是一格的像素。
    寬度跟著容器走（最大 336px），不能用視窗寬度：桌面版的手機外框比視窗窄 */
 .r-board { container-type: inline-size; width: min(100%, 336px); margin: 0 auto; border-radius: 12px; overflow: hidden; }
 .r-board > * { --t: calc(100cqw / 7); }
-.r-wall { position: relative; height: calc(var(--t) * 2); background: repeating-linear-gradient(90deg, transparent 0 calc(var(--t) - 1px), rgba(0, 0, 0, .1) calc(var(--t) - 1px) var(--t)) var(--wall, #ebe2cd); box-shadow: inset 0 -6px 0 #a9835a; }
-.r-floor { position: relative; display: grid; grid-template-columns: repeat(7, var(--t)); grid-auto-rows: var(--t); user-select: none; -webkit-user-select: none; cursor: pointer; }
+.r-wall { position: relative; height: calc(var(--t) * 2); background: repeating-linear-gradient(90deg, transparent 0 calc(var(--t) - 1px), rgba(0, 0, 0, .1) calc(var(--t) - 1px) var(--t)) var(--wall, #ebe2cd); box-shadow: inset 0 -6px 0 #7d5836; }
+.r-floor { position: relative; height: calc(var(--t) * 6); background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'><path fill='%23c99b6a' d='M0 0h32v8H0z'/><path fill='%23c19262' d='M0 8h32v8H0z'/><path fill='%23a3764b' d='M0 7h32v1H0zM0 15h32v1H0zM11 0h1v7h-1zM26 8h1v7h-1z'/></svg>") 0 0 / calc(var(--t) * 2) var(--t); image-rendering: pixelated; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .r-floor.sel { touch-action: none; }
 .tl { display: block; width: var(--t); height: var(--t); background: url('../../../assets/stay/roguelike-indoor.png') no-repeat; image-rendering: pixelated; background-size: calc(var(--t) * 28.5625) calc(var(--t) * 19.0625); background-position: calc(var(--t) * var(--c) * -1.0625) calc(var(--t) * var(--r) * -1.0625); }
 .furn, .shop-spr { display: grid; grid-template-columns: repeat(var(--w), var(--t)); }
@@ -35,6 +46,7 @@
 .furn.on { outline: 2px dashed var(--home-accent); outline-offset: -1px; }
 .h-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 .h-chip { padding: 4px 12px; border-radius: 100px; background: var(--home-card); color: var(--home-text); font-size: 12px; font-weight: 700; }
+.h-status .h-chip { padding: 3px 10px; background: var(--home-soft); }
 .h-chips small { font-size: 11px; color: var(--home-sub); }
 .r-bar { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 10px 0 4px; font-size: 13px; color: var(--home-text); }
 .r-pill { padding: 6px 14px; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-size: 12px; font-weight: 700; }
@@ -44,23 +56,29 @@
 .shop-card { --t: 28px; flex: 0 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px; border: none; border-radius: 12px; background: var(--home-card); color: var(--home-text); font: inherit; cursor: pointer; }
 .shop-spr { min-height: var(--t); align-items: end; } .shop-name { font-size: 12px; font-weight: 600; } .shop-card small { font-size: 10px; color: var(--home-sub); } .shop-card b { font-size: 12px; color: var(--home-accent); }
 :where(body[data-app="stay"]) .hint { font-size: 12px; color: var(--home-sub); margin: 10px 0 0; }
-.activity-btn.locked { opacity: .5; } .activity-btn:disabled { opacity: .5; cursor: default; }
+.activity-btn:disabled { opacity: .55; cursor: default; }
 .activity-btn small { font-size: 10px; color: var(--home-sub); }
-.visit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--home-card); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
-.v-name { display: flex; flex-direction: column; font-weight: 600; color: var(--home-text); } .v-name small, .visit-row > small { font-size: 11px; color: var(--home-sub); font-weight: 400; }
+.visit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--home-card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.v-face, .home-app .v-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: var(--home-soft); color: var(--home-text); font-weight: 800; }
+.home-app .v-icon { font-size: 22px; }
+.task-bar { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--home-soft); overflow: hidden; } .task-bar i { display: block; height: 100%; background: var(--home-accent); }
+.v-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; color: var(--home-text); } .v-name small, .visit-row > small { font-size: 11px; color: var(--home-sub); font-weight: 400; }
 .h-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--home-accent); color: var(--home-on); font-weight: 700; font-size: 12px; cursor: pointer; } .h-btn:disabled { opacity: .4; }
 .h-sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 50; }
 .h-sheet { width: 100%; max-height: 80%; overflow-y: auto; background: var(--home-sheet); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
 .h-sheet h3 { margin: 0 0 10px; color: var(--home-text); }
 .h-sheet .shop-row { display: flex; align-items: center; justify-content: space-between; width: 100%; background: var(--home-card); border: none; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--home-text); text-align: left; }
-.h-sheet .shop-row > span { display: flex; flex-direction: column; } .h-sheet .shop-row small { font-size: 11px; color: var(--home-sub); } .h-sheet .shop-row b { color: var(--home-accent); } .h-sheet .shop-row:disabled { opacity: .5; }
+.h-sheet .shop-info { flex: 1; display: flex; flex-direction: column; } .h-sheet .spr-box { --t: 24px; flex: none; width: 72px; display: flex; justify-content: center; margin-right: 10px; } .h-sheet .shop-row small { font-size: 11px; color: var(--home-sub); } .h-sheet .shop-row b { color: var(--home-accent); } .h-sheet .shop-row:disabled { opacity: .5; }
 .h-wide { width: 100%; padding: 12px; border: none; border-radius: 100px; background: var(--home-soft); color: var(--home-text); font-weight: 800; cursor: pointer; margin-top: 6px; }
 :where(body[data-app="stay"]) .story { line-height: 1.7; font-size: 14px; color: var(--home-text); white-space: pre-wrap; }
 
 /* 房子的各個空間：房間切換、角色的房間、家門外 */
 .h-rooms, .h-subtabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; }
-.h-rooms button, .h-subtabs button { flex: 0 0 auto; padding: 7px 14px; border: none; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-.h-rooms button.on, .h-subtabs button.on { background: var(--home-text); color: var(--home-bg); }
+.h-rooms { gap: 2px; border-bottom: 1px solid var(--home-soft); padding-bottom: 0; }
+.h-rooms button { flex: 0 0 auto; padding: 8px 10px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--home-sub); font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.h-rooms button.on { color: var(--home-text); border-bottom-color: var(--home-accent); }
+.h-subtabs button { flex: 0 0 auto; padding: 6px 14px; border: none; border-radius: 100px; background: var(--home-card); color: var(--home-muted); font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.h-subtabs button.on { background: var(--home-text); color: var(--home-bg); }
 .h-build { background: var(--home-card); border-radius: 12px; padding: 18px 16px; text-align: center; color: var(--home-text); }
 .h-build h3 { margin: 0 0 6px; } .h-build p { margin: 0 0 12px; font-size: 13px; color: var(--home-sub); }
 .r-walls { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 4px 0 6px; }

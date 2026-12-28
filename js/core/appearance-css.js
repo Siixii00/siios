@@ -110,7 +110,7 @@ export const APP_SNIPPETS = {
     ],
     stay: [
         { name: '房間分頁換行顯示', css: '.h-rooms, .h-subtabs { flex-wrap: wrap; overflow: visible; }' },
-        { name: '上面的分頁改直排', css: '.h-tabs { flex-direction: column; }' }
+        { name: '底部分頁只留圖示', css: '.h-nav button span:not(.material-symbols-outlined) { display: none; }' }
     ],
     farm: [
         { name: '農場畫面放大', css: '.fm-world { width: min(calc(100% - 8px), 480px); }' },
