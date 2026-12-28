@@ -138,7 +138,8 @@ export class MemorySystem {
     async processMessage(message, chatId, characterId) {
         // 同一個聊天室裡已經有完全相同內容的記憶就不重複處理（也省下分類與向量的 API 呼叫）
         const duplicate = (await MemoryDB.getByChatId(chatId)).find(m => m.content === message && (m.character_id || m.characterId || characterId) === characterId);
-        if (duplicate) return duplicate;
+        // 淡出的事又被提起：想起來
+        if (duplicate) return duplicate.archived ? MemoryDB.update(duplicate.id, { archived: false, decayFactor: 1.0, lastDecayed: Date.now() }) : duplicate;
 
         const sensoryData = this.sensoryExtractor.extract(message);
         const emotionalData = this.emotionTagger.tag(message);
@@ -414,7 +415,8 @@ export class MemorySystem {
 
         for (const memory of decayed) {
             if (this.decayEngine.shouldForget(memory.decayFactor, this.settings.forgetThreshold || 0.1) && !this.decayEngine.isProtected(memory, now)) {
-                await MemoryDB.delete(memory.id);
+                // 淡忘是收起來，不是刪除：角色想不起來，使用者在記憶 App 的「已淡忘」還看得到、可以叫回來
+                await MemoryDB.update(memory.id, { archived: true, archivedAt: now, decayFactor: memory.decayFactor, decayStage: 'forgotten', lastDecayed: now });
                 forgotten.push(memory.id);
             } else {
                 let decayFactor = memory.decayFactor;

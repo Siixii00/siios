@@ -53,7 +53,8 @@ export class DecayEngine {
     effectiveFactor(memory, now = Date.now()) {
         const since = new Date(memory.lastDecayed || memory.timestamp || memory.created_at || now).getTime();
         const days = Math.max(0, (now - (Number.isNaN(since) ? now : since)) / (1000 * 60 * 60 * 24));
-        return this.decay(memory.decayFactor ?? 1.0, days, memory.importance ?? 0.5);
+        const arousal = memory.emotional?.arousal || 0; // 情緒越強烈，淡得越慢（最多慢三成）
+        return this.decay(memory.decayFactor ?? 1.0, days * (1 - 0.3 * arousal), memory.importance ?? 0.5);
     }
 
     // 永久記憶與重要的記憶不會被遺忘，剛建立不到 7 天的也不會

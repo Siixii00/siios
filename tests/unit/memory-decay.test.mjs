@@ -44,3 +44,12 @@ test('重要性越高衰減越慢', () => {
     const e = new DecayEngine(0.05);
     assert.ok(e.decay(1, 30, 0.9) > e.decay(1, 30, 0.2));
 });
+
+test('情緒強烈的記憶淡得比較慢', () => {
+    const e = new DecayEngine(0.01);
+    const now = Date.now();
+    const calm = e.effectiveFactor(mem(100, { emotional: { arousal: 0 } }), now);
+    const strong = e.effectiveFactor(mem(100, { emotional: { arousal: 0.9 } }), now);
+    assert.ok(strong > calm + 0.05, `${strong} vs ${calm}`);
+    assert.ok(Math.abs(calm - e.effectiveFactor(mem(100), now)) < 1e-9, '沒有情緒資料的舊記憶和平靜的一樣');
+});

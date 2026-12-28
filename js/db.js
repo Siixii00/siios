@@ -468,7 +468,13 @@ const MemoryDB = {
         return database.getAllFromIndex('memories', 'chat_id', chatId);
     },
 
+    // 不含淡出收起來的記憶（角色和各功能都用這個）
     async getAll() {
+        return (await this.getAllWithArchived()).filter(m => !m.archived);
+    },
+
+    // 備份、匯出、「已淡忘」清單才需要全部
+    async getAllWithArchived() {
         const database = await initDB();
         return database.getAll('memories');
     },
@@ -527,7 +533,8 @@ const MemoryDB = {
         // 各 app 寫入記憶時附帶的歸屬資訊（角色、來源 app、劇場、是否虛構）。
         // 檢索時的角色／劇場／來源／虛構篩選都依賴這些欄位，不能丟掉；只在有提供時才寫入，舊格式的記憶不受影響
         const attribution = ['character_id', 'characterId', 'user_id', 'source_app', 'source_type', 'source_subtype',
-            'memory_level', 'meta_content', 'full_content', 'theater_ids', 'is_fiction', 'fiction_context', 'shared'];
+            'memory_level', 'meta_content', 'full_content', 'theater_ids', 'is_fiction', 'fiction_context', 'shared',
+            'archived', 'archivedAt'];
         for (const key of attribution) {
             if (data[key] !== undefined && data[key] !== null && data[key] !== '') memory[key] = data[key];
         }

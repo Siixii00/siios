@@ -41,7 +41,7 @@ class BackupManager {
         data.data.characters = await CharactersDB.getAll();
         data.data.users = await UsersDB.getAll();
         data.data.messages = [];
-        data.data.memories = await MemoryDB.getAll();
+        data.data.memories = await MemoryDB.getAllWithArchived();
         data.data.globalSettings = await GlobalSettingsDB.getAll();
         data.data.globalForbidden = await GlobalForbiddenDB.getAll();
         data.data.theaterSettings = await TheaterSettingsDB.getAll();

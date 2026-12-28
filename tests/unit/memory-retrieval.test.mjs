@@ -98,3 +98,23 @@ test('衰減率沒設定時，用和設定頁一樣的預設值 0.01', async () 
     const { ms } = await setup({});
     assert.equal(ms.decayEngine.decayRate, 0.01);
 });
+
+test('淡忘不是刪除：收起來的記憶還在，但角色想不起來；同一件事再說一次就想起來', async () => {
+    const { db, ms } = await setup({ forgetThreshold: 0.6 });
+    const old = Date.now() - 100 * DAY;
+    const m = await add(db, { chat_id: 'chat1', content: '一百天前聊到的小事', importance: 0.3, timestamp: old, created_at: old });
+    const r = await ms.runSleepCycle();
+    assert.deepEqual(r.forgotten, [m.id]);
+    const kept = db.rows.get(m.id);
+    assert.equal(kept.archived, true, '要留著，不能刪');
+    assert.ok(kept.archivedAt);
+    assert.equal((await ms.retrieveMemories('', 'chat1', 5, { character_id: 'c1' })).length, 0);
+    assert.equal((await ms.retrieveMemories('聊到的小事', 'chat1', 5, { character_id: 'c1' })).length, 0);
+    assert.deepEqual((await ms.runSleepCycle()).forgotten, [], '收起來的不再重複處理');
+
+    const again = await ms.processMessage('一百天前聊到的小事', 'chat1', 'c1');
+    assert.equal(again.id, m.id);
+    assert.equal(again.archived, false);
+    assert.equal(again.decayFactor, 1);
+    assert.equal(db.rows.size, 1);
+});

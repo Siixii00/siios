@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 export function makeFakeDb() {
     const rows = new Map();
     const MemoryDB = {
-        async getAll() { return [...rows.values()]; },
+        async getAll() { return [...rows.values()].filter(m => !m.archived); },
+        async getAllWithArchived() { return [...rows.values()]; },
         async getByChatId(chatId) { return [...rows.values()].filter(m => m.chat_id === chatId); },
         async create(data) { const m = { id: 'm' + (rows.size + 1), created_at: Date.now(), timestamp: Date.now(), decayFactor: 1, importance: 0.5, ...data }; rows.set(m.id, m); return m; },
         async update(id, data) { const m = { ...rows.get(id), ...data }; rows.set(id, m); return m; },

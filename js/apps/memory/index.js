@@ -6,7 +6,8 @@ import { EmotionTagger } from '../../core/memory-system/emotion-tagger.js';
 import { SpatiotemporalTagger } from '../../core/memory-system/spatiotemporal-tagger.js';
 import { askConfirm } from '../../core/dialogs.js';
 
-const TYPE_TABS = ['全部', '動態', '永久', '情感', '計畫', '書信', '自我', '備份'];
+const TYPE_TABS = ['全部', '動態', '永久', '情感', '計畫', '書信', '自我', '備份', '已淡忘'];
+const FADED_TAB = 8;
 const TYPE_MAP = { 1: 'dynamic', 2: 'permanent', 3: 'feel', 4: 'plan', 5: 'letter', 6: 'i', 7: 'archive' };
 const TYPE_LABELS = { dynamic: '動態', permanent: '永久', feel: '情感', plan: '計畫', letter: '書信', i: '自我', archive: '歸檔' };
 const PAGE_SIZE = 50; // 清單一次畫幾張卡片；記憶很多時全畫會卡，其餘按「顯示更多」再畫
@@ -115,7 +116,7 @@ async function renderMemoryList() {
     const filterContainer = createElement('div', 'mx-4 mb-4');
     const filterWrapper = createElement('div', 'relative');
     
-    const iconMap = ['inventory_2', 'auto_awesome', 'bookmark', 'favorite', 'event_note', 'mail', 'person', 'backup'];
+    const iconMap = ['inventory_2', 'auto_awesome', 'bookmark', 'favorite', 'event_note', 'mail', 'person', 'backup', 'bedtime'];
     
     const filterBtn = createElement('button', 
         'w-full flex items-center justify-between bg-white rounded-lg px-4 py-3 shadow-sm');
@@ -322,8 +323,9 @@ async function renderMemoryList() {
         return { element: container, cleanup: null };
     }
 
-    const memories = await MemoryDB.getAll();
-    let filtered = [...memories];
+    let filtered = currentFilter === FADED_TAB
+        ? (await MemoryDB.getAllWithArchived()).filter(m => m.archived)
+        : await MemoryDB.getAll();
     
     const typeFilter = TYPE_MAP[currentFilter];
     if (typeFilter) {
@@ -346,7 +348,7 @@ async function renderMemoryList() {
         const emptyState = createElement('div', 'flex flex-col items-center justify-center py-16');
         emptyState.appendChild(createIcon('psychology', 'text-5xl mb-4 opacity-30'));
         emptyState.appendChild(createElement('h3', 'text-lg font-semibold mb-1', { textContent: '沒有記憶' }));
-        emptyState.appendChild(createElement('p', 'text-sm text-ios-muted', { textContent: '記憶將在對話中自動產生' }));
+        emptyState.appendChild(createElement('p', 'text-sm text-ios-muted', { textContent: currentFilter === FADED_TAB ? '很久沒想起的記憶會收到這裡，不會刪掉' : '記憶將在對話中自動產生' }));
         listContainer.appendChild(emptyState);
     } else {
         const cardsHost = createElement('div', '');
@@ -408,7 +410,7 @@ async function renderMemoryList() {
 async function exportToJSON() {
     try {
         createToast('正在匯出記憶...', 'info');
-        const memories = await MemoryDB.getAll();
+        const memories = await MemoryDB.getAllWithArchived();
         const exportData = {
             version: '1.0',
             exportedAt: new Date().toISOString(),
@@ -753,6 +755,17 @@ async function renderMemoryDetail(params) {
         categoryGrid.appendChild(card);
     });
     main.appendChild(categoryGrid);
+
+    if (memory.archived) {
+        main.appendChild(createElement('button', 'block mx-4 mb-4 py-2.5 rounded-lg bg-claude-primary text-white text-sm font-medium', {
+            textContent: '想起來（放回角色的記憶裡）',
+            onClick: async () => {
+                await MemoryDB.update(id, { archived: false, decayFactor: 1.0, lastDecayed: Date.now() });
+                createToast('角色想起來了');
+                Router.navigate('/memory');
+            }
+        }));
+    }
 
     const actionsCard = createElement('div', 'bg-white rounded-lg mx-4 mb-4 p-4 shadow-sm');
     const actionsGrid = createElement('div', 'grid grid-cols-2 gap-2');
