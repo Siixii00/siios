@@ -255,6 +255,13 @@
     font-size: 12px;
 }
 
+#sc-remove {
+    background: none;
+    border: none;
+    color: var(--music-muted);
+    font-size: 12px;
+}
+
 .playlist {
     list-style: none;
     display: flex;

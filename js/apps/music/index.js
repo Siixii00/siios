@@ -7,6 +7,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { mountStudio } from './studio.js';
 import { urlForTrack, unlockAudio } from './playback.js';
 import { GENERIC_COMMENTS, parseComments } from './danmaku-core.js';
+import { soundcloudLink, lookupSoundCloud, connectWidget } from './soundcloud.js';
 
 // 這次開啟音樂 App 期間已經記過的（角色＋歌曲），避免重複存記憶
 const listenedKeys = new Set();
@@ -125,12 +126,21 @@ async function renderMusic(params) {
                 <h2>匯入歌單</h2>
                 <div class="import-row">
                     <select id="platform-select">
+                        <option value="soundcloud" ${activePlatform === 'soundcloud' ? 'selected' : ''}>SoundCloud</option>
                         <option value="spotify" ${activePlatform === 'spotify' ? 'selected' : ''}>Spotify</option>
                         <option value="apple" ${activePlatform === 'apple' ? 'selected' : ''}>Apple Music</option>
                     </select>
                     <input type="text" id="playlist-url" placeholder="貼上歌單連結（選填）">
                     <button id="import-btn">匯入</button>
                 </div>
+            </div>
+
+            <div class="card soundcloud-card" id="sc-card" hidden>
+                <div class="queue-head">
+                    <h2>SoundCloud</h2>
+                    <button type="button" id="sc-remove">移除清單</button>
+                </div>
+                <div id="sc-holder"></div>
             </div>
 
             <div class="card player-card">
@@ -198,7 +208,79 @@ async function renderMusic(params) {
     const playlistList = container.querySelector('#playlist-list');
     const queueCount = container.querySelector('#queue-count');
     let danmakuTimer = null;
-    container.querySelector('#char-select').addEventListener('change', () => { if (!audio.paused) startDanmaku(); }); // 看真的 audio：isPlaying 離開頁面不會歸零
+    let widget = null;  // SoundCloud 嵌入播放器
+    let scTrack = null; // 正在放的是 SoundCloud 的哪一首（null＝放的是 App 自己的曲子）
+    const scCard = container.querySelector('#sc-card');
+    const scHolder = container.querySelector('#sc-holder');
+    container.querySelector('#char-select').addEventListener('change', () => { if (scTrack ? isPlaying : !audio.paused) startDanmaku(); }); // 看真的 audio：isPlaying 離開頁面不會歸零
+
+    function setPlaying(playing) {
+        isPlaying = playing;
+        playBtn.innerHTML = `<i class="fas fa-${playing ? 'pause' : 'play'}"></i>`;
+        if (playing) startDanmaku(); else stopDanmaku();
+    }
+
+    function mountSoundCloud(info) {
+        widget?.disconnect();
+        const frame = createElement('iframe', '', { src: info.src, allow: 'autoplay; encrypted-media', title: info.title || 'SoundCloud' });
+        frame.style.cssText = 'width:100%;height:360px;border:0;border-radius:12px';
+        widget = connectWidget(frame, {
+            onPlay: track => {
+                audio.pause();
+                scTrack = { ...track, duration: formatTime(track.ms / 1000), cover: 'linear-gradient(135deg,#ff8800,#ff3300)' };
+                updateTrackUI(scTrack);
+                setPlaying(true);
+            },
+            onPause: () => { if (scTrack) setPlaying(false); },
+            onProgress: p => {
+                if (!scTrack) return;
+                progressEl.value = p.relativePosition * 100;
+                currentTimeEl.textContent = formatTime(p.currentPosition / 1000);
+                totalTimeEl.textContent = scTrack.duration;
+            }
+        });
+        scHolder.replaceChildren(frame);
+        scCard.hidden = false;
+        if (currentIndex < 0 && activePlatform === 'soundcloud') { trackTitle.textContent = info.title || 'SoundCloud'; trackMeta.textContent = 'SoundCloud'; }
+    }
+
+    // 播放鍵現在該不該管 SoundCloud（正在放它，或剛匯入、還沒選 App 自己的曲子）
+    const controlsSoundCloud = () => !!widget && (!!scTrack || (currentIndex < 0 && activePlatform === 'soundcloud'));
+
+    async function importSoundCloud(link) {
+        let info;
+        try { info = await lookupSoundCloud(link); } catch (e) {
+            console.warn('[Music] SoundCloud 連結查不到：', e);
+            createToast('讀不到這個 SoundCloud 連結。請用瀏覽器打開它，再複製網址列的完整網址。', 'error');
+            return;
+        }
+        activePlatform = 'soundcloud';
+        await SettingsDB.set('music_platform', activePlatform);
+        await SettingsDB.set('music_soundcloud', info);
+        audio.pause();
+        setPlaying(false);
+        scTrack = null;
+        currentIndex = -1;
+        renderPlaylistUI();
+        mountSoundCloud(info);
+    }
+
+    async function removeSoundCloud() {
+        widget?.disconnect();
+        widget = null;
+        scHolder.replaceChildren();
+        scCard.hidden = true;
+        if (scTrack) { scTrack = null; setPlaying(false); }
+        updateTrackUI(playlist[currentIndex]);
+        await SettingsDB.set('music_soundcloud', null);
+    }
+
+    // 換回放 App 自己的曲子：先讓 SoundCloud 停下
+    function leaveSoundCloud() {
+        if (!scTrack) return;
+        scTrack = null;
+        widget.send('pause');
+    }
 
     function updateTrackUI(track) {
         if (!track) {
@@ -236,7 +318,7 @@ async function renderMusic(params) {
         const charId = charSelect?.value;
         const charName = (charId && charSelect.options[charSelect.selectedIndex]?.text) || 'AI';
         const say = text => pushDanmaku(danmakuLayer, `${charName}：${text}`);
-        const track = playlist[currentIndex];
+        const track = scTrack || playlist[currentIndex];
         const withChar = !!(charId && track);
         let lines = withChar ? null : []; // 這個角色對這首歌的話；null＝還在生成（先不放，免得所有角色都先說一樣的）
         const timer = danmakuTimer = setInterval(() => {
@@ -263,6 +345,7 @@ async function renderMusic(params) {
 
     async function loadTrack(index, autoPlay = false) {
         if (!playlist[index]) return;
+        if (autoPlay) leaveSoundCloud();
         currentIndex = index;
         const track = playlist[index];
         updateTrackUI(track);
@@ -304,6 +387,7 @@ async function renderMusic(params) {
     }
 
     function togglePlay() {
+        if (controlsSoundCloud()) { widget.send('toggle'); return; }
         if (currentIndex < 0 && playlist.length > 0) { loadTrack(0, true); return; }
         if (audio.paused) {
             audio.play().then(() => { isPlaying = true; playBtn.innerHTML = '<i class="fas fa-pause"></i>'; startDanmaku(); }).catch(() => {});
@@ -316,17 +400,23 @@ async function renderMusic(params) {
     }
 
     function playNext() {
+        if (controlsSoundCloud()) { widget.send('next'); return; }
         if (playlist.length === 0) return;
         loadTrack((currentIndex + 1) % playlist.length, true);
     }
 
     function playPrev() {
+        if (controlsSoundCloud()) { widget.send('prev'); return; }
         if (playlist.length === 0) return;
         loadTrack((currentIndex - 1 + playlist.length) % playlist.length, true);
     }
 
     async function importPlaylist() {
         const platform = container.querySelector('#platform-select').value;
+        const link = soundcloudLink(container.querySelector('#playlist-url').value);
+        if (link) return importSoundCloud(link);
+        if (platform === 'soundcloud') { createToast('請貼上 SoundCloud 的歌曲或清單連結'); return; }
+        leaveSoundCloud();
         activePlatform = platform;
         playlist = (trackLibrary[platform] || []).map(track => ({ ...track }));
         await savePlaylist();
@@ -365,11 +455,17 @@ async function renderMusic(params) {
         progressEl.value = (audio.currentTime / audio.duration) * 100;
         currentTimeEl.textContent = formatTime(audio.currentTime);
     };
-    progressEl.oninput = () => { if (audio.duration) audio.currentTime = (progressEl.value / 100) * audio.duration; };
+    progressEl.oninput = () => {
+        if (scTrack) widget.send('seekTo', (progressEl.value / 100) * scTrack.ms);
+        else if (audio.duration) audio.currentTime = (progressEl.value / 100) * audio.duration;
+    };
     audio.onended = playNext;
+    container.querySelector('#sc-remove').onclick = removeSoundCloud;
 
     renderPlaylistUI();
     if (playlist.length > 0) updateTrackUI(playlist[0]);
+    const savedSoundCloud = await SettingsDB.get('music_soundcloud');
+    if (savedSoundCloud?.src) mountSoundCloud(savedSoundCloud);
     const studio = mountStudio(container.querySelector('#studio-root'), {
         playTracks,
         getCharacter: async () => { // 「角色陪伴」選的角色（沒選就是 null）
@@ -379,7 +475,7 @@ async function renderMusic(params) {
         }
     });
 
-    return { element: container, cleanup: () => { stopDanmaku(); audio.pause(); studio.destroy(); } };
+    return { element: container, cleanup: () => { stopDanmaku(); audio.pause(); widget?.disconnect(); studio.destroy(); } };
 }
 
 export default {
