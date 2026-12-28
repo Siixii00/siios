@@ -15,3 +15,4 @@ tests/.gen-memory/
 books-site/dist/
 books-site/.dev.vars
 books-site/.wrangler/
+build/

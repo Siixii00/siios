@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# 產生 Capacitor 原生專案：bash scripts/make-native.sh <android|ios> <store|web>
+# 在 GitHub Actions 上執行（需要 Node 22+；Android 要 Java 21，iOS 要 macOS＋Xcode）。
+set -euo pipefail
+platform=$1
+edition=$2
+app=build/app
+
+rm -rf "$app"
+mkdir -p "$app/assets"
+node scripts/build-app.mjs "$edition" "$app/www"
+cp assets/icons/icon-1024.png "$app/assets/icon-only.png"
+cd "$app"
+echo '{ "name": "siios-app", "version": "1.0.0", "private": true }' > package.json
+echo '{ "appId": "io.github.siixii00.siios", "appName": "SIIOS", "webDir": "www" }' > capacitor.config.json
+npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 "@capacitor/$platform@8" @capacitor/filesystem@8 @capacitor/share@8 @capacitor/assets@4
+npx cap add "$platform"
+npx capacitor-assets generate "--$platform" --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'
+npx cap sync "$platform"
+
+# 麥克風（語音訊息、通話）、大略位置（天氣、傳送位置）
+if [ "$platform" = android ]; then
+    manifest=android/app/src/main/AndroidManifest.xml
+    sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />|' "$manifest"
+    grep -q RECORD_AUDIO "$manifest"
+else
+    plist=ios/App/App/Info.plist
+    add() { /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$plist"; }
+    add NSMicrophoneUsageDescription "錄語音訊息和語音通話時使用麥克風"
+    add NSCameraUsageDescription "拍照傳給角色時使用相機"
+    add NSPhotoLibraryUsageDescription "選照片當頭像、桌布或傳給角色"
+    add NSLocationWhenInUseUsageDescription "天氣和傳送位置時使用大略位置"
+fi

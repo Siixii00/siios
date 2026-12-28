@@ -1,5 +1,6 @@
 ﻿import Router from '../router.js';
 import { isRestricted, lockedPageElement } from '../core/age-gate.js';
+import { removedHere } from '../core/edition.js';
 
 const apps = [];
 let initialized = false;
@@ -166,7 +167,7 @@ async function registerRoutes() {
 
                         // 未成年鎖定的內容：顯示鎖定頁，滿 18 歲後自動開放
                         const result = isRestricted(app.id)
-                            ? { element: lockedPageElement(app.name), cleanup: null }
+                            ? { element: lockedPageElement(app.name, removedHere(app.id)), cleanup: null }
                             : await route.render(params);
                         if (seq !== Router.seq) { result.cleanup?.(); return; } // 畫到一半使用者已經換頁，不要蓋掉新頁面
                         appContainer.innerHTML = '';
@@ -193,7 +194,7 @@ async function registerRoutes() {
 
 function getNavItems() {
     return apps
-        .filter(app => app.navItem && app.navItem.showInNav !== false)
+        .filter(app => app.navItem && app.navItem.showInNav !== false && !removedHere(app.id))
         .map(app => app.navItem)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
 }

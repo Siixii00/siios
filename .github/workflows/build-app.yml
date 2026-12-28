@@ -1,0 +1,135 @@
+name: Build app (Android APK / iOS IPA)
+
+# 把網頁版打包成手機 App（Capacitor）。推到 app-build 分支，或在 Actions 頁面手動執行。
+# APK 和未簽名的 IPA 在這次執行的 Artifacts（要登入 GitHub 才能下載）；模擬器截圖放到 app-build-results 分支。
+on:
+  push:
+    branches: [app-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-app
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: android ${{ matrix.edition }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [store, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: bash scripts/make-native.sh android ${{ matrix.edition }}
+      - name: Build APK (debug-signed)
+        run: |
+          (cd build/app/android && ./gradlew assembleDebug --no-daemon -q)
+          cp build/app/android/app/build/outputs/apk/debug/app-debug.apk "SIIOS-${{ matrix.edition }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIIOS-android-${{ matrix.edition }}
+          path: SIIOS-${{ matrix.edition }}.apk
+          retention-days: 30
+      - run: npm install --no-save playwright@1 && npx playwright install android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch on an Android emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: node tests/app/smoke-android.mjs SIIOS-${{ matrix.edition }}.apk ${{ matrix.edition }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-android-${{ matrix.edition }}
+          path: out
+          retention-days: 7
+
+  ios:
+    name: ios ${{ matrix.edition }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [store, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash scripts/make-native.sh ios ${{ matrix.edition }}
+      - name: Build unsigned IPA (for Sideloadly)
+        run: |
+          xcodebuild -project build/app/ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO -quiet build
+          mkdir Payload
+          cp -R "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/App.app" Payload/
+          zip -qry "SIIOS-${{ matrix.edition }}-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIIOS-ios-${{ matrix.edition }}
+          path: SIIOS-${{ matrix.edition }}-unsigned.ipa
+          retention-days: 30
+      - name: Launch on an iOS simulator
+        run: |
+          xcodebuild -project build/app/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/sim" -quiet build
+          UDID=$(xcrun simctl list devices available --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const k=Object.keys(d).filter(k=>k.includes("iOS")).sort().reverse();console.log(k.flatMap(k=>d[k]).find(x=>x.name.startsWith("iPhone")).udid)')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/sim/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$UDID" io.github.siixii00.siios
+          sleep 30
+          mkdir -p out
+          xcrun simctl io "$UDID" screenshot "out/ios-${{ matrix.edition }}-1-first.png"
+          xcrun simctl spawn "$UDID" launchctl list | grep -c siixii00
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-ios-${{ matrix.edition }}
+          path: out
+          retention-days: 7
+
+  collect:
+    name: collect screenshots
+    needs: [android, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          path: results
+          merge-multiple: true
+      - name: Push screenshots to the app-build-results branch
+        run: |
+          cd results
+          printf 'sha=%s\nrun=%s\n' "${{ github.sha }}" "${{ github.run_id }}" > RUN.txt
+          git init -q -b app-build-results
+          git config user.name "app-build"
+          git config user.email "app-build@users.noreply.github.com"
+          git add -A && git commit -qm "screenshots for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" app-build-results

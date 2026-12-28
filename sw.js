@@ -299,6 +299,7 @@ const APP_ASSETS = [
   '/siios/js/core/age-core.js',
   '/siios/js/core/age-gate.js',
   '/siios/js/core/age-restricted.js',
+  '/siios/js/core/edition.js',
   '/siios/js/core/allowance-store.js',
   '/siios/js/core/allowance.js',
   '/siios/js/core/android-chrome.js',

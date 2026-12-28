@@ -10,6 +10,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { burst } from '../../core/motion.js';
 import { isAdult, minorSafetyPrompt } from '../../core/age-gate.js';
 import { effectiveAccount, scopedKey, accountPrompt, ADULT_ACCOUNT } from './account.js';
+import { adultFeaturesOn } from '../../core/edition.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
 import { buildThread, tweetIdOf } from './thread.js';
 import { npcAvatarGradient } from './avatar.js';
@@ -567,7 +568,7 @@ async function generateAIOnlyTweets(character) {
 }
 
 // 目前使用的帳號：成年才能用小帳（isAdult 每次即時計算，生日被改成未成年時會立刻回到主帳）
-const currentAccount = () => effectiveAccount(storedAccount, isAdult());
+const currentAccount = () => effectiveAccount(storedAccount, isAdult() && adultFeaturesOn());
 const accountAvatar = () => (currentAccount() === ADULT_ACCOUNT ? ADULT_AVATAR : DEFAULT_AVATAR);
 
 async function loadAccount() {
@@ -1839,7 +1840,7 @@ async function openCharacterMenu() {
     
     // 只有成年才看得到帳號切換；未成年的選單和以前完全一樣
     const account = currentAccount();
-    const accountSection = isAdult() ? [{
+    const accountSection = isAdult() && adultFeaturesOn() ? [{
         title: '帳號',
         items: [
             { avatar: DEFAULT_AVATAR, label: '主帳', value: account === ADULT_ACCOUNT ? undefined : '目前', onClick: () => switchAccount('main') },

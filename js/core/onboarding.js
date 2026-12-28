@@ -3,7 +3,7 @@
 // 邏輯在 onboarding-core.js；這裡只有畫面與存檔。全新的使用者年齡確認後會自動出現一次，
 // 之後在「設定 → 新手引導」可以重新開始。沒填的欄位不會建立任何資料。
 import { SettingsDB, UsersDB, CharactersDB, ChatsDB } from '../db.js';
-import { isAdult } from './age-gate.js';
+import { isAdult, isRestricted } from './age-gate.js';
 import { normalizeApiBase } from './api-url.js';
 import { STATE_KEY, LOOKS_KEY, offerDecision, stepsFor, tourGroups, validatePersona, validateApi, bindingRows, summaryLines, hintLines } from './onboarding-core.js';
 import { spriteHtml, sanitizeLook, randomLook } from '../apps/dating/pixel.js';
@@ -106,7 +106,7 @@ export async function startOnboarding({ replay = false } = {}) {
     const [characters, users, savedLooks, apiUrl, apiKey, model] = await Promise.all([
         CharactersDB.getAll(), UsersDB.getAll(), SettingsDB.get(LOOKS_KEY), SettingsDB.get('api_url'), SettingsDB.get('api_key'), SettingsDB.get('model')
     ]);
-    const steps = stepsFor({ adult: isAdult(), hasCharacters: characters.length > 0 });
+    const steps = stepsFor({ adult: !isRestricted('dating') && isAdult(), hasCharacters: characters.length > 0 });
     const loadedHelp = getLang().startsWith('zh') ? null : await loadHelp(getLang());
     const S = {
         i: 0, busy: false, users: [...users],

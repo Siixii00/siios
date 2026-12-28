@@ -5,6 +5,7 @@ import { findQuizAnswer } from './deploy-quiz.js';
 import { chineseHelp } from './help-data-en.js';
 import { loadHelp } from './help-lang.js';
 import { getLang, localText } from '../../core/i18n.js';
+import { removedHere } from '../../core/edition.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -12,7 +13,8 @@ async function renderHelp() {
   const lang = getLang();
   const loaded = lang.startsWith('zh') ? null : await loadHelp(lang);
   // 簡體介面搜尋的是轉換過的資料，打簡體或繁體都找得到
-  const data = loaded ? loaded.help : JSON.parse(localText(JSON.stringify(chineseHelp())));
+  const all = loaded ? loaded.help : JSON.parse(localText(JSON.stringify(chineseHelp())));
+  const data = { ...all, ENTRIES: all.ENTRIES.filter(e => !removedHere(e.id)) };
   const openLabel = { en: n => `Open ${n}`, ja: n => `${n}を開く`, ko: n => `${n} 열기`, vi: n => `Mở ${n}` }[lang] || (n => `開啟 ${n}`);
   const { CATEGORIES, DEPLOY_QUIZ } = data;
   const container = createElement('div', 'app-container help-app');

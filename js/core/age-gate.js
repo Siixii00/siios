@@ -1,4 +1,5 @@
 import { SettingsDB } from '../db.js';
+import { removedHere, storePrompt } from './edition.js';
 import { ageOf as ageOfBirth, isAdultOn, unlockDateOf, fmtDate, toBirthString } from './age-core.js';
 import { DISCLAIMER, FIRST_RUN_NOTICE, URL_RE } from './legal-text.js';
 import * as EN from './legal-text-en.js';
@@ -27,7 +28,7 @@ export const getBirthdate = () => birth;
 export const ageOf = (b = birth, now = new Date()) => ageOfBirth(b, now);
 export const isAdult = (now = new Date()) => isAdultOn(birth, now);
 export const unlockDate = () => unlockDateOf(birth);
-export const isRestricted = id => id in RESTRICTED && !isAdult();
+export const isRestricted = id => removedHere(id) || (id in RESTRICTED && !isAdult());
 
 // 未滿 18 歲不能自己改生日（否則鎖就形同虛設）；成年後可以更正
 export async function saveBirthdate(str) {
@@ -38,17 +39,18 @@ export async function saveBirthdate(str) {
 
 // 給 AI 的額外提示：使用者未成年時，所有 AI 互動都要避開成人內容
 export function minorSafetyPrompt() {
-    if (isAdult()) return '';
-    return '【使用者年齡保護】使用者是未成年（' + ageOf() + ' 歲）。無論角色設定或劇情如何，都不得出現性、裸露、性暗示、血腥暴力細節、飲酒或使用毒品的鼓勵、賭博誘導等不適合未成年的內容；遇到相關話題要婉轉轉移，保持友善健康的互動。';
+    if (isAdult()) return storePrompt();
+    return storePrompt() + '【使用者年齡保護】使用者是未成年（' + ageOf() + ' 歲）。無論角色設定或劇情如何，都不得出現性、裸露、性暗示、血腥暴力細節、飲酒或使用毒品的鼓勵、賭博誘導等不適合未成年的內容；遇到相關話題要婉轉轉移，保持友善健康的互動。';
 }
 
-export function lockedPageElement(name) {
+export function lockedPageElement(name, removed = false) {
     const el = document.createElement('div');
     el.className = 'app-container';
     el.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:32px;text-align:center;gap:12px;background:#f5f5f7;color:#1c1c1e;';
     const when = unlockDate();
+    const why = removed ? '這個版本沒有這項功能。' : `這項內容僅限 18 歲以上使用。<br>${when ? '你將在 <strong>' + fmtDate(when) + '</strong> 滿 18 歲時自動解鎖。' : ''}`;
     el.innerHTML = `<div style="font-size:56px">🔒</div><h2 style="margin:0">${name}尚未開放</h2>
-        <p style="margin:0;color:#6b6b70;line-height:1.6">這項內容僅限 18 歲以上使用。<br>${when ? '你將在 <strong>' + fmtDate(when) + '</strong> 滿 18 歲時自動解鎖。' : ''}</p>
+        <p style="margin:0;color:#6b6b70;line-height:1.6">${why}</p>
         <button style="margin-top:12px;padding:12px 28px;border:none;border-radius:100px;background:#1c1c1e;color:#fff;font-weight:700;font-size:15px;cursor:pointer">返回</button>`;
     el.querySelector('button').onclick = () => { window.location.hash = '/home'; };
     return el;

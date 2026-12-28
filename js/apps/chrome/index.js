@@ -5,6 +5,7 @@ import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { isAdult } from '../../core/age-gate.js';
+import { adultFeaturesOn } from '../../core/edition.js';
 import { plainReply, historyItems, interestItems, withCharHistory, shownHistory } from '../../core/browser-content.js';
 
 const BOOKMARKS_KEY = 'chrome_bookmarks';
@@ -719,14 +720,14 @@ function showMoreOptions(container) {
     createKakaoBottomSheet([
         { icon: 'person', label: '個人設定', onSelect: () => container.querySelector('#profile-trigger')?.click() },
         { icon: 'bookmark_add', label: '新增書籤', onSelect: () => openBookmarkModal(container) },
-        { icon: incognito ? 'public' : 'visibility_off', label: incognito ? '切換為一般模式' : '切換為無痕模式', onSelect: () => toggleMode(container) }
+        ...(adultFeaturesOn() ? [{ icon: incognito ? 'public' : 'visibility_off', label: incognito ? '切換為一般模式' : '切換為無痕模式', onSelect: () => toggleMode(container) }] : [])
     ], { title: '更多選項' }).open();
 }
 
 function toggleMode(container) {
     const next = currentMode === 'normal' ? 'incognito' : 'normal';
     // 無痕模式的內容是成人向：和酒館、約會等一樣，未滿 18 歲不開放
-    if (next === 'incognito' && !isAdult()) { createToast('無痕模式的內容僅限 18 歲以上', 'info'); return; }
+    if (next === 'incognito' && (!adultFeaturesOn() || !isAdult())) { createToast('無痕模式的內容僅限 18 歲以上', 'info'); return; }
     currentMode = next;
 
     // container 本身就是 .chrome-mobile（用 querySelector 往下找會找不到，無痕模式的樣式就套不上）
@@ -951,7 +952,7 @@ async function renderChrome(params) {
                 </div>
             </div>
             <div class="top-actions">
-                <button class="ghost-btn" id="mode-btn">無痕</button>
+                ${adultFeaturesOn() ? '<button class="ghost-btn" id="mode-btn">無痕</button>' : ''}
                 <button class="avatar" id="profile-trigger"></button>
             </div>
         </header>
@@ -992,7 +993,7 @@ async function renderChrome(params) {
                 `).join('')}
             </div>
 
-            <div class="status" id="status-text">一般模式，已關閉無痕模式</div>
+            <div class="status" id="status-text">${adultFeaturesOn() ? '一般模式，已關閉無痕模式' : ''}</div>
         </div>
 
         <div class="panel bookmarks-panel" data-panel="bookmarks" hidden>
