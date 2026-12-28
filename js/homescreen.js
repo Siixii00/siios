@@ -12,6 +12,7 @@ import { arrange, moveTo, setHidden, setDock, pageCount, normalizeLayout, MAX_DO
 
 const APPS_PER_PAGE = 8;
 const LAYOUT_KEY = 'home_layout';
+const PAGE_KEY = 'sx_home_page'; // 停在第幾頁：從 App 返回、重新打開都回到同一頁
 const LONG_PRESS_MS = 550;
 const DRAG_THRESHOLD = 6;
 const TRAY_ROOM = 88; // 編輯時底下托盤大約佔的高度（沒在編輯時量不到，估一個）
@@ -50,7 +51,7 @@ const HomeScreen = {
         this.apps = (await getNavItems()).map(a => ({ ...a, id: a.label.toLowerCase().replace(/\s+/g, '-') }));
         try { this.layout = normalizeLayout(await SettingsDB.get(LAYOUT_KEY)); } catch (_) { this.layout = normalizeLayout(null); }
         this.icons = await loadIconPrefs();
-        this.currentPage = 0;
+        this.currentPage = Number(localStorage.getItem(PAGE_KEY)) || 0; // 超出頁數時 renderAll 會拉回最後一頁
         this.editing = false;
         this.drawer = null;
         this.android = document.documentElement.dataset.sxUi === 'android';
@@ -219,6 +220,7 @@ const HomeScreen = {
     goToPage(index) {
         if (index < 0 || index >= this.totalPages) return;
         this.currentPage = index;
+        localStorage.setItem(PAGE_KEY, index);
         this.pagesContainer.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         this.pagesContainer.style.transform = `translateX(-${index * 100}%)`;
         this.renderDots();
