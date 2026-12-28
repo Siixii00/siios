@@ -44,6 +44,20 @@ test('按過之後：列出的資料庫與備用名單全部刪掉、localStorag
     assert.equal(reloaded, true);
 });
 
+test('訂製版和訂製機跟 SIIOS 共用同一個網址：原本的 SIIOS 清除資料不動到它們', async () => {
+    const local = storage(), idb = fakeIdb({ listed: ['sxios', 'my:sxios', 'my:local', 'my:siios-maker', 'siios-maker'] });
+    requestWipe(local);
+    await runPendingWipe({ idb, local, session: storage(), reload: () => {} });
+    assert.deepEqual([...idb.deleted].sort(), ['ios-classic-ai', 'siios-call-audio', 'siios-fonts', 'sxios']);
+});
+
+test('訂製版自己清除資料：它看到的資料庫（前綴已經拿掉）全部刪掉', async () => {
+    const local = storage(), idb = fakeIdb({ listed: ['sxios', 'local', 'siios-maker'] });
+    requestWipe(local);
+    await runPendingWipe({ idb, local, session: storage(), reload: () => {}, build: 'my' });
+    for (const name of ['sxios', 'local', 'siios-maker']) assert.ok(idb.deleted.includes(name), name);
+});
+
 test('瀏覽器不支援列出資料庫時，至少刪掉已知的資料庫（含上傳的字體）', async () => {
     const local = storage(), idb = fakeIdb();
     requestWipe(local);
