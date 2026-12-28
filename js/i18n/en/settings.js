@@ -173,5 +173,11 @@ export default {
     "全部加到桌面": "Add all to home screen",
     "加 App": "Add apps",
     "內建": "Built in",
-    "其他": "Other"
+    "其他": "Other",
+    "按鈕樣式": "Button style",
+    "玻璃": "Glass",
+    "外框": "Outline",
+    "膠囊": "Pill",
+    "手帳": "Scrapbook",
+    "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "Glass: the original look. Outline: white borders. Pill: round white icons and pill-shaped buttons. Scrapbook: off-white with dark borders and hard shadows. Applies to home screen icons and main buttons such as Save and Add; icons you recoloured keep your colours.",
 };

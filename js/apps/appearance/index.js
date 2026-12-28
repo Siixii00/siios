@@ -2,6 +2,7 @@ import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
 import { MODES, UIS, PRESETS, FONTS, SIZES, DEFAULTS, normalize } from '../../core/appearance.js';
 import { PALETTES } from '../../core/appearance-palette.js';
+import { BUTTON_STYLES } from '../../core/appearance-buttons.js';
 import { loadAppearance, saveAppearance, customCssErrors } from '../../core/appearance-dom.js';
 import { snippetsFor } from '../../core/appearance-css.js';
 import { getAllApps, getNavItems } from '../registry.js';
@@ -57,6 +58,12 @@ async function renderAppearance() {
         ${UIS.map(u => `<button data-v="${u.id}">${u.name}</button>`).join('')}
       </div>
       <p class="ap-hint">iOS：玻璃質感圖示、置中標題。Android：圓形圖示、日期與搜尋列、往上滑打開 App 抽屜（所有 App 依名稱排序，主畫面隱藏的也找得到）、靠左的標題列。切換後回到主畫面就會看到。</p>
+
+      <h2 class="section-title">按鈕樣式</h2>
+      <div class="ap-seg" data-group="btn">
+        ${BUTTON_STYLES.map(b => `<button data-v="${b.id}">${b.name}</button>`).join('')}
+      </div>
+      <p class="ap-hint">玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。</p>
 
       <h2 class="section-title">模式</h2>
       <div class="ap-seg" data-group="mode">

@@ -6,6 +6,7 @@
 
 import { sanitizeAppRules, sanitizeStickers, sanitizeOrders } from './appearance-rules.js';
 import { paletteCss } from './appearance-palette.js';
+import { BUTTON_STYLES, buttonCss } from './appearance-buttons.js';
 
 export const PRESETS = [
     { id: 'default', name: '預設', color: '#16A34A' },
@@ -33,7 +34,7 @@ export const UIS = [{ id: 'ios', name: 'iOS' }, { id: 'android', name: 'Android'
 export const hasSystemBars = ua => /android/i.test(String(ua || ''));
 
 export const DEFAULT_COLOR = '#16A34A'; // 預設配色的主色：選這個就是不換色
-export const DEFAULTS = { ui: 'ios', mode: 'light', color: DEFAULT_COLOR, keepDanger: true, bg: '', ink: '', font: 'system', size: 'medium', saturation: 100, customCss: '', appCss: {}, appRules: {}, appOrders: {}, stickers: [] };
+export const DEFAULTS = { ui: 'ios', btn: 'glass', mode: 'light', color: DEFAULT_COLOR, keepDanger: true, bg: '', ink: '', font: 'system', size: 'medium', saturation: 100, customCss: '', appCss: {}, appRules: {}, appOrders: {}, stickers: [] };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -52,6 +53,7 @@ export function normalize(s) {
     const o = { ...DEFAULTS, ...(s && typeof s === 'object' ? s : {}) };
     if (!MODES.some(m => m.id === o.mode)) o.mode = DEFAULTS.mode;
     if (!UIS.some(u => u.id === o.ui)) o.ui = DEFAULTS.ui;
+    if (!BUTTON_STYLES.some(b => b.id === o.btn)) o.btn = DEFAULTS.btn;
     if (!HEX.test(o.color)) o.color = DEFAULTS.color;
     // 底色、文字色：空字串 = 沒指定，約會／宅家／農場用自己原本的顏色
     for (const k of ['bg', 'ink']) if (!HEX.test(o[k])) o[k] = '';
@@ -122,6 +124,8 @@ export function buildCss(settings, systemDark = false) {
     }
     const palette = paletteCss({ accent: colorTarget(s), bg: s.bg, ink: s.ink });
     if (palette) rules.push(palette);
+    const buttons = buttonCss(s.btn);
+    if (buttons) rules.push(buttons);
     if (s.font === 'system' && s.ui === 'android') {
         rules.push(`#app :where(*:not(i):not(.material-icons):not(.material-symbols-outlined):not([class^="fa"]):not([class*=" fa-"])) { font-family: ${ANDROID_FONT} !important; }`);
     }

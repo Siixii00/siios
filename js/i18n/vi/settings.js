@@ -269,5 +269,11 @@ export default {
     "全部加到桌面": "Thêm tất cả vào màn hình chính",
     "加 App": "Thêm ứng dụng",
     "內建": "Có sẵn",
-    "其他": "Khác"
+    "其他": "Khác",
+    "按鈕樣式": "Kiểu nút",
+    "玻璃": "Kính",
+    "外框": "Viền",
+    "膠囊": "Viên thuốc",
+    "手帳": "Sổ tay",
+    "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "Kính: giao diện ban đầu. Viền: khung trắng. Viên thuốc: biểu tượng tròn nền trắng và nút bo tròn. Sổ tay: nền trắng ngà, viền đậm và bóng cứng. Áp dụng cho biểu tượng màn hình chính và các nút chính như Lưu, Thêm; biểu tượng bạn đã đổi màu vẫn giữ màu đó.",
 };
