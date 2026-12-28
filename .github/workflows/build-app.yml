@@ -33,14 +33,47 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: bash scripts/make-native.sh android ${{ matrix.edition }}
-      - name: Build APK (debug-signed)
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+      # 除錯版只給下面的模擬器測試用（測試要能連進 WebView）；發給人的是正式版
+      - name: Build APKs
         run: |
-          (cd build/app/android && ./gradlew assembleDebug --no-daemon -q)
-          cp build/app/android/app/build/outputs/apk/debug/app-debug.apk "SIIOS-${{ matrix.edition }}.apk"
+          (cd build/app/android && ./gradlew assembleDebug assembleRelease --no-daemon -q)
+          cp build/app/android/app/build/outputs/apk/debug/app-debug.apk test.apk
+      - name: Sign the release APK
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EDITION: ${{ matrix.edition }}
+        run: |
+          key="$RUNNER_TEMP/key"
+          suffix=""
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            mkdir -p "$key"
+            # 貼上時多帶了換行也沒關係
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$key/siios-release.p12"
+            KS_PASS=$(printf '%s' "$KS_PASS" | tr -d '\r\n')
+            export KS_PASS
+          else
+            echo "::warning::還沒設定簽章金鑰：這是用一次性金鑰簽的測試版，不要發給使用者"
+            bash scripts/make-signing-key.sh "$key" > /dev/null
+            KS_PASS=$(cat "$key/ANDROID_KEYSTORE_PASSWORD.txt")
+            export KS_PASS
+            suffix="-test"
+          fi
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          mkdir -p dist out
+          apk="dist/SIIOS-$EDITION$suffix.apk"
+          "$apksigner" sign --ks "$key/siios-release.p12" --ks-pass env:KS_PASS --out "$apk" \
+            build/app/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          { basename "$apk"; "$apksigner" verify --print-certs "$apk" | grep 'SHA-256'; } > "out/android-$EDITION-cert.txt"
+          rm -rf "$key"
+          echo "artifact=SIIOS-android-$EDITION$suffix" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: SIIOS-android-${{ matrix.edition }}
-          path: SIIOS-${{ matrix.edition }}.apk
+          name: ${{ steps.sign.outputs.artifact }}
+          path: dist/*.apk
           retention-days: 30
       - run: npm install --no-save playwright@1 && npx playwright install android
       - name: Enable KVM
@@ -57,7 +90,9 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: node tests/app/smoke-android.mjs SIIOS-${{ matrix.edition }}.apk ${{ matrix.edition }}
+          script: |
+            node tests/app/smoke-android.mjs test.apk ${{ matrix.edition }}
+            bash tests/app/check-release.sh dist/*.apk ${{ matrix.edition }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

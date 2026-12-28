@@ -23,6 +23,11 @@ if [ "$platform" = android ]; then
     manifest=android/app/src/main/AndroidManifest.xml
     sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />|' "$manifest"
     grep -q RECORD_AUDIO "$manifest"
+    # versionCode 要一次比一次大，才能蓋掉舊版安裝
+    if [ -n "${VERSION_CODE:-}" ]; then
+        sed -i "s/versionCode 1\$/versionCode $VERSION_CODE/" android/app/build.gradle
+        grep -q "versionCode $VERSION_CODE\$" android/app/build.gradle
+    fi
 else
     plist=ios/App/App/Info.plist
     add() { /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$plist"; }
