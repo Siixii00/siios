@@ -10,6 +10,23 @@ export function fontFileError(name, size) {
     return '';
 }
 
+// 書庫分享的字體只有下載網址：由使用者的瀏覽器直接向那個網站抓，回傳可以交給 saveUserFont 的物件
+const FONT_MAGIC = { wOFF: 'woff', wOF2: 'woff2', OTTO: 'otf', '\u0000\u0001\u0000\u0000': 'ttf', true: 'ttf' }; // 檔案開頭 4 個位元組
+export async function downloadFont(name, url, { fetchImpl = globalThis.fetch } = {}) {
+    if (!/^https:\/\//i.test(url || '')) throw new Error('字體網址要是 https:// 開頭');
+    const blocked = '下載不了：網路有問題，或這個網站不讓別的網頁直接下載。可以自己用瀏覽器打開網址下載，再到「外觀」上傳字體檔。';
+    let res, data;
+    try { res = await fetchImpl(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+    catch { throw new Error(blocked); }
+    if (!res.ok) throw new Error(`下載不了：對方網站回應 ${res.status}`);
+    if (Number(res.headers.get('content-length')) > MAX_FONT_BYTES) throw new Error('字型檔太大（超過 30MB）');
+    try { data = await res.arrayBuffer(); }
+    catch { throw new Error(blocked); }
+    const ext = FONT_MAGIC[String.fromCharCode(...new Uint8Array(data.slice(0, 4)))];
+    if (!ext) throw new Error('這個網址下載到的不是字型檔（可能是下載頁面，不是檔案本身）');
+    return { name: `${name}.${ext}`, size: data.byteLength, arrayBuffer: async () => data };
+}
+
 function open() {
     return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB, 1);

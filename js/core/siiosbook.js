@@ -5,8 +5,10 @@
 //   { format: 'siios-package', version: 1, id: 'pkg_…', revision: 1, name, author, license, description, created_at, updated_at,
 //     worldbook: { entries: [{ name, content, keywords: [], target: 'global'|'keyword'|'theater', priority: 'front'|'middle'|'back', enabled }] },
 //     cards: [{ id: 'c1', name, description, personality, scenario, first_message, tags: [], creator, creator_notes, book?: { entries: [...] } }],
-//     skins?: [聊天裝扮（chat-skin.js 的 shareFields）] }   沒有裝扮的包不寫這個欄位
-//   不放任何圖片（版權考量）：頭像等圖片欄位、文字裡的圖片（data:image、<img>、![](…)）驗證時一律自動拿掉；要頭像，讀者在自己的 App 設，只存在本機。
+//     skins?: [聊天裝扮（chat-skin.js 的 shareFields）],
+//     stickers?: [{ name, src: 'data:image/…;base64,…' }],
+//     fonts?: [{ name, url: 'https://…' }] }   只放下載網址，不放字型檔。skins／stickers／fonts 沒有的包不寫這個欄位
+//   除了 stickers，不放任何圖片（版權考量）：頭像等圖片欄位、文字裡的圖片（data:image、<img>、![](…)）驗證時一律自動拿掉；要頭像，讀者在自己的 App 設，只存在本機。
 // 外層（檔案、貼上碼、雲端書庫存的）：{ format: 'siios-package-enc', version: 1, alg: 'AES-256-GCM', iv, data }（都是 Base64）
 //
 // 金鑰：256 位元隨機（WebCrypto），顯示成 SC1-XXXXX-XXXXX-… （Crockford Base32，含 2 位元組的 CRC 檢查碼，打錯一個字就能發現）。
@@ -22,7 +24,8 @@ export const VERSION = 1;
 export const EXT = '.siiosbook';
 export const LIMITS = {
     entries: 2000, entryChars: 20000, bytes: 5 * 1024 * 1024, name: 80, author: 100, license: 200, description: 2000, keywords: 50, keywordChars: 80,
-    cards: 200, cardChars: 20000, cardNotes: 2000, tags: 20, tagChars: 40, skins: 30
+    cards: 200, cardChars: 20000, cardNotes: 2000, tags: 20, tagChars: 40, skins: 30,
+    stickers: 100, stickerName: 20, stickerChars: 1_400_000, fonts: 20, fontName: 40, fontUrl: 500 // stickerChars：約 1 MB 的圖
 };
 const MAX_ENVELOPE_CHARS = Math.ceil(LIMITS.bytes * 4 / 3) + 4096; // 5 MiB 的內容加密再轉 Base64 的長度上限
 const MAX_PASTE_CHARS = Math.ceil(MAX_ENVELOPE_CHARS * 4 / 3) + 16; // 貼上碼是外層再轉一次 Base64，又長 1/3
@@ -125,7 +128,7 @@ export async function manageHash(token) {
 // 要證明自己是作者時送給書庫的值（管理碼的原始 32 位元組，Base64）；書庫自己算雜湊來比對，所以建立時只送雜湊、之後才送這個
 export const manageSecret = token => bytesToB64(decodeSecret('manage', token));
 
-// ───── 圖片：不放任何圖片（版權考量） ─────
+// ───── 圖片：世界書與角色卡不放圖片（版權考量） ─────
 // 先拿 <img>，再拿 Markdown 圖片，最後才拿 data:image 網址（<img src="data:…"> 只算一張）
 const IMAGE_PATTERNS = [/<img\b[^>]*>/gi, /!\[[^\]]*\]\([^)]*\)/g, /data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=_-]+/gi];
 export function stripImages(text) {
@@ -136,6 +139,10 @@ export function stripImages(text) {
 const IMAGE_FIELDS = ['avatar', 'image', 'images', 'icon', 'picture', 'portrait', 'cover', 'banner'];
 
 // ───── 包的內容與驗證 ─────
+// 貼圖只收內嵌的點陣圖：外部網址會被用來追蹤，SVG 可以夾帶程式
+const STICKER_SRC = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const httpsUrl = s => { try { const u = new URL(s); return /^https:\/\//i.test(s) && !u.username && !u.password; } catch { return false; } };
+
 const TARGETS = ['global', 'keyword', 'theater'];
 const PRIORITIES = ['front', 'middle', 'back'];
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -263,15 +270,40 @@ export function validatePackage(raw) {
             });
         }
     }
+    // 貼圖與字體網址：兩種都是「名稱＋一個內容欄位」的清單
+    const namedList = (key, label, unit, max, maxName, read) => {
+        const list = raw[key], out = [];
+        if (list === undefined) return out;
+        if (!Array.isArray(list) || list.some(x => !isObj(x))) { errors.push(`${key} 不是物件清單`); return out; }
+        if (list.length > max) errors.push(`${label}超過 ${max} ${unit}`);
+        list.slice(0, max).forEach((x, i) => {
+            const at = `第 ${i + 1} ${unit}${label}`, xname = clean(x.name);
+            if (!xname) errors.push(`${at}沒有名稱`);
+            else if (xname.length > maxName) errors.push(`${at}名稱超過 ${maxName} 字`);
+            out.push({ name: xname, ...read(x, at) });
+        });
+        return out;
+    };
+    const stickers = namedList('stickers', '貼圖', '張', LIMITS.stickers, LIMITS.stickerName, (x, at) => {
+        const src = typeof x.src === 'string' ? x.src : '';
+        if (src.length > LIMITS.stickerChars) errors.push(`${at}太大（一張約 1 MB 以內）`);
+        else if (!STICKER_SRC.test(src)) errors.push(`${at}不是可以用的圖片（PNG、JPG、GIF、WebP）`);
+        return { src };
+    });
+    const fonts = namedList('fonts', '字體', '個', LIMITS.fonts, LIMITS.fontName, (x, at) => {
+        const url = typeof x.url === 'string' ? x.url.trim() : '';
+        if (url.length > LIMITS.fontUrl || !httpsUrl(url)) errors.push(`${at}的下載網址要是 https:// 開頭（最多 ${LIMITS.fontUrl} 字）`);
+        return { url };
+    });
     if (entryTotal > LIMITS.entries) errors.push(`條目超過 ${LIMITS.entries} 條（世界書加上角色卡附帶的書，共 ${entryTotal} 條）`);
-    if (!entries.length && !cards.length && !skins.length && !errors.length) errors.push('這個包裡沒有任何條目或角色卡');
-    if (imageRemoved) warnings.push(`已自動拿掉 ${imageRemoved} 張圖片：資源包不放任何圖片（版權考量）。要頭像請在 SIIOS 的 Char 設定自己設，只存在你的手機上。`);
+    if (!entries.length && !cards.length && !skins.length && !stickers.length && !fonts.length && !errors.length) errors.push('這個包裡沒有任何條目或角色卡');
+    if (imageRemoved) warnings.push(`已自動拿掉 ${imageRemoved} 張圖片：世界書和角色卡不放圖片（版權考量）。要頭像請在 SIIOS 的 Char 設定自己設，只存在你的手機上。`);
 
     const out = {
         format: FORMAT, version: VERSION, id, revision, name, author, license, description,
         created_at: Number.isFinite(raw.created_at) ? raw.created_at : 0,
         updated_at: Number.isFinite(raw.updated_at) ? raw.updated_at : 0,
-        worldbook: { entries }, cards, ...(skins.length ? { skins } : {})
+        worldbook: { entries }, cards, ...(skins.length ? { skins } : {}), ...(stickers.length ? { stickers } : {}), ...(fonts.length ? { fonts } : {})
     };
     if (!errors.length) {
         const bytes = utf8(JSON.stringify(out)).length;
@@ -289,8 +321,9 @@ const entryKey = e => JSON.stringify([e.target, nfc(e.name), nfc(e.content), [..
 const cardKey = c => JSON.stringify([nfc(c.name), nfc(c.description), nfc(c.personality), nfc(c.scenario), nfc(c.first_message), [...c.tags].map(nfc).sort(), c.book ? c.book.entries.map(entryKey).sort() : []]);
 const skinKey = ({ name, ...look }) => JSON.stringify(Object.keys(look).sort().map(k => [k, look[k]]));
 export async function contentFingerprint(pkg) {
-    // 沒有裝扮的包不加 s，指紋和以前算的一樣
-    const canonical = JSON.stringify({ e: pkg.worldbook.entries.map(entryKey).sort(), c: pkg.cards.map(cardKey).sort(), ...(pkg.skins?.length ? { s: pkg.skins.map(skinKey).sort() } : {}) });
+    // 沒有裝扮、貼圖、字體的包不加這些鍵，指紋和以前算的一樣。貼圖只看圖、字體只看網址
+    const canonical = JSON.stringify({ e: pkg.worldbook.entries.map(entryKey).sort(), c: pkg.cards.map(cardKey).sort(), ...(pkg.skins?.length ? { s: pkg.skins.map(skinKey).sort() } : {}),
+        ...(pkg.stickers?.length ? { p: pkg.stickers.map(x => x.src).sort() } : {}), ...(pkg.fonts?.length ? { f: pkg.fonts.map(x => x.url).sort() } : {}) });
     return hex(await sha256(utf8(canonical)));
 }
 
@@ -347,6 +380,8 @@ function packageTexts(pkg) {
         if (c.book) addEntries(c.book.entries);
     }
     for (const s of pkg.skins || []) texts.push(s.name, s.css);
+    for (const s of pkg.stickers || []) texts.push(s.name); // 只掃得到名稱，圖的內容看不出來
+    for (const f of pkg.fonts || []) texts.push(f.name, f.url);
     return texts;
 }
 

@@ -59,7 +59,7 @@ export function importPanel(d, changed) {
                 importMsg.append(box(r.cards.length || r.entries.length ? 'ok' : 'warn', `${f.name}：加入 ${r.cards.length} 張角色卡、${r.entries.length} 條世界書${r.notes.length ? '。' + r.notes.join('；') : ''}`));
             } catch (e) { importMsg.append(box('bad', `${f.name}：讀取失敗（${e.message}）`)); }
         }
-        if (images) importMsg.append(box('warn', `已自動拿掉 ${images} 張圖片：資源包不放任何圖片（版權考量）。`));
+        if (images) importMsg.append(box('warn', `已自動拿掉 ${images} 張圖片：世界書和角色卡不放圖片（版權考量）。`));
         fileIn.value = '';
         changed();
     });

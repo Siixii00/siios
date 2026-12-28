@@ -3,6 +3,7 @@ import { createElement, createIcon, createKakaoBottomNav, createIOSGroupedList, 
 import { SettingsDB, ChatsDB, TheaterSettingsDB, CharactersDB, MCPConfigDB } from '../../db.js';
 import { CHATS_TABS } from './chats-nav.js';
 import { getLang, localText } from '../../core/i18n.js';
+import { MEDIA_SIZE_KEY, applyMediaSize } from './media-size.js';
 
 export const THEMES = [
     { id: 'light', name: '淺色', vars: { chatBg: '#FAF9F6', bubbleLeftBg: '#FFFFFF', bubbleLeftText: '#000000', bubbleRightBg: '#FEE500', bubbleRightText: '#625B71', inputBg: '#F5F5F5', inputText: '#000000' } },
@@ -14,6 +15,7 @@ export const THEMES = [
 
 let currentTheme = 'light';
 let currentFontSize = 'medium';
+let currentMediaSize = 'large';
 let customTheme = null;
 
 async function loadSettings() {
@@ -21,6 +23,7 @@ async function loadSettings() {
     if (saved) currentTheme = saved;
     const savedFont = await SettingsDB.get('appearance_font_size');
     if (savedFont) currentFontSize = savedFont;
+    currentMediaSize = (await SettingsDB.get(MEDIA_SIZE_KEY)) || 'large';
     customTheme = await SettingsDB.get('chat_custom_theme');
 }
 
@@ -315,6 +318,23 @@ async function renderChatSettings() {
     });
     fontSection.appendChild(fontControl);
     main.appendChild(fontSection);
+
+    const mediaSection = createElement('div', 'mt-6');
+    mediaSection.appendChild(createElement('p', 'ios-section-header', { textContent: '圖片和貼圖大小' }));
+    const mediaControl = createElement('div', 'flex gap-2 mt-2');
+    ['small', 'medium', 'large'].forEach(size => {
+        const labels = { small: '小', medium: '中', large: '大' };
+        mediaControl.appendChild(createElement('button', `flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${currentMediaSize === size ? 'bg-[var(--kakao-yellow)] text-[var(--kakao-brown)]' : 'bg-gray-100 text-gray-600'}`, {
+            textContent: labels[size],
+            onClick: async () => {
+                await SettingsDB.set(MEDIA_SIZE_KEY, size);
+                applyMediaSize(size);
+                Router.handleRoute();
+            }
+        }));
+    });
+    mediaSection.appendChild(mediaControl);
+    main.appendChild(mediaSection);
 
     const previewSection = createElement('div', 'mt-6');
     previewSection.appendChild(createElement('p', 'ios-section-header', { textContent: '預覽' }));

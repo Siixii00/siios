@@ -15,6 +15,8 @@ import { MAX_IMAGES } from '../../core/appearance-rules.js';
 import { userFontName, ensureUserFont, saveUserFont, removeUserFont } from '../../core/user-font.js';
 import { openTileMaker } from './tile-maker.js';
 import { appName } from '../../core/i18n.js';
+import { SettingsDB } from '../../db.js';
+import { openCropper, rememberSource, sourceFor } from '../../core/image-crop.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -34,6 +36,7 @@ async function renderAppearance() {
           <div class="ap-wall-card" data-k="lock"><span>鎖定畫面</span></div>
         </div>
         <button class="ap-wall-pick">選一張照片當桌布</button>
+        <div class="ap-wall-actions ap-wall-adjust"></div>
         <button class="ap-mini ap-wall-tile">Q 版圖拼貼桌布（兩張圖斜著排）</button>
         <div class="ap-lib-head">或點一個現成的</div>
         <div class="ap-wall-presets"></div>
@@ -41,7 +44,7 @@ async function renderAppearance() {
           <button class="ap-mini ap-wall-shop">更多桌布（主題商店）</button>
           <button class="ap-mini ap-wall-reset">恢復預設桌布</button>
         </div>
-        <p class="ap-hint">選好就會換，回主畫面就看得到；主畫面和鎖定畫面用同一張。想要兩邊不一樣，到「相簿」打開照片，再分別按「桌布」「鎖屏」。</p>
+        <p class="ap-hint">選好照片後可以拖曳、縮放，按「完成」就換好；主畫面和鎖定畫面用同一張。想要兩邊不一樣，到「相簿」打開照片，再分別按「桌布」「鎖屏」。</p>
       </div>
 
       <h2 class="section-title">App 圖示</h2>
@@ -89,6 +92,7 @@ async function renderAppearance() {
       </div>
       <div class="ap-fontfile">
         <button class="ap-mini ap-font-up">上傳字型檔（TTF／OTF／WOFF）</button>
+        <button class="ap-mini ap-font-lib">用金鑰取得書庫的字體</button>
         <button class="ap-mini ap-font-del" hidden>移除我的字體</button>
         <p class="ap-hint">字型檔只存在這台裝置，不會跟著備份。請用你有權使用的字型。</p>
       </div>
@@ -278,6 +282,7 @@ async function renderAppearance() {
   const wall = container.querySelector('.ap-wall');
   const drawWall = async () => {
     for (const k of ['home', 'lock']) wall.querySelector(`[data-k="${k}"]`).style.background = (await wallpaperBackground(k)) || '';
+    await drawAdjust();
     const active = await currentWallpaperTheme();
     const box = wall.querySelector('.ap-wall-presets');
     box.replaceChildren();
@@ -292,12 +297,48 @@ async function renderAppearance() {
   const wallFile = createElement('input'); wallFile.type = 'file'; wallFile.accept = 'image/png,image/jpeg,image/webp,image/gif'; wallFile.style.display = 'none';
   wall.appendChild(wallFile);
   wall.querySelector('.ap-wall-pick').onclick = () => wallFile.click();
+  // 裁成手機畫面的比例；取消回傳 null
+  const cropWallpaper = (src, view) => {
+    const box = (window.App?.getAppContainer() || document.getElementById('app')).getBoundingClientRect();
+    const width = Math.min(1170, Math.max(720, box.width * (window.devicePixelRatio || 1)));
+    return openCropper({ src, view, aspect: box.width / box.height, width, title: '調整桌布' });
+  };
   wallFile.onchange = async () => {
     const f = wallFile.files[0];
     wallFile.value = '';
     if (!f) return;
-    try { await setWallpaperImage(await fileToDataUrl(f)); createToast('桌布換好了，回主畫面看看'); drawWall(); }
+    try {
+      const src = await fileToDataUrl(f, 2048);
+      const done = await cropWallpaper(src);
+      if (!done) return;
+      await setWallpaperImage(done.url);
+      await rememberSource('wallpaper', done.url, src, done.view);
+      createToast('桌布換好了，回主畫面看看');
+      drawWall();
+    }
     catch (e) { createToast(e.message || '這張圖片無法使用', 'error'); }
+  };
+  // 現在用的桌布是圖片時：可以再調整大小和位置。主畫面和鎖定畫面不一樣（從相簿分別設的）就分開調
+  const drawAdjust = async () => {
+    const home = await SettingsDB.get('wallpaper_url');
+    const lock = await SettingsDB.get('lockscreen_url');
+    const button = (label, name, current, both) => {
+      const b = createElement('button', 'ap-mini', { textContent: label, type: 'button' });
+      b.onclick = async () => {
+        const { src, view } = await sourceFor(name, current);
+        const done = await cropWallpaper(src, view);
+        if (!done) return;
+        if (both) await setWallpaperImage(done.url); else await SettingsDB.set(name + '_url', done.url);
+        await rememberSource(name, done.url, src, done.view);
+        createToast('桌布換好了，回主畫面看看');
+        drawWall();
+      };
+      return b;
+    };
+    wall.querySelector('.ap-wall-adjust').replaceChildren(...[
+      home && button(home === lock ? '調整大小和位置' : '調整主畫面圖片', 'wallpaper', home, home === lock),
+      lock && lock !== home && button('調整鎖定畫面圖片', 'lockscreen', lock, false)
+    ].filter(Boolean));
   };
   wall.querySelector('.ap-wall-shop').onclick = () => Router.navigate('/theme-shop');
   wall.querySelector('.ap-wall-tile').onclick = () => openTileMaker({
@@ -344,6 +385,7 @@ async function renderAppearance() {
     if (name) await ensureUserFont();
   };
   container.querySelector('.ap-font-up').onclick = () => fontFile.click();
+  container.querySelector('.ap-font-lib').onclick = () => Router.navigate('/import-worldbook-key');
   fontFile.onchange = async () => {
     const f = fontFile.files[0];
     fontFile.value = '';

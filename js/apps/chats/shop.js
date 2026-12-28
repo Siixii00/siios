@@ -6,6 +6,7 @@ import { setWallpaperTheme, setChatShopTheme } from '../../core/wallpapers.js';
 import { CHATS_TABS } from './chats-nav.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
 import { pickFile, compressImage, blobToDataURL } from './chat-media.js';
+import { mergeStickers } from '../../core/siiosbook-install.js';
 
 const THEMES = [
     { id: 't1', name: '星空', icon: '🌌', price: 0 },
@@ -48,6 +49,13 @@ async function addStickers(files) {
     return added.length;
 }
 
+// 書庫的貼圖加進自己的貼圖（用金鑰導入那頁用）
+export async function addLibraryStickers(stickers) {
+    const { list, added, full } = mergeStickers(await loadCustomStickers(), stickers, MAX_CUSTOM);
+    if (added) await saveCustomStickers(list);
+    return { added, full };
+}
+
 function customStickerSection(custom) {
     const box = createElement('div', 'mb-4');
     const upload = createElement('button', 'w-full mb-3 py-3 rounded-xl text-sm font-medium bg-[var(--kakao-yellow)] text-[var(--kakao-brown)]', { textContent: '＋ 上傳貼圖（可一次選多張）' });
@@ -60,6 +68,9 @@ function customStickerSection(custom) {
         Router.handleRoute();
     };
     box.appendChild(upload);
+    const fromLibrary = createElement('button', 'w-full mb-3 py-2 rounded-xl text-sm bg-white border border-gray-200', { textContent: '用金鑰取得書庫的貼圖' });
+    fromLibrary.onclick = () => Router.navigate('/import-worldbook-key');
+    box.appendChild(fromLibrary);
     if (!custom.length) return box;
 
     const grid = createElement('div', 'grid grid-cols-3 gap-3');

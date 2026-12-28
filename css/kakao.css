@@ -282,16 +282,22 @@ body.desktop-mode .kakao-bottom-nav {
     max-width: 70%;
 }
 
+/* --chat-*-size 是「聊天設定 → 圖片和貼圖大小」設的；沒設就是原本的大小 */
 .kakao-bubble-sticker {
     display: block;
-    font-size: 64px;
+    font-size: var(--chat-emoji-size, 64px);
     line-height: 1.1;
+}
+
+img.kakao-bubble-sticker {
+    max-width: var(--chat-sticker-size, 100%);
+    max-height: var(--chat-sticker-size, none);
 }
 
 .kakao-bubble-image {
     display: block;
-    max-width: 100%;
-    max-height: 260px;
+    max-width: min(100%, var(--chat-photo-size, 100%));
+    max-height: var(--chat-photo-size, 260px);
     border-radius: 12px;
     object-fit: cover;
 }

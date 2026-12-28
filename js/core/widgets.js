@@ -1,8 +1,11 @@
-import { createElement } from '../components.js';
+import { createElement, createToast, createKakaoBottomSheet } from '../components.js';
 import { SettingsDB } from '../db.js';
 import Router from '../router.js';
 import { normalizePrefs, sizeOf, hiddenBelow, normalizeFree } from './widget-layout.js';
 import { describeEvent, pickForWidget } from './countdown.js';
+import { pickImageFile } from './image-tools.js';
+import { fileToDataUrl } from './appearance-media.js';
+import { openCropper, rememberSource, sourceFor } from './image-crop.js';
 
 export const WIDGETS = [
     { id: 'w1', name: '天氣', icon: '☁️', size: 'small', sizes: ['small', 'medium'], path: '/weather' },
@@ -11,13 +14,15 @@ export const WIDGETS = [
     { id: 'w4', name: '音樂', icon: '🎵', size: 'medium', sizes: ['small', 'medium'], path: '/music' },
     { id: 'w5', name: '備忘錄', icon: '📝', size: 'small', sizes: ['small', 'medium', 'large'], path: null },
     { id: 'w6', name: '健康', icon: '❤️', size: 'large', sizes: ['medium', 'large'], path: '/health' },
-    { id: 'w7', name: '盼日子', icon: '⏳', size: 'small', sizes: ['small', 'medium'], path: '/countdown' }
+    { id: 'w7', name: '盼日子', icon: '⏳', size: 'small', sizes: ['small', 'medium'], path: '/countdown' },
+    { id: 'w8', name: '照片', icon: '🖼️', size: 'medium', sizes: ['small', 'medium', 'large'], path: null }
 ];
 
 const ACTIVE_KEY = 'widget_active';
 const MEMO_KEY = 'widget_memo';
 const PREFS_KEY = 'widget_prefs';
 const FREE_KEY = 'widget_free';
+const PHOTO_KEY = 'widget_photo';
 
 export async function getActiveWidgetIds() {
     const saved = await SettingsDB.get(ACTIVE_KEY);
@@ -137,7 +142,49 @@ async function countdownBody(body) {
     body.appendChild(title);
 }
 
-const BODIES = { w1: weatherBody, w2: clockBody, w3: calendarBody, w4: musicBody, w5: memoBody, w6: healthBody, w7: countdownBody };
+// 照片：整張卡片就是照片。沒有照片時點一下選；有照片時點一下換一張、調整或拿掉
+async function photoBody(body) {
+    const card = body.parentElement;
+    card.classList.add('hw-photo');
+    card.style.cursor = 'pointer';
+    // 寫在元素上：小工具「紙」「墨」風格用 background 簡寫，會把樣式表裡的 cover／置中蓋掉
+    card.style.backgroundSize = 'cover';
+    card.style.backgroundPosition = 'center';
+    const hint = createElement('div', 'hw-sub', { textContent: '點一下選照片' });
+    body.appendChild(hint);
+    let photo = (await SettingsDB.get(PHOTO_KEY)) || '';
+    const show = url => {
+        photo = url;
+        card.classList.toggle('has-photo', !!url);
+        card.style.backgroundImage = url ? `url("${url}")` : '';
+        hint.hidden = !!url;
+    };
+    const crop = async (src, view) => {
+        const { width, height } = card.getBoundingClientRect(); // 照現在這張卡片的形狀裁
+        const done = await openCropper({ src, view, aspect: width / height || 2, width: 900, title: '調整照片' });
+        if (!done) return;
+        await SettingsDB.set(PHOTO_KEY, done.url);
+        await rememberSource('widgetPhoto', done.url, src, done.view);
+        show(done.url);
+    };
+    const pick = async () => {
+        const file = await pickImageFile();
+        if (!file) return;
+        try { await crop(await fileToDataUrl(file, 1600)); }
+        catch (e) { createToast(e.message || '這張圖片無法使用', 'error'); }
+    };
+    card.addEventListener('click', () => {
+        if (!photo) { pick(); return; }
+        createKakaoBottomSheet([
+            { icon: 'image', label: '換一張', onSelect: pick },
+            { icon: 'crop', label: '調整', onSelect: async () => { const { src, view } = await sourceFor('widgetPhoto', photo); await crop(src, view); } },
+            { icon: 'delete', label: '拿掉照片', onSelect: async () => { await SettingsDB.set(PHOTO_KEY, null); show(''); } }
+        ], { title: '照片' }).open();
+    });
+    show(photo);
+}
+
+const BODIES = { w1: weatherBody, w2: clockBody, w3: calendarBody, w4: musicBody, w5: memoBody, w6: healthBody, w7: countdownBody, w8: photoBody };
 
 export async function createWidgetElement(id, prefs = null) {
     const w = WIDGETS.find(x => x.id === id);

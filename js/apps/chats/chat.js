@@ -16,6 +16,7 @@ import { openPhoneCheck } from './phone-check.js';
 import { getThought, getInnerVoice, generateSummary, openResultSheet, openDailyLogSheet } from './chat-ai-tools.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
 import { canExportCharacter } from '../../core/card-source.js';
+import { MEDIA_SIZE_KEY, applyMediaSize } from './media-size.js';
 
 let currentChat = null;
 let messages = [];
@@ -48,6 +49,7 @@ async function applyCustomTheme() {
     document.documentElement.style.removeProperty('--kakao-chat-bg'); // 先清掉上一次的背景（可能是商店主題的漸層）
     const savedFont = await SettingsDB.get('appearance_font_size');
     document.documentElement.style.setProperty('--kakao-bubble-font-size', FONT_SIZES[savedFont] || FONT_SIZES.medium);
+    applyMediaSize(await SettingsDB.get(MEDIA_SIZE_KEY));
     const savedTheme = await SettingsDB.get('appearance_theme');
     const theme = savedTheme === 'custom'
         ? await SettingsDB.get('chat_custom_theme')

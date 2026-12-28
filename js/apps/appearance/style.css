@@ -57,6 +57,7 @@
 .ap-wall-preset.active .ap-wall-sw { border-color: #fff; box-shadow: 0 0 0 2px var(--app-accent); }
 .ap-wall-preset.active .ap-wall-name { color: var(--app-accent); font-weight: 600; }
 .ap-wall-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-wall-adjust:empty { display: none; }
 .ap-palettes { display: flex; flex-wrap: wrap; gap: 8px; }
 .ap-palettes button { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--app-card); border: 2px solid transparent; border-radius: 10px; color: var(--app-text); cursor: pointer; font-size: 13px; }
 .ap-palettes button.active { border-color: var(--app-accent); color: var(--app-accent); font-weight: 600; }

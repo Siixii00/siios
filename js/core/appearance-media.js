@@ -25,12 +25,13 @@ function readAsImage(file) {
     });
 }
 
-// 縮到最長邊 1280px 再存成 data URL（手機相片動輒好幾 MB，原圖存不下也沒必要）
-export async function fileToDataUrl(file) {
+// 縮到最長邊 1280px 再存成 data URL（手機相片動輒好幾 MB，原圖存不下也沒必要）。
+// maxEdge：之後還要放大裁切的原圖可以留大一點
+export async function fileToDataUrl(file, maxEdge = MAX_EDGE) {
     if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) throw new Error('只支援 PNG、JPG、WebP、GIF 圖片');
     if (file.size > 15 * 1024 * 1024) throw new Error('圖片太大（超過 15MB）');
     const img = await readAsImage(file);
-    const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));

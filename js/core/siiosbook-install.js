@@ -39,6 +39,20 @@ export async function installPackage(pkg, deps, { now = Date.now(), libraryKey =
     });
 }
 
+// 書庫的貼圖加進自己的貼圖清單：同一張圖（src 相同）不重複加、超過上限的不加。回傳 { list, added, full }
+export function mergeStickers(mine, incoming, max, { now = Date.now() } = {}) {
+    const seen = new Set(mine.map(s => s.src));
+    const fresh = [];
+    let full = 0;
+    for (const s of incoming) {
+        if (seen.has(s.src)) continue;
+        seen.add(s.src);
+        if (mine.length + fresh.length >= max) { full++; continue; }
+        fresh.push({ id: 'cs_' + now.toString(36) + Math.random().toString(36).slice(2, 6), name: s.name, src: s.src });
+    }
+    return { list: [...fresh, ...mine], added: fresh.length, full };
+}
+
 // 角色卡：selections 是 [{ cardId, importCard, withBook }]。
 //   importCard：匯入這張卡（已經匯入過的卡不會被覆蓋——使用者可能改過——只是回報「已匯入過」）
 //   withBook：一併匯入（或補匯入、更新）這張卡附帶的世界書，建成只給這個角色用的一本書

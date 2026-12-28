@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v420';
+const CACHE_NAME = 'sxios-v421';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -54,6 +54,7 @@ const APP_ASSETS = [
   '/siios/js/apps/chats/chats-nav.js',
   '/siios/js/apps/chats/contacts.js',
   '/siios/js/apps/chats/index.js',
+  '/siios/js/apps/chats/media-size.js',
   '/siios/js/apps/chats/phone-check.js',
   '/siios/js/apps/chats/shop.js',
   '/siios/js/apps/chats/studio.js',
@@ -303,7 +304,6 @@ const APP_ASSETS = [
   '/siios/js/core/android-chrome.js',
   '/siios/js/core/api-response.js',
   '/siios/js/core/api-url.js',
-  '/siios/js/core/penalty.js',
   '/siios/js/core/app-context-builder.js',
   '/siios/js/core/app-icon-editor.js',
   '/siios/js/core/app-icons.js',
@@ -345,6 +345,7 @@ const APP_ASSETS = [
   '/siios/js/core/co-watch.js',
   '/siios/js/core/community-config.js',
   '/siios/js/core/countdown.js',
+  '/siios/js/core/crop-math.js',
   '/siios/js/core/cross-device/encryption.js',
   '/siios/js/core/cross-device/github-sync.js',
   '/siios/js/core/cross-device/sync-manager.js',
@@ -370,6 +371,7 @@ const APP_ASSETS = [
   '/siios/js/core/grove.js',
   '/siios/js/core/home-layout.js',
   '/siios/js/core/i18n.js',
+  '/siios/js/core/image-crop.js',
   '/siios/js/core/image-palette.js',
   '/siios/js/core/image-tools.js',
   '/siios/js/core/importers/ai-assist.js',
@@ -404,6 +406,7 @@ const APP_ASSETS = [
   '/siios/js/core/onboarding-core.js',
   '/siios/js/core/onboarding.js',
   '/siios/js/core/orders.js',
+  '/siios/js/core/penalty.js',
   '/siios/js/core/period-calculator.js',
   '/siios/js/core/phone-check.js',
   '/siios/js/core/push-client.js',

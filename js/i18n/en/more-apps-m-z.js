@@ -2590,7 +2590,6 @@ export default {
     "還沒有任何角色，所以這本書會給所有角色用。": "No characters yet, so this book is used for all characters.",
     "所屬書": "Book",
     "不屬於任何書": "Not in any book",
-    "SIIOS 資源包（{}）裡有世界書與角色卡，是加密的：作者給你一把「金鑰」（SC1 開頭）。有金鑰就能從書庫取用；如果作者給的是檔案或一長串貼上碼，也可以用檔案匯入。解密在你的手機上進行。": "SIIOS resource packs ({}) hold worldbooks and character cards, encrypted: the author gives you a key (starting with SC1). With a key you can get it from the library; if the author gave a file or a long paste code, you can import that too. Decryption happens on your phone.",
     "書庫：{}（可修改）": "Library: {} (editable)",
     "還沒設定書庫網址（要從書庫取用才需要）": "Library URL not set (only needed to fetch from the library)",
     "選擇 {} 檔案": "Choose a {} file",

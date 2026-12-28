@@ -158,7 +158,7 @@ export const DATA = {
         passkey: ["Passkey", "Tạo và quản lý khóa ngẫu nhiên dùng trong ứng dụng, chỉ lưu trên máy này.",
             ["“Passkey mới” (建立新 Passkey), đặt tên rồi tạo.", "Danh sách hiện tên, ngày, 4 ký tự đầu và cuối.", "Sao chép cả khóa hoặc xóa (không hoàn tác được)."],
             ["Khóa dùng bộ sinh số ngẫu nhiên an toàn của trình duyệt, không tải lên đâu cả; xóa dữ liệu trình duyệt là mất, nên giữ bản sao khóa quan trọng."]],
-        widget: ["Tiện ích", "Chọn tiện ích trên màn hình chính (thời tiết, đồng hồ, lịch, nhạc, ghi chú, sức khỏe, đếm ngày).",
+        widget: ["Tiện ích", "Chọn tiện ích trên màn hình chính (thời tiết, đồng hồ, lịch, nhạc, ghi chú, sức khỏe, đếm ngày, ảnh).",
             ["Chạm để thêm hoặc gỡ, rồi về màn hình chính.", "Nhấn giữ tiện ích trên màn hình chính để sửa: kéo đến chỗ trống bất kỳ trên trang nào; sau lần kéo đầu, các tiện ích khác cũng lên trang và kéo được, “Đưa tất cả về hàng trên cùng” để khôi phục. ✕ để gỡ; đang sửa vẫn thêm được."],
             ["Tiện ích chưa kéo nằm ở hàng trên cùng; đặt tự do không che biểu tượng ứng dụng."]],
         touch: ["AssistiveTouch", "Nút nổi kéo được, có các lối tắt.",

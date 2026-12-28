@@ -1,5 +1,5 @@
 // 作者頁：在瀏覽器裡編輯資源包（世界書、角色卡、卡附帶的世界書）→ 加密 → 上傳書庫 → 管理（更新、刪除、看主張、異議）
-// 草稿、金鑰與管理碼只存在這個瀏覽器的 localStorage。圖片一律不放（自動拿掉）。內容在這裡加密，書庫只收到密文。
+// 草稿、金鑰與管理碼只存在這個瀏覽器的 localStorage（貼圖的圖檔放 IndexedDB）。世界書與角色卡的圖片自動拿掉。內容在這裡加密，書庫只收到密文。
 import { $, h, box, cfg, api, apiError, navBar, turnstile, askConfirm, copyText, fmtDate, FOOTER, present } from './common.js';
 import { faq } from './faq.js';
 import { policy } from './policy.js';
@@ -11,21 +11,31 @@ import { findReservedCards } from './reserved.js';
 const ADMIN = document.body.dataset.admin === '1';
 const admin = ADMIN ? await import('./admin.js') : null;
 const LS_KEY = ADMIN ? 'siios_books_admin_drafts_v1' : 'siios_books_drafts_v1';
-const DECLARATION = ADMIN ? '我確認：這是我自己的創作，或是原作者本人請我代為匯入的。' : '我確認：這是我自己的創作，或已取得原作者同意轉載；角色卡不是 SillyTavern 現有的角色卡；聊天裝扮是我自己做的，不是搬別人或小手機／其他 App 的。';
+const DECLARATION = ADMIN ? '我確認：這是我自己的創作，或是原作者本人請我代為匯入的。' : '我確認：這是我自己的創作，或已取得原作者同意轉載；角色卡不是 SillyTavern 現有的角色卡；聊天裝扮是我自己做的，不是搬別人或小手機／其他 App 的；貼圖和字體我有權分享，而且沒有未滿 18 歲角色或真人的性相關圖片。';
 const TARGET = { global: '全域', keyword: '關鍵字', theater: '劇場' }, PRIORITY = { front: '前置', middle: '中置', back: '後置' };
 const app = $('#app');
 let store = { drafts: [], current: null };
 try { const v = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (v && Array.isArray(v.drafts)) store = v; } catch { /* 沒有草稿 */ }
 let persistFailed = false;
-const persist = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch { persistFailed = true; } };
-const newDraft = () => ({ id: newPackageId(), revision: 1, name: '未命名的書', author: '', license: '', description: '', entries: [], cards: [], nextCard: 1, publish: null, created_at: Date.now() });
+// 貼圖的圖檔不進 localStorage：它只有約 5 MB，塞滿了連金鑰、管理碼都存不下
+const persist = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(store, (k, v) => (k === 'stickers' ? undefined : v))); } catch { persistFailed = true; } };
+async function stickerDb(mode, action) {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open(LS_KEY, 1); r.onupgradeneeded = () => r.result.createObjectStore('stickers'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    try {
+        return await new Promise((res, rej) => { const tx = db.transaction('stickers', mode), req = action(tx.objectStore('stickers')); tx.oncomplete = () => res(req.result); tx.onerror = tx.onabort = () => rej(tx.error); });
+    } finally { db.close(); }
+}
+const saveStickers = d => stickerDb('readwrite', s => s.put(d.stickers, d.id)).then(() => true, () => false);
+for (const d of store.drafts) { try { d.stickers = await stickerDb('readonly', s => s.get(d.id)) || []; } catch { d.stickers = []; } }
+const newDraft = () => ({ id: newPackageId(), revision: 1, name: '未命名的書', author: '', license: '', description: '', entries: [], cards: [], stickers: [], fonts: [], nextCard: 1, publish: null, created_at: Date.now() });
 if (!store.drafts.length) { store.drafts.push(newDraft()); store.current = store.drafts[0].id; persist(); }
 const cur = () => store.drafts.find(d => d.id === store.current) || store.drafts[0];
 const newEntry = () => ({ name: '新條目', content: '', keywords: [], target: 'global', priority: 'front', enabled: true });
 
 const toPackage = (d, revision = d.revision) => ({
     format: FORMAT, version: 1, id: d.id, revision, name: d.name, author: d.author, license: d.license, description: d.description, created_at: d.created_at, updated_at: Date.now(),
-    worldbook: { entries: d.entries }, cards: d.cards.map(c => ({ ...c, book: c.book || undefined })), ...(d.skins?.length ? { skins: d.skins } : {})
+    worldbook: { entries: d.entries }, cards: d.cards.map(c => ({ ...c, book: c.book || undefined })), ...(d.skins?.length ? { skins: d.skins } : {}),
+    ...(d.stickers?.length ? { stickers: d.stickers } : {}), ...(d.fonts?.length ? { fonts: d.fonts } : {})
 });
 const siteRoot = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
 
@@ -119,6 +129,61 @@ function skinsEditor(d) {
     return wrap;
 }
 
+// ───── 貼圖與字體 ─────
+const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+// 貼圖縮到 320px（保留透明）；1 MB 以內的 GIF 保留原檔才會動。不支援輸出 WebP 的瀏覽器改用 PNG
+async function stickerSrc(f) {
+    if (f.type === 'image/gif' && f.size <= 1024 * 1024) return readDataURL(f);
+    const bmp = await createImageBitmap(f);
+    const scale = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * scale)); c.height = Math.max(1, Math.round(bmp.height * scale));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const webp = c.toDataURL('image/webp', 0.9);
+    return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
+}
+function stickersEditor(d) {
+    const wrap = h('div', { id: 'stickers' });
+    const draw = (error = '') => {
+        d.stickers ||= [];
+        const fileIn = h('input', { type: 'file', id: 'sticker-files', accept: 'image/png,image/jpeg,image/webp,image/gif', multiple: true });
+        const save = async problem => { draw(await saveStickers(d) ? problem : '這個瀏覽器存不下貼圖（可能是無痕模式），關掉頁面要重新選。'); };
+        fileIn.addEventListener('change', async () => {
+            let problem = '';
+            for (const f of fileIn.files) {
+                if (d.stickers.length >= LIMITS.stickers) { problem = `貼圖最多 ${LIMITS.stickers} 張`; break; }
+                try { d.stickers.push({ name: f.name.replace(/\.[^.]+$/, '').slice(0, LIMITS.stickerName), src: await stickerSrc(f) }); }
+                catch { problem = `${f.name}：讀不出這張圖`; }
+            }
+            await save(problem);
+        });
+        wrap.replaceChildren(...present(
+            h('p', { class: 'muted', text: '選自己的圖片，在你的瀏覽器裡縮小後一起加密。讀者可以加進自己的貼圖；名稱是角色看到的名字。' }),
+            box('warn', h('span', { text: '只能放你有權分享的圖（自己畫的，或作者同意的）。不可以放未滿 18 歲角色的性相關圖片，也不可以放真人的性相關圖片。書庫只存加密後的內容、看不到圖；被回報或主張會撤下，責任由上傳者自負。' })),
+            h('div', { class: 'thumbs' }, ...d.stickers.map((s, i) => {
+                const name = h('input', { type: 'text', value: s.name, maxlength: String(LIMITS.stickerName), 'aria-label': '貼圖名稱' });
+                name.addEventListener('change', () => { s.name = name.value; save(''); });
+                return h('figure', {}, h('img', { src: s.src, alt: s.name }), name, h('button', { class: 'danger', text: '拿掉', onclick: () => { d.stickers.splice(i, 1); save(''); } }));
+            })),
+            h('label', { for: 'sticker-files', text: '加入貼圖（可一次選多張）' }), fileIn, error ? box('bad', error) : null));
+    };
+    draw();
+    return wrap;
+}
+function fontsEditor(d) {
+    const wrap = h('div', { id: 'fonts' });
+    const draw = () => {
+        d.fonts ||= [];
+        wrap.replaceChildren(
+            h('p', { class: 'muted', text: '只放下載網址（https:// 開頭、直接指到 TTF／OTF／WOFF 字型檔），書庫不存字型檔。請放你有權分享的字體。讀者下載時是他的瀏覽器直接向那個網站要檔案：GitHub raw、jsDelivr 這類可以，雲端硬碟的分享頁通常不行。' }),
+            ...d.fonts.map((f, i) => h('div', { class: 'card' }, textField('名稱', f, 'name', { id: `font${i}-name` }), textField('下載網址', f, 'url', { id: `font${i}-url`, placeholder: 'https://…' }),
+                h('div', { class: 'row' }, h('button', { class: 'danger', text: '刪除這個字體', onclick: () => { d.fonts.splice(i, 1); persist(); draw(); } })))),
+            h('div', { class: 'row' }, h('button', { id: 'add-font', text: '＋ 新增字體網址', onclick: () => { d.fonts.push({ name: '', url: '' }); persist(); draw(); } })));
+    };
+    draw();
+    return wrap;
+}
+
 // ───── 檢查（驗證、圖片、風險）─────
 async function check(d, revision) {
     const result = h('div', { id: 'check-result' });
@@ -131,13 +196,13 @@ async function check(d, revision) {
         }
         const reserved = findReservedCards(pkg);
         if (reserved.length && !ADMIN) {
-            result.append(box('bad', `⛔ 書庫不開放上傳「艾爾海森」（原神）的角色卡。這些角色卡裡出現了他的名字：${reserved.join('、')}。要在背景提到他，請寫在世界書裡。`));
+            result.append(box('bad', `⛔ 書庫不開放上傳「艾爾海森」（原神）的角色卡和貼圖。這些地方出現了他的名字：${reserved.join('、')}。要在背景提到他，請寫在世界書裡。`));
             return { ok: false, result };
         }
         const risk = assessPackageRisk(pkg), reminders = contentReminders(pkg);
         const fp = await contentFingerprint(pkg);
         const bytes = new TextEncoder().encode(JSON.stringify(pkg)).length;
-        result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡${pkg.skins ? `、${pkg.skins.length} 套聊天裝扮` : ''}，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
+        result.append(...present(box('ok', `✔ 可以上傳：${pkg.worldbook.entries.length} 條世界書、${pkg.cards.length} 張角色卡${pkg.skins ? `、${pkg.skins.length} 套聊天裝扮` : ''}${pkg.stickers ? `、${pkg.stickers.length} 張貼圖` : ''}${pkg.fonts ? `、${pkg.fonts.length} 個字體網址` : ''}，約 ${(bytes / 1024).toFixed(0)} KB（上限 ${LIMITS.bytes / 1024 / 1024} MB）`),
             ...warnings.map(w => box('warn', '⚠ ' + w)),
             st.length ? box('warn', `後台匯入：有酒館的字眼或標記（${st.join('、')}），照樣可以上傳。`) : null,
             reserved.length ? box('warn', `後台匯入：有不開放上傳的角色（${reserved.join('、')}），照樣可以上傳。`) : null,
@@ -169,6 +234,7 @@ function render() {
         h('button', { id: 'del-draft', class: 'danger', text: '刪除這份草稿', onclick: async () => {
             const warn = d.publish ? '這份草稿已經上傳。刪掉草稿，這個瀏覽器裡的金鑰與管理碼也會一起刪掉，之後就無法更新或刪除雲端版（除非你另外存了）。確定嗎？' : '刪掉這份草稿？';
             if (!await askConfirm(warn, { danger: true, ok: '刪除' })) return;
+            stickerDb('readwrite', s => s.delete(d.id)).catch(() => {});
             store.drafts = store.drafts.filter(x => x.id !== d.id); if (!store.drafts.length) store.drafts.push(newDraft()); store.current = store.drafts[0].id; persist(); render();
         } }));
 
@@ -178,17 +244,19 @@ function render() {
     const importing = ADMIN ? admin.importPanel(d, () => { persist(); $('#cards').replaceWith(cardsEditor(d)); $('#wb-entries').replaceWith(entriesEditor(d.entries, 'wb')); }) : null;
     app.replaceChildren(...present(navBar(ADMIN ? '' : 'author'), h('h1', { text: ADMIN ? '後台匯入' : '我要上傳（作者）' }),
         ADMIN ? h('div', { class: 'row' }, h('button', { id: 'admin-logout', text: '登出後台', onclick: async () => { await admin.logout(); render(); } })) : null,
-        box('info', '在這裡編輯世界書與角色卡（也可以放聊天裝扮），在你的瀏覽器裡加密後上傳。書庫只存加密後的內容；讀者拿到金鑰才看得到。不放任何圖片：圖片會自動拿掉。'),
+        box('info', '在這裡編輯世界書與角色卡（也可以放聊天裝扮、貼圖和字體下載網址），在你的瀏覽器裡加密後上傳。書庫只存加密後的內容；讀者拿到金鑰才看得到。世界書和角色卡裡的圖片會自動拿掉。'),
         persistFailed ? box('warn', '這個瀏覽器存不下草稿（可能是無痕模式），關掉頁面草稿就沒了。') : null,
         draftBar,
         h('h2', { text: '基本資料' }),
         textField('書名', d, 'name', { id: 'f-name' }), h('div', { class: 'grid2' }, textField('作者（筆名，必填）', d, 'author', { id: 'f-author' }), textField('授權說明（選填）', d, 'license', { id: 'f-license', placeholder: '例如 CC BY 4.0' })),
         textField('簡介', d, 'description', { area: true, id: 'f-description' }),
-        ADMIN ? importing : box('warn', '內容請自己打字或貼上，這裡不收任何檔案。書庫不接受 SillyTavern 現有的角色卡。'),
+        ADMIN ? importing : box('warn', '世界書和角色卡請自己打字或貼上，不收檔案。書庫不接受 SillyTavern 現有的角色卡。'),
         ADMIN ? null : policy(),
         h('h2', { text: '世界書' }), entriesEditor(d.entries, 'wb'),
         h('h2', { text: '角色卡' }), cardsEditor(d),
         h('h2', { text: '聊天裝扮' }), skinsEditor(d),
+        h('h2', { text: '貼圖' }), stickersEditor(d),
+        h('h2', { text: '字體' }), fontsEditor(d),
         h('h2', { text: '上傳' }), h('div', { class: 'row' }, checkBtn), checkBox, publishPanel(d, say, render), msg, ADMIN ? null : faq(), FOOTER()));
     if (d.publish) refreshStatus(d);
 }
@@ -200,7 +268,7 @@ function takeSkinFromLink() {
     const r = decodeShare(code);
     if (!r.ok) return;
     let d = cur();
-    if (d.publish || d.entries.length || d.cards.length || d.skins?.length) { d = newDraft(); store.drafts.push(d); store.current = d.id; }
+    if (d.publish || d.entries.length || d.cards.length || d.skins?.length || d.stickers?.length || d.fonts?.length) { d = newDraft(); store.drafts.push(d); store.current = d.id; }
     d.name = r.skin.name || '聊天裝扮';
     addSkin(d, code);
 }

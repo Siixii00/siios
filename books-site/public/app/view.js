@@ -27,5 +27,10 @@ export function renderPackage(pkg) {
         root.append(h('h3', { text: `聊天裝扮（${pkg.skins.length} 套）` }),
             ...pkg.skins.map(s => h('details', { class: 'card' }, h('summary', { text: s.name }), field('自訂 CSS', s.css) || h('p', { class: 'muted', text: '只有顏色與氣泡外型，沒有自訂 CSS。' }))));
     }
+    if (pkg.stickers?.length) root.append(h('h3', { text: `貼圖（${pkg.stickers.length} 張）` }),
+        h('div', { class: 'thumbs' }, ...pkg.stickers.map(s => h('figure', {}, h('img', { src: s.src, alt: s.name }), h('figcaption', { text: s.name })))));
+    // 網址只顯示文字、不做成連結：誰都能上傳，別讓人順手點進不明網站
+    if (pkg.fonts?.length) root.append(h('h3', { text: `字體（${pkg.fonts.length} 個）` }),
+        ...pkg.fonts.map(f => h('div', { class: 'card' }, h('strong', { text: f.name }), h('p', { class: 'mono', text: f.url }))));
     return root;
 }

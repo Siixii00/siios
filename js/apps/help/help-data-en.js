@@ -161,7 +161,7 @@ export const EN = {
         passkey: ['Passkey', 'Create and manage random keys used inside the app, stored only on this device.',
             ['“Create a new passkey”, name it and create.', 'The list shows name, date and first and last 4 characters.', 'Copy the full key or delete it (cannot be undone).'],
             ['Keys use the browser’s secure random generator and are never uploaded; clearing browser data removes them, so keep a copy of important ones.']],
-        widget: ['Widgets', 'Choose home screen widgets (weather, clock, calendar, music, notes, health, countdown).',
+        widget: ['Widgets', 'Choose home screen widgets (weather, clock, calendar, music, notes, health, countdown, photo).',
             ['Tap to add or remove, then go back to the home screen.', 'Long-press a widget on the home screen to edit: drag it to any free spot on any page; after the first drag the others move onto the page too and can be dragged, and “move all back to the top row” restores them. ✕ removes; you can also add widgets while editing.'],
             ['Widgets you have not dragged sit in the top row; free placement never covers app icons.']],
         touch: ['AssistiveTouch', 'A draggable floating button with shortcuts.',

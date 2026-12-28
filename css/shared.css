@@ -944,6 +944,11 @@ body.desktop-mode #app {
 .home-widget.hw-medium,
 .home-widget.hw-large { grid-column: 1 / -1; }
 .home-widget.hw-large { min-height: 110px; }
+/* 照片小工具：小＝正方形、中＝寬的、大＝接近正方形的大圖 */
+.home-widget.hw-photo { aspect-ratio: 1; }
+.home-widget.hw-photo.hw-medium { aspect-ratio: 2.2; }
+.home-widget.hw-photo.hw-large { aspect-ratio: 5 / 4; }
+.home-widget.hw-photo.has-photo .hw-title { visibility: hidden; }
 .hw-title { font-size: 11px; opacity: 0.8; margin-bottom: 6px; }
 .hw-main { font-size: 26px; font-weight: 600; line-height: 1.1; }
 .hw-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
@@ -1086,6 +1091,16 @@ body .app-container > .page {
 #global-enabled-switch:checked + div::after { background: #15803d; }
 
 /* 換圖示面板（app-icon-editor.js）與外觀設定裡的圖示清單 */
+/* 拖曳、縮放裁切畫面（image-crop.js）。z-index 要蓋過底部面板（101） */
+.sx-crop { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(0, 0, 0, 0.92); color: #fff; box-sizing: border-box; }
+.sx-crop-title { font-size: 16px; font-weight: 600; }
+.sx-crop-hint { font-size: 12px; opacity: 0.75; text-align: center; }
+.sx-crop-stage { touch-action: none; cursor: grab; outline: 1px solid rgba(255, 255, 255, 0.7); background: #222; max-width: 100%; }
+.sx-crop-zoom { width: min(320px, 90%); }
+.sx-crop-row { display: flex; gap: 12px; width: min(320px, 90%); }
+.sx-crop-btn { flex: 1; padding: 11px; border: none; border-radius: 12px; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 15px; cursor: pointer; }
+.sx-crop-ok { background: #fff; color: #1c1c1e; font-weight: 600; }
+
 .icon-editor { display: flex; flex-direction: column; gap: 8px; padding: 0 4px 16px; }
 .icon-editor-preview { display: flex; justify-content: center; padding: 10px; border-radius: 16px; background: #5a6072; flex-shrink: 0; }
 .icon-editor-label { font-size: 12px; color: #8e8e93; }

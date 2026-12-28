@@ -4,6 +4,7 @@ import { SettingsDB } from '../db.js';
 import { ICON_KEY, SYMBOLS, TILE_COLORS, SYMBOL_COLORS, normalizeIcons, iconLook, setIcon, colorAll } from './app-icons.js';
 import { fileToDataUrl } from './appearance-media.js';
 import { appName } from './i18n.js';
+import { openCropper, rememberSource, sourceFor } from './image-crop.js';
 
 const IMAGE_EDGE = 192;
 
@@ -25,18 +26,8 @@ export function paintIcon(tile, app, prefs, size) {
     tile.replaceChildren(symbol);
 }
 
-// 選的圖片裁成正方形、縮小再存（圖示只需要這麼大）
-async function squareImage(file) {
-    const img = new Image();
-    img.src = await fileToDataUrl(file);
-    await img.decode();
-    const edge = Math.min(img.naturalWidth, img.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = IMAGE_EDGE;
-    canvas.getContext('2d').drawImage(img, (img.naturalWidth - edge) / 2, (img.naturalHeight - edge) / 2, edge, edge, 0, 0, IMAGE_EDGE, IMAGE_EDGE);
-    const url = canvas.toDataURL('image/webp', 0.9);
-    return url.startsWith('data:image/webp') ? url : canvas.toDataURL('image/png');
-}
+// 選的圖片拖曳縮放後裁成正方形、縮小再存（圖示只需要這麼大）。取消回傳 null
+const squareImage = (src, view) => openCropper({ src, view, aspect: 1, width: IMAGE_EDGE, type: 'webp', round: true, title: '調整圖示' });
 
 export function openIconEditor({ app, prefs, onChange }) {
     let cur = prefs;
@@ -53,15 +44,27 @@ export function openIconEditor({ app, prefs, onChange }) {
 
     const file = createElement('input', '', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' });
     file.style.display = 'none';
+    // 每個 App 各自記一張原圖，之後可以重新調整
+    const useImage = async (src, view) => {
+        const done = await squareImage(src, view);
+        if (!done) return;
+        change({ image: done.url });
+        await rememberSource('icon' + app.path, done.url, src, done.view);
+    };
     file.onchange = async () => {
         const f = file.files[0];
         file.value = '';
         if (!f) return;
-        try { change({ image: await squareImage(f) }); }
+        try { await useImage(await fileToDataUrl(f, 768)); }
         catch (e) { createToast(e.message || '這張圖片無法使用', 'error'); }
     };
     const upload = createElement('button', 'icon-editor-btn', { type: 'button', textContent: '用自己的圖片' });
     upload.onclick = () => file.click();
+    const adjust = createElement('button', 'icon-editor-btn', { type: 'button', textContent: '調整大小和位置' });
+    adjust.onclick = async () => {
+        const { src, view } = await sourceFor('icon' + app.path, iconLook(cur, app).image);
+        await useImage(src, view);
+    };
 
     SYMBOLS.forEach(name => {
         const b = createElement('button', 'icon-editor-symbol', { type: 'button' });
@@ -94,6 +97,7 @@ export function openIconEditor({ app, prefs, onChange }) {
     function draw() {
         const look = iconLook(cur, app);
         paintIcon(tile, app, cur, 'text-3xl');
+        adjust.hidden = !look.image;
         symbols.querySelectorAll('button').forEach(b => b.classList.toggle('on', !look.image && b.dataset.v === look.icon));
         for (const [box, value] of [[tiles, look.bg], [inks, look.fg]]) {
             box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === value));
@@ -105,7 +109,7 @@ export function openIconEditor({ app, prefs, onChange }) {
         preview,
         createElement('div', 'icon-editor-label', { textContent: '底色' }), tiles,
         createElement('div', 'icon-editor-label', { textContent: '圖示顏色' }), inks,
-        createElement('div', 'icon-editor-label', { textContent: '圖示' }), symbols, upload, file,
+        createElement('div', 'icon-editor-label', { textContent: '圖示' }), symbols, upload, adjust, file,
         all, reset
     );
     draw();
