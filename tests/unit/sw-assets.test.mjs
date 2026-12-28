@@ -22,10 +22,10 @@ test('sw.js：所有第三方程式庫、字型、圖示都已自架，不再提
 });
 
 // ───── 模擬 Service Worker 執行環境，確認安裝與 CDN 快取行為 ─────
-function loadSw({ offline = false } = {}) {
+function loadSw({ offline = false, names = [] } = {}) {
     const handlers = {};
     const store = new Map();
-    const added = [], modes = [];
+    const added = [], modes = [], deleted = [];
     // 快取比對：忽略網站來源；ignoreSearch 時也忽略 ?v=… 之類的查詢字串
     const norm = (u, ignoreSearch) => { const s = String(u).replace('http://localhost:8091', ''); return ignoreSearch ? s.replace(/\?.*$/, '') : s; };
     const cache = {
@@ -38,14 +38,14 @@ function loadSw({ offline = false } = {}) {
     const env = {
         self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: () => {}, clients: { claim: async () => {} } },
         location: { origin: 'http://localhost:8091' },
-        caches: { open: async () => cache, keys: async () => [], delete: async () => true, match: async (req, opts) => cache.match(req, opts) },
+        caches: { open: async () => cache, keys: async () => names, delete: async n => { deleted.push(n); return true; }, match: async (req, opts) => cache.match(req, opts) },
         fetch: async req => { fetched.push(req.url); if (offline) throw new TypeError('Failed to fetch'); return { ok: true, status: 200, type: 'cors', clone() { return this; } }; },
         Request: class { constructor(url, init) { this.url = url; Object.assign(this, init); } },
         Response: class { constructor(body, init) { this.body = body; Object.assign(this, init); } }, URL, console: { log() {}, error() {} }, Promise
     };
     // eslint-disable-next-line no-new-func
     new Function(...Object.keys(env), sw)(...Object.values(env));
-    return { handlers, store, added, modes, fetched };
+    return { handlers, store, added, modes, fetched, deleted };
 }
 
 test('安裝時快取：核心檔案、自架的 idb／Tailwind／字型與全部 App 程式碼，而且一個外部網址都不抓', async () => {
@@ -128,4 +128,12 @@ test('css/tailwind.css 是最新的：重新建置的結果要和 repo 裡的一
     execFileSync(process.execPath, [join(root, 'node_modules/tailwindcss/lib/cli.js'), '-c', 'tailwind.config.js', '-i', 'scripts/tailwind-input.css', '-o', out, '--minify'], { cwd: root, stdio: 'pipe' });
     const lf = f => readFileSync(f, 'utf8').replace(/\r\n/g, '\n'); // Windows 的 git 可能把換行換成 CRLF，內容一樣就好
     assert.equal(lf(out), lf(join(root, 'css/tailwind.css')), '程式裡用到了新的 Tailwind class？請執行 npm run build:css');
+});
+
+test('啟用新版時清掉舊版快取，但不碰訂製版的（my: 開頭，同一個網址共用快取）', async () => {
+    const current = /const CACHE_NAME = '([^']+)'/.exec(sw)[1];
+    const { handlers, deleted } = loadSw({ names: ['sxios-v1', current, 'my:sxios-v202612281622'] });
+    let done; handlers.activate({ waitUntil: p => { done = p; } });
+    await done;
+    assert.deepEqual(deleted, ['sxios-v1']);
 });

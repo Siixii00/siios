@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v428';
+const CACHE_NAME = 'sxios-v429';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -653,7 +653,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          // my: 開頭的是訂製版（同一個網址、共用快取），清掉它就離線打不開了
+          .filter((name) => name !== CACHE_NAME && !name.startsWith('my:'))
           .map((name) => {
             console.log('[SW] Deleting old cache:', name);
             return caches.delete(name);
