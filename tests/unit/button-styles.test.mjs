@@ -32,15 +32,6 @@ test('其他三款：主畫面圖示、Dock、主要按鈕都套到', () => {
     }
 });
 
-test('自由組合的「加 App」格子維持虛線框：樣式不套到它，膠囊款只跟著變圓', () => {
-    for (const { id } of OTHERS) {
-        const tileRules = buttonCss(id).split('\n').filter(line => line.includes('.home-app-icon-bg,'));
-        assert.ok(tileRules.length >= 3, id);
-        for (const line of tileRules) assert.ok(line.includes(':not(.home-add-tile > *)'), `${id}: ${line}`);
-    }
-    assert.match(buttonCss('pill'), /\.home-add-tile \.home-app-icon-bg \{ border-radius: 50%; \}/);
-});
-
 test('使用者自己改的圖示顏色照樣有效：不用 !important，改過底色的圖示圖案維持白色', () => {
     for (const { id } of OTHERS) {
         const css = buttonCss(id);

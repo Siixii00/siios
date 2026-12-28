@@ -16,8 +16,5 @@ export default {
     '忘了某個功能怎麼用：「設定 → 使用說明」可以搜尋，還能直接開啟那個 App。': 'Forgot how something works? Search Settings → Help, where you can also open the app directly.',
     '想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。': 'Want characters to talk on Discord? See Settings → Discord.',
     '想問問題、回報問題或和其他使用者聊聊：「設定 → 開發者社群」（Discord 分繁體中文、简体中文、English 區，另有小紅書和 X）。': 'Questions, bug reports or a chat with other users: Settings → Community (the Discord server has Traditional Chinese, Simplified Chinese and English areas; also RedNote and X).',
-    '這些都能隨時到「設定 → 新手引導」重新來過。': 'You can run all of this again from Settings → Setup guide.',
-
-    // App 目錄（自由組合的桌面）
-    "桌面一開始只有聊天和設定：點桌面上的「加 App」挑你要的功能，之後也能到「設定 → App 目錄」加減。": "Your home screen starts with just Chats and Settings. Tap “Add apps” to pick what you want; you can also change it later in Settings → App catalog."
+    '這些都能隨時到「設定 → 新手引導」重新來過。': 'You can run all of this again from Settings → Setup guide.'
 };

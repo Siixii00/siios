@@ -1,6 +1,5 @@
 // 備份檔裡不帶 API 金鑰、登入權杖與 Cookie：換手機時自己重填。還原時反過來，不讓備份洗掉這台裝置已經填好的金鑰。
 import { FIELDS } from './voice-services.js';
-import { normalizeLayout } from './home-layout.js';
 
 // 整個設定值就是憑證的（之後新增的 *_api_key／*_token／*_cookie 也會算進來）
 const SECRET_SETTING = /(^|_)(api_key|token|cookie)$|^discord_(worker|backup)_key$|^cross_device_sync$/;
@@ -71,8 +70,6 @@ export function settingsForRestore(incoming, local = {}) {
     for (const [name, value] of Object.entries(settings)) {
         for (const spot of secretSpots(name, value, local[name])) keepLocal(...spot);
     }
-    // 舊備份沒有排列紀錄（當時是完整桌面）：還原到只放聊天和設定的新裝置時，把桌面改回完整版
-    if (!settings.home_layout && local.home_layout?.installed) settings.home_layout = normalizeLayout(null);
     const push = settings.push_config;
     if (push) { // 裝置 ID 只用這台自己的；舊備份裡帶的不拿來用
         delete push.deviceId;

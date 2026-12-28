@@ -108,7 +108,6 @@ export async function startOnboarding({ replay = false } = {}) {
     ]);
     const steps = stepsFor({ adult: !isRestricted('dating') && isAdult(), hasCharacters: characters.length > 0 });
     const loadedHelp = getLang().startsWith('zh') ? null : await loadHelp(getLang());
-    const combo = !!(await SettingsDB.get('home_layout'))?.installed; // 桌面是「自己挑 App」的才提示去目錄
     const S = {
         i: 0, busy: false, users: [...users],
         persona: { name: '', avatar: '', personality: '' }, personaId: null, personaName: null,
@@ -187,7 +186,7 @@ export async function startOnboarding({ replay = false } = {}) {
 
         done: () => {
             const lines = summaryLines({ persona: S.personaName, lookSaved: S.lookSaved, bound: S.bound, api: S.apiSaved });
-            const hints = hintLines({ hasCharacters: characters.length > 0, hasApi: S.apiSaved || !!apiUrl, combo });
+            const hints = hintLines({ hasCharacters: characters.length > 0, hasApi: S.apiSaved || !!apiUrl });
             return `<div class="ob-hero">🎉</div><h2>準備好了</h2>
                 ${lines.length ? `<ul class="ob-sum">${lines.map(l => `<li>✅ ${esc(l)}</li>`).join('')}</ul>` : '<p>這次沒有設定任何東西，沒關係。</p>'}
                 <ul class="ob-hints">${hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>

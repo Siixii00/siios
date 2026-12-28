@@ -258,18 +258,6 @@ export default {
     "字體網址要是 https:// 開頭": "Đường dẫn phông phải bắt đầu bằng https://",
     "下載不了：網路有問題，或這個網站不讓別的網頁直接下載。可以自己用瀏覽器打開網址下載，再到「外觀」上傳字體檔。": "Không tải được: lỗi mạng, hoặc trang này không cho trang khác tải trực tiếp. Hãy mở đường dẫn bằng trình duyệt để tải, rồi tải tệp phông lên trong “Giao diện”.",
     "下載不了：對方網站回應 {}": "Không tải được: trang web trả về {}",
-    "這個網址下載到的不是字型檔（可能是下載頁面，不是檔案本身）": "Đường dẫn này không trả về tệp phông (có thể là trang tải chứ không phải tệp)",
-
-    // App 目錄（自由組合的桌面）
-    "App 目錄": "Danh mục ứng dụng",
-    "把需要的功能加到桌面，不要的拿掉，資料都保留": "Thêm tính năng bạn cần vào màn hình chính, bỏ những cái không dùng; dữ liệu vẫn được giữ",
-    "想用什麼就加到桌面。拿掉只是從桌面收起來，資料都還在。": "Thêm những gì bạn muốn dùng. Gỡ chỉ là bỏ khỏi màn hình chính, dữ liệu vẫn còn.",
-    "加到桌面": "Thêm",
-    "拿掉": "Gỡ",
-    "全部加到桌面": "Thêm tất cả vào màn hình chính",
-    "加 App": "Thêm ứng dụng",
-    "內建": "Có sẵn",
-    "其他": "Khác",
     "按鈕樣式": "Kiểu nút",
     "玻璃": "Kính",
     "外框": "Viền",

@@ -800,10 +800,6 @@ body.desktop-mode #app {
     box-shadow: 0 2px 12px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* 自由組合的「加 App」格子：和圖示同一個版型，虛線框表示它不是 App */
-.home-add-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-.home-screen .home-content .home-add-tile .home-app-icon-bg { border: 1.5px dashed rgba(255, 255, 255, 0.85); background: rgba(0, 0, 0, 0.14); box-shadow: none; }
-
 .home-app-label {
     font-size: 11px;
     font-weight: 500;

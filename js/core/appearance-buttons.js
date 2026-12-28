@@ -26,9 +26,7 @@ const LOOKS = {
 };
 
 // .home-screen 寫兩次、主要按鈕的 class 寫兩次，是為了蓋過安卓桌面和照片桌布原本的樣式
-const HOME = 'html body .home-screen.home-screen .home-content';
-// 「加 App」格子不是 App，保留自己的虛線框
-const TILE = HOME + ' :is(.home-app-icon-bg, .home-dock-icon-bg):not(.home-add-tile > *)';
+const TILE = 'html body .home-screen.home-screen .home-content :is(.home-app-icon-bg, .home-dock-icon-bg)';
 const BUTTON = 'html body .ios-btn-primary.ios-btn-primary';
 
 export function buttonCss(id) {
@@ -40,7 +38,6 @@ export function buttonCss(id) {
         // 自己改過底色的圖示：圖案維持白色（淺色樣式的深色圖案放在深色底上會看不到）
         `${TILE}[style*="background"] .text-white { color: #fff; }`,
         `${BUTTON} { ${look.button} }`,
-        `${BUTTON} .text-white { color: inherit; }`,
-        ...(id === 'pill' ? [`${HOME} .home-add-tile .home-app-icon-bg { border-radius: 50%; }`] : [])
+        `${BUTTON} .text-white { color: inherit; }`
     ].join('\n');
 }
