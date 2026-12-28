@@ -29,8 +29,13 @@ try {
     await page.selectOption('#ag-m', '5');
     await page.selectOption('#ag-d', '5');
     await page.evaluate(() => document.querySelector('#ag-ok').click());
+    await page.waitForSelector('#age-gate', { state: 'detached', timeout: 30000 }).catch(async e => {
+        log.push('[test] 年齡頁沒收起來：' + await page.evaluate(() => JSON.stringify(['#ag-err', '#ag-y', '#ag-m', '#ag-d'].map(s => { const el = document.querySelector(s); return el && (el.value ?? el.textContent); }))));
+        throw e;
+    });
     await sleep(4000);
-    await page.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '先不要')?.click());
+    // 新手引導：模擬器是英文介面，不能用按鈕文字找
+    await page.evaluate(() => document.querySelector('[data-ob="close"]')?.click());
     await sleep(1500);
     adb('shell input swipe 540 1900 540 500 250'); // 解鎖
     await sleep(2500);
@@ -57,6 +62,9 @@ try {
     await shot('4-share');
     assert.equal(adb(`shell run-as ${PKG} cat cache/smoke.txt`).trim(), 'smoke');
     console.log(`安卓 ${edition} 版：通過（主畫面 ${paths.length} 個 App）`);
+} catch (e) {
+    log.push(`[test] ${e.message}`); // CI 的輸出要登入才看得到，失敗原因也寫進紀錄檔
+    throw e;
 } finally {
     await shot('9-last').catch(() => {});
     writeFileSync(`out/android-${edition}-console.log`, log.join('\n'));
