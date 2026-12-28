@@ -33,12 +33,18 @@ try {
         log.push('[test] 年齡頁沒收起來：' + await page.evaluate(() => JSON.stringify(['#ag-err', '#ag-y', '#ag-m', '#ag-d'].map(s => { const el = document.querySelector(s); return el && (el.value ?? el.textContent); }))));
         throw e;
     });
-    await sleep(4000);
+    // 模擬器畫得慢：每一步都等元素出現再做，不用固定秒數
+    await page.waitForSelector('[data-ob="close"], .lock-swipe-area', { state: 'attached', timeout: 60000 });
     // 新手引導：模擬器是英文介面，不能用按鈕文字找
     await page.evaluate(() => document.querySelector('[data-ob="close"]')?.click());
-    await sleep(1500);
+    await page.waitForSelector('.lock-swipe-area', { state: 'attached', timeout: 60000 });
+    await sleep(5000); // 等鎖定畫面真的畫出來
     adb('shell input swipe 540 1900 540 500 250'); // 解鎖
-    await sleep(2500);
+    await page.waitForSelector('[data-path="/chats"]', { state: 'attached', timeout: 30000 }).catch(async e => {
+        log.push('[test] 解鎖後沒有主畫面：' + await page.evaluate(() => location.hash + ' ' + document.querySelector('#app').innerHTML.slice(0, 300)));
+        throw e;
+    });
+    await sleep(3000);
     await shot('2-home');
 
     const paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-path]')].map(e => e.dataset.path))]);
