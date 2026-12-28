@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-27T20:26:08.791997",
-    "total_items": 64
+    "last_updated": "2026-12-28T00:41:00.664735",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
-        "title": "JSON Huang: an algorithm for parsing JSON on GPUs",
-        "url": "http://chunkofcoal.com/posts/gpu-json/",
-        "source": "Hacker News",
-        "score": 272
-      },
-      {
         "title": "Pulling Up the Ladder, Locking Down the Future",
         "url": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/",
         "source": "Hacker News",
-        "score": 399
+        "score": 941
       },
       {
-        "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
-        "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+        "title": "JSON Huang: an algorithm for parsing JSON on GPUs",
+        "url": "http://chunkofcoal.com/posts/gpu-json/",
         "source": "Hacker News",
-        "score": 275
+        "score": 437
+      },
+      {
+        "title": "Everything I know about arithmetic tensor geometry",
+        "url": "http://blog.sigfpe.com/2026/12/everything-i-know-about-arithmetic.html",
+        "source": "Hacker News",
+        "score": 106
+      },
+      {
+        "title": "Moving from Mullvad VPN to Proton VPN",
+        "url": "https://snarky.ca/moving-from-mullvad-vpn-to-proton-vpn/",
+        "source": "Hacker News",
+        "score": 6
       },
       {
         "title": "New Collision Attacks on SHA-512",
         "url": "https://eprint.iacr.org/2026/3595",
         "source": "Hacker News",
-        "score": 452
+        "score": 539
+      },
+      {
+        "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
+        "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
+        "source": "Hacker News",
+        "score": 344
       },
       {
         "title": "Tinyapps.org: catalog of <1.44MB software for Windows and Mac",
         "url": "https://tinyapps.org/",
         "source": "Hacker News",
-        "score": 237
+        "score": 317
       },
       {
         "title": "Model_Citizens: 40th Chaos Communication Congress",
         "url": "https://events.ccc.de/congress/2026/infos/startpage.html",
         "source": "Hacker News",
-        "score": 146
+        "score": 217
       },
       {
-        "title": "New stool test detects 90% of colorectal cancer cases",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261220230524.htm",
+        "title": "Everything Wrong With Anubis('s default configuration)",
+        "url": "https://hackerdude.tech/vault/Anubis/",
         "source": "Hacker News",
-        "score": 82
+        "score": 49
+      },
+      {
+        "title": "MASS: Music Assistant Shelf Selector",
+        "url": "https://beyondtheveg.co.uk/mass/",
+        "source": "Hacker News",
+        "score": 20
       },
       {
         "title": "Asahi Linux Progress Linux 7.4",
         "url": "https://asahilinux.org/2026/12/progress-report-7-4/",
         "source": "Hacker News",
-        "score": 377
+        "score": 443
       },
       {
-        "title": "Predictive store forwarding on Zen 3",
-        "url": "https://hexrat.cc/pages/blog/2026_12_23",
+        "title": "New stool test detects 90% of colorectal cancer cases",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261220230524.htm",
         "source": "Hacker News",
-        "score": 29
+        "score": 250
       },
       {
-        "title": "I spent 4 days trying to fake a human mouse",
-        "url": "https://sylvestre.dev/blog/human-mouse-movement",
+        "title": "Frequency Modulation Synthesis",
+        "url": "https://blog.spencersalazar.com/archive/frequency-modulation-synthesis/",
         "source": "Hacker News",
-        "score": 282
+        "score": 35
       },
       {
-        "title": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
-        "url": "https://github.com/LewisOrton/tailremote",
+        "title": "Multimedia patents: MPEG-1, MPEG-2 and MPEG-4 Visual",
+        "url": "https://jbkempf.com/blog/2026/multimedia-patents-mpeg-1-2-4/",
         "source": "Hacker News",
-        "score": 88
-      },
-      {
-        "title": "Jucheware: The Everyday Software of North Korean IT Workers [video]",
-        "url": "https://media.ccc.de/v/40c3-3595-jucheware-inside-the-everyday-software-of-north-korean-it-workers",
-        "source": "Hacker News",
-        "score": 34
+        "score": 44
       },
       {
         "title": "AI debt insurance cost surges to record level",
         "url": "https://www.ft.com/content/919bc3ef-13a5-41d0-8871-afe4666240de",
         "source": "Hacker News",
-        "score": 22
-      },
-      {
-        "title": "Dav1d 1.6.0 Concorde",
-        "url": "https://jbkempf.com/blog/2026/dav1d-1.6.0/",
-        "source": "Hacker News",
-        "score": 241
-      },
-      {
-        "title": "He was one of the world’s most wanted men, so he bought a west African country",
-        "url": "https://pulitzercenter.org/stories/he-was-one-worlds-most-wanted-men-so-he-bought-west-african-country",
-        "source": "Hacker News",
-        "score": 228
+        "score": 164
       }
     ],
     "ai": [
@@ -101,85 +101,73 @@
         "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
         "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
         "source": "Hacker News AI",
-        "score": 275
-      },
-      {
-        "title": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
-        "url": "https://github.com/LewisOrton/tailremote",
-        "source": "Hacker News AI",
-        "score": 88
+        "score": 344
       },
       {
         "title": "AI debt insurance cost surges to record level",
         "url": "https://www.ft.com/content/919bc3ef-13a5-41d0-8871-afe4666240de",
         "source": "Hacker News AI",
-        "score": 22
+        "score": 164
+      },
+      {
+        "title": "Tailremote, a WebRTC desktop streaming that fits on a floppy",
+        "url": "https://github.com/LewisOrton/tailremote",
+        "source": "Hacker News AI",
+        "score": 124
       },
       {
         "title": "Ask HN: What is your favorite deep, elegant, or beautiful explanation?",
         "url": "https://news.ycombinator.com/item?id=51073273",
         "source": "Hacker News AI",
-        "score": 272
+        "score": 362
       },
       {
-        "title": "Things AI won't do in 2027",
-        "url": "https://arnoldkling.substack.com/p/25-things-ai-wont-do-in-2027",
+        "title": "US AI Compute to More Than Quintuple by 2028",
+        "url": "https://www.apollo.com/wealth/insights-news/insights/daily-spark/us-ai-compute-to-more-than-quintuple-by-2028",
         "source": "Hacker News AI",
-        "score": 63
-      },
-      {
-        "title": "Dedicated Cryptanalysis Safeguards for Gemini",
-        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-        "source": "Hacker News AI",
-        "score": 144
+        "score": 61
       },
       {
         "title": "Japan's word of the year is 'gyurareru', a term for losing your job to AI",
         "url": "https://www.nippon.com/en/articles/-/58275",
         "source": "Hacker News AI",
-        "score": 442
+        "score": 503
       },
       {
         "title": "Intel GPU D270: Software Ready for Evolving AI Models",
         "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
         "source": "Hacker News AI",
-        "score": 132
+        "score": 141
       },
       {
         "title": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
         "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
         "source": "Hacker News AI",
-        "score": 1155
+        "score": 1170
+      },
+      {
+        "title": "Dedicated Cryptanalysis Safeguards for Gemini",
+        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+        "source": "Hacker News AI",
+        "score": 166
+      },
+      {
+        "title": "Anthropic engineer argues Claude should have conditional lethal authority",
+        "url": "https://www.zerohedge.com/ai/elite-do-not-need-be-human-anthropic-engineer-says-claude-should-be-allowed-kill-then-deletes",
+        "source": "Hacker News AI",
+        "score": 13
       },
       {
         "title": "Neural nets, fluids and splats on a 1988 console [video]",
         "url": "https://twitter.com/gandamu_ml/status/2136341459129565560",
         "source": "Hacker News AI",
-        "score": 29
+        "score": 32
       },
       {
         "title": "WorldFlow – Large-scale Text-to-Video Generation in Representation Space",
         "url": "https://tianxingwu.github.io/pages/WorldFlow/",
         "source": "Hacker News AI",
-        "score": 107
-      },
-      {
-        "title": "Pushing to main from an unmerged PR in oh-my-pi's review bot",
-        "url": "https://threat.exposed/pushing-to-main-from-an-unmerged-pr-in-oh-my-pi",
-        "source": "Hacker News AI",
-        "score": 5
-      },
-      {
-        "title": "Proxmox VE flaw lets container console users run commands as root on the host",
-        "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
-        "source": "Hacker News AI",
-        "score": 214
-      },
-      {
-        "title": "Weaponized AI makes cybersecurity my top play in 2027 – investor Rick Heitzmann",
-        "url": "https://news.ycombinator.com/item?id=51076089",
-        "source": "Hacker News AI",
-        "score": 8
+        "score": 110
       }
     ],
     "news": [
@@ -189,7 +177,7 @@
         "source": "BBC World"
       },
       {
-        "title": "Polls close in Serbia's election for new president weeks after Vučić ousted",
+        "title": "Serbia's student-led movement declares victory in presidential election",
         "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -295,6 +283,26 @@
     ],
     "gaming": [
       {
+        "title": "Sylvester Stallone’s Rocky Biopic Just Vanished From Most Theaters — Here’s Where to Watch It At Home   ",
+        "url": "https://www.polygon.com/sylvester-stallones-rocky-biopic-just-vanished-from-most-theaters-heres-where-to-watch-it-at-home/",
+        "source": "Polygon"
+      },
+      {
+        "title": "A24’s R-Rated Florida Crime Thriller Is Basically GTA 6, and It’s Free to Stream",
+        "url": "https://www.polygon.com/spring-breakers-gta-6-a24-free-pluto-tv/",
+        "source": "Polygon"
+      },
+      {
+        "title": "‘Avengers: Doomsday’ Is Marvel’s Most Devastating Movie if You’re a Parent",
+        "url": "https://www.polygon.com/avengers-doomsday-sad-dad-cinema/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Turns Out People Really Did Want a Sexier Wuthering Heights — It’s Officially One of the Biggest Movies of 2026",
+        "url": "https://www.polygon.com/wuthering-heights-margot-robbie-jacob-elordi-imdb-most-popular-movies-2026/",
+        "source": "Polygon"
+      },
+      {
         "title": "Fortnite's Final Fantasy 7 Remake Collab Is Packed with Skins, Insider Says",
         "url": "https://www.polygon.com/fortnite-final-fantasy-7-ff7-remake-collab-january-2027/",
         "source": "Polygon"
@@ -307,26 +315,6 @@
       {
         "title": "Vindictus: Defying Fate Team Surprised by Western Love of Beautiful Characters",
         "url": "https://www.polygon.com/vindictus-defying-fate-global-approach/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The Wait for the Next Dungeon Crawler Carl Book Was Too Long, So Fans Took Matters Into Their Own Hands",
-        "url": "https://www.polygon.com/dungeon-crawler-carl-rpg-fan-made-game/",
-        "source": "Polygon"
-      },
-      {
-        "title": "5 Essential ‘X-Files’ Episodes to Watch Before the Sci-Fi Classic Leaves Pluto TV",
-        "url": "https://www.polygon.com/best-x-files-episodes-leaving-pluto-tv/",
-        "source": "Polygon"
-      },
-      {
-        "title": "2026's Big Hidden Gem RPG Stole From a Legendary Unreleased Game",
-        "url": "https://www.polygon.com/earthbound-mother-like-rpg-hermit-pig/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Jumanji And Angry Birds Can't Dethrone Avengers: Doomsday At The Christmas Weekend Box Office",
-        "url": "https://www.polygon.com/avengers-doomsday-jumanji-angry-birds-christmas-box-office/",
         "source": "Polygon"
       }
     ],
