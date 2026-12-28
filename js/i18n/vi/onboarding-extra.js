@@ -54,4 +54,7 @@ export default {
     "想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。": "Muốn nhân vật nói chuyện trên Discord: xem “Cài đặt → Tích hợp Discord”.",
     "想問問題、回報問題或和其他使用者聊聊：「設定 → 開發者社群」（Discord 分繁體中文、简体中文、English 區，另有小紅書和 X）。": "Hỏi đáp, báo lỗi hoặc trò chuyện với người dùng khác: “Cài đặt → Cộng đồng nhà phát triển” (Discord có khu 繁體中文, 简体中文, English; còn có RedNote và X).",
     "這些都能隨時到「設定 → 新手引導」重新來過。": "Bạn có thể làm lại tất cả bất cứ lúc nào trong “Cài đặt → Hướng dẫn ban đầu”.",
+
+    // App 目錄（自由組合的桌面）
+    "桌面一開始只有聊天和設定：點桌面上的「加 App」挑你要的功能，之後也能到「設定 → App 目錄」加減。": "Màn hình chính lúc đầu chỉ có Chat và Cài đặt. Chạm “Thêm ứng dụng” để chọn tính năng bạn muốn; sau này cũng đổi được ở Cài đặt → Danh mục ứng dụng."
 };

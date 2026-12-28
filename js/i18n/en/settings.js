@@ -162,5 +162,16 @@ export default {
     "字體網址要是 https:// 開頭": "The font link must start with https://",
     "下載不了：網路有問題，或這個網站不讓別的網頁直接下載。可以自己用瀏覽器打開網址下載，再到「外觀」上傳字體檔。": "Couldn’t download: a network problem, or this website doesn’t allow other pages to download from it. Open the link in your browser to download it, then upload the font file in Appearance.",
     "下載不了：對方網站回應 {}": "Couldn’t download: the website answered {}",
-    "這個網址下載到的不是字型檔（可能是下載頁面，不是檔案本身）": "This link didn’t give a font file (it may be a download page rather than the file itself)"
+    "這個網址下載到的不是字型檔（可能是下載頁面，不是檔案本身）": "This link didn’t give a font file (it may be a download page rather than the file itself)",
+
+    // App 目錄（自由組合的桌面）
+    "App 目錄": "App catalog",
+    "把需要的功能加到桌面，不要的拿掉，資料都保留": "Add the features you need to the home screen and remove the rest; your data is kept",
+    "想用什麼就加到桌面。拿掉只是從桌面收起來，資料都還在。": "Add whatever you want to use. Removing only takes it off the home screen; your data stays.",
+    "加到桌面": "Add",
+    "拿掉": "Remove",
+    "全部加到桌面": "Add all to home screen",
+    "加 App": "Add apps",
+    "內建": "Built in",
+    "其他": "Other"
 };

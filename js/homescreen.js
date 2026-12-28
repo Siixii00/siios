@@ -118,7 +118,7 @@ const HomeScreen = {
         return box;
     },
 
-    // ───── Android 的 App 抽屜：所有 App（包含主畫面隱藏的）依名稱排序，可搜尋 ─────
+    // ───── Android 的 App 抽屜：裝了的 App（包含主畫面隱藏的）依名稱排序，可搜尋 ─────
     openDrawer(focusSearch = false) {
         if (this.drawer || this.editing) return;
         const drawer = createElement('div', 'home-drawer');
@@ -126,7 +126,8 @@ const HomeScreen = {
         handle.onclick = () => this.closeDrawer();
         const input = createElement('input', 'home-drawer-search', { type: 'search', placeholder: '搜尋 App' });
         const list = createElement('div', 'home-drawer-grid');
-        const sorted = [...this.apps].sort((a, b) => String(appName(a.label)).localeCompare(String(appName(b.label)), 'zh-Hant'));
+        const installed = this.layout.installed;
+        const sorted = this.apps.filter(a => !installed || installed.includes(a.path)).sort((a, b) => String(appName(a.label)).localeCompare(String(appName(b.label)), 'zh-Hant'));
         const draw = () => {
             const q = input.value.trim().toLowerCase();
             list.replaceChildren();
@@ -139,6 +140,7 @@ const HomeScreen = {
                 list.appendChild(item);
             });
             if (!list.children.length) list.appendChild(createElement('div', 'home-drawer-empty', { textContent: '沒有符合的 App' }));
+            else if (installed && !q) list.appendChild(this.createAddTile());
         };
         input.oninput = draw;
         // 往下拉（在清單最上面時）收起
@@ -160,9 +162,20 @@ const HomeScreen = {
         setTimeout(() => d.remove(), 250);
     },
 
+    // 自由組合的桌面才有：打開 App 目錄。不算 App，不能拖、也不進 Dock
+    createAddTile() {
+        const tile = createElement('div', 'home-add-tile', { role: 'button', tabindex: '0' });
+        const bg = createElement('div', 'home-app-icon-bg');
+        bg.appendChild(createIcon('add', 'text-white text-3xl'));
+        tile.append(bg, createElement('span', 'home-app-label', { textContent: '加 App' }));
+        tile.onclick = () => { if (this.justDragged) return; if (this.editing) this.exitEdit(); Router.navigate('/apps'); };
+        return tile;
+    },
+
     renderAll() {
         const { grid, hidden, dock } = this.arranged();
-        this.totalPages = pageCount(grid.length, APPS_PER_PAGE);
+        const combo = !!this.layout.installed;
+        this.totalPages = pageCount(grid.length + (combo ? 1 : 0), APPS_PER_PAGE);
         if (this.currentPage >= this.totalPages) this.currentPage = this.totalPages - 1;
 
         this.pagesContainer.replaceChildren();
@@ -170,6 +183,7 @@ const HomeScreen = {
             const page = createElement('div', 'home-page');
             const gridEl = createElement('div', 'home-app-grid');
             grid.slice(p * APPS_PER_PAGE, (p + 1) * APPS_PER_PAGE).forEach(app => gridEl.appendChild(this.createAppIcon(app)));
+            if (combo && p === Math.floor(grid.length / APPS_PER_PAGE)) gridEl.appendChild(this.createAddTile());
             page.appendChild(gridEl);
             page.appendChild(createElement('div', 'hw-free')); // 拖到這一頁的小工具放在這個圖層
             this.pagesContainer.appendChild(page);

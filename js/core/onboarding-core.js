@@ -61,10 +61,11 @@ export function summaryLines({ persona = null, lookSaved = false, bound = 0, api
 }
 
 // 完成畫面：還沒做、之後可以補的事
-export function hintLines({ hasCharacters = false, hasApi = false } = {}) {
+export function hintLines({ hasCharacters = false, hasApi = false, combo = false } = {}) {
     const out = [];
     if (!hasApi) out.push('還沒有 AI 服務：到「設定 → 聊天 API 串接設定」填上網址、金鑰和模型，角色才會回覆。');
     if (!hasCharacters) out.push('還沒有角色：到「設定 → Char 設定」新增一個；想讓他用你的面具認識你，在角色頁的「綁定 User 面具」選它。');
+    if (combo) out.push('桌面一開始只有聊天和設定：點桌面上的「加 App」挑你要的功能，之後也能到「設定 → App 目錄」加減。');
     out.push('忘了某個功能怎麼用：「設定 → 使用說明」可以搜尋，還能直接開啟那個 App。');
     out.push('想讓角色在 Discord 上說話：「設定 → Discord 整合」有教學。');
     out.push('想問問題、回報問題或和其他使用者聊聊：「設定 → 開發者社群」（Discord 分繁體中文、简体中文、English 區，另有小紅書和 X）。');

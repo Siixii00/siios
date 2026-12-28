@@ -119,6 +119,13 @@ async function renderSettings() {
             path: '/appearance'
         },
         {
+            icon: 'apps',
+            iconBg: 'bg-purple-500',
+            title: 'App 目錄',
+            desc: '把需要的功能加到桌面，不要的拿掉，資料都保留',
+            path: '/apps'
+        },
+        {
             icon: 'smart_toy',
             iconBg: 'bg-purple-500',
             title: 'Char 設定',

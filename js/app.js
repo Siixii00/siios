@@ -1,5 +1,6 @@
 ﻿import Router from './router.js';
-import { SettingsDB, initDB, GlobalForbiddenDB, ActivitySettingsDB } from './db.js';
+import { SettingsDB, initDB, GlobalForbiddenDB, ActivitySettingsDB, CharactersDB, UsersDB, ChatsDB } from './db.js';
+import { isFreshInstall, comboLayout } from './core/home-layout.js';
 import { createElement, createIcon, createToast, createErrorModal } from './components.js';
 import LockScreen from './lockscreen.js';
 import { loadBirthdate, hasBirthdate, showAgeGate } from './core/age-gate.js';
@@ -96,6 +97,12 @@ const App = {
             console.log('[App] 開始初始化數據庫...');
             await initDB();
             console.log('[App] 數據庫初始化成功');
+
+            // 全新安裝：桌面只放聊天和設定，其他 App 到「App 目錄」自己加。要在任何東西寫進設定庫之前判斷，舊使用者不會走到這裡
+            try {
+                const [settings, characters, users, chats] = await Promise.all([SettingsDB.getAll(), CharactersDB.getAll(), UsersDB.getAll(), ChatsDB.getAll()]);
+                if (isFreshInstall({ settings, characters: characters.length, users: users.length, chats: chats.length })) await SettingsDB.set('home_layout', comboLayout());
+            } catch (e) { console.warn('[App] 新桌面設定失敗（用完整桌面）：', e); }
 
             // 一次性：舊版 bug 悄悄存成「詳細」的活動隱私等級改回「基本」（只跑一次，之後自己選的會保留）
             try {

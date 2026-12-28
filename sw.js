@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v422';
+const CACHE_NAME = 'sxios-v423';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -44,6 +44,8 @@ const APP_ASSETS = [
   '/siios/js/apps/bilibili/style.css',
   '/siios/js/apps/bubbles/index.js',
   '/siios/js/apps/bubbles/style.css',
+  '/siios/js/apps/catalog/index.js',
+  '/siios/js/apps/catalog/style.css',
   '/siios/js/apps/chats/call-replay.js',
   '/siios/js/apps/chats/chat-ai-tools.js',
   '/siios/js/apps/chats/chat-extras.js',
@@ -299,7 +301,6 @@ const APP_ASSETS = [
   '/siios/js/core/age-core.js',
   '/siios/js/core/age-gate.js',
   '/siios/js/core/age-restricted.js',
-  '/siios/js/core/edition.js',
   '/siios/js/core/allowance-store.js',
   '/siios/js/core/allowance.js',
   '/siios/js/core/android-chrome.js',
@@ -358,6 +359,7 @@ const APP_ASSETS = [
   '/siios/js/core/discord-presence.js',
   '/siios/js/core/discord-worker-client.js',
   '/siios/js/core/dislikes.js',
+  '/siios/js/core/edition.js',
   '/siios/js/core/embedding/index.js',
   '/siios/js/core/embedding/presets.js',
   '/siios/js/core/fanfic-npc-ui.js',
