@@ -1,231 +1,221 @@
 {
   "metadata": {
-    "last_updated": "2026-12-29T02:12:54.930116",
-    "total_items": 65
+    "last_updated": "2026-12-29T10:31:23.211985",
+    "total_items": 60
   },
   "content": {
     "tech": [
       {
-        "title": "Springer Nature websites offline for days after cyberattack",
-        "url": "https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack",
+        "title": "Removing a fraud prevention test from Claude",
+        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
         "source": "Hacker News",
-        "score": 31
+        "score": 671
       },
       {
-        "title": "Claymation with Three.js",
-        "url": "https://github.com/fournarin/claymation",
+        "title": "OpenRouter for Uncensored Models",
+        "url": "https://openuncensored.com",
         "source": "Hacker News",
-        "score": 614
-      },
-      {
-        "title": "What will enter the public domain in 2027?",
-        "url": "https://publicdomainreview.org/features/entering-the-public-domain/2027/",
-        "source": "Hacker News",
-        "score": 299
-      },
-      {
-        "title": "Time to DeClaude",
-        "url": "https://de-claude.net/",
-        "source": "Hacker News",
-        "score": 1244
-      },
-      {
-        "title": "Major breach of Ansible's official registry",
-        "url": "https://lava.security/blog/ansible-galaxy-compromise",
-        "source": "Hacker News",
-        "score": 444
+        "score": 331
       },
       {
         "title": "The Mind of a DeepSeek Engineer",
         "url": "https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer",
         "source": "Hacker News",
-        "score": 295
+        "score": 626
       },
       {
-        "title": "Check if Claude Desktop's hidden device check ran on your computer",
-        "url": "https://github.com/LayoutXML/Umber-Finch-check",
+        "title": "Claymation with Three.js",
+        "url": "https://github.com/fournarin/claymation",
         "source": "Hacker News",
-        "score": 700
+        "score": 848
+      },
+      {
+        "title": "What will enter the public domain in 2027?",
+        "url": "https://publicdomainreview.org/features/entering-the-public-domain/2027/",
+        "source": "Hacker News",
+        "score": 467
+      },
+      {
+        "title": "Humane",
+        "url": "https://www.yanirnulman.com/humane",
+        "source": "Hacker News",
+        "score": 231
+      },
+      {
+        "title": "Major breach of Ansible's official registry",
+        "url": "https://lava.security/blog/ansible-galaxy-compromise",
+        "source": "Hacker News",
+        "score": 571
       },
       {
         "title": "The recovery of the Morris Worm's original source code, after 38 years",
         "url": "https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm",
         "source": "Hacker News",
-        "score": 88
+        "score": 230
       },
       {
-        "title": "Removing a fraud prevention test from Claude",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "title": "NetBSD: The operating system that refuses to retire",
+        "url": "https://yespress.io/netbsd",
         "source": "Hacker News",
-        "score": 27
+        "score": 92
       },
       {
-        "title": "Linux man-pages are no longer maintained due to lack of funding",
-        "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
+        "title": "rm -rf /usr (2011)",
+        "url": "https://github.com/MrMEEE/bumblebee-Old-and-abbandoned/issues/123",
         "source": "Hacker News",
-        "score": 622
+        "score": 89
       },
       {
-        "title": "Lockfree Programming: A Mental Model",
-        "url": "https://xorvoid.com/lockfree_programming_a_mental_model.html",
+        "title": "Time to DeClaude",
+        "url": "https://de-claude.net/",
         "source": "Hacker News",
-        "score": 47
+        "score": 1737
       },
       {
-        "title": "OpenSSH 10.7",
-        "url": "https://www.openssh.org/releasenotes.html",
+        "title": "Show HN: gpucc – An experimental fully GPU-based C compiler",
+        "url": "https://github.com/kklemon/gpucc",
         "source": "Hacker News",
-        "score": 520
+        "score": 51
       },
       {
-        "title": "Inference Cooperative",
-        "url": "https://inference.coop/",
+        "title": "Medical Imaging: How X-Ray, CT, Ultrasound, Pet and MRI Work",
+        "url": "https://iamtechartist.com/medical-imaging/",
         "source": "Hacker News",
-        "score": 29
+        "score": 18
       },
       {
-        "title": "DOS64SMP – x86-64 DOS Extender",
-        "url": "https://github.com/TheWhiteAmbit/dos64smp",
+        "title": "Check if Claude Desktop's hidden device check ran on your computer",
+        "url": "https://github.com/LayoutXML/Umber-Finch-check",
         "source": "Hacker News",
-        "score": 11
+        "score": 960
       },
       {
-        "title": "Mosquito biting preferences at a large music festival",
-        "url": "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0014875",
+        "title": "Gratitude in the Time of Private Equity",
+        "url": "https://zeldman.com/2026/12/28/gratitude-in-the-time-of-private-equity/",
         "source": "Hacker News",
-        "score": 118
+        "score": 74
       }
     ],
     "ai": [
       {
+        "title": "Removing a fraud prevention test from Claude",
+        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "source": "Hacker News AI",
+        "score": 671
+      },
+      {
         "title": "What will enter the public domain in 2027?",
         "url": "https://publicdomainreview.org/features/entering-the-public-domain/2027/",
         "source": "Hacker News AI",
-        "score": 299
+        "score": 467
       },
       {
         "title": "Time to DeClaude",
         "url": "https://de-claude.net/",
         "source": "Hacker News AI",
-        "score": 1244
+        "score": 1737
       },
       {
         "title": "Check if Claude Desktop's hidden device check ran on your computer",
         "url": "https://github.com/LayoutXML/Umber-Finch-check",
         "source": "Hacker News AI",
-        "score": 700
-      },
-      {
-        "title": "Removing a fraud prevention test from Claude",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-        "source": "Hacker News AI",
-        "score": 27
+        "score": 960
       },
       {
         "title": "Linux man-pages are no longer maintained due to lack of funding",
         "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
         "source": "Hacker News AI",
-        "score": 622
-      },
-      {
-        "title": "Anthropic is stealing researchers' work and banning their accounts?",
-        "url": "https://twitter.com/centendwiz/status/2137249654743941211",
-        "source": "Hacker News AI",
-        "score": 1839
-      },
-      {
-        "title": "Fraude – Anthropic Wall of Shame",
-        "url": "https://edison-land.github.io/fraude/?lang=en",
-        "source": "Hacker News AI",
-        "score": 409
-      },
-      {
-        "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
-        "url": "https://twitter.com/addyosmani/status/2137276318526148657",
-        "source": "Hacker News AI",
-        "score": 2932
-      },
-      {
-        "title": "OWASP LLM v2.0 and NIST AI 600-1 vendor procurement kit and CLI",
-        "url": "https://github.com/Aligned-Institute/owasp-llm-procurement-checklist",
-        "source": "Hacker News AI",
-        "score": 32
+        "score": 825
       },
       {
         "title": "US launches airstrikes on Cuba",
         "url": "https://apnews.com/article/cuba-us-attack-31f06da8fbbb543007301cf1b18bf8d1",
         "source": "Hacker News AI",
-        "score": 898
+        "score": 1076
       },
       {
-        "title": "Biology won't fall to AI the way math did",
-        "url": "https://bartkolendowski.com/writing/biology-is-not-math.html",
+        "title": "Every \"rogue AI\" incident was prompted to go rogue",
+        "url": "https://emeraldbook.org/news/dec-2526-2/",
         "source": "Hacker News AI",
-        "score": 127
+        "score": 350
       },
       {
-        "title": "Show HN: Uncraq: Put Humpty Dumpty back together with AI in the browser",
-        "url": "https://omalled.com/projects/apps/uncraq/",
+        "title": "Fraude – Anthropic Wall of Shame",
+        "url": "https://edison-land.github.io/fraude/?lang=en",
         "source": "Hacker News AI",
-        "score": 8
+        "score": 496
       },
       {
-        "title": "Regulators blamed brain injuries related to Six Flags' roller coaster on riders",
-        "url": "https://lamaterial.com/p/x2-six-flags-investigation",
+        "title": "AI is making everything sound the same",
+        "url": "https://thereader.mitpress.mit.edu/ai-is-making-everything-sound-the-same/",
         "source": "Hacker News AI",
-        "score": 114
+        "score": 123
       },
       {
-        "title": "American companies must protect 'open-weight' AI from regulatory capture",
-        "url": "https://fortune.com/2026/12/26/open-weight-ai-regulatory-capture-trace-act-safe-ai-act/",
+        "title": "Anthropic under fire for hoovering up metadata on Claude users",
+        "url": "https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502",
         "source": "Hacker News AI",
-        "score": 25
-      },
-      {
-        "title": "Mistral AI discloses breach, asks users to rotate credentials",
-        "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
-        "source": "Hacker News AI",
-        "score": 146
+        "score": 38
       }
     ],
     "news": [
+      {
+        "title": "Democrats push war powers measure after Trump's strikes on Cuba",
+        "url": "https://www.bbc.co.uk/news/articles/cwe99ne5gngdo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
       {
         "title": "Hasina's foiled homecoming tests India's gamble on Bangladesh",
         "url": "https://www.bbc.co.uk/news/articles/c68jj8vmkvpko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Trump says he will not sign bill that puts tight limits on AI chip exports ",
-        "url": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss",
+        "title": "Putin admits Russian cruise missile entered Finnish airspace",
+        "url": "https://www.bbc.co.uk/news/articles/c9m223jg817po?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Singapore becomes first country to charge Megaspeed in Nvidia chip scandal",
-        "url": "https://www.bbc.co.uk/news/articles/c6wyy9080x2mo?at_medium=RSS&at_campaign=rss",
+        "title": "Ukrainian pilot among four killed in plane crash near Nigerian airport",
+        "url": "https://www.bbc.co.uk/news/articles/cw200dg3jmzyo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Zelensky hails strike on Russia using only Ukrainian ballistic and cruise missiles",
-        "url": "https://www.bbc.co.uk/news/articles/cx2447z85m8do?at_medium=RSS&at_campaign=rss",
+        "title": "UN warns of 'alarming' reports from Sudan as fears rise over cross-border conflict",
+        "url": "https://www.bbc.co.uk/news/articles/cqkggny12j9ro?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "How a tragic crash bonded an outback cop and an Italian dog named Grinch McFly",
+        "url": "https://www.bbc.co.uk/news/articles/c81dvdnxgwelo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Serbia's student-led movement declares victory in presidential election",
         "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
-      },
-      {
-        "title": "Organisers detained after 21 die at Tiakola concert crush in Cameroon",
-        "url": "https://www.bbc.co.uk/news/articles/c3n0019vj08do?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Funeral held for Hezbollah commander killed in Israeli strike",
-        "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " This artist captures the essence of everyday characters in his expressive minimalist sketches ",
+        "url": "https://www.creativebloq.com/features/this-artist-captures-the-essence-of-everyday-characters-in-his-expressive-minimalist-sketches",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 9 iPad accessories every creative needs, from Apple Pencils to paper-feel screens ",
+        "url": "https://www.creativebloq.com/deals/9-ipad-accessories-every-creative-needs-from-apple-pencils-to-paper-feel-screens",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 2027 could be a huge year for video game art – here are 10 games I'm watching ",
+        "url": "https://www.creativebloq.com/features/2027-could-be-a-huge-year-for-video-game-art-here-are-10-games-im-watching",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Blackletter, bespoke and built by hand: typography trends for 2027 ",
+        "url": "https://www.creativebloq.com/features/blackletter-bespoke-and-built-by-hand-typography-trends-for-2027",
+        "source": "Creative Bloq"
+      },
       {
         "title": " The ideal budget 3D printer for beginners has $70 off in the Elegoo New Year sale ",
         "url": "https://www.creativebloq.com/deals/the-ideal-budget-3d-printer-for-beginners-has-usd70-off-in-the-elegoo-new-year-sale",
@@ -239,26 +229,6 @@
       {
         "title": " The big CG and animation trends that will shape 2027, according to Autodesk ",
         "url": "https://www.creativebloq.com/features/the-big-cg-and-animation-trends-that-will-shape-2027-according-to-autodesk",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Got a new drawing tablet? These 9 accessories will make it even better to use ",
-        "url": "https://www.creativebloq.com/deals/got-a-new-drawing-tablet-these-9-accessories-will-make-it-even-better-to-use",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " The best animated films of 2026, from Pixar's Hoppers to Laika's Wildwood ",
-        "url": "https://www.creativebloq.com/news/the-best-animated-films-of-2026-from-pixars-hoppers-to-laikas-wildwood",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2026 was the year AI finally became a PR disaster for brands ",
-        "url": "https://www.creativebloq.com/news/2026-was-the-year-ai-finally-became-a-pr-disaster-for-brands",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Got a new laptop? These post-Christmas deals on accessories will help you get the most from it ",
-        "url": "https://www.creativebloq.com/deals/got-a-new-laptop-these-post-christmas-deals-on-accessories-will-help-you-get-the-most-from-it",
         "source": "Creative Bloq"
       }
     ],
@@ -301,6 +271,21 @@
     ],
     "gaming": [
       {
+        "title": "Disney Is in Danger of Wasting One of Its Biggest TV Wins of 2026",
+        "url": "https://www.polygon.com/the-muppet-show-2026-special-reboot-announcement/",
+        "source": "Polygon"
+      },
+      {
+        "title": "10 Best Science Fiction and Fantasy Movies of 2026, Ranked",
+        "url": "https://www.polygon.com/best-science-fiction-fantasy-movies-2026/",
+        "source": "Polygon"
+      },
+      {
+        "title": "D&D’s 2026 Releases Review: The Promise and Problems of 5.5e’s New Era",
+        "url": "https://www.polygon.com/dnd-dungeons-dragons-2026-releases-review-new-era/",
+        "source": "Polygon"
+      },
+      {
         "title": "Brad Pitt's Return to an Oscar-Winning Role Is the Biggest Movie on Netflix Right Now",
         "url": "https://www.polygon.com/brad-pitt-cliff-booth-netflix-streaming-success-december-2026/",
         "source": "Polygon"
@@ -318,21 +303,6 @@
       {
         "title": "8 Near-Perfect Thriller Miniseries That Hook You in the First Episode",
         "url": "https://www.polygon.com/8-near-perfect-thriller-miniseries-instant-hook/",
-        "source": "Polygon"
-      },
-      {
-        "title": "One of GTA 6's Best Missions Is Officially Getting Backlash From Doctors IRL",
-        "url": "https://www.polygon.com/gta-6-hospital-violence-acep-letter/",
-        "source": "Polygon"
-      },
-      {
-        "title": "How to hunt animals in GTA 6",
-        "url": "https://www.polygon.com/gta-6-hunting-unlock-sell-how-to/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Mixtape's Soundtrack Is Licensed in Perpetuity, and Artists Licensed Songs 'for Pennies'",
-        "url": "https://www.polygon.com/mixtape-licensing-johnny-galvatron-interview/",
         "source": "Polygon"
       }
     ],
