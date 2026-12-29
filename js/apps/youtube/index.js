@@ -8,6 +8,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { synthesize, getSynthConfig } from '../../core/synth-client.js';
 import { mountCoWatchPanel, parseVideoUrl, fetchYouTubeMeta, trackYouTubePlayer } from '../../core/co-watch.js';
 import { shareLink, shareMessage, isDirectVideoFile } from '../../core/share-link.js';
+import { replyText } from '../../core/api-response.js';
 
 const thumbnailColors = [
     ['#ff6b6b', '#feca57'],
@@ -256,7 +257,7 @@ async function generateLLMContent(prompt, maxRetries = 2, characterId = null) {
             if (!response.ok) continue;
             
             const data = await response.json();
-            return data.choices?.[0]?.message?.content?.trim() || null;
+            return replyText(data) || null;
         } catch {
             if (attempt < maxRetries) continue;
         }

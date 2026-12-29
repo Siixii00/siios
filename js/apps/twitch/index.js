@@ -6,6 +6,7 @@ import { CharactersDB, SettingsDB } from '../../db.js';
 import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
+import { replyText } from '../../core/api-response.js';
 
 const streamThumbnailColors = [
     ['#9146FF', '#772CE8'],
@@ -109,7 +110,7 @@ async function generateStreamTitle(character) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (e) {
         return null;
     }
@@ -157,7 +158,7 @@ async function generateChatMessage(character, context) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (e) {
         return null;
     }
@@ -204,7 +205,7 @@ async function generateStreamerResponse(character, viewerMessage) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (e) {
         return null;
     }

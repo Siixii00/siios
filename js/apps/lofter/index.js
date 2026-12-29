@@ -10,6 +10,11 @@ import { loadNpcs, renderNpcManager } from '../../core/fanfic-npc-ui.js';
 import { shareFanficToCharacter } from '../../core/fanfic-share.js';
 import { startCoRead, stopCoRead } from '../../core/co-read.js';
 import { filterPosts, togglePost, hasPost, likeState, sortLatest, coverTone, pairCharacterName } from './feed.js';
+import { STORY_FORMAT, storyFrom, pickedSettings } from './story.js';
+import { contentOf } from '../../core/api-response.js';
+
+// 以前生成的文章可能把思考過程一起存了下來：顯示時拿掉，資料庫裡的原文不動
+const bodyOf = post => { const raw = post.fullContent || post.text || ''; return storyFrom(raw) || raw; };
 
 const STORAGE_KEYS = {
     cp_follow: 'lofter_cp_follow',
@@ -503,7 +508,7 @@ function createPostCard(post) {
     });
 
     const cover = createElement('div', `lf-cover tone-${coverTone(post)}`);
-    cover.appendChild(createElement('p', '', { textContent: String(post.fullContent || post.text || '').replace(/[#*>]/g, '').trim().slice(0, 90) }));
+    cover.appendChild(createElement('p', '', { textContent: bodyOf(post).replace(/[#*>]/g, '').trim().slice(0, 90) }));
     card.appendChild(cover);
     card.appendChild(createElement('h2', 'lf-title', { textContent: post.title }));
 
@@ -538,7 +543,7 @@ async function openReader(post) {
     if (appEl !== root) return; // 讀資料的時候已經離開了
 
     const reader = createElement('section', 'lf-reader');
-    const text = post.fullContent || post.text || '';
+    const text = bodyOf(post);
 
     const head = createElement('header', 'lf-reader-head');
     head.appendChild(iconButton('chevron_left', '回到列表', () => { closeReader(); refreshFeeds(); }));
@@ -812,22 +817,6 @@ async function handleGenerate() {
         prompt += `角色性格設定：\n${char.name}：${char.personality}\n\n`;
     }
 
-    if (selectedWorldSettings.length > 0) {
-        prompt += '世界觀設定：\n';
-        selectedWorldSettings.forEach(ws => {
-            prompt += `- ${ws.title}：${ws.desc}\n`;
-        });
-        prompt += '\n';
-    }
-
-    if (selectedInteractions.length > 0) {
-        prompt += '互動梗：\n';
-        selectedInteractions.forEach(inter => {
-            prompt += `- ${inter.title}：${inter.desc}\n`;
-        });
-        prompt += '\n';
-    }
-
     const lengthMap = { short: '短篇（約500-1000字）', medium: '長篇（約2000-3000字）', series: '連載風格（開放式結局）' };
     prompt += `文章長度：${lengthMap[length] || '長篇（約2000-3000字）'}\n\n`;
 
@@ -837,7 +826,11 @@ async function handleGenerate() {
         prompt += '內容分級：一般向（適合所有年齡層）\n\n';
     }
 
-    prompt += '請以流暢的中文撰寫，包含完整的劇情發展、角色互動和情感描寫。注意保持角色性格的一致性。';
+    // 放在最後面：模型對越後面的要求越照做
+    prompt += pickedSettings(selectedWorldSettings, selectedInteractions);
+
+    prompt += '請以流暢的中文撰寫，包含完整的劇情發展、角色互動和情感描寫。角色和使用者的性格、身分、說話方式照上面的設定寫，不要自行改寫。\n\n';
+    prompt += STORY_FORMAT;
 
     const messages = [];
 
@@ -869,10 +862,11 @@ async function handleGenerate() {
         }
 
         const data = await response.json();
-        const generatedContent = data.choices?.[0]?.message?.content || '';
+        const reply = contentOf(data.choices?.[0]);
+        const generatedContent = storyFrom(reply);
 
         if (!generatedContent) {
-            throw new Error('無法生成內容');
+            throw new Error(reply ? '模型只輸出了思考過程、沒有正式回覆，請重新生成' : '無法生成內容');
         }
 
         const summary = generatedContent.slice(0, 150) + '...';

@@ -11,6 +11,7 @@ import { mountCoWatchPanel } from '../../core/co-watch.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
 import { shareLink, shareMessage } from '../../core/share-link.js';
 import { LIBRARY, makeEntry, hasEntry, toggleEntry, removeEntry, pushHistory, parsePastedVideo } from './library.js';
+import { replyText } from '../../core/api-response.js';
 
 const thumbnailColors = [
     ['#ffd5e5', '#ff8fb1'],
@@ -749,7 +750,7 @@ async function generateVideoContentWithAI(tab, characterId) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        const content = data.choices?.[0]?.message?.content;
+        const content = replyText(data);
         
         if (!content) return null;
         
@@ -912,7 +913,7 @@ async function searchBilibiliVideos(keyword) {
         });
         if (!response.ok) return [];
         const data = await response.json();
-        return extractArray(data.choices?.[0]?.message?.content).filter(v => v && v.title).map((v, i) => ({
+        return extractArray(replyText(data)).filter(v => v && v.title).map((v, i) => ({
             id: `video_${Date.now()}_${i}`,
             title: v.title,
             tag: v.tag || '影片',
@@ -1041,7 +1042,7 @@ async function generateNPCComments(videoTitle, characterId) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        const content = data.choices?.[0]?.message?.content;
+        const content = replyText(data);
         
         if (!content) return null;
         
@@ -1097,7 +1098,7 @@ async function generateChatResponse(chatName, characterId, messageHistory, userM
         if (!response.ok) return null;
 
         const data = await response.json();
-        return data.choices?.[0]?.message?.content || null;
+        return replyText(data) || null;
     } catch (e) {
         return null;
     }

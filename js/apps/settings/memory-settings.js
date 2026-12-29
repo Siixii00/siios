@@ -50,7 +50,7 @@ async function renderMemorySettings() {
         <h1 class="menu-title">記憶設定</h1>
         <div class="header-actions"></div>
     `;
-    header.querySelector('.ios-back-btn').onclick = () => Router.navigate('/chats/settings');
+    header.querySelector('.ios-back-btn').onclick = () => Router.up('/chats/settings');
     container.appendChild(header);
     
     const main = createElement('main', 'flex-1 overflow-y-auto hide-scrollbar pb-24');

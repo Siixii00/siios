@@ -34,7 +34,7 @@ async function renderWorldInfo() {
     inner.style.alignItems = 'center';
     
     const backBtn = createElement('button', 'ios-btn', {
-        onClick: () => Router.navigate(returnToChat || '/home')
+        onClick: () => Router.up(returnToChat || '/home')
     });
     backBtn.style.background = 'transparent';
     backBtn.style.border = 'none';

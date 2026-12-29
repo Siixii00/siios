@@ -3,6 +3,7 @@
 // 都沒有就做不到，請使用者自己寫敘述。只有按了「幫我產生」才會呼叫，不會自動花錢；結果存成文字，之後角色只讀文字。
 // 純函式的部分不碰瀏覽器，可以在 Node 裡測試；碰設定與聊天 API 的兩個函式用到才載入。
 import { normalizeApiBase } from './api-url.js';
+import { replyText } from './api-response.js';
 
 export class NoVisionError extends Error {
     constructor() {
@@ -35,7 +36,7 @@ export async function callVisionApi(cfg, messages, fetchImpl = fetch) {
         signal: AbortSignal.timeout?.(40000)
     });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error?.message || `看圖 API 錯誤：${res.status}`);
-    const c = (await res.json()).choices?.[0]?.message?.content;
+    const c = replyText(await res.json());
     const text = Array.isArray(c) ? c.map(p => p?.text || '').join('') : c;
     if (!String(text || '').trim()) throw new Error('看圖 API 沒有回傳內容');
     return text;

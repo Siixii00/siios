@@ -6,6 +6,7 @@ import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askConfirm, askForm } from '../../core/dialogs.js';
+import { replyText } from '../../core/api-response.js';
 
 const aiPostStarters = ['今天練習結束了', '剛剛彩排回來', '想來打個招呼', '晚安前留個訊息'];
 const aiPostClosers = ['你們今天也辛苦了', '等等見', '記得吃飯', '我會再來'];
@@ -99,7 +100,7 @@ async function generateContentWithAI(context, characterId = null) {
         if (!response.ok) return null;
 
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (error) {
         console.error('AI generation error:', error);
         if (window.showError) {

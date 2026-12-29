@@ -8,6 +8,7 @@ import { MemoryDB, hashContent, cosineSimilarity, initDB } from '../../db.js';
 import { createEmbeddingClient } from '../embedding/index.js';
 import { normalizeApiBase } from '../api-url.js';
 import { pickPending, buildDigestMessages, parseDigestResponse, digestUpdate, DIGEST_BATCH_SIZE } from './digest.js';
+import { replyText } from '../api-response.js';
 
 // 由「設定」的原始值組出記憶系統需要的設定（App 啟動與設定頁儲存後都用這個）
 export function memorySettingsFrom(s = {}) {
@@ -87,7 +88,7 @@ export class MemorySystem {
                     body: JSON.stringify({ model: d.model || 'gpt-3.5-turbo', messages: buildDigestMessages(batch, { extra: d.prompt }), temperature: 0.2, max_tokens: 1500 })
                 });
                 if (!res.ok) { await flush(); return { digested, error: `消化 API 回應 ${res.status}` }; }
-                text = (await res.json()).choices?.[0]?.message?.content || '';
+                text = replyText(await res.json());
             } catch (e) {
                 await flush();
                 return { digested, error: '消化 API 連線失敗：' + (e?.message || e) };

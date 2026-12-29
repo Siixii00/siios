@@ -1,5 +1,6 @@
 ﻿import { fold } from '../zh-fold.js';
 import { withReplyLanguage } from '../i18n.js';
+import { replyText } from '../api-response.js';
 const VALID_TYPES = ['dynamic', 'permanent', 'feel', 'plan', 'letter', 'i', 'archive'];
 const VALID_DOMAINS = ['日常', '人際', '成長', '身心', '興趣', '數字', '事務', '內心'];
 
@@ -83,7 +84,7 @@ ${context ? `上下文：${context.replace(/[\r\n]/g, ' ')}` : ''}
         if (!response.ok) throw new Error(`LLM classify failed: ${response.status}`);
 
         const json = await response.json();
-        const text = json.choices?.[0]?.message?.content || '';
+        const text = replyText(json);
 
         const match = text.match(/\{[\s\S]*\}/);
         if (!match) return this._classifyWithKeywords(content);

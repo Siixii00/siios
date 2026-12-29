@@ -41,6 +41,9 @@
     },
 
     back() {
+        // 手機本身的返回鍵走瀏覽器紀錄，不會收掉這裡的紀錄：和現在同一頁的跳過，不然按了像沒反應
+        const current = window.location.hash.slice(1);
+        while (this.history.length && this.history[this.history.length - 1] === current) this.history.pop();
         if (this.history.length > 0) {
             const prev = this.history.pop();
             window.location.hash = prev;
@@ -48,7 +51,14 @@
             this.navigate('/home');
         }
     },
-    
+
+    // 「回上一層」的按鈕（子頁回自己那一區的首頁）用這個，不要用 navigate：navigate 會把子頁記成「上一頁」，
+    // 上一層再按返回又跳回子頁，兩頁來回、永遠回不到主畫面
+    up(parent) {
+        if (this.history[this.history.length - 1] === parent) this.back();
+        else window.location.hash = parent;
+    },
+
     match(hash) {
         for (const route of this.routes) {
             const paramNames = [];

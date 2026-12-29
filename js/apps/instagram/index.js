@@ -13,6 +13,7 @@ import { shareCardToCharacter } from '../../core/fanfic-share.js';
 import { burst } from '../../core/motion.js';
 import { compressImage } from '../../utils/image.js';
 import { postChat } from '../../core/penalty.js';
+import { replyText } from '../../core/api-response.js';
 
 const STORAGE_KEYS = {
     stories: 'instagram_stories',
@@ -201,7 +202,7 @@ async function callAPIWithMessages(systemPrompt, userPrompt, temperature = 0.85)
         throw new Error(errorData.error?.message || `API 錯誤 (${response.status})`);
     }
     const data = await response.json();
-    return data.choices?.[0]?.message?.content || '';
+    return replyText(data);
 }
 
 function getSelectedCharacterId(container) {

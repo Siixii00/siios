@@ -20,7 +20,7 @@ async function renderMCPGuide() {
 
     const header = createElement('header', 'ios-header');
     header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
-    const backBtn = createElement('button', 'ios-back-btn', { onClick: () => Router.navigate('/settings/mcp') });
+    const backBtn = createElement('button', 'ios-back-btn', { onClick: () => Router.up('/settings/mcp') });
     backBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 返回';
     header.appendChild(backBtn);
     header.appendChild(createElement('h1', 'menu-title', { textContent: 'MCP 工具教學' }));

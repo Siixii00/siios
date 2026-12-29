@@ -5,6 +5,8 @@ import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { CharactersDB, SettingsDB } from '../../db.js';
+import { contentOf } from '../../core/api-response.js';
+import { stripReasoning } from '../../core/reasoning-filter.js';
 
 let state = {
   characterId: null,
@@ -119,10 +121,10 @@ async function generateArtistReply(container, fanMessage) {
           
           try {
             const parsed = JSON.parse(data);
-            const content = parsed.choices?.[0]?.delta?.content;
+            const content = contentOf(parsed.choices?.[0]);
             if (content) {
               fullContent += content;
-              state.messages[msgIndex].text = fullContent;
+              state.messages[msgIndex].text = stripReasoning(fullContent, { streaming: true });
               renderFeed(container);
             }
           } catch {}
@@ -130,7 +132,8 @@ async function generateArtistReply(container, fanMessage) {
       }
     }
     
-    state.messages[msgIndex].text = fullContent;
+    state.messages[msgIndex].text = stripReasoning(fullContent);
+    if (fullContent && !state.messages[msgIndex].text) throw new Error('模型只輸出了思考過程、沒有正式回覆，請重新生成');
     state.messages[msgIndex].isStreaming = false;
     await saveState();
     

@@ -11,6 +11,7 @@ import { startCoRead, stopCoRead } from '../../core/co-read.js';
 import APIClient from '../../api.js';
 import { extractJson } from '../../core/json-extract.js';
 import { askConfirm } from '../../core/dialogs.js';
+import { replyText } from '../../core/api-response.js';
 
 const ratingMap = {
     G: 'General Audiences',
@@ -537,12 +538,12 @@ async function renderAO3(params) {
         const { char, context } = pair;
         const fandom = state.tags.fandom[0] || '原創';
 
-        const tropeInfo = state.selectedTropes.slice(0, 3).map(idx => {
+        const tropeInfo = state.selectedTropes.map(idx => {
             const trope = interactionTropes[idx];
             return trope ? `- ${trope.title}: ${trope.desc}` : '';
         }).filter(Boolean).join('\n');
 
-        const worldSettingInfo = state.selectedWorldSettings.slice(0, 2).map(idx => {
+        const worldSettingInfo = state.selectedWorldSettings.map(idx => {
             const setting = worldSettings[idx];
             return setting ? `- ${setting.title}: ${setting.desc}` : '';
         }).filter(Boolean).join('\n');
@@ -605,7 +606,7 @@ ${charInfo ? `\n角色設定:\n${charInfo}` : ''}
             }
 
             const data = await response.json();
-            const snippet = data.choices?.[0]?.message?.content || '';
+            const snippet = replyText(data);
             
             if (snippet) {
                 const prefix = bodyEl.value && !bodyEl.value.endsWith('\n') ? '\n\n' : '';
@@ -1151,7 +1152,7 @@ ${pair.rule}
             }
 
             const data = await response.json();
-            const result = data.choices?.[0]?.message?.content || '';
+            const result = replyText(data);
 
             // 用寬鬆的方式取 JSON（``` 圍欄、前後說明）；模型沒照格式、直接寫了一篇文章時，整段當作正文，不要整篇丟掉
             let parsed = extractJson(result);

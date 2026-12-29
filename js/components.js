@@ -45,7 +45,7 @@ function createIOSNavBar(options) {
     
     if (backPath || onBack) {
         const backBtn = createElement('button', 'ios-btn', {
-            onClick: () => onBack ? onBack() : Router.navigate(backPath)
+            onClick: () => onBack ? onBack() : Router.up(backPath)
         });
         const backIcon = createIcon('chevron_left');
         backBtn.appendChild(backIcon);

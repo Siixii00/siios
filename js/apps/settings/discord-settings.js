@@ -14,7 +14,7 @@ async function renderDiscordSettings() {
     header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
     
     const backBtn = createElement('button', 'ios-back-btn', {
-        onClick: () => Router.navigate('/settings')
+        onClick: () => Router.up('/settings')
     });
     backBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 返回';
     header.appendChild(backBtn);

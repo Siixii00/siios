@@ -15,6 +15,7 @@ import { adultFeaturesOn } from '../../core/edition.js';
 import { askForm, askConfirm } from '../../core/dialogs.js';
 import { buildThread, tweetIdOf } from './thread.js';
 import { npcAvatarGradient } from './avatar.js';
+import { replyText } from '../../core/api-response.js';
 
 let userTweets = [];
 let npcTweets = [];
@@ -376,7 +377,7 @@ ${memoryText}
     let following;
     
     // 模型常用 ``` 圍起來或前後加說明：用寬鬆的方式取出陣列；取不到就用角色原本設定的追蹤對象
-    following = extractArray(data.choices?.[0]?.message?.content);
+    following = extractArray(replyText(data));
     if (!following.length) following = character?.assigned_chars || [];
     
     followingCache.set(selectedCharacterId, { 
@@ -509,7 +510,7 @@ ${contentDesc}
         const data = await response.json();
         
         // 附上原文連結：AI 標出每則推文改寫自第幾個標題，就對回那則新聞的網址
-        return extractArray(data.choices?.[0]?.message?.content).map(t => {
+        return extractArray(replyText(data)).map(t => {
             const src = realContent[Number(t.ref) - 1];
             return src ? { ...t, url: src.url, source: src.source } : t;
         });
@@ -560,7 +561,7 @@ async function generateAIOnlyTweets(character) {
         
         const data = await response.json();
         
-        return extractArray(data.choices?.[0]?.message?.content);
+        return extractArray(replyText(data));
     } catch (error) {
         console.error('[Twitter] AI generation failed:', error);
         window.showError?.({ title: 'Twitter 推薦生成失敗', message: error.message, details: error.stack || '' });
@@ -1159,7 +1160,7 @@ async function generateTweetWithAI(characterId = null) {
         }
         
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (error) {
         console.error('[Twitter] AI 生成推文失敗:', error);
         if (window.showError) {
@@ -1213,7 +1214,7 @@ async function generateReplyWithAI(tweet, characterId = null) {
         }
         
         const data = await response.json();
-        return data.choices?.[0]?.message?.content?.trim() || null;
+        return replyText(data) || null;
     } catch (error) {
         console.error('[Twitter] AI 生成回覆失敗:', error);
         if (window.showError) {
@@ -1884,7 +1885,7 @@ async function renderTwitterBookmarks() {
         <button class="icon-btn" aria-label="選單" style="visibility:hidden"><i class="fas fa-bars"></i></button>
     `;
     
-    header.querySelector('.icon-btn').onclick = () => Router.navigate('/twitter');
+    header.querySelector('.icon-btn').onclick = () => Router.up('/twitter');
     container.appendChild(header);
     
     const main = createElement('main', 'content');
@@ -1922,7 +1923,7 @@ async function renderTwitterNotifications() {
         <button class="icon-btn" aria-label="選單" style="visibility:hidden"><i class="fas fa-bars"></i></button>
     `;
     
-    header.querySelector('.icon-btn').onclick = () => Router.navigate('/twitter');
+    header.querySelector('.icon-btn').onclick = () => Router.up('/twitter');
     container.appendChild(header);
     
     const main = createElement('main', 'content');
@@ -1968,7 +1969,7 @@ async function renderTwitterThread({ id }) {
         <button class="icon-btn" aria-label="選單" style="visibility:hidden"><i class="fas fa-bars"></i></button>
     `;
     // 直接開著這頁重新整理時沒有上一頁可退，就回動態首頁
-    header.querySelector('.icon-btn').onclick = () => (Router.history.length ? Router.back() : Router.navigate('/twitter'));
+    header.querySelector('.icon-btn').onclick = () => (Router.history.length ? Router.back() : Router.up('/twitter'));
     container.appendChild(header);
 
     const main = createElement('main', 'content');

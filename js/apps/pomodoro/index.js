@@ -6,6 +6,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askForm } from '../../core/dialogs.js';
 import { okUrl } from '../dating/portrait.js';
 import { companionArt, sceneHtml, sceneState, tapLine } from './scene.js';
+import { replyText } from '../../core/api-response.js';
 
 const CONFIG_KEY = 'pomodoro_config';
 const COMPLETED_KEY = 'pomodoro_completed';
@@ -216,7 +217,7 @@ async function generateAIEncouragement(charConfig, userConfig, phase, elapsedMin
         if (!response.ok) return null;
 
         const data = await response.json();
-        const content = data.choices?.[0]?.message?.content || '';
+        const content = replyText(data);
 
         let parsed = null;
         try {
@@ -621,7 +622,7 @@ async function renderPomodoro() {
 
             if (!response.ok) return null;
             const data = await response.json();
-            const content = data.choices?.[0]?.message?.content || '';
+            const content = replyText(data);
 
             try {
                 return JSON.parse(content).message;

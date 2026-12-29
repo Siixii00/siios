@@ -7,6 +7,11 @@
 //   - content 是字串，或是 [{type:'text', text:'…'}] 的陣列，或舊式的 choices[0].text
 //   - 思考型模型把內容放在 reasoning_content、content 是空的（回覆長度上限太小時常見）
 
+import { stripReasoning } from './reasoning-filter.js';
+
+// 非串流回應裡「給人看的」正文：思考過程一律拿掉。直接呼叫 API 的功能都用這個，不要自己讀 message.content
+export const replyText = data => stripReasoning(contentOf(data?.choices?.[0]));
+
 const partsToText = c => {
     if (typeof c === 'string') return c;
     if (Array.isArray(c)) return c.map(p => (typeof p === 'string' ? p : (p && (p.text ?? p.content)) || '')).join('');

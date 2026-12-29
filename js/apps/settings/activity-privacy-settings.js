@@ -114,7 +114,7 @@ async function renderActivityPrivacySettings() {
     header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
     
     const backBtn = createElement('button', 'ios-back-btn', {
-        onClick: () => Router.navigate('/activity')
+        onClick: () => Router.up('/activity')
     });
     backBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 返回';
     header.appendChild(backBtn);

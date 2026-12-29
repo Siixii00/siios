@@ -119,7 +119,7 @@ async function renderChat(params) {
         backBtn.appendChild(createIcon('chevron_left'));
         backBtn.appendChild(createElement('span', '', { textContent: '返回' }));
         backBtn.style.cssText = 'color:#141413;font-size:17px;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:transparent;border:none;cursor:pointer;padding:6px 0;';
-        backBtn.onclick = () => Router.navigate('/chats');
+        backBtn.onclick = () => Router.up('/chats');
     header.appendChild(backBtn);
     
     const title = createElement('h1', '');

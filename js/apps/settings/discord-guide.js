@@ -33,7 +33,7 @@ async function renderDiscordGuide() {
 
     const header = createElement('header', 'ios-header');
     header.style.paddingTop = 'env(safe-area-inset-top, 0px)';
-    const backBtn = createElement('button', 'ios-back-btn', { onClick: () => Router.navigate('/settings/discord') });
+    const backBtn = createElement('button', 'ios-back-btn', { onClick: () => Router.up('/settings/discord') });
     backBtn.innerHTML = '<i class="fas fa-chevron-left"></i> 返回';
     header.appendChild(backBtn);
     header.appendChild(createElement('h1', 'menu-title', { textContent: 'Discord Worker 部署教學' }));

@@ -7,6 +7,7 @@ import { apiErrorMessage } from '../../core/api-url.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { CARDS, cardReading, readingFromReply, userPromptFor } from './tarot.js';
+import { replyText } from '../../core/api-response.js';
 
 let lastCard = null;
 let selectedCharacterId = null;
@@ -66,7 +67,7 @@ async function generateDivinationReading(cardName, isUpright, characterId) {
     }
 
     const data = await response.json();
-    const reading = readingFromReply(data.choices?.[0]?.message?.content, cardName, isUpright);
+    const reading = readingFromReply(replyText(data), cardName, isUpright);
     if (reading) return reading;
     createToast('AI 沒有給出可用的解讀，這次用這張牌的內建牌義', 'error');
   } catch (error) {
