@@ -16,6 +16,7 @@ import { openPhoneCheck } from './phone-check.js';
 import { getThought, getInnerVoice, generateSummary, openResultSheet, openDailyLogSheet } from './chat-ai-tools.js';
 import { openRoomForm } from './rooms.js';
 import { isWorldRoom, roomTitle } from '../../core/chat-rooms.js';
+import { paintWorldStrip, openWorldSheet, rewindWorld } from './world-ui.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
 import { canExportCharacter } from '../../core/card-source.js';
 import { MEDIA_SIZE_KEY, applyMediaSize } from './media-size.js';
@@ -443,6 +444,8 @@ async function renderChat(params) {
             createToast('找不到可重新生成的回應');
             return;
         }
+        await rewindWorld(chatId, [...trailing].reverse().find(m => m.meta?.world)); // 倒回第一則回覆之前
+        await paintWorldStrip(main, chatId);
         for (const m of trailing) {
             await MessagesDB.delete(m.id);
             main.querySelector('.kakao-message-row[data-message-id="' + m.id + '"]')?.remove();
@@ -454,6 +457,8 @@ async function renderChat(params) {
     }
 
     async function deleteMessage(messageId, bubbleEl) {
+        const last = (await MessagesDB.getByChatId(chatId)).at(-1);
+        if (last?.id === messageId && last.meta?.world) { await rewindWorld(chatId, last); await paintWorldStrip(main, chatId); }
         await MessagesDB.delete(messageId);
         bubbleEl.remove();
         messages = await MessagesDB.getByChatId(chatId);
@@ -762,6 +767,7 @@ async function renderChat(params) {
                 title: '設定',
                 items: [
                     { icon: 'settings', label: '聊天設定', onClick: () => Router.navigate('/chats/settings/' + chatId) },
+                    ...(currentChat.is_group ? [] : [{ icon: 'public', label: '世界狀態（變量）', onClick: () => openWorldSheet(chatId, () => paintWorldStrip(main, chatId)) }]),
                     { icon: 'palette', label: '氣泡與背景', onClick: () => Router.navigate('/chats/studio/' + chatId) },
                     { icon: 'location_on', label: '天氣地點', value: currentChat.weather_location || '未設定', onClick: showWeatherLocationDialog },
                     { icon: 'wb_sunny', label: '真實世界資訊', toggle: currentChat.enable_real_world_info || false, onToggle: async (val) => {
@@ -846,6 +852,7 @@ async function renderChat(params) {
         setupBubbleLongPress(bubble, msg.id, msg.role);
         main.appendChild(bubble);
     }
+    if (!currentChat.is_group) await paintWorldStrip(main, chatId, messages.at(-1)?.meta?.world?.changes);
     
     container.appendChild(main);
     
@@ -1176,8 +1183,8 @@ async function renderChat(params) {
                 (chunk, fullContent) => {
                     followIfAtBottom(() => { bubbleText.textContent = fullContent; });
                 },
-                async (fullContent) => {
-                    const msg = await MessagesDB.create(chatId, 'assistant', fullContent);
+                async (fullContent, extra) => {
+                    const msg = await MessagesDB.create(chatId, 'assistant', fullContent, null, extra?.world ? { meta: { world: extra.world } } : {});
                     
                     const aiBubble = createKakaoBubble('ai', fullContent, currentChat.character_avatar, currentChat.character_name);
                     setupBubbleLongPress(aiBubble, msg.id, 'assistant');
@@ -1200,6 +1207,10 @@ async function renderChat(params) {
                     
                     messages = await MessagesDB.getByChatId(chatId);
                     messageCount = messages.length;
+                    if (extra?.world) {
+                        await paintWorldStrip(main, chatId, extra.world.changes);
+                        extra.world.fired.forEach(t => createToast('事件：' + t));
+                    }
 
                     // 角色自己寫 Wiki（預設關閉）：「角色 Wiki」設定裡開了、勾了這個角色才會載入；背景進行，失敗安靜
                     if (!currentChat.is_group && currentChat.character_id) {

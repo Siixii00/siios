@@ -825,3 +825,19 @@ img.kakao-bubble-sticker {
 .kakao-chat-bg[data-chat-tone="dark"] .kakao-date-divider span {
     background-color: rgba(255, 255, 255, 0.18);
 }
+
+/* 世界狀態（變量） */
+.world-strip { position: sticky; top: 0; z-index: 5; flex: none; display: flex; align-items: center; gap: 12px; overflow-x: auto; white-space: nowrap; margin: 0 10px 8px; padding: 7px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #141413; font-size: 13px; text-align: left; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.world-strip > * { flex: none; }
+.world-changed { color: #b4530a; font-weight: 700; }
+.world-sheet { display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 28px; color: #141413; font-size: 14px; }
+.world-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.world-check { width: 22px; height: 22px; }
+.world-select { flex: 1; min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #141413; font-size: 14px; }
+.world-hint { margin: 0; color: #777; font-size: 12px; line-height: 1.6; }
+.world-heading { margin-top: 8px; font-weight: 700; }
+.world-item { display: flex; gap: 6px; align-items: stretch; }
+.world-item-main { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fff; color: #141413; text-align: left; overflow-wrap: anywhere; }
+.world-del { flex: none; width: 38px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fff; color: #999; }
+.world-btn { padding: 9px 12px; border: 1px solid #ddd; border-radius: 10px; background: #f6f6f4; color: #141413; font-size: 14px; }
+.world-log { color: #555; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }

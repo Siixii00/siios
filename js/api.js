@@ -7,6 +7,7 @@ import { characterSheet } from './core/character-sheet.js';
 import { modelPrompt } from './core/model-identity.js';
 import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
+import { normalizeState, splitVars, applyUpdates, tick, promptFor, snapshot, today } from './core/world-vars.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
 import { normalizeApiBase, apiErrorMessage } from './core/api-url.js';
 import { penaltyParams, postChat } from './core/penalty.js';
@@ -314,6 +315,24 @@ const APIClient = {
         return Math.min(4096, settings.output_max_tokens || settings.context_size || 4096);
     },
 
+    // 世界狀態（變量）：把目前的數值帶給角色；回覆裡回報的加減由程式算好，再把那一段拿掉
+    async withWorldState(chatId, apiMessages, onComplete) {
+        const { ChatsDB } = await import('./db.js');
+        const state = tick(normalizeState((await ChatsDB.getById(chatId)).world_state), today()).state;
+        const prompt = promptFor(state);
+        if (!prompt) return onComplete;
+        apiMessages.push({ role: 'system', content: prompt });
+        await ChatsDB.update(chatId, { world_state: state });
+        return async content => {
+            const { text, lines } = splitVars(content);
+            if (!lines.length) return onComplete(text);
+            const latest = normalizeState((await ChatsDB.getById(chatId)).world_state);
+            const result = applyUpdates(latest, lines);
+            await ChatsDB.update(chatId, { world_state: result.state });
+            return onComplete(text || '…', { world: { before: snapshot(latest), changes: result.changes, fired: result.fired } });
+        };
+    },
+
     async stream(chatId, userMessage, onChunk, onComplete, onError, options = {}) {
         const settings = await this.getSettings();
         
@@ -363,6 +382,7 @@ const APIClient = {
         const mcpTools = chat?.mcp_enabled === false ? [] : mcpManager.getToolsForLLM(characterId, enabledMcpIds);
         
         const apiMessages = await this.buildMessages(chatId, userMessage, settings, messages, memoryContext, characterData, userData);
+        if (chat?.world_state?.enabled && !chat.is_group) onComplete = await this.withWorldState(chatId, apiMessages, onComplete);
         
         try {
             const requestBody = {
@@ -545,10 +565,13 @@ const APIClient = {
         }
     },
     
-    async verifyReply(apiMessages, draftContent, settings, characterData, onChunk, onComplete, onError) {
+    async verifyReply(apiMessages, draftContent, settings, characterData, onChunk, complete, onError) {
+        // 檢查那一輪只重寫給人看的話；數值回報沿用草稿的，免得被檢查掉或算兩次
+        const { text: draft, block } = splitVars(draftContent);
+        const onComplete = block ? content => complete(splitVars(content).text + '\n' + block) : complete;
         const verifyMessages = [
             ...apiMessages,
-            { role: 'assistant', content: draftContent },
+            { role: 'assistant', content: draft },
             {
                 role: 'user',
                 content: '請檢查你剛才的那則回覆：句子是否完整、語氣是否符合角色、是否使用自然口語（避免文言文或書面語）。同時確認回覆的格式與長度符合上面最後一則使用者訊息結尾的「回應格式」要求。如果沒有問題，就直接原樣重複一次；如果有問題，修正後重新輸出完整回覆。只輸出回覆內容本身，不要解釋或說明。'
@@ -574,11 +597,11 @@ const APIClient = {
             }
             
             // 檢查那一輪若只回了思考過程（沒有正式內容），沿用原本的草稿，不要當成錯誤
-            await this.processStreamWithTools(response, verifyMessages, settings, characterData, onChunk, onComplete, () => onComplete(draftContent), { skipVerify: true });
+            await this.processStreamWithTools(response, verifyMessages, settings, characterData, onChunk, onComplete, () => onComplete(draft), { skipVerify: true });
             
         } catch (error) {
             console.error('[API] Reply verification failed, using draft:', error);
-            onComplete(draftContent);
+            onComplete(draft);
         }
     },
     
