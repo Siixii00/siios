@@ -53,7 +53,7 @@ async function renderChatsList() {
         const emptyState = createEmptyState(
             'chat_bubble',
             '沒有對話',
-            '點擊右下角按鈕開始新對話',
+            '點下面的按鈕開始新對話',
             {
                 label: '開始對話',
                 onClick: async () => {

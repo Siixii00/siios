@@ -238,7 +238,7 @@ export default {
     "聊天錯誤": "Lỗi chat",
     "已建立新對話": "Đã tạo cuộc trò chuyện mới",
     "沒有對話": "Chưa có cuộc trò chuyện",
-    "點擊右下角按鈕開始新對話": "Bấm nút góc dưới bên phải để bắt đầu trò chuyện",
+    "點下面的按鈕開始新對話": "Bấm nút bên dưới để bắt đầu trò chuyện",
     "開始對話": "Bắt đầu trò chuyện",
     "選擇 2-4 個角色加入群組": "Chọn 2–4 nhân vật vào nhóm",
     "最多選擇 4 個角色": "Chọn tối đa 4 nhân vật",

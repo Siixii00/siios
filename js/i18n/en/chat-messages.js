@@ -71,7 +71,7 @@ export default {
     '記憶處理失敗：{}': 'Memory processing failed: {}', '無法載入聊天界面: {}': 'Could not load the chat: {}', '聊天錯誤': 'Chat error',
 
     // 清單與聯絡人
-    '已建立新對話': 'New chat created', '沒有對話': 'No chats', '點擊右下角按鈕開始新對話': 'Tap the button to start a chat', '開始對話': 'Start chatting',
+    '已建立新對話': 'New chat created', '沒有對話': 'No chats', '點下面的按鈕開始新對話': 'Tap the button to start a chat', '開始對話': 'Start chatting',
     '選擇 2-4 個角色加入群組': 'Choose 2–4 characters for the group', '最多選擇 4 個角色': 'Up to 4 characters', '建立群組': 'Create group', '請至少選擇 2 個角色': 'Choose at least 2 characters', '已建立群組': 'Group created', '建立群組聊天': 'Create a group chat',
     '沒有聯絡人': 'No contacts', '點擊右上角按鈕建立新的角色聯絡': 'Tap the button at the top right to add a character', '已開始與 {} 的對話': 'Started a chat with {}', '頭像 URL（選填）': 'Avatar URL (optional)', '個性描述（選填）': 'Personality (optional)',
     '場景設定（選填）': 'Scene (optional)', '第一句話（選填）': 'First message (optional)', '建立新聯絡': 'New contact', '請輸入角色名稱': 'Enter a character name', '此角色名稱已存在': 'That name is already used', '已建立聯絡：{}': 'Contact created: {}',
