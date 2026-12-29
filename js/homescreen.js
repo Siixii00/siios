@@ -47,7 +47,10 @@ const HomeScreen = {
     hintEl: null,
     wdrag: null,
 
+    step: '', // create() 做到哪一步：讀太久時寫進錯誤訊息
+
     async create() {
+        this.step = '版面';
         this.apps = (await getNavItems()).map(a => ({ ...a, id: a.label.toLowerCase().replace(/\s+/g, '-') }));
         try { this.layout = normalizeLayout(await SettingsDB.get(LAYOUT_KEY)); } catch (_) { this.layout = normalizeLayout(null); }
         this.icons = await loadIconPrefs();
@@ -61,6 +64,7 @@ const HomeScreen = {
 
         const wallpaper = createElement('div', 'home-wallpaper');
         container.appendChild(wallpaper);
+        this.step = '桌布';
         await applyWallpaper(wallpaper, 'home');
         if (wallpaper.style.background.includes('url(')) container.classList.add('photo-wall');
 
@@ -68,6 +72,7 @@ const HomeScreen = {
 
         if (this.android) content.appendChild(this.createGlance());
 
+        this.step = '小工具';
         const wd = await loadWidgetCards();
         this.widgetEls = wd.cards; this.activeIds = wd.ids; this.widgetPrefs = wd.prefs; this.widgetFree = wd.free;
         this.content = content; this.stripEl = null; this.hintEl = null; this.wdrag = null;

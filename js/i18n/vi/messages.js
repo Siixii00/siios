@@ -35,6 +35,8 @@ export default {
     "詳細資訊": "Chi tiết",
     "已複製!": "Đã sao chép!",
     "複製錯誤訊息": "Sao chép thông báo lỗi",
+    "主畫面讀取太久": "Màn hình chính tải quá lâu",
+    "把 App 完全關掉再打開就好，不用清除資料。": "Hãy đóng hẳn ứng dụng rồi mở lại. Bạn không cần xóa dữ liệu.",
     "請先輸入 API URL": "Hãy nhập địa chỉ API trước",
     "此 API 不支援列出模型，請手動輸入模型名稱": "API này không liệt kê được mô hình, hãy tự nhập tên mô hình",
     "無可用模型，請手動輸入模型名稱": "Không có mô hình nào dùng được, hãy tự nhập tên mô hình",

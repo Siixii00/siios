@@ -18,6 +18,7 @@ export default {
     '請填寫「{}」': 'Please fill in “{}”', '「{}」必須是大於 0 的數字': '“{}” must be a number above 0',
     '{} 分鐘前': '{} min ago', '圖片': 'Image', '送出禮物：{}': 'Sent a gift: {}', '💸 轉帳 ${}': '💸 Transfer ${}', '圖示': 'Icon', '位置': 'Location', '📍 位置': '📍 Location',
     '在地圖上查看': 'View on map', '輸入中...': 'Typing…', '發生錯誤': 'Something went wrong', '詳細資訊': 'Details', '已複製!': 'Copied!', '複製錯誤訊息': 'Copy error message',
+    '主畫面讀取太久': 'The home screen is taking too long', '把 App 完全關掉再打開就好，不用清除資料。': 'Close the app completely and open it again. You don’t need to clear any data.',
 
     // 聊天 API 頁的提示
     '請先輸入 API URL': 'Enter the API URL first', '此 API 不支援列出模型，請手動輸入模型名稱': 'This API cannot list models; type the model name',

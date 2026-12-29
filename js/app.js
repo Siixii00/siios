@@ -246,14 +246,8 @@ const App = {
 
             Router.on('/home', async () => {
                 if (!this.isLocked) {
-                    const app = this.getAppContainer();
-                    app.innerHTML = '';
-                    const seq = Router.seq;
                     try {
-                        this.homeScreenEl = await HomeScreen.create();
-                        if (this.homeScreenEl && seq === Router.seq) {
-                            app.appendChild(this.homeScreenEl);
-                        }
+                        await this.mountHome();
                     } catch (err) {
                         console.error('Failed to create home screen:', err);
                         window.showError({
@@ -309,6 +303,17 @@ const App = {
         this.isLocked = true;
     },
 
+    // 畫主畫面並換上。資料一直讀不出來時要講清楚：重開就好，別清資料（清了聊天紀錄就沒了）
+    mountHome() {
+        let version = '?';
+        window.caches?.keys().then(keys => { version = keys.filter(k => k.startsWith('sxios-')).join(','); }).catch(() => {});
+        return Router.mount(this.getAppContainer(), async () => (this.homeScreenEl = await HomeScreen.create()), () => window.showError({
+            title: '主畫面讀取太久',
+            message: '把 App 完全關掉再打開就好，不用清除資料。',
+            details: '卡在：' + HomeScreen.step + '，版本：' + version
+        }));
+    },
+
     async unlock() {
         if (this.lockScreenEl) {
             LockScreen.destroy();
@@ -316,14 +321,8 @@ const App = {
 
         this.isLocked = false;
 
-        const app = this.getAppContainer();
-        app.innerHTML = '';
-
         try {
-            this.homeScreenEl = await HomeScreen.create();
-            if (this.homeScreenEl) {
-                app.appendChild(this.homeScreenEl);
-            }
+            await this.mountHome();
         } catch (err) {
             console.error('Failed to create home screen:', err);
         }

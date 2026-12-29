@@ -25,6 +25,21 @@
         }
     },
 
+    // 新畫面做好了才換掉舊的（先清空再等，讀資料一卡住整頁就是一片白）。做好之前已經換頁就丟掉；超過 slowMs 還沒好就叫 onSlow
+    async mount(container, create, onSlow, slowMs = 8000) {
+        const seq = this.seq;
+        const timer = onSlow && setTimeout(() => { if (seq === this.seq) onSlow(); }, slowMs);
+        try {
+            const el = await create();
+            if (el && seq === this.seq) {
+                container.innerHTML = '';
+                container.appendChild(el);
+            }
+        } finally {
+            clearTimeout(timer);
+        }
+    },
+
     back() {
         if (this.history.length > 0) {
             const prev = this.history.pop();
