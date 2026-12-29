@@ -7,6 +7,8 @@
 import { TEXT_SIZE, BASE_SIZE, layerBox, aspectOf } from './design.js';
 import { seededRng } from '../../core/seeded.js';
 import { recordPath, shapesOf } from './outline.js';
+import { DIECUT, diecutOutline, marginOf } from './diecut.js';
+import { sizeMm } from './form3d.js';
 import { solidGeo } from './canvas-solid.js';
 import { cutout } from './cutout.js';
 import { discGeo } from './canvas-disc.js';
@@ -353,6 +355,90 @@ function ticketPath(c, W, H) {
 
 // 各種商品：outer 是整件的外形、art 是印刷範圍（圖層裁在這裡）；
 // under 畫在外形底下（陰影、厚度、底座的背面），body 畫外形本身，over 畫在印刷範圍上面（反光、金屬配件）
+// ───── 照圖案切的商品（異形掛件、立牌、貼紙）─────
+// 外形不是固定的：看圖層畫了什麼，沿著圖案往外留邊（diecut.js）。還沒放圖案（或不在瀏覽器裡）就用中間一個圓角方塊當示意
+const GRID = 240; // 算外形用的格數（寬）
+const scratch = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+function outlineFrom(design, alpha, w, h) {
+    const spec = DIECUT[design.kind], mm = Math.max(w, h) / sizeMm(design.kind).long; // 一毫米是幾格
+    return diecutOutline(alpha, w, h, { margin: marginOf(design) * mm, tab: (spec.tab || 0) * mm, foot: (spec.foot || 0) * mm });
+}
+const scaled = (cut, k) => cut && { outline: cut.outline.map(([x, y]) => [x * k, y * k]), hole: cut.hole && { x: cut.hole.x * k, y: cut.hole.y * k, r: cut.hole.r * k } };
+function placeholder(design, W, H) {
+    const w = GRID, h = Math.round((GRID * H) / W), alpha = new Uint8Array(w * h);
+    for (let y = Math.round(h * 0.24); y < h * 0.8; y++) for (let x = Math.round(w * 0.22); x < w * 0.78; x++) alpha[y * w + x] = 255;
+    return scaled(outlineFrom(design, alpha, w, h), W / w);
+}
+
+// source 是只有圖案（透明底）的畫布；回傳它座標裡的切割外形 { outline, hole }。沒有圖案（或讀不了像素：別的網站的圖）回傳 null
+export function diecutContour(design, source) {
+    try {
+        const w = GRID, h = Math.round((GRID * source.height) / source.width), [, x] = scratch(w, h);
+        x.drawImage(source, 0, 0, w, h);
+        const data = x.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
+        for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
+        return scaled(outlineFrom(design, alpha, w, h), source.width / w);
+    } catch (_) { return null; }
+}
+
+function contourOfLayers(design, W, H, getImage) {
+    if (typeof document === 'undefined') return null;
+    const [c, x] = scratch(GRID * 2, Math.round((GRID * 2 * H) / W));
+    const image = getImage ? l => (l.type === 'image' ? cutImage(getImage(l)) : getImage(l)) : null;
+    design.layers.forEach(l => drawLayer(x, l, c.width, c.height, image, true));
+    return scaled(diecutContour(design, c), W / c.width);
+}
+
+function diecutGeo(kind, found = null) {
+    const spec = DIECUT[kind];
+    const shape = (W, H) => found || placeholder({ kind }, W, H);
+    const trace = (c, pts) => { pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); };
+    const path = (c, W, H) => {
+        const { outline, hole } = shape(W, H);
+        c.beginPath(); trace(c, outline);
+        if (hole) { c.moveTo(hole.x + hole.r, hole.y); c.arc(hole.x, hole.y, hole.r, 0, TWO_PI, true); }
+    };
+    const bounds = (W, H) => {
+        const xs = shape(W, H).outline.map(p => p[0]), ys = shape(W, H).outline.map(p => p[1]);
+        return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    return {
+        diecut: true,
+        bare: true, // 圖案去背、整張放進去（不裁切）
+        slots: aspect => [boxSlot(aspect, [0.12, (spec.tab ? 0.2 : 0.12) * aspect, 0.88, 0.86 * aspect])],
+        outer: path,
+        art: path,
+        under(c, W, H) {
+            const b = bounds(W, H);
+            if (spec.foot) groundShadow(c, (b.x0 + b.x1) / 2, b.y1 + H * 0.02, (b.x1 - b.x0) * 0.6, H * 0.03, 0.3);
+            shadowOnly(c, () => path(c, W, H), 'rgba(40,28,18,0.26)', W * 0.03, W * 0.012, H * 0.016);
+            if (spec.white) return;
+            c.save(); c.translate(W * 0.012, W * 0.012); path(c, W, H); c.fillStyle = 'rgba(125,165,190,0.5)'; c.fill('evenodd'); c.restore(); // 板子的厚度
+        },
+        body(c, W, H) {
+            const b = bounds(W, H);
+            path(c, W, H);
+            if (spec.white) { c.fillStyle = '#ffffff'; c.fill('evenodd'); } else acrylicBody(c, W, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+        },
+        over(c, W, H) {
+            const { outline, hole } = shape(W, H), b = bounds(W, H);
+            c.save(); path(c, W, H); c.clip('evenodd'); gloss(c, W, H, spec.white ? 0.12 : 0.3); c.restore();
+            path(c, W, H); c.strokeStyle = spec.white ? 'rgba(0,0,0,0.14)' : 'rgba(95,135,165,0.55)'; c.lineWidth = Math.max(1, W * 0.005); c.stroke();
+            if (hole) { // 金屬環：只畫在壓克力外面，看起來是從孔穿到後面（3D 的正面貼圖也就不會沾到）
+                c.save(); c.beginPath(); c.rect(0, 0, W, H); trace(c, outline); c.clip('evenodd');
+                c.beginPath(); c.ellipse(hole.x, hole.y - hole.r * 3, hole.r * 1.7, hole.r * 3.2, 0, 0, TWO_PI);
+                c.strokeStyle = metal(c, hole.x - hole.r * 1.7, 0, hole.x + hole.r * 1.7, 0, SILVER); c.lineWidth = Math.max(1.5, hole.r * 0.6); c.stroke();
+                c.restore();
+            }
+            if (spec.foot) { // 透明的圓底座
+                c.save(); c.beginPath(); c.ellipse((b.x0 + b.x1) / 2, b.y1, (b.x1 - b.x0) * 0.55, H * 0.035, 0, 0, TWO_PI);
+                c.fillStyle = 'rgba(205,225,238,0.55)'; c.fill(); c.strokeStyle = 'rgba(100,140,170,0.65)'; c.lineWidth = Math.max(1, W * 0.006); c.stroke();
+                c.restore();
+            }
+        }
+    };
+}
+
 const GEO = {
     // 吧唧：銀色金屬邊 ＋ 滿版印刷 ＋ 弧面亮膜
     badge: {
@@ -1212,6 +1298,7 @@ const GEO = {
         }
     }
 };
+for (const kind of Object.keys(DIECUT)) GEO[kind] = diecutGeo(kind);
 Object.assign(GEO, solidGeo({ roundRect, mix, groundShadow, gloss, boxSlot })); // 立體實物（公仔、玩偶、扭蛋、立體方塊）的 2D 正面圖
 Object.assign(GEO, discGeo({ roundRect, mix, shadowOnly, groundShadow, gloss, boxSlot })); // 音樂周邊（CD、黑膠、卡帶）的正面（封面）
 function paintFinish(ctx, finish, W, H, artPath) {
@@ -1375,14 +1462,19 @@ function paintArt(ctx, g, design, bg, W, H, getImage) {
 }
 
 // 只畫印刷範圍裡的內容，不畫商品本身的外形與光影。3D 的杯子、瓶子把它捲在圓柱上，光影交給 3D 的燈光
+const geoOf = (design, W, H, getImage) => {
+    const g = GEO[design.kind] || GEO.card;
+    return g.diecut ? diecutGeo(design.kind, contourOfLayers(design, W, H, getImage) || placeholder(design, W, H)) : g;
+};
+
 export function drawArtOnly(ctx, design, W, H, { getImage = null } = {}) {
-    const g = GEO[design.kind] || GEO.card, bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
+    const g = geoOf(design, W, H, getImage), bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
     ctx.save(); ctx.clearRect(0, 0, W, H); paintArt(ctx, g, design, bg, W, H, getImage); ctx.restore();
 }
 
 // 把設計稿畫在 (0,0)–(W,H)。selectedId 有值時加上選取框（預覽用，匯出與縮圖不要傳）
 export function drawDesign(ctx, design, W, H, { getImage = null, selectedId = null } = {}) {
-    const g = GEO[design.kind] || GEO.card, bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
+    const g = geoOf(design, W, H, getImage), bg = /^#[0-9a-f]{6}$/i.test(design.bg) ? design.bg : DEFAULT_BG;
     ctx.save();
     ctx.clearRect(0, 0, W, H);
     g.under(ctx, W, H, bg, design);

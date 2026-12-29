@@ -2,6 +2,7 @@
 // 座標一律用 0～1 的比例（x 對寬、y 對高），大小以「寬度的比例」計，所以預覽和匯出圖片大小無關。
 import { KINDS, FINISHES, priceOf } from './data.js';
 import { normalizeParts, mainOf, partsText, isDisc } from './form3d.js';
+import { isDiecut, marginOf } from './diecut.js';
 import { normalizeDisc, emptyDisc, discText } from './disc-core.js';
 
 export const MAX_LAYERS = 20;
@@ -13,6 +14,7 @@ export const MAX_IMAGE_CHARS = 150000; // 上傳的圖縮小後轉成的 data UR
 // 商品畫布的寬高比（寬 ÷ 高）
 export const ASPECT = {
     badge: 1, badge_square: 1, badge_heart: 1, badge_star: 1, badge_flower: 1, badge_hex: 1, badge_cat: 1, badge_bear: 1, badge_bunny: 1, pin: 0.9,
+    diecut_charm: 1, diecut_stand: 0.75, diecut_sticker: 1,
     standee: 0.7, lightstand: 0.7, block: 0.8, acrylic_card: 0.7, keychain: 1, charm_heart: 1, charm_star: 1, charm_round: 1, luggagetag: 0.6, omamori: 0.62, ema: 1.15, dogtag: 0.62,
     shikishi: 0.9, poster: 0.7, postcard: 1.45, envelope: 1.4, ticket: 1.9, bookmark: 0.34, card: 0.7, photocard: 0.64, sticker: 1, sticky: 1, calendar: 0.75, paperbag: 0.85, notebook: 0.75, clearfile: 0.72,
     polaroid: 0.82, polaroid_free: 0.82, polaroid_collage: 0.82, polaroid_4: 0.82, photostrip: 0.33, photostrip_2: 0.6, photostrip_3: 0.4,
@@ -85,6 +87,7 @@ export function normalizeDesign(raw) {
     const d = emptyDesign(raw?.kind);
     d.finish = FINISHES[raw?.finish] ? raw.finish : 'plain';
     d.bg = color(raw?.bg, mainOf(d.kind) ?? BG_DEFAULT); // 沒給的話用這一種商品的預設主色
+    if (isDiecut(d.kind)) d.margin = marginOf({ kind: d.kind, margin: raw?.margin }); // 照圖案切的商品：留邊幾毫米
     const desc = clip(raw?.desc, MAX_DESC);
     if (desc) d.desc = desc;
     const parts = normalizeParts(d.kind, raw?.parts); // 立體實物的部位顏色與款式（其他商品沒有）
@@ -106,7 +109,7 @@ export function normalizeDesign(raw) {
 // 專輯資料（disc）在 CD、黑膠、卡帶之間換的時候留著，換到別的商品就拿掉
 export function setKind(design, kind) {
     if (!KINDS[kind] || kind === design.kind) return design;
-    const { parts: _old, disc: _disc, ...rest } = design, parts = normalizeParts(kind, null);
+    const { parts: _old, disc: _disc, margin: _margin, ...rest } = design, parts = normalizeParts(kind, null);
     const bg = design.bg === (mainOf(design.kind) ?? BG_DEFAULT) ? (mainOf(kind) ?? BG_DEFAULT) : design.bg;
     return { ...rest, kind, bg, ...(parts ? { parts } : {}), ...(isDisc(kind) ? { disc: design.disc || emptyDisc() } : {}) };
 }

@@ -98,6 +98,7 @@
 .gz-label { font-size: 12px; color: var(--gz-muted); margin: 4px 2px 6px; }
 .gz-label small { margin-left: 4px; }
 .gz-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.gz-swatches[hidden] { display: none; }
 .gz-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gz-line); cursor: pointer; padding: 0; }
 .gz-swatch.on { border-color: var(--guzi-accent); box-shadow: 0 0 0 2px #fff inset; }
 .gz-colorpick { width: 32px; height: 28px; padding: 0; border: 1px solid var(--gz-line); border-radius: 6px; background: none; cursor: pointer; }

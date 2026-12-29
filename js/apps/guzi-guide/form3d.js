@@ -29,6 +29,9 @@ const PLATES = [
     ['acrylic', 0.3, ['block']],
     ['acrylic', 0.025, ['acrylic_card', 'luggagetag']],
     ['acrylic', 0.035, ['keychain', 'charm_heart', 'charm_star', 'charm_round']],
+    ['acrylic', 0.035, ['diecut_charm']],
+    ['acrylic', 0.04, ['diecut_stand'], { base: 'disc' }],
+    ['paper', 0.012, ['diecut_sticker']],
     ['cloth', 0.08, ['omamori']],
     ['wood', 0.04, ['ema', 'coaster']],
     ['metal', 0.02, ['dogtag']],
@@ -128,6 +131,7 @@ const SIZE_ROWS = [
     [58, 5, ['badge', 'badge_square', 'badge_heart', 'badge_star', 'badge_flower', 'badge_hex', 'badge_cat', 'badge_bear', 'badge_bunny']],
     [30, 2, ['pin']], [150, 3, ['standee']], [180, 5, ['lightstand']], [70, 25, ['block']],
     [86, 2, ['acrylic_card']], [100, 2, ['luggagetag']], [60, 3, ['keychain']], [50, 3, ['charm_heart', 'charm_star', 'charm_round']],
+    [60, 3, ['diecut_charm']], [150, 3, ['diecut_stand']], [80, 0.2, ['diecut_sticker']],
     [90, 10, ['omamori']], [130, 5, ['ema']], [50, 1.5, ['dogtag']],
     [273, 2, ['shikishi']], [594, 0.2, ['poster']], [148, 0.3, ['postcard']], [162, 1, ['envelope']], [180, 0.3, ['ticket']], [150, 0.5, ['bookmark']],
     [86, 0.3, ['card']], [89, 0.3, ['photocard']], [80, 0.2, ['sticker']], [76, 5, ['sticky']], [297, 6, ['calendar']],
@@ -153,6 +157,9 @@ export function hangable(kind) {
     if (f?.type === 'plate') return !f.base && f.depth <= 0.1 && sizeMm(kind).long <= 200;
     return kind === 'capsule' || kind === 'plush';
 }
+
+// 能不能包裝（台紙＋透明袋）：掛得起來的板狀小物
+export const packable = kind => formOf(kind).type === 'plate' && hangable(kind);
 
 // ───── 立體實物的部位 ─────
 const HEX = /^#[0-9a-f]{6}$/i;

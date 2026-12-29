@@ -3,7 +3,8 @@
 // Three.js 用的是約會系統那個舞台（three-stage.js）。
 // 只在瀏覽器裡用：呼叫端要處理「這台裝置不支援 3D」的錯誤，退回平面預覽。
 import { createStage } from '../dating/three-stage.js';
-import { outlineOf } from './canvas-render.js';
+import { outlineOf, diecutContour } from './canvas-render.js';
+import { isDiecut } from './diecut.js';
 import { boundsOf } from './outline.js';
 import { formOf, MATERIALS } from './form3d.js';
 import { finishLook, bakedFinish } from './look3d.js';
@@ -29,10 +30,16 @@ function sideMaterial(THREE, key, bg, map = null, rep = 0.25) {
 }
 
 // 板狀：本體是輪廓擠出的厚度，正面另外貼一片同樣輪廓的貼圖板（座標對回畫布，貼圖就剛好對上）
-function plate(THREE, design, canvas, form, map) {
-    const W = canvas.width, H = canvas.height, s = SIZE / Math.max(W, H), depth = form.depth * SIZE, g = new THREE.Group();
-    const mapPt = ([x, y]) => new THREE.Vector2((x - W / 2) * s, (H / 2 - y) * s);
-    const found = outlineOf(design.kind, W, H);
+function plate(THREE, design, canvas, form, map, art) {
+    const W = canvas.width, H = canvas.height, depth = form.depth * SIZE, g = new THREE.Group();
+    const cut = art && diecutContour(design, art); // 照圖案切的商品：外形看只有圖案的那張畫布
+    // 畫布的 (cx, cy) 放在原點、一格是 s 單位。照圖案切的商品只佔畫布一部分，用外形自己的大小與中心，才不會在舞台上小一號
+    const box = cut && boundsOf(cut.outline), cx = box ? (box.x0 + box.x1) / 2 : W / 2, cy = box ? (box.y0 + box.y1) / 2 : H / 2;
+    const s = box ? (SIZE * 0.9) / Math.max(box.x1 - box.x0, box.y1 - box.y0) : SIZE / Math.max(W, H);
+    const mapPt = ([x, y]) => new THREE.Vector2((x - cx) * s, (cy - y) * s);
+    const hole = cut?.hole, circle = hole && Array.from({ length: 32 }, (_, i) => [hole.x + Math.cos(i / 16 * Math.PI) * hole.r, hole.y - Math.sin(i / 16 * Math.PI) * hole.r]);
+    if (hole) g.userData.hang = { x: (hole.x - cx) * s, y: (cy - hole.y) * s }; // 掛件要穿過這個孔（three-mount.js）
+    const found = cut ? [{ outline: cut.outline, holes: circle ? [circle] : [] }] : outlineOf(design.kind, W, H);
     const shapes = found.map(({ outline, holes }) => { const sh = new THREE.Shape(outline.map(mapPt)); sh.holes = holes.map(h => new THREE.Path(h.map(mapPt))); return sh; });
 
     const side = sideMaterial(THREE, form.material, design.bg, map);
@@ -41,7 +48,7 @@ function plate(THREE, design, canvas, form, map) {
     g.add(body);
 
     const faceGeo = new THREE.ShapeGeometry(shapes), pos = faceGeo.attributes.position, uv = faceGeo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (s * W) + 0.5, pos.getY(i) / (s * H) + 0.5); // 位置換回畫布的比例；畫布上方是 v = 1
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) / s + cx) / W, 1 - (cy - pos.getY(i) / s) / H); // 位置換回畫布的比例；畫布上方是 v = 1
     const clear = MATERIALS[form.material].clear;
     const face = new THREE.Mesh(faceGeo, new THREE.MeshPhysicalMaterial({
         map: texture(THREE, canvas), transparent: true, roughness: clear ? 0.25 : 0.85, metalness: 0, clearcoat: clear ? 1 : 0, clearcoatRoughness: 0.08, envMapIntensity: 0.7
@@ -50,7 +57,7 @@ function plate(THREE, design, canvas, form, map) {
     g.add(face);
 
     if (form.base) { // 立牌插在底座上：圓台，或燈牌的黑色方座
-        const b = boundsOf(found[0].outline), bottom = (H / 2 - b.y1) * s, w = (b.x1 - b.x0) * s;
+        const b = boundsOf(found[0].outline), bottom = (cy - b.y1) * s, w = (b.x1 - b.x0) * s;
         const base = form.base === 'disc'
             ? new THREE.Mesh(new THREE.CylinderGeometry(w * 0.52, w * 0.52, 0.16, 48), sideMaterial(THREE, 'acrylic', design.bg))
             : new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.5, depth * 5), new THREE.MeshStandardMaterial({ color: '#2d2d33', roughness: 0.5 }));
@@ -158,7 +165,7 @@ export function buildProduct(THREE, design, render, opts = {}) {
     if (MATERIALS[opts.material]) form.material = opts.material;
     const flat = { ...design, finish: bakedFinish(design.finish) }, draw = artOnly => render(flat, artOnly); // 貼圖用的 2D 畫面：幻彩交給 3D 材質，不重複畫
     const g = form.type === 'solid' ? (form.disc ? buildDisc : form.cutout ? buildDoll : buildSolid)(THREE, design, draw(true)) // 立體實物與音樂周邊：用基本形狀組起來，臉（封面）用印刷範圍的圖；棉花娃娃是把畫出來的輪廓吹鼓
-        : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form, opts.map) : plate(THREE, design, draw(false), form, opts.map);
+        : form.type === 'cylinder' ? cylinder(THREE, design, draw(true), form, opts.map) : plate(THREE, design, draw(false), form, opts.map, isDiecut(design.kind) ? draw(true) : null);
     tuneFinish(THREE, g, design.finish);
     tuneSurface(g, opts);
     return arrange(THREE, g, design.kind, opts);

@@ -7,6 +7,7 @@ import {
     emptyDesign, normalizeDesign, addLayer, updateLayer, removeLayer, moveLayer, duplicateLayer, hitLayer,
     aspectOf, placeNew, designCost, describeDesign, needsDescription, setKind, SHAPES, MAX_LAYERS, MAX_IMAGE_CHARS, MAX_DESC
 } from './design.js';
+import { isDiecut, marginOf, MARGIN_MM } from './diecut.js';
 import { solidOf, partsOf, isDisc, backAspectOf } from './form3d.js';
 import { drawBack } from './canvas-disc.js';
 import { MAX_TRACKS, MAX_NAME, normalizeDisc, albumToDisc, parseTracks, tracksText } from './disc-core.js';
@@ -193,6 +194,7 @@ export async function drawDesignTab(page, ctx) {
       <div class="gz-stage3d" data-3d hidden></div>
       <div class="gz-label">工藝</div><div class="gz-chips" data-finishes></div>
       <div class="gz-label" data-bglabel>底色</div><div class="gz-swatches" data-swatches></div>
+      <div data-margin hidden></div>
       <div data-parts hidden></div>
       <div data-disc hidden></div>
       <div class="gz-label">加圖層<small data-count></small></div><div class="gz-chips" data-add></div>
@@ -304,6 +306,16 @@ export async function drawDesignTab(page, ctx) {
         const pick = createElement('input', 'gz-colorpick sx-keep', { type: 'color', value: draft.design.bg, 'aria-label': '自訂底色' });
         pick.oninput = () => { draft.design = { ...draft.design, bg: pick.value }; redraw(); };
         sw.appendChild(pick);
+        const die = isDiecut(draft.design.kind), mbox = $('[data-margin]'); // 照圖案切的商品：沒有底色，改成調留邊
+        $('[data-bglabel]').hidden = sw.hidden = die;
+        mbox.hidden = !die; mbox.replaceChildren();
+        if (die) {
+            const value = marginOf(draft.design), row = createElement('label', 'gz-slider'), out = createElement('output', '', { textContent: value + ' mm' });
+            const input = createElement('input', '', { type: 'range', min: MARGIN_MM[0], max: MARGIN_MM[1], step: MARGIN_MM[2], value });
+            input.oninput = () => { draft.design = { ...draft.design, margin: +input.value }; out.textContent = input.value + ' mm'; redraw(); };
+            row.append(createElement('span', '', { textContent: '留邊' }), input, out);
+            mbox.append(row, createElement('div', 'gz-label', { textContent: '用下面的「加圖層」→「圖片」上傳一張圖（白底或透明底會自動去背），會沿著圖案往外留邊切出形狀。分開的圖案會接在一起。' }));
+        }
         const solid = solidOf(draft.design.kind), box = $('[data-parts]');
         $('[data-bglabel]').textContent = solid ? `${solid.main.label}（主色）` : '底色';
         box.hidden = !solid; box.replaceChildren();
@@ -419,7 +431,7 @@ export async function drawDesignTab(page, ctx) {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        try { add({ type: 'image', src: await fileToDataUrl(file), scale: solidOf(draft.design.kind)?.cutout ? 4 : 2 }); } catch (err) { createToast(err.message, 'error'); } // 棉花娃娃：放大到幾乎填滿版面（placeNew 會夾到版面放得下的大小）
+        try { add({ type: 'image', src: await fileToDataUrl(file), scale: solidOf(draft.design.kind)?.cutout || isDiecut(draft.design.kind) ? 4 : 2 }); } catch (err) { createToast(err.message, 'error'); } // 棉花娃娃：放大到幾乎填滿版面（placeNew 會夾到版面放得下的大小）
     };
 
     // 拖曳移動：點到哪個圖層就選它，拖就移動；沒點到圖層就取消選取

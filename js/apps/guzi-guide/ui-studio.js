@@ -3,11 +3,12 @@
 import { createElement, createToast } from '../../components.js';
 import { mountProduct } from './three-product.js';
 import { VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, MOUNTS, CHARM_COLORS, DEFAULT_LOOK, BACKGROUNDS, lightingOf, isHang, ratioOf } from './look3d.js';
-import { MATERIALS, isSolid, hangable } from './form3d.js';
+import { MATERIALS, isSolid, hangable, packable } from './form3d.js';
 import { readSurfaceMap, readPanorama } from './studio-files.js';
 
+let mountChosen = false; // 使用者有沒有自己選過擺放
 // tex：上傳的材質貼圖 { canvas, name }；pano：上傳的環境全景圖 { tex, name }；沒有就是 null
-const look = { ...DEFAULT_LOOK, tex: null, pano: null };
+const look = { ...DEFAULT_LOOK, tex: null, pano: null, pack: false };
 
 // 一排按鈕（items 是 [id, 名稱]…，目前選的 id 亮著）；一列滑桿（out 是右邊顯示數字的地方）
 const chips = (items, cur, pick) => items.map(([id, name]) => {
@@ -100,7 +101,9 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     // 設定同步給模型：底材、貼圖、粗糙度與金屬度、擺放與尺寸。換底材、貼圖、擺放與尺寸要重做模型；滑桿只改材質的數值。
     // ratio 是寬高厚相對原本的倍率，只跟這一件商品有關（換成別種商品就歸 1），不記在 look 裡
     let kind = null, ratio = [1, 1, 1];
-    const sync = () => Object.assign(viewer.opts, { material: look.material, map: look.tex?.canvas ?? null, rough: look.rough, metal: look.metal, mount: look.mount, charm: look.charm, size: ratio });
+    // 使用者還沒自己選過擺放時，異形掛件預設掛上球鏈
+    const mountOf = () => (!mountChosen && kind === 'diecut_charm' ? 'beads' : look.mount);
+    const sync = () => Object.assign(viewer.opts, { material: look.material, map: look.tex?.canvas ?? null, rough: look.rough, metal: look.metal, mount: mountOf(), charm: look.charm, size: ratio, pack: look.pack, title: nameOf() === 'guzi' ? '' : nameOf() });
     const redraw = () => { sync(); viewer.redraw(); paintSurface(); paintLayout(); };
 
     // 材質：底材庫、上傳貼圖、粗糙度與金屬度。立體實物（公仔、玩偶…）沒有底材與貼圖，顏色在「部位」調，只有滑桿能用
@@ -143,9 +146,11 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     const layout = more('擺放與尺寸'), layoutBody = createElement('div');
     layout.append(layoutBody);
     const paintLayout = () => {
-        const can = hangable(kind), cur = isHang(look.mount) && !can ? '' : look.mount, dims = viewer.dims, parts = [];
-        parts.push(label('擺放'), chipRow(MOUNTS.filter(([id]) => !isHang(id) || can), cur, id => { look.mount = id; redraw(); }));
-        if (isHang(cur)) parts.push(label('掛件顏色'), chipRow(CHARM_COLORS.map(([c, name]) => [c, name]), look.charm, c => { look.charm = c; redraw(); }));
+        const can = hangable(kind), chosen = mountOf(), cur = isHang(chosen) && !can ? '' : chosen, dims = viewer.dims, parts = [];
+        const bagged = !!look.pack && packable(kind);
+        parts.push(label('擺放'), chipRow(MOUNTS.filter(([id]) => !isHang(id) || can), bagged ? null : cur, id => { look.mount = id; mountChosen = true; look.pack = false; redraw(); }));
+        if (packable(kind)) parts.push(label('包裝'), chipRow([[false, '不包裝'], [true, '台紙＋透明袋']], bagged, v => { look.pack = v; redraw(); }));
+        if (!bagged && isHang(cur)) parts.push(label('掛件顏色'), chipRow(CHARM_COLORS.map(([c, name]) => [c, name]), look.charm, c => { look.charm = c; redraw(); }));
         if (dims) {
             const row = createElement('div', 'gz-size');
             ['寬', '高', '厚'].forEach((name, i) => {
