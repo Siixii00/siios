@@ -55,6 +55,13 @@ function plate(THREE, design, canvas, form, map, art) {
     }));
     face.position.z = depth / 2 + LIFT;
     g.add(face);
+    // 看得穿的底材（亞克力、玻璃）：從背面看得到同一張圖，左右相反（同一片形狀只畫朝後的那一面就是鏡像）。展示台上傳了貼圖的話背面留給貼圖
+    if (MATERIALS[form.material].opacity && !map) {
+        const back = new THREE.Mesh(faceGeo, face.material.clone());
+        back.material.side = THREE.BackSide;
+        back.position.z = -depth / 2 - LIFT;
+        g.add(back);
+    }
 
     if (form.base) { // 立牌插在底座上：圓台，或燈牌的黑色方座
         const b = boundsOf(found[0].outline), bottom = (cy - b.y1) * s, w = (b.x1 - b.x0) * s;
