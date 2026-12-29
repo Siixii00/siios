@@ -1,167 +1,197 @@
 {
   "metadata": {
-    "last_updated": "2026-12-28T18:41:19.627325",
-    "total_items": 60
+    "last_updated": "2026-12-29T02:12:54.930116",
+    "total_items": 65
   },
   "content": {
     "tech": [
       {
+        "title": "Springer Nature websites offline for days after cyberattack",
+        "url": "https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack",
+        "source": "Hacker News",
+        "score": 31
+      },
+      {
         "title": "Claymation with Three.js",
         "url": "https://github.com/fournarin/claymation",
         "source": "Hacker News",
-        "score": 226
+        "score": 614
+      },
+      {
+        "title": "What will enter the public domain in 2027?",
+        "url": "https://publicdomainreview.org/features/entering-the-public-domain/2027/",
+        "source": "Hacker News",
+        "score": 299
+      },
+      {
+        "title": "Time to DeClaude",
+        "url": "https://de-claude.net/",
+        "source": "Hacker News",
+        "score": 1244
       },
       {
         "title": "Major breach of Ansible's official registry",
         "url": "https://lava.security/blog/ansible-galaxy-compromise",
         "source": "Hacker News",
-        "score": 93
+        "score": 444
+      },
+      {
+        "title": "The Mind of a DeepSeek Engineer",
+        "url": "https://www.fredgao.com/p/inside-the-mind-of-a-deepseek-engineer",
+        "source": "Hacker News",
+        "score": 295
+      },
+      {
+        "title": "Check if Claude Desktop's hidden device check ran on your computer",
+        "url": "https://github.com/LayoutXML/Umber-Finch-check",
+        "source": "Hacker News",
+        "score": 700
+      },
+      {
+        "title": "The recovery of the Morris Worm's original source code, after 38 years",
+        "url": "https://www.stratosphereips.org/blog/2026/12/26/hunting-for-the-worm",
+        "source": "Hacker News",
+        "score": 88
+      },
+      {
+        "title": "Removing a fraud prevention test from Claude",
+        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "source": "Hacker News",
+        "score": 27
+      },
+      {
+        "title": "Linux man-pages are no longer maintained due to lack of funding",
+        "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
+        "source": "Hacker News",
+        "score": 622
+      },
+      {
+        "title": "Lockfree Programming: A Mental Model",
+        "url": "https://xorvoid.com/lockfree_programming_a_mental_model.html",
+        "source": "Hacker News",
+        "score": 47
       },
       {
         "title": "OpenSSH 10.7",
         "url": "https://www.openssh.org/releasenotes.html",
         "source": "Hacker News",
-        "score": 376
+        "score": 520
       },
       {
-        "title": "A SpaceX Odyssey: Hacking the Starlink User Terminal",
-        "url": "https://events.ccc.de/congress/2026/hub/en/event/40c3-3336-a-spacex-odyssey-hacking-the-starlink-user-terminal/",
+        "title": "Inference Cooperative",
+        "url": "https://inference.coop/",
         "source": "Hacker News",
-        "score": 190
+        "score": 29
       },
       {
-        "title": "Anthropic is stealing researchers' work and banning their accounts?",
-        "url": "https://twitter.com/centendwiz/status/2137249654743941211",
+        "title": "DOS64SMP – x86-64 DOS Extender",
+        "url": "https://github.com/TheWhiteAmbit/dos64smp",
         "source": "Hacker News",
-        "score": 1189
+        "score": 11
       },
       {
-        "title": "A new A.I. find in a 1968 photo from space: The flash of a nuclear test",
-        "url": "https://www.nytimes.com/2026/12/24/science/a-new-ai-find-in-a-1968-photo-from-space-the-flash-of-a-nuclear-test.html",
+        "title": "Mosquito biting preferences at a large music festival",
+        "url": "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0014875",
         "source": "Hacker News",
-        "score": 112
-      },
-      {
-        "title": "QBasically",
-        "url": "https://www.qbasically.com/",
-        "source": "Hacker News",
-        "score": 98
-      },
-      {
-        "title": "Writing Leads to Thinking",
-        "url": "https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/",
-        "source": "Hacker News",
-        "score": 728
-      },
-      {
-        "title": "FastAPI now supports MCP (powered by FastMCP)",
-        "url": "https://fastapi.tiangolo.com/tutorial/mcp/",
-        "source": "Hacker News",
-        "score": 129
-      },
-      {
-        "title": "M4 Max on Linux: up to 2.8× the battery life",
-        "url": "https://axxzywastaken.github.io/aurora-feed/",
-        "source": "Hacker News",
-        "score": 718
-      },
-      {
-        "title": "Show HN: Outfit – Portable Ruby for Computers and Smartphones",
-        "url": "https://kerrick.blog/articles/2026/outfit-portable-ruby-for-computers-smartphones/",
-        "source": "Hacker News",
-        "score": 26
-      },
-      {
-        "title": "NetHack 5.0.1",
-        "url": "https://www.nethack.org/common/index.html",
-        "source": "Hacker News",
-        "score": 177
-      },
-      {
-        "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
-        "url": "https://twitter.com/addyosmani/status/2137276318526148657",
-        "source": "Hacker News",
-        "score": 2354
-      },
-      {
-        "title": "Playing chess with Astra and Fable",
-        "url": "https://alexandershov.github.io/playing-chess-with-astra-and-fable/",
-        "source": "Hacker News",
-        "score": 124
-      },
-      {
-        "title": "File descriptors with strings attached",
-        "url": "https://lwn.net/SubscriberLink/1114754/3bfddc26bdba67ac/",
-        "source": "Hacker News",
-        "score": 7
+        "score": 118
       }
     ],
     "ai": [
       {
+        "title": "What will enter the public domain in 2027?",
+        "url": "https://publicdomainreview.org/features/entering-the-public-domain/2027/",
+        "source": "Hacker News AI",
+        "score": 299
+      },
+      {
+        "title": "Time to DeClaude",
+        "url": "https://de-claude.net/",
+        "source": "Hacker News AI",
+        "score": 1244
+      },
+      {
+        "title": "Check if Claude Desktop's hidden device check ran on your computer",
+        "url": "https://github.com/LayoutXML/Umber-Finch-check",
+        "source": "Hacker News AI",
+        "score": 700
+      },
+      {
+        "title": "Removing a fraud prevention test from Claude",
+        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "source": "Hacker News AI",
+        "score": 27
+      },
+      {
+        "title": "Linux man-pages are no longer maintained due to lack of funding",
+        "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
+        "source": "Hacker News AI",
+        "score": 622
+      },
+      {
         "title": "Anthropic is stealing researchers' work and banning their accounts?",
         "url": "https://twitter.com/centendwiz/status/2137249654743941211",
         "source": "Hacker News AI",
-        "score": 1189
+        "score": 1839
+      },
+      {
+        "title": "Fraude – Anthropic Wall of Shame",
+        "url": "https://edison-land.github.io/fraude/?lang=en",
+        "source": "Hacker News AI",
+        "score": 409
       },
       {
         "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
         "url": "https://twitter.com/addyosmani/status/2137276318526148657",
         "source": "Hacker News AI",
-        "score": 2354
+        "score": 2932
       },
       {
-        "title": "Neural nets, fluids and splats on a 1988 console [video]",
-        "url": "https://twitter.com/gandamu_ml/status/2136341459129565560",
+        "title": "OWASP LLM v2.0 and NIST AI 600-1 vendor procurement kit and CLI",
+        "url": "https://github.com/Aligned-Institute/owasp-llm-procurement-checklist",
         "source": "Hacker News AI",
-        "score": 41
+        "score": 32
       },
       {
         "title": "US launches airstrikes on Cuba",
         "url": "https://apnews.com/article/cuba-us-attack-31f06da8fbbb543007301cf1b18bf8d1",
         "source": "Hacker News AI",
-        "score": 445
+        "score": 898
       },
       {
-        "title": "SomebodyGPT – Humans Replace AI",
-        "url": "https://somebodygpt.com/",
+        "title": "Biology won't fall to AI the way math did",
+        "url": "https://bartkolendowski.com/writing/biology-is-not-math.html",
         "source": "Hacker News AI",
-        "score": 338
+        "score": 127
+      },
+      {
+        "title": "Show HN: Uncraq: Put Humpty Dumpty back together with AI in the browser",
+        "url": "https://omalled.com/projects/apps/uncraq/",
+        "source": "Hacker News AI",
+        "score": 8
+      },
+      {
+        "title": "Regulators blamed brain injuries related to Six Flags' roller coaster on riders",
+        "url": "https://lamaterial.com/p/x2-six-flags-investigation",
+        "source": "Hacker News AI",
+        "score": 114
+      },
+      {
+        "title": "American companies must protect 'open-weight' AI from regulatory capture",
+        "url": "https://fortune.com/2026/12/26/open-weight-ai-regulatory-capture-trace-act-safe-ai-act/",
+        "source": "Hacker News AI",
+        "score": 25
       },
       {
         "title": "Mistral AI discloses breach, asks users to rotate credentials",
         "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
         "source": "Hacker News AI",
-        "score": 15
-      },
-      {
-        "title": "Using Codex for echolocation on a Pixel 8",
-        "url": "https://corlin.io/echo-orbit",
-        "source": "Hacker News AI",
-        "score": 88
-      },
-      {
-        "title": "Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023",
-        "url": "https://epoch.ai/data-insights/nvidia-euv-capacity-share",
-        "source": "Hacker News AI",
-        "score": 430
-      },
-      {
-        "title": "Running neural nets in Super Mario Bros. via arbitrary code execution",
-        "url": "https://echo.ls/smb1-ace/",
-        "source": "Hacker News AI",
-        "score": 108
-      },
-      {
-        "title": "Sinclair's Mysterious Japanese Laptop",
-        "url": "https://nemanjatrifunovic.substack.com/p/sinclairs-mysterious-japanese-laptop",
-        "source": "Hacker News AI",
-        "score": 12
+        "score": 146
       }
     ],
     "news": [
       {
-        "title": "Ousted PM Sheikh Hasina vows to try again after failed attempt to return to Bangladesh",
-        "url": "https://www.bbc.co.uk/news/articles/cm755z9y31plo?at_medium=RSS&at_campaign=rss",
+        "title": "Hasina's foiled homecoming tests India's gamble on Bangladesh",
+        "url": "https://www.bbc.co.uk/news/articles/c68jj8vmkvpko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -271,38 +301,38 @@
     ],
     "gaming": [
       {
-        "title": "All active Petit Planet codes list",
-        "url": "https://www.polygon.com/petit-planet-codes-list-redeem-how-to/",
+        "title": "Brad Pitt's Return to an Oscar-Winning Role Is the Biggest Movie on Netflix Right Now",
+        "url": "https://www.polygon.com/brad-pitt-cliff-booth-netflix-streaming-success-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "PlayStation Quietly Changes Privacy Policy, and Your Data Can Now Train AI",
-        "url": "https://www.polygon.com/playstation-privacy-policy-ai-training-person-info/",
+        "title": "Indie Studio Pre-Releases Game on Roblox to Stay Ahead of AI Clones",
+        "url": "https://www.polygon.com/draw-a-line-roblox-pre-release-ai-clones/",
         "source": "Polygon"
       },
       {
-        "title": "GTA 6's Chapter 4 Comes With A Ragebaiting Catch",
-        "url": "https://www.polygon.com/gta-6-chapter-4-3-hotel-y-fast-travel-tablet-hideout/",
+        "title": "One of the Year's Best Indie Games Was Made Largely in 40-Minute Increments",
+        "url": "https://www.polygon.com/titanium-court-ap-thomson-interview/",
         "source": "Polygon"
       },
       {
-        "title": "Cult of the Lamb Publisher Is Officially Entering a New Era of Freedom",
-        "url": "https://www.polygon.com/devolver-reflecting-on-going-private/",
+        "title": "8 Near-Perfect Thriller Miniseries That Hook You in the First Episode",
+        "url": "https://www.polygon.com/8-near-perfect-thriller-miniseries-instant-hook/",
         "source": "Polygon"
       },
       {
-        "title": "Pokémon Pokopia 'Delibird's Gift Swap' event guide",
-        "url": "https://www.polygon.com/pokemon-pokopia-delibirds-gift-swap-event-christmas-holiday/",
+        "title": "One of GTA 6's Best Missions Is Officially Getting Backlash From Doctors IRL",
+        "url": "https://www.polygon.com/gta-6-hospital-violence-acep-letter/",
         "source": "Polygon"
       },
       {
-        "title": "The Best Metroidvanias of 2026",
-        "url": "https://www.polygon.com/best-metroidvanias-2026/",
+        "title": "How to hunt animals in GTA 6",
+        "url": "https://www.polygon.com/gta-6-hunting-unlock-sell-how-to/",
         "source": "Polygon"
       },
       {
-        "title": "Disney Under Fire After Plan Restrictions Block Streaming Away from Home",
-        "url": "https://www.polygon.com/disney-plus-im-away-request-single-household-controversy/",
+        "title": "Mixtape's Soundtrack Is Licensed in Perpetuity, and Artists Licensed Songs 'for Pennies'",
+        "url": "https://www.polygon.com/mixtape-licensing-johnny-galvatron-interview/",
         "source": "Polygon"
       }
     ],
