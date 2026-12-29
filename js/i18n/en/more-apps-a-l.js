@@ -348,6 +348,8 @@ export default {
     "亞克力磚": "Acrylic block",
     "透卡": "Clear card",
     "掛件": "Charm",
+    "匯出 GIF": "Export GIF",
+    "製作中…": "Making…",
     "異形掛件": "Die-cut charm",
     "異形立牌": "Die-cut standee",
     "異形貼紙": "Die-cut sticker",

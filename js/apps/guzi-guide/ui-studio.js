@@ -5,6 +5,7 @@ import { mountProduct } from './three-product.js';
 import { VIEWS, LIGHTS, LOOK_RANGE, SURFACE_RANGE, MOUNTS, CHARM_COLORS, DEFAULT_LOOK, BACKGROUNDS, lightingOf, isHang, ratioOf } from './look3d.js';
 import { MATERIALS, isSolid, hangable, packable } from './form3d.js';
 import { readSurfaceMap, readPanorama } from './studio-files.js';
+import { encodeGif } from '../../core/gif.js';
 
 let mountChosen = false; // 使用者有沒有自己選過擺放
 // tex：上傳的材質貼圖 { canvas, name }；pano：上傳的環境全景圖 { tex, name }；沒有就是 null
@@ -172,13 +173,26 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
     // 匯出效果圖（目前的角度、燈光與背景，最長邊 1600 像素；背景選格紋就是透明底）、放大預覽
     const acts = createElement('div', 'gz-actions');
     const exp = createElement('button', 'gz-btn gz-ghost', { textContent: '匯出效果圖' }), big = createElement('button', 'gz-btn gz-ghost', { textContent: '放大預覽' });
-    exp.onclick = () => stage.snapshot(look.bg || null).toBlob(blob => {
-        if (!blob) { createToast('匯出失敗', 'error'); return; }
+    const download = (blob, name) => {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = nameOf() + '-3D.png';
+        a.href = URL.createObjectURL(blob); a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    exp.onclick = () => stage.snapshot(look.bg || null).toBlob(blob => {
+        if (!blob) { createToast('匯出失敗', 'error'); return; }
+        download(blob, nameOf() + '-3D.png');
     }, 'image/png');
+    // 匯出 GIF：轉一圈（36 格、約 3 秒、最長邊 480）。GIF 不能半透明，背景選格紋時用白底
+    const gif = createElement('button', 'gz-btn gz-ghost', { textContent: '匯出 GIF' });
+    gif.onclick = async () => {
+        gif.disabled = true; gif.textContent = '製作中…';
+        await new Promise(r => setTimeout(r, 30)); // 讓按鈕先換字再開始算
+        try {
+            download(new Blob([encodeGif({ ...stage.turntable(36, look.bg || '#ffffff'), delay: 80 })], { type: 'image/gif' }), nameOf() + '-3D.gif');
+        } catch (e) { console.error('[谷子] 匯出 GIF 失敗', e); createToast('匯出失敗', 'error'); }
+        gif.disabled = false; gif.textContent = '匯出 GIF';
+    };
     big.onclick = () => {
         const on = host.classList.toggle('gz-big');
         big.textContent = on ? '縮小預覽' : '放大預覽';
@@ -206,7 +220,7 @@ export async function mountStudio(host, render, nameOf = () => 'guzi') {
         stage.resize();
     };
     focusBtn.onclick = () => focus(!layer);
-    acts.append(exp, big, focusBtn);
+    acts.append(exp, gif, big, focusBtn);
     bar.append(views, lighting, surface, layout, acts);
     sync(); paintSurface(); paintLayout();
 

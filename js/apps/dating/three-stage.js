@@ -116,6 +116,25 @@ export async function createStage(host, { height = 280, cam = [0, 0, 11], look =
             renderer.setPixelRatio(pr); renderer.setSize(w0, h0, false);
             return c;
         },
+        // 轉一圈拍 count 張（匯出 GIF 用）：回傳每張的像素，拍完轉回原本的角度。bg 是底色。
+        // 自己在擺動或旋轉時從正面開始（第一格常被當預覽圖），使用者停在某個角度就從那個角度開始
+        turntable(count, bg, long = 480) {
+            const w0 = host.clientWidth || width, h0 = host.clientHeight || height, k = long / Math.max(w0, h0), pr = renderer.getPixelRatio(), y = root.rotation.y, from = sway || turning ? 0 : userY;
+            renderer.setPixelRatio(1); renderer.setSize(Math.round(w0 * k), Math.round(h0 * k), false);
+            const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+            c.width = el.width; c.height = el.height;
+            const frames = [];
+            for (let i = 0; i < count; i++) {
+                root.rotation.y = from + (i / count) * Math.PI * 2;
+                renderer.render(scene, camera);
+                x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+                x.drawImage(el, 0, 0);
+                frames.push(x.getImageData(0, 0, c.width, c.height).data);
+            }
+            root.rotation.y = y;
+            renderer.setPixelRatio(pr); renderer.setSize(w0, h0, false);
+            return { width: c.width, height: c.height, frames };
+        },
         // 燈光：sky／envPower 換環境（有變才重做；pano 是使用者上傳的全景圖，有的話環境就是它），key／rim 是主光與輪廓光的顏色，keyPower 是主光倍率，azimuth 是主光的方位（度，0 在正前方）。不給的就是原本的樣子
         setLook({ sky = SKY, envPower = 1, pano = null, key: keyColor = '#ffffff', keyPower = 1, rim: rimColor = '#ffe6d0', ambient: amb = 0.55, azimuth = 27 } = {}) {
             const k = sky.join() + envPower + (pano?.uuid || '');
