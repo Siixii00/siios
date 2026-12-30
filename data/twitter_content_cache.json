@@ -1,165 +1,183 @@
 {
   "metadata": {
-    "last_updated": "2026-12-30T15:50:37.252859",
-    "total_items": 58
+    "last_updated": "2026-12-30T21:51:21.469186",
+    "total_items": 61
   },
   "content": {
     "tech": [
       {
+        "title": "Ladybird is now available for Windows",
+        "url": "https://ladybird.org/posts/windows-alpha/",
+        "source": "Hacker News",
+        "score": 710
+      },
+      {
+        "title": "How LLMs work, an intuitive and visual guide",
+        "url": "https://www.jonathanlhuang.com/llms/",
+        "source": "Hacker News",
+        "score": 503
+      },
+      {
+        "title": "RSS is the best social media network/platform/protocol, here's why",
+        "url": "https://chrs.wales/posts/rss-is-the-best-social-media-networkplatformprotocol,-heres-why.html",
+        "source": "Hacker News",
+        "score": 162
+      },
+      {
         "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
         "url": "https://news.ycombinator.com/item?id=51090202",
         "source": "Hacker News",
-        "score": 746
+        "score": 1044
       },
       {
-        "title": "Show HN: Websites that closed for the holidays for security reasons",
+        "title": "Shrooms.md – recreational drugs for your agent",
+        "url": "https://github.com/xraymemory/shrooms.md",
+        "source": "Hacker News",
+        "score": 275
+      },
+      {
+        "title": "Two disjoint Riemann Hypothesis proofs in constantterm/gln, no Challenge.lean",
+        "url": "https://massr.net/maths/two-synthetic-rh/",
+        "source": "Hacker News",
+        "score": 40
+      },
+      {
+        "title": "Down the USB-C rabbit hole",
+        "url": "https://chuck.is/usb-c/",
+        "source": "Hacker News",
+        "score": 234
+      },
+      {
+        "title": "My Dinner with Rasputin (1924)",
+        "url": "https://longreads.com/2016/05/03/my-dinner-with-rasputin-2/",
+        "source": "Hacker News",
+        "score": 31
+      },
+      {
+        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
+        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
+        "source": "Hacker News",
+        "score": 35
+      },
+      {
+        "title": "Past Imperfect: The art of telling the full story",
+        "url": "https://yalereview.org/article/yiyun-li-past-imperfect",
+        "source": "Hacker News",
+        "score": 19
+      },
+      {
+        "title": "Nobody asked for this AI future",
+        "url": "https://www.natesilver.net/p/nobody-asked-for-this-ai-future",
+        "source": "Hacker News",
+        "score": 88
+      },
+      {
+        "title": "SpaceX used Anthropic AI to train Grok",
+        "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+        "source": "Hacker News",
+        "score": 346
+      },
+      {
+        "title": "A list of websites that are closed for the holidays",
         "url": "https://www.adriankrebs.ch/blog/holiday-shutdowns/",
         "source": "Hacker News",
-        "score": 222
-      },
-      {
-        "title": "Fingerprinting the Terminally Online: Lies, Damned Lies, and Term=Xterm-256color [video]",
-        "url": "https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color",
-        "source": "Hacker News",
-        "score": 49
-      },
-      {
-        "title": "Debunking the cats vs. snakes response time myth",
-        "url": "https://reptilis.net/2026/12/29/debunking-the-cats-vs-snakes-response-time-myth/",
-        "source": "Hacker News",
-        "score": 24
-      },
-      {
-        "title": "A 26-year-old glibc bug that gives you root without a password",
-        "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
-        "source": "Hacker News",
-        "score": 1287
-      },
-      {
-        "title": "A Rare Portrait of the New York Times Newsroom on the Night the Titanic Sank",
-        "url": "https://www.nytimes.com/interactive/2026/12/09/world/titanic-sinking-news-coverage-1912.html",
-        "source": "Hacker News",
-        "score": 66
-      },
-      {
-        "title": "Ask HN: Best short but information dense books?",
-        "url": "https://news.ycombinator.com/item?id=51109767",
-        "source": "Hacker News",
-        "score": 709
-      },
-      {
-        "title": "A fast, formally verified, and trustworthy Wasm compiler",
-        "url": "https://arxiv.org/abs/2612.42643",
-        "source": "Hacker News",
-        "score": 140
-      },
-      {
-        "title": "SectorC: A C Compiler that fits in the 512 byte boot sector",
-        "url": "https://github.com/xorvoid/sectorc",
-        "source": "Hacker News",
-        "score": 17
-      },
-      {
-        "title": "Beating Neural Nets with Code",
-        "url": "https://trinkle23897.github.io/beating-neural-nets/",
-        "source": "Hacker News",
-        "score": 219
-      },
-      {
-        "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
-        "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
-        "source": "Hacker News",
-        "score": 977
-      },
-      {
-        "title": "Europe's Electricity, Live",
-        "url": "https://380kv.eu/",
-        "source": "Hacker News",
-        "score": 839
+        "score": 350
       },
       {
         "title": "ARMing Java: digging into an obscure hardware JVM",
         "url": "https://fractalfir.github.io/generated_html/jazelle.html",
         "source": "Hacker News",
-        "score": 82
+        "score": 143
       },
       {
-        "title": "Happy 17th Birthday to Krebsonsecurity.com",
-        "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
+        "title": "Terminal Graphics Kit",
+        "url": "https://www.tgk.dev/",
         "source": "Hacker News",
-        "score": 340
-      },
-      {
-        "title": "1700 rave tapes from 1988-1995 uploaded to Internet Archive",
-        "url": "https://www.reddit.com/r/jungle/comments/1ysho3i/1700_rave_tapes_from_19881995_uploaded_to",
-        "source": "Hacker News",
-        "score": 271
+        "score": 25
       }
     ],
     "ai": [
       {
-        "title": "A Rare Portrait of the New York Times Newsroom on the Night the Titanic Sank",
+        "title": "Ladybird is now available for Windows",
+        "url": "https://ladybird.org/posts/windows-alpha/",
+        "source": "Hacker News AI",
+        "score": 710
+      },
+      {
+        "title": "How LLMs work, an intuitive and visual guide",
+        "url": "https://www.jonathanlhuang.com/llms/",
+        "source": "Hacker News AI",
+        "score": 503
+      },
+      {
+        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
+        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
+        "source": "Hacker News AI",
+        "score": 35
+      },
+      {
+        "title": "Nobody asked for this AI future",
+        "url": "https://www.natesilver.net/p/nobody-asked-for-this-ai-future",
+        "source": "Hacker News AI",
+        "score": 88
+      },
+      {
+        "title": "SpaceX used Anthropic AI to train Grok",
+        "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+        "source": "Hacker News AI",
+        "score": 346
+      },
+      {
+        "title": "A rare portrait of the newsroom on the night the Titanic sank",
         "url": "https://www.nytimes.com/interactive/2026/12/09/world/titanic-sinking-news-coverage-1912.html",
         "source": "Hacker News AI",
-        "score": 66
+        "score": 157
       },
       {
         "title": "Beating Neural Nets with Code",
         "url": "https://trinkle23897.github.io/beating-neural-nets/",
         "source": "Hacker News AI",
-        "score": 219
+        "score": 306
       },
       {
-        "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
-        "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
+        "title": "AI Memorized the Internet. That's Not Intelligence. – Yann LeCun [video]",
+        "url": "https://www.youtube.com/watch?v=HjKRaty1dU4",
         "source": "Hacker News AI",
-        "score": 977
+        "score": 21
       },
       {
-        "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
-        "url": "https://github.com/simeronAI/marlin",
+        "title": "Ooops they did it again [video]",
+        "url": "https://media.ccc.de/v/40c3-4034-ooops-they-did-it-again",
         "source": "Hacker News AI",
-        "score": 571
+        "score": 15
       },
       {
-        "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
-        "url": "https://github.com/colombo-77/trapman",
+        "title": "The 'No Claude' license hit 25,000 GitHub stars in 10 days, updated",
+        "url": "https://thenewstack.io/no-claude-license-mitnc/",
         "source": "Hacker News AI",
-        "score": 165
+        "score": 22
       },
       {
-        "title": "Claude is refusing to do a ton of math now",
-        "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
+        "title": "Spain arrests man suspected of AI-powered cyberattack on traffic authority",
+        "url": "https://www.reuters.com/technology/spain-arrests-man-suspected-ai-powered-cyberattack-traffic-authority-2026-12-30/",
         "source": "Hacker News AI",
-        "score": 33
-      },
-      {
-        "title": "An image diffusion model inside a font",
-        "url": "https://glyphs.maxbridgland.com/",
-        "source": "Hacker News AI",
-        "score": 53
-      },
-      {
-        "title": "Show HN: Melbourne in 3D, with its real trams, trains and buses moving live",
-        "url": "https://melb.now/",
-        "source": "Hacker News AI",
-        "score": 132
+        "score": 61
       }
     ],
     "news": [
       {
-        "title": "Trump says US talking to Cuba 'on daily basis' after strikes",
-        "url": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss",
+        "title": "Second 48-hour ceasefire between Ukraine and Russia takes effect",
+        "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Cubans tell of anxiety and fears over what could follow US strikes",
-        "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
+        "title": "Cuba 'will not kneel before the empire', President Díaz-Canel says",
+        "url": "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Russia and Ukraine carry out deadly strikes ahead of new year ceasefire",
-        "url": "https://www.bbc.co.uk/news/articles/cm4gg0113lwwo?at_medium=RSS&at_campaign=rss",
+        "title": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
+        "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -168,22 +186,32 @@
         "source": "BBC World"
       },
       {
-        "title": "Google says cutting-edge AI code stolen in Christmas hack",
-        "url": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss",
+        "title": "Snapchat owner agrees to pay up to $500m in US child safety settlement",
+        "url": "https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Meta AI boss apologises for using slur and calling humans 'stupid' in leaked audio",
-        "url": "https://www.bbc.co.uk/news/articles/c6877pgrel7jo?at_medium=RSS&at_campaign=rss",
+        "title": "Bishop says more than 30 Christians beheaded in Mozambique",
+        "url": "https://www.bbc.co.uk/news/articles/cm3vvwq30vx2o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "South Korea set to end year with no foreign adoptions, for first time in 70 years",
-        "url": "https://www.bbc.co.uk/news/articles/cqkggzx1818ro?at_medium=RSS&at_campaign=rss",
+        "title": "Bonding at Bite Club: The shark attack survivor group you hope to never join",
+        "url": "https://www.bbc.co.uk/news/articles/cmwy07x8xn96o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " The best designs I saw this year weren’t on screens... and we can all learn something from that ",
+        "url": "https://www.creativebloq.com/news/the-best-designs-i-saw-this-year-werent-on-screens-and-we-can-all-learn-something-from-that",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " With $90 off this upgraded office chair, 2027 can be the year you start sitting comfortably ",
+        "url": "https://www.creativebloq.com/deals/with-usd90-off-this-upgraded-office-chair-2027-can-be-the-year-you-start-sitting-comfortably",
+        "source": "Creative Bloq"
+      },
       {
         "title": " This brand responded brilliantly after people roasted its new logo design ",
         "url": "https://www.creativebloq.com/news/this-brand-made-an-ingenious-comeback-after-people-roasted-its-new-logo-design",
@@ -208,19 +236,29 @@
         "title": " This free font is based on 50,000 people's handwriting ",
         "url": "https://www.creativebloq.com/news/50-000-people-helped-make-a-free-font-that-takes-the-average-of-their-handwriting",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " The best rebrand of 2026 was a beautiful \"reminder to touch grass\" ",
-        "url": "https://www.creativebloq.com/news/the-best-rebrand-of-2026-was-a-beautiful-reminder-to-touch-grass",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 5 controversial movie posters that went viral in 2026 ",
-        "url": "https://www.creativebloq.com/features/5-controversial-movie-posters-that-went-viral-in-2026",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
+      {
+        "title": "Do New Year’s resolutions really work? Scientists have a surprising answer",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261230080910.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Life on Mars could be hiding just millimeters beneath the surface",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261230080907.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Scientists discover how discarded strawberry leaves could help fight Parkinson’s",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261230080901.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A simple blood test catches 3 out of 4 Alzheimer’s diagnostic errors",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261229020635.htm",
+        "source": "Science Daily"
+      },
       {
         "title": "Scientists discover a hidden weakness in drug-resistant breast cancer",
         "url": "https://www.sciencedaily.com/releases/2026/12/261229020631.htm",
@@ -235,67 +273,52 @@
         "title": "Even a broken link can trigger a dangerous AI “meltdown”",
         "url": "https://www.sciencedaily.com/releases/2026/12/261229020623.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Just 5 minutes with AI changed nearly 1 in 3 people’s minds",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261223070758.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Are we starting statins too late? A study of nearly 20,000 young adults offers clues",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261223070714.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Scientists discover a strange form of magnetism that exists in just one dimension",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261223070414.htm",
-        "source": "Science Daily"
-      },
-      {
-        "title": "Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261222065140.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Hugh Jackman and Christian Bale’s Sci-Fi Thriller Is a Rare Movie That’s Better Than the Book",
-        "url": "https://www.polygon.com/christopher-nolan-the-prestige-stream-on-hulu-disney-plus-december-2026/",
+        "title": "Inside the Great Deku Tree dungeon walkthrough in Ocarina of Time",
+        "url": "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-great-deku-tree-walkthrough-fairy-slingshot/",
         "source": "Polygon"
       },
       {
-        "title": "GTA 6 Quietly Makes One of Most Controversial Features Worse, Fans Say",
-        "url": "https://www.polygon.com/grand-theft-auto-6-gta-6-relationship-meter-controversy/",
+        "title": "Matt Damon's Blockbuster Space Survival Story Is About to Leave Free Streaming",
+        "url": "https://www.polygon.com/the-martian-matt-damon-leaving-tubi-january-2027/",
         "source": "Polygon"
       },
       {
-        "title": "Control Resonant Director Hints Remedy Isn’t Done With Alan Wake",
-        "url": "https://www.polygon.com/control-resonant-alan-wake-3-director-tease-remedy/",
+        "title": "Marvel's Ghost Rider Reboot Officially Casts Its Villain",
+        "url": "https://www.polygon.com/marvels-ghost-rider-reboot-officialy-casts-its-villain/",
         "source": "Polygon"
       },
       {
-        "title": "The Dumbest Video Game Discourses of 2026",
-        "url": "https://www.polygon.com/worst-game-discourses-2026/",
+        "title": "Every Delisted Game in 2026",
+        "url": "https://www.polygon.com/all-delisted-games-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Xbox Ends 2026 with More Changes, More Drama, and Still No Plan",
-        "url": "https://www.polygon.com/xbox-2026-year-in-review/",
+        "title": "Werwulf's physical transformation is NOT CG",
+        "url": "https://www.polygon.com/video/werwulf-s-physical-transformation-is-not-cg/",
         "source": "Polygon"
       },
       {
-        "title": "7 Greatest Werewolf Horror Movies of All Time",
-        "url": "https://www.polygon.com/best-werewolf-horror-movies/",
+        "title": "The 'Pokémon' Card Valentine's Day Situation Is Totally Out Of Control",
+        "url": "https://www.polygon.com/pokemon-valentines-day-tcg-price-release-mew-card-real-fake-holofoil/",
         "source": "Polygon"
       },
       {
-        "title": "5 Hilariously Dark ‘Far Side’ Comics Starring Polar Bears",
-        "url": "https://www.polygon.com/best-far-side-polar-bear-comics/",
+        "title": "The MCU Is So Complicated That Marvel Officially Needs a Database to Track It",
+        "url": "https://www.polygon.com/marvel-cinematic-universe-complicated-canon-map-database-lore-bible/",
         "source": "Polygon"
       }
     ],
     "steam": [],
     "github": [
+      {
+        "title": "Coding agents, automation, and Git under the hood: Top blog posts of 2026",
+        "url": "https://blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026/",
+        "source": "GitHub Blog"
+      },
       {
         "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
         "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
@@ -324,11 +347,6 @@
       {
         "title": "Adding custom CodeQL queries to Code Scanning",
         "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
-        "source": "GitHub Blog"
-      },
-      {
-        "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
-        "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
         "source": "GitHub Blog"
       }
     ]
