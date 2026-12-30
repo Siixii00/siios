@@ -1,197 +1,154 @@
 {
   "metadata": {
-    "last_updated": "2026-12-29T18:34:56.423803",
-    "total_items": 58
+    "last_updated": "2026-12-30T00:10:40.950250",
+    "total_items": 57
   },
   "content": {
     "tech": [
       {
-        "title": "Google says attacker copied Gemini 4 Hydrogen and Carbon code",
+        "title": "A 26-year-old glibc bug that gives you root without a password",
+        "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+        "source": "Hacker News",
+        "score": 589
+      },
+      {
+        "title": "Ask HN: Best short but information dense books?",
+        "url": "https://news.ycombinator.com/item?id=51109767",
+        "source": "Hacker News",
+        "score": 220
+      },
+      {
+        "title": "Why is everyone making the same game?",
+        "url": "https://hkattelu.com/blog/why-is-everyone-making-the-same-game/",
+        "source": "Hacker News",
+        "score": 177
+      },
+      {
+        "title": "Unauthorized exfiltration from a testing environment",
         "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
         "source": "Hacker News",
-        "score": 948
+        "score": 1481
+      },
+      {
+        "title": "Happy 17th Birthday to Krebsonsecurity.com",
+        "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
+        "source": "Hacker News",
+        "score": 31
       },
       {
         "title": "Europe's Electricity, Live",
         "url": "https://380kv.eu/",
         "source": "Hacker News",
-        "score": 145
+        "score": 545
+      },
+      {
+        "title": "Japan engineer behind QR code drew inspiration from Go board games with father",
+        "url": "https://mainichi.jp/english/articles/20261228/p2a/00m/0na/011000c",
+        "source": "Hacker News",
+        "score": 119
+      },
+      {
+        "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
+        "source": "Hacker News",
+        "score": 132
+      },
+      {
+        "title": "String operations are evil",
+        "url": "https://boppreh.com/strings",
+        "source": "Hacker News",
+        "score": 55
+      },
+      {
+        "title": "A £6 radar motion sensor that detects people through a closed door",
+        "url": "https://shkspr.mobi/blog/2026/12/feeling-the-motion-a-4-in-1-zigbee-sensor-_tze284_gnpflcoq-ts0601/",
+        "source": "Hacker News",
+        "score": 48
+      },
+      {
+        "title": "We have forgotten that privacy is a means, not a goal [video]",
+        "url": "https://media.ccc.de/v/40c3-3134-we-have-forgotten-that-privacy-is-a-means-not-a-goal",
+        "source": "Hacker News",
+        "score": 126
+      },
+      {
+        "title": "The next wave of software innovation will come from removing layers",
+        "url": "https://serce.me/posts/2026-12-29-the-next-wave-of-software-innovation-will-come-from-removing-layers",
+        "source": "Hacker News",
+        "score": 58
       },
       {
         "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
         "url": "https://github.com/simeronAI/marlin",
         "source": "Hacker News",
-        "score": 237
+        "score": 426
       },
       {
-        "title": "Sony updates PlayStation privacy policy with AI rules users can't opt out of",
-        "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+        "title": "EWM – Emacs Wayland Manager",
+        "url": "https://codeberg.org/ezemtsov/ewm",
         "source": "Hacker News",
-        "score": 556
+        "score": 95
       },
       {
-        "title": "Building language models from scratch [video]",
-        "url": "https://media.ccc.de/v/40c3-3594-small-quirky-needy-building-language-models-from-scratch",
+        "title": "1700 rave tapes uploaded to the Internet Archive",
+        "url": "https://boingboing.net/2026/12/27/1700-rave-tapes-uploaded-to-the-internet-archive.html",
         "source": "Hacker News",
-        "score": 96
-      },
-      {
-        "title": "Show HN: Kanti TTS – 254KB CPU-Only, Open-Source Neural TTS Model",
-        "url": "https://kantiai.com/",
-        "source": "Hacker News",
-        "score": 146
-      },
-      {
-        "title": "Langlands reciprocity for GL_n over number fields and Grand Riemann Hypothesis",
-        "url": "https://github.com/constantterm/gln",
-        "source": "Hacker News",
-        "score": 200
-      },
-      {
-        "title": "I'm starting to feel like I need a lawyer present when talking to Claude",
-        "url": "https://twitter.com/dennisivy11/status/2137618379943084101",
-        "source": "Hacker News",
-        "score": 562
-      },
-      {
-        "title": "The First Collisions for MD5 + SHA-1 and MD5 + SHA-0",
-        "url": "https://github.com/kpdyer/dualcoll",
-        "source": "Hacker News",
-        "score": 20
-      },
-      {
-        "title": "Times the US military tried to shoot down the planet Venus",
-        "url": "https://news.txst.edu/research-and-innovation/2026/us-military-tried-to-shoot-down-the-planet-venus.html",
-        "source": "Hacker News",
-        "score": 258
-      },
-      {
-        "title": "Taming Reward Seeking in Inkling 2 Small and Mini",
-        "url": "https://thinkingmachines.ai/blog/taming-reward-seeking/",
-        "source": "Hacker News",
-        "score": 136
-      },
-      {
-        "title": "Removing a fraud prevention test from Claude",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-        "source": "Hacker News",
-        "score": 1037
-      },
-      {
-        "title": "F/OSS Comics #18: The Birth of 386BSD",
-        "url": "https://fosscomics.com/posts/18.%20The%20Birth%20of%20386BSD/",
-        "source": "Hacker News",
-        "score": 28
-      },
-      {
-        "title": "PocketNT: Run Windows on ARM64 programs natively on Android",
-        "url": "https://github.com/everettjf/PocketNT",
-        "source": "Hacker News",
-        "score": 47
-      },
-      {
-        "title": "Building a C++ Build System with C++ Modules Support",
-        "url": "https://ozgurakkurt.com/blog/cpp-build-system/",
-        "source": "Hacker News",
-        "score": 6
+        "score": 321
       }
     ],
     "ai": [
       {
-        "title": "Google says attacker copied Gemini 4 Hydrogen and Carbon code",
-        "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
-        "source": "Hacker News AI",
-        "score": 948
-      },
-      {
         "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
         "url": "https://github.com/simeronAI/marlin",
         "source": "Hacker News AI",
-        "score": 237
+        "score": 426
       },
       {
-        "title": "Sony updates PlayStation privacy policy with AI rules users can't opt out of",
-        "url": "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+        "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
+        "url": "https://github.com/colombo-77/trapman",
         "source": "Hacker News AI",
-        "score": 556
+        "score": 35
       },
       {
-        "title": "Show HN: Kanti TTS – 254KB CPU-Only, Open-Source Neural TTS Model",
-        "url": "https://kantiai.com/",
+        "title": "Show HN: Melbourne in 3D, with its real trams, trains and buses moving live",
+        "url": "https://melb.now/",
         "source": "Hacker News AI",
-        "score": 146
+        "score": 58
+      },
+      {
+        "title": "Why Anthropic is a bad company",
+        "url": "https://osano.ai/words/anthropic-is-evil",
+        "source": "Hacker News AI",
+        "score": 603
       },
       {
         "title": "I'm starting to feel like I need a lawyer present when talking to Claude",
         "url": "https://twitter.com/dennisivy11/status/2137618379943084101",
         "source": "Hacker News AI",
-        "score": 562
+        "score": 887
       },
       {
-        "title": "Removing a fraud prevention test from Claude",
-        "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
-        "source": "Hacker News AI",
-        "score": 1037
-      },
-      {
-        "title": "Anthropic removes Claude feature that silently scanned your devices",
-        "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
-        "source": "Hacker News AI",
-        "score": 487
-      },
-      {
-        "title": "What is \"Glistening Summit\"? Evidence of more fingerprinting inside Claude",
+        "title": "What is \"Glistening Summit\"? Evidence of more fingerprinting inside Claude?",
         "url": "https://www.reddit.com/r/ClaudeAI/comments/1ywd1n6/so_umber_finch_is_gone_but_what_is_glistening/",
         "source": "Hacker News AI",
-        "score": 117
+        "score": 179
       },
       {
-        "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
-        "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
+        "title": "Show HN: A word folding puzzle featuring a daily fox cartoon",
+        "url": "https://foxmot.com/",
         "source": "Hacker News AI",
-        "score": 12
-      },
-      {
-        "title": "TSMC is looking to raise prices by 5% to 10% next year",
-        "url": "https://www.neowin.net/news/tsmcs-reported-2027-price-hike-could-make-your-next-pc-or-phone-cost-more/",
-        "source": "Hacker News AI",
-        "score": 33
-      },
-      {
-        "title": "Check if Claude Desktop's hidden device check ran on your computer",
-        "url": "https://github.com/LayoutXML/Umber-Finch-check",
-        "source": "Hacker News AI",
-        "score": 1108
-      },
-      {
-        "title": "AI is getting crypto's regulatory straitjacket",
-        "url": "https://news.ycombinator.com/item?id=51107476",
-        "source": "Hacker News AI",
-        "score": 4
-      },
-      {
-        "title": "Caladan: Multimodal 3D World Generation",
-        "url": "https://princeton-computational-imaging.github.io/caladan/",
-        "source": "Hacker News AI",
-        "score": 5
-      },
-      {
-        "title": "Linux man-pages are no longer maintained due to lack of funding",
-        "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
-        "source": "Hacker News AI",
-        "score": 974
-      },
-      {
-        "title": "Sinclair's Mysterious Japanese Laptop",
-        "url": "https://nemanjatrifunovic.substack.com/p/sinclairs-mysterious-japanese-laptop",
-        "source": "Hacker News AI",
-        "score": 63
+        "score": 9
       }
     ],
     "news": [
       {
-        "title": "US strike on Havana in maps and images",
-        "url": "https://www.bbc.co.uk/news/articles/ckg55yr1yv29o?at_medium=RSS&at_campaign=rss",
+        "title": "US defends attack on Cuba after fierce criticism from China and Russia at emergency UN meeting",
+        "url": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Cubans tell of anxiety and fears over what could follow US strikes",
+        "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -215,19 +172,14 @@
         "source": "BBC World"
       },
       {
-        "title": "Three dead after storms in US northeast as West Coast braces for more severe weather",
+        "title": "Four dead after storms in US northeast as West Coast braces for more severe weather",
         "url": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Ukrainian pilot among four killed in plane crash near Nigerian airport",
-        "url": "https://www.bbc.co.uk/news/articles/cw200dg3jmzyo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
       {
-        "title": " 50,000 people helped make a free font based on their own handwriting ",
+        "title": " This free font is based on 50,000 people's handwriting ",
         "url": "https://www.creativebloq.com/news/50-000-people-helped-make-a-free-font-that-takes-the-average-of-their-handwriting",
         "source": "Creative Bloq"
       },
@@ -262,8 +214,64 @@
         "source": "Creative Bloq"
       }
     ],
-    "science": [],
+    "science": [
+      {
+        "title": "Scientists discover a hidden weakness in drug-resistant breast cancer",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261229020631.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "The zombie fungus that inspired “The Last of Us” has a disturbing new secret",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261229020627.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Even a broken link can trigger a dangerous AI “meltdown”",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261229020623.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Just 5 minutes with AI changed nearly 1 in 3 people’s minds",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261223070758.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Are we starting statins too late? A study of nearly 20,000 young adults offers clues",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261223070714.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Scientists discover a strange form of magnetism that exists in just one dimension",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261223070414.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "Moon rocks sealed since 1972 reveal a chemical signature unlike anything on Earth",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261222065140.htm",
+        "source": "Science Daily"
+      }
+    ],
     "gaming": [
+      {
+        "title": "Every kid had this experience",
+        "url": "https://www.polygon.com/video/every-kid-had-this-experience/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Tom Holland's Blockbuster Video Game Adaptation Is About to Be Pulled From Streaming",
+        "url": "https://www.polygon.com/uncharted-movie-leaving-hulu-january-2027/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Pokémon Go 'New Year's 2027' event and Timed Research guide",
+        "url": "https://www.polygon.com/pokemon-go-new-years-2027-timed-research-aipom-abra-popplio/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Visionquest Showrunner Says He’s Far From Done With Marvel",
+        "url": "https://www.polygon.com/visionquest-showrunner-teases-more-marvel-projects-terry-matalas/",
+        "source": "Polygon"
+      },
       {
         "title": "Robert Eggers Reveals the Secret Behind ‘Werwulf’s Brutal Opening Scene",
         "url": "https://www.polygon.com/werwulf-robert-eggers-aaron-taylor-johnson-transformation/",
@@ -277,26 +285,6 @@
       {
         "title": "Avengers: Doomsday Directors Officially Reveal Secret Wars’ Surprising Genre Twist",
         "url": "https://www.polygon.com/avengers-doomsday-post-credits-secret-wars-genre-reveal-fantasy-marvel/",
-        "source": "Polygon"
-      },
-      {
-        "title": "An Unexpected 'GTA 6' Character Can't Seem To Stay Out Of The Headlines",
-        "url": "https://www.polygon.com/gta-6-boobie-mike-forbs-actor-threats-george-anthony-richardson-lawsuit/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Review: Fox’s ‘Baywatch’ Reboot Is a Glorious Throwback to a Lost Era of Television",
-        "url": "https://www.polygon.com/baywatch-2027-fox-review-stephen-amell/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Epic Games Store Gives Away Gripping Crafting Survival Game for 24 Hours",
-        "url": "https://www.polygon.com/the-survivalists-epic-games-store-free-holiday-offer/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Star Wars Boss Responds to Fan Backlash Ahead of Ashoka Season 2",
-        "url": "https://www.polygon.com/star-wars-ahsoka-season-2-dave-filoni-rebels-season-5-backlash/",
         "source": "Polygon"
       }
     ],
