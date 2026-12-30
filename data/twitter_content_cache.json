@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "last_updated": "2026-12-30T00:10:40.950250",
-    "total_items": 57
+    "last_updated": "2026-12-30T07:40:48.390300",
+    "total_items": 61
   },
   "content": {
     "tech": [
@@ -9,141 +9,170 @@
         "title": "A 26-year-old glibc bug that gives you root without a password",
         "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
         "source": "Hacker News",
-        "score": 589
+        "score": 1029
       },
       {
         "title": "Ask HN: Best short but information dense books?",
         "url": "https://news.ycombinator.com/item?id=51109767",
         "source": "Hacker News",
-        "score": 220
+        "score": 509
       },
       {
-        "title": "Why is everyone making the same game?",
-        "url": "https://hkattelu.com/blog/why-is-everyone-making-the-same-game/",
+        "title": "Beating Neural Nets with Code",
+        "url": "https://trinkle23897.github.io/beating-neural-nets/",
         "source": "Hacker News",
-        "score": 177
-      },
-      {
-        "title": "Unauthorized exfiltration from a testing environment",
-        "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
-        "source": "Hacker News",
-        "score": 1481
+        "score": 27
       },
       {
         "title": "Happy 17th Birthday to Krebsonsecurity.com",
         "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
         "source": "Hacker News",
-        "score": 31
+        "score": 244
+      },
+      {
+        "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
+        "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
+        "source": "Hacker News",
+        "score": 227
       },
       {
         "title": "Europe's Electricity, Live",
         "url": "https://380kv.eu/",
         "source": "Hacker News",
-        "score": 545
+        "score": 675
       },
       {
         "title": "Japan engineer behind QR code drew inspiration from Go board games with father",
         "url": "https://mainichi.jp/english/articles/20261228/p2a/00m/0na/011000c",
         "source": "Hacker News",
-        "score": 119
-      },
-      {
-        "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
-        "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
-        "source": "Hacker News",
-        "score": 132
-      },
-      {
-        "title": "String operations are evil",
-        "url": "https://boppreh.com/strings",
-        "source": "Hacker News",
-        "score": 55
-      },
-      {
-        "title": "A £6 radar motion sensor that detects people through a closed door",
-        "url": "https://shkspr.mobi/blog/2026/12/feeling-the-motion-a-4-in-1-zigbee-sensor-_tze284_gnpflcoq-ts0601/",
-        "source": "Hacker News",
-        "score": 48
-      },
-      {
-        "title": "We have forgotten that privacy is a means, not a goal [video]",
-        "url": "https://media.ccc.de/v/40c3-3134-we-have-forgotten-that-privacy-is-a-means-not-a-goal",
-        "source": "Hacker News",
-        "score": 126
+        "score": 280
       },
       {
         "title": "The next wave of software innovation will come from removing layers",
         "url": "https://serce.me/posts/2026-12-29-the-next-wave-of-software-innovation-will-come-from-removing-layers",
         "source": "Hacker News",
-        "score": 58
+        "score": 229
       },
       {
-        "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
-        "url": "https://github.com/simeronAI/marlin",
+        "title": "Why is everyone making the same game?",
+        "url": "https://hkattelu.com/blog/why-is-everyone-making-the-same-game/",
         "source": "Hacker News",
-        "score": 426
+        "score": 492
       },
       {
-        "title": "EWM – Emacs Wayland Manager",
-        "url": "https://codeberg.org/ezemtsov/ewm",
+        "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
+        "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
         "source": "Hacker News",
-        "score": 95
+        "score": 223
       },
       {
-        "title": "1700 rave tapes uploaded to the Internet Archive",
-        "url": "https://boingboing.net/2026/12/27/1700-rave-tapes-uploaded-to-the-internet-archive.html",
+        "title": "The Usefulness of Useless Knowledge",
+        "url": "https://www.ias.edu/ideas/usefulness-useless-knowledge",
         "source": "Hacker News",
-        "score": 321
+        "score": 12
+      },
+      {
+        "title": "Unauthorized exfiltration from a testing environment",
+        "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+        "source": "Hacker News",
+        "score": 1633
+      },
+      {
+        "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
+        "url": "https://news.ycombinator.com/item?id=51090202",
+        "source": "Hacker News",
+        "score": 6
+      },
+      {
+        "title": "A £6 radar motion sensor that detects people through a closed door",
+        "url": "https://shkspr.mobi/blog/2026/12/feeling-the-motion-a-4-in-1-zigbee-sensor-_tze284_gnpflcoq-ts0601/",
+        "source": "Hacker News",
+        "score": 134
+      },
+      {
+        "title": "We have forgotten that privacy is a means, not a goal [video]",
+        "url": "https://media.ccc.de/v/40c3-3134-we-have-forgotten-that-privacy-is-a-means-not-a-goal",
+        "source": "Hacker News",
+        "score": 197
       }
     ],
     "ai": [
       {
+        "title": "Beating Neural Nets with Code",
+        "url": "https://trinkle23897.github.io/beating-neural-nets/",
+        "source": "Hacker News AI",
+        "score": 27
+      },
+      {
+        "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
+        "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
+        "source": "Hacker News AI",
+        "score": 227
+      },
+      {
         "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
         "url": "https://github.com/simeronAI/marlin",
         "source": "Hacker News AI",
-        "score": 426
+        "score": 507
+      },
+      {
+        "title": "An image diffusion model inside a font",
+        "url": "https://glyphs.maxbridgland.com/",
+        "source": "Hacker News AI",
+        "score": 24
+      },
+      {
+        "title": "ChatGPT is not your friend",
+        "url": "http://schwitzsplinters.blogspot.com/2026/05/chatgpt-is-not-your-friend-guest-post.html",
+        "source": "Hacker News AI",
+        "score": 179
       },
       {
         "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
         "url": "https://github.com/colombo-77/trapman",
         "source": "Hacker News AI",
-        "score": 35
+        "score": 100
       },
       {
         "title": "Show HN: Melbourne in 3D, with its real trams, trains and buses moving live",
         "url": "https://melb.now/",
         "source": "Hacker News AI",
-        "score": 58
+        "score": 114
       },
       {
-        "title": "Why Anthropic is a bad company",
-        "url": "https://osano.ai/words/anthropic-is-evil",
+        "title": "AI artist crash: Spotify biggest AI acts lost 68% of their listeners in 6 months",
+        "url": "https://soullessmusic.com/articles/biggest-ai-artists-december-2026",
         "source": "Hacker News AI",
-        "score": 603
+        "score": 83
+      },
+      {
+        "title": "Oooops they did it again",
+        "url": "https://streaming.media.ccc.de/40c3/relive/d9a83535-ae20-5d7c-bef6-634fcabc78d6",
+        "source": "Hacker News AI",
+        "score": 36
       },
       {
         "title": "I'm starting to feel like I need a lawyer present when talking to Claude",
         "url": "https://twitter.com/dennisivy11/status/2137618379943084101",
         "source": "Hacker News AI",
-        "score": 887
+        "score": 937
       },
       {
-        "title": "What is \"Glistening Summit\"? Evidence of more fingerprinting inside Claude?",
-        "url": "https://www.reddit.com/r/ClaudeAI/comments/1ywd1n6/so_umber_finch_is_gone_but_what_is_glistening/",
+        "title": "Anthropic removes hidden Claude Desktop system scanner after backlash",
+        "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/",
         "source": "Hacker News AI",
-        "score": 179
-      },
-      {
-        "title": "Show HN: A word folding puzzle featuring a daily fox cartoon",
-        "url": "https://foxmot.com/",
-        "source": "Hacker News AI",
-        "score": 9
+        "score": 17
       }
     ],
     "news": [
       {
-        "title": "US defends attack on Cuba after fierce criticism from China and Russia at emergency UN meeting",
+        "title": "Trump says US talking to Cuba 'on daily basis' after strikes",
         "url": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Cuba backlash puts distance between US and European allies",
+        "url": "https://www.bbc.co.uk/news/videos/cvgll0pk1pzzo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -152,27 +181,22 @@
         "source": "BBC World"
       },
       {
-        "title": "Democrats push war powers measure after Trump's strikes on Cuba",
-        "url": "https://www.bbc.co.uk/news/articles/cwe99ne5gngdo?at_medium=RSS&at_campaign=rss",
+        "title": "Google says cutting-edge AI code stolen in Christmas hack",
+        "url": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "One dead and five injured after California Sikh temple shooting",
-        "url": "https://www.bbc.co.uk/news/articles/c63ee4ne5k4wo?at_medium=RSS&at_campaign=rss",
+        "title": "Adoption rights campaigner Philomena Lee dies",
+        "url": "https://www.bbc.co.uk/news/articles/cme33450xl04o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Eleven-year-old becomes Mongolia's top Buddhist leader",
-        "url": "https://www.bbc.co.uk/news/articles/cm0rrz0pxwe2o?at_medium=RSS&at_campaign=rss",
+        "title": "The end of the world? Why some experts are worried - and others aren't",
+        "url": "https://www.bbc.co.uk/news/articles/cw300l7240gdo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Pope welcomes Chow Chow puppy Max to Vatican",
-        "url": "https://www.bbc.co.uk/news/articles/cq7778nxlre4o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Four dead after storms in US northeast as West Coast braces for more severe weather",
+        "title": "Four dead after storms in US northeast as West Coast braces for severe weather",
         "url": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
@@ -253,6 +277,16 @@
     ],
     "gaming": [
       {
+        "title": "6 Modern Fantasy Books That Rival The Lord of the Rings",
+        "url": "https://www.polygon.com/6-modern-fantasy-books-like-lord-of-the-rings/",
+        "source": "Polygon"
+      },
+      {
+        "title": "5 Hilarious ‘Peanuts’ Comics Starring Snoopy as an Ice Skater",
+        "url": "https://www.polygon.com/5-best-peanuts-snoopy-ice-skating/",
+        "source": "Polygon"
+      },
+      {
         "title": "Every kid had this experience",
         "url": "https://www.polygon.com/video/every-kid-had-this-experience/",
         "source": "Polygon"
@@ -275,16 +309,6 @@
       {
         "title": "Robert Eggers Reveals the Secret Behind ‘Werwulf’s Brutal Opening Scene",
         "url": "https://www.polygon.com/werwulf-robert-eggers-aaron-taylor-johnson-transformation/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Spider-Man: Brand New Day’s Extended Netflix Cut Gets Mixed Fan Reaction",
-        "url": "https://www.polygon.com/spider-man-brand-new-day-extended-cut-clunky-netflix/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Avengers: Doomsday Directors Officially Reveal Secret Wars’ Surprising Genre Twist",
-        "url": "https://www.polygon.com/avengers-doomsday-post-credits-secret-wars-genre-reveal-fantasy-marvel/",
         "source": "Polygon"
       }
     ],
