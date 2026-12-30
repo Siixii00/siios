@@ -1,167 +1,149 @@
 {
   "metadata": {
-    "last_updated": "2026-12-30T07:40:48.390300",
-    "total_items": 61
+    "last_updated": "2026-12-30T15:50:37.252859",
+    "total_items": 58
   },
   "content": {
     "tech": [
       {
+        "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
+        "url": "https://news.ycombinator.com/item?id=51090202",
+        "source": "Hacker News",
+        "score": 746
+      },
+      {
+        "title": "Show HN: Websites that closed for the holidays for security reasons",
+        "url": "https://www.adriankrebs.ch/blog/holiday-shutdowns/",
+        "source": "Hacker News",
+        "score": 222
+      },
+      {
+        "title": "Fingerprinting the Terminally Online: Lies, Damned Lies, and Term=Xterm-256color [video]",
+        "url": "https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color",
+        "source": "Hacker News",
+        "score": 49
+      },
+      {
+        "title": "Debunking the cats vs. snakes response time myth",
+        "url": "https://reptilis.net/2026/12/29/debunking-the-cats-vs-snakes-response-time-myth/",
+        "source": "Hacker News",
+        "score": 24
+      },
+      {
         "title": "A 26-year-old glibc bug that gives you root without a password",
         "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
         "source": "Hacker News",
-        "score": 1029
+        "score": 1287
+      },
+      {
+        "title": "A Rare Portrait of the New York Times Newsroom on the Night the Titanic Sank",
+        "url": "https://www.nytimes.com/interactive/2026/12/09/world/titanic-sinking-news-coverage-1912.html",
+        "source": "Hacker News",
+        "score": 66
       },
       {
         "title": "Ask HN: Best short but information dense books?",
         "url": "https://news.ycombinator.com/item?id=51109767",
         "source": "Hacker News",
-        "score": 509
+        "score": 709
+      },
+      {
+        "title": "A fast, formally verified, and trustworthy Wasm compiler",
+        "url": "https://arxiv.org/abs/2612.42643",
+        "source": "Hacker News",
+        "score": 140
+      },
+      {
+        "title": "SectorC: A C Compiler that fits in the 512 byte boot sector",
+        "url": "https://github.com/xorvoid/sectorc",
+        "source": "Hacker News",
+        "score": 17
       },
       {
         "title": "Beating Neural Nets with Code",
         "url": "https://trinkle23897.github.io/beating-neural-nets/",
         "source": "Hacker News",
-        "score": 27
-      },
-      {
-        "title": "Happy 17th Birthday to Krebsonsecurity.com",
-        "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
-        "source": "Hacker News",
-        "score": 244
+        "score": 219
       },
       {
         "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
         "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
         "source": "Hacker News",
-        "score": 227
+        "score": 977
       },
       {
         "title": "Europe's Electricity, Live",
         "url": "https://380kv.eu/",
         "source": "Hacker News",
-        "score": 675
+        "score": 839
       },
       {
-        "title": "Japan engineer behind QR code drew inspiration from Go board games with father",
-        "url": "https://mainichi.jp/english/articles/20261228/p2a/00m/0na/011000c",
+        "title": "ARMing Java: digging into an obscure hardware JVM",
+        "url": "https://fractalfir.github.io/generated_html/jazelle.html",
         "source": "Hacker News",
-        "score": 280
+        "score": 82
       },
       {
-        "title": "The next wave of software innovation will come from removing layers",
-        "url": "https://serce.me/posts/2026-12-29-the-next-wave-of-software-innovation-will-come-from-removing-layers",
+        "title": "Happy 17th Birthday to Krebsonsecurity.com",
+        "url": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
         "source": "Hacker News",
-        "score": 229
+        "score": 340
       },
       {
-        "title": "Why is everyone making the same game?",
-        "url": "https://hkattelu.com/blog/why-is-everyone-making-the-same-game/",
+        "title": "1700 rave tapes from 1988-1995 uploaded to Internet Archive",
+        "url": "https://www.reddit.com/r/jungle/comments/1ysho3i/1700_rave_tapes_from_19881995_uploaded_to",
         "source": "Hacker News",
-        "score": 492
-      },
-      {
-        "title": "ConfusedTCP: Linux remote kernel memory corruption on default configuration",
-        "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
-        "source": "Hacker News",
-        "score": 223
-      },
-      {
-        "title": "The Usefulness of Useless Knowledge",
-        "url": "https://www.ias.edu/ideas/usefulness-useless-knowledge",
-        "source": "Hacker News",
-        "score": 12
-      },
-      {
-        "title": "Unauthorized exfiltration from a testing environment",
-        "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
-        "source": "Hacker News",
-        "score": 1633
-      },
-      {
-        "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
-        "url": "https://news.ycombinator.com/item?id=51090202",
-        "source": "Hacker News",
-        "score": 6
-      },
-      {
-        "title": "A £6 radar motion sensor that detects people through a closed door",
-        "url": "https://shkspr.mobi/blog/2026/12/feeling-the-motion-a-4-in-1-zigbee-sensor-_tze284_gnpflcoq-ts0601/",
-        "source": "Hacker News",
-        "score": 134
-      },
-      {
-        "title": "We have forgotten that privacy is a means, not a goal [video]",
-        "url": "https://media.ccc.de/v/40c3-3134-we-have-forgotten-that-privacy-is-a-means-not-a-goal",
-        "source": "Hacker News",
-        "score": 197
+        "score": 271
       }
     ],
     "ai": [
       {
+        "title": "A Rare Portrait of the New York Times Newsroom on the Night the Titanic Sank",
+        "url": "https://www.nytimes.com/interactive/2026/12/09/world/titanic-sinking-news-coverage-1912.html",
+        "source": "Hacker News AI",
+        "score": 66
+      },
+      {
         "title": "Beating Neural Nets with Code",
         "url": "https://trinkle23897.github.io/beating-neural-nets/",
         "source": "Hacker News AI",
-        "score": 27
+        "score": 219
       },
       {
         "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
         "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
         "source": "Hacker News AI",
-        "score": 227
+        "score": 977
       },
       {
         "title": "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s",
         "url": "https://github.com/simeronAI/marlin",
         "source": "Hacker News AI",
-        "score": 507
-      },
-      {
-        "title": "An image diffusion model inside a font",
-        "url": "https://glyphs.maxbridgland.com/",
-        "source": "Hacker News AI",
-        "score": 24
-      },
-      {
-        "title": "ChatGPT is not your friend",
-        "url": "http://schwitzsplinters.blogspot.com/2026/05/chatgpt-is-not-your-friend-guest-post.html",
-        "source": "Hacker News AI",
-        "score": 179
+        "score": 571
       },
       {
         "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
         "url": "https://github.com/colombo-77/trapman",
         "source": "Hacker News AI",
-        "score": 100
+        "score": 165
+      },
+      {
+        "title": "Claude is refusing to do a ton of math now",
+        "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
+        "source": "Hacker News AI",
+        "score": 33
+      },
+      {
+        "title": "An image diffusion model inside a font",
+        "url": "https://glyphs.maxbridgland.com/",
+        "source": "Hacker News AI",
+        "score": 53
       },
       {
         "title": "Show HN: Melbourne in 3D, with its real trams, trains and buses moving live",
         "url": "https://melb.now/",
         "source": "Hacker News AI",
-        "score": 114
-      },
-      {
-        "title": "AI artist crash: Spotify biggest AI acts lost 68% of their listeners in 6 months",
-        "url": "https://soullessmusic.com/articles/biggest-ai-artists-december-2026",
-        "source": "Hacker News AI",
-        "score": 83
-      },
-      {
-        "title": "Oooops they did it again",
-        "url": "https://streaming.media.ccc.de/40c3/relive/d9a83535-ae20-5d7c-bef6-634fcabc78d6",
-        "source": "Hacker News AI",
-        "score": 36
-      },
-      {
-        "title": "I'm starting to feel like I need a lawyer present when talking to Claude",
-        "url": "https://twitter.com/dennisivy11/status/2137618379943084101",
-        "source": "Hacker News AI",
-        "score": 937
-      },
-      {
-        "title": "Anthropic removes hidden Claude Desktop system scanner after backlash",
-        "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/",
-        "source": "Hacker News AI",
-        "score": 17
+        "score": 132
       }
     ],
     "news": [
@@ -171,13 +153,18 @@
         "source": "BBC World"
       },
       {
-        "title": "Cuba backlash puts distance between US and European allies",
-        "url": "https://www.bbc.co.uk/news/videos/cvgll0pk1pzzo?at_medium=RSS&at_campaign=rss",
+        "title": "Cubans tell of anxiety and fears over what could follow US strikes",
+        "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Cubans tell of anxiety and fears over what could follow US strikes",
-        "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
+        "title": "Russia and Ukraine carry out deadly strikes ahead of new year ceasefire",
+        "url": "https://www.bbc.co.uk/news/articles/cm4gg0113lwwo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Boss of Gucci owner apologises after saying they 'milk' big spenders like cows",
+        "url": "https://www.bbc.co.uk/news/articles/c68jj04n48meo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -186,22 +173,37 @@
         "source": "BBC World"
       },
       {
-        "title": "Adoption rights campaigner Philomena Lee dies",
-        "url": "https://www.bbc.co.uk/news/articles/cme33450xl04o?at_medium=RSS&at_campaign=rss",
+        "title": "Meta AI boss apologises for using slur and calling humans 'stupid' in leaked audio",
+        "url": "https://www.bbc.co.uk/news/articles/c6877pgrel7jo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "The end of the world? Why some experts are worried - and others aren't",
-        "url": "https://www.bbc.co.uk/news/articles/cw300l7240gdo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Four dead after storms in US northeast as West Coast braces for severe weather",
-        "url": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
+        "title": "South Korea set to end year with no foreign adoptions, for first time in 70 years",
+        "url": "https://www.bbc.co.uk/news/articles/cqkggzx1818ro?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
     "art": [
+      {
+        "title": " This brand responded brilliantly after people roasted its new logo design ",
+        "url": "https://www.creativebloq.com/news/this-brand-made-an-ingenious-comeback-after-people-roasted-its-new-logo-design",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Master how to draw a mouth with these simple steps ",
+        "url": "https://www.creativebloq.com/how-to/master-how-to-draw-a-mouth-with-these-simple-steps",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " A year in review: 2026 was a strange year to be a digital artist, and AI wasn't the only reason ",
+        "url": "https://www.creativebloq.com/news/a-year-in-review-2026-was-a-strange-year-to-be-a-digital-artist-and-ai-wasnt-the-only-reason",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " The best print advert of 2026 saw Ikea subvert its own design formula ",
+        "url": "https://www.creativebloq.com/news/the-best-print-advert-of-2026-saw-ikea-subvert-its-own-design-formula",
+        "source": "Creative Bloq"
+      },
       {
         "title": " This free font is based on 50,000 people's handwriting ",
         "url": "https://www.creativebloq.com/news/50-000-people-helped-make-a-free-font-that-takes-the-average-of-their-handwriting",
@@ -215,26 +217,6 @@
       {
         "title": " 5 controversial movie posters that went viral in 2026 ",
         "url": "https://www.creativebloq.com/features/5-controversial-movie-posters-that-went-viral-in-2026",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " MSI Stealth 16 AI+ (2026) review: this sure doesn’t look like a gaming laptop ",
-        "url": "https://www.creativebloq.com/reviews/msi-stealth-16-ai-2026-review-this-sure-doesnt-look-like-a-gaming-laptop",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This artist captures the essence of everyday characters in his expressive minimalist sketches ",
-        "url": "https://www.creativebloq.com/features/this-artist-captures-the-essence-of-everyday-characters-in-his-expressive-minimalist-sketches",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 9 iPad accessories every creative needs, from Apple Pencils to paper-feel screens ",
-        "url": "https://www.creativebloq.com/deals/9-ipad-accessories-every-creative-needs-from-apple-pencils-to-paper-feel-screens",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 2027 could be a huge year for video game art – here are 10 games I'm watching ",
-        "url": "https://www.creativebloq.com/features/2027-could-be-a-huge-year-for-video-game-art-here-are-10-games-im-watching",
         "source": "Creative Bloq"
       }
     ],
@@ -277,38 +259,38 @@
     ],
     "gaming": [
       {
-        "title": "6 Modern Fantasy Books That Rival The Lord of the Rings",
-        "url": "https://www.polygon.com/6-modern-fantasy-books-like-lord-of-the-rings/",
+        "title": "Hugh Jackman and Christian Bale’s Sci-Fi Thriller Is a Rare Movie That’s Better Than the Book",
+        "url": "https://www.polygon.com/christopher-nolan-the-prestige-stream-on-hulu-disney-plus-december-2026/",
         "source": "Polygon"
       },
       {
-        "title": "5 Hilarious ‘Peanuts’ Comics Starring Snoopy as an Ice Skater",
-        "url": "https://www.polygon.com/5-best-peanuts-snoopy-ice-skating/",
+        "title": "GTA 6 Quietly Makes One of Most Controversial Features Worse, Fans Say",
+        "url": "https://www.polygon.com/grand-theft-auto-6-gta-6-relationship-meter-controversy/",
         "source": "Polygon"
       },
       {
-        "title": "Every kid had this experience",
-        "url": "https://www.polygon.com/video/every-kid-had-this-experience/",
+        "title": "Control Resonant Director Hints Remedy Isn’t Done With Alan Wake",
+        "url": "https://www.polygon.com/control-resonant-alan-wake-3-director-tease-remedy/",
         "source": "Polygon"
       },
       {
-        "title": "Tom Holland's Blockbuster Video Game Adaptation Is About to Be Pulled From Streaming",
-        "url": "https://www.polygon.com/uncharted-movie-leaving-hulu-january-2027/",
+        "title": "The Dumbest Video Game Discourses of 2026",
+        "url": "https://www.polygon.com/worst-game-discourses-2026/",
         "source": "Polygon"
       },
       {
-        "title": "Pokémon Go 'New Year's 2027' event and Timed Research guide",
-        "url": "https://www.polygon.com/pokemon-go-new-years-2027-timed-research-aipom-abra-popplio/",
+        "title": "Xbox Ends 2026 with More Changes, More Drama, and Still No Plan",
+        "url": "https://www.polygon.com/xbox-2026-year-in-review/",
         "source": "Polygon"
       },
       {
-        "title": "Visionquest Showrunner Says He’s Far From Done With Marvel",
-        "url": "https://www.polygon.com/visionquest-showrunner-teases-more-marvel-projects-terry-matalas/",
+        "title": "7 Greatest Werewolf Horror Movies of All Time",
+        "url": "https://www.polygon.com/best-werewolf-horror-movies/",
         "source": "Polygon"
       },
       {
-        "title": "Robert Eggers Reveals the Secret Behind ‘Werwulf’s Brutal Opening Scene",
-        "url": "https://www.polygon.com/werwulf-robert-eggers-aaron-taylor-johnson-transformation/",
+        "title": "5 Hilariously Dark ‘Far Side’ Comics Starring Polar Bears",
+        "url": "https://www.polygon.com/best-far-side-polar-bear-comics/",
         "source": "Polygon"
       }
     ],
