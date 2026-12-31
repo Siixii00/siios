@@ -1,177 +1,189 @@
 {
   "metadata": {
-    "last_updated": "2026-12-31T10:18:32.247235",
-    "total_items": 60
+    "last_updated": "2026-12-31T18:27:48.574980",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
+        "title": "ChatGPT Desktop uploads local code with training and analytics off",
+        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "source": "Hacker News",
+        "score": 826
+      },
+      {
+        "title": "Most frontier labs are tracking you, and you cannot stop them",
+        "url": "https://awfulaitools.com/blog",
+        "source": "Hacker News",
+        "score": 181
+      },
+      {
         "title": "Claude Sift Beacon Evidence",
         "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
         "source": "Hacker News",
-        "score": 142
+        "score": 1210
       },
       {
-        "title": "Cryptographic Algorithm Transitions",
-        "url": "https://csrc.nist.gov/projects/crypto-transitions",
+        "title": "Nimony 6.0.0 – The final evolution of Nim",
+        "url": "https://nimony.org/version_6_0_0.html",
         "source": "Hacker News",
-        "score": 596
+        "score": 68
       },
       {
-        "title": "Sri Lankan 'academy' trains hundreds to flood Britain with AI-generated hate",
-        "url": "https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite",
+        "title": "Niri 26.12 Released",
+        "url": "https://lwn.net/Articles/1117144/",
         "source": "Hacker News",
-        "score": 14
+        "score": 112
       },
       {
-        "title": "Ladybird is now available for Windows",
-        "url": "https://ladybird.org/posts/windows-alpha/",
+        "title": "\"Good Enough\" Local Inference on Mac",
+        "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
         "source": "Hacker News",
-        "score": 1154
+        "score": 146
       },
       {
-        "title": "WhatsApp's metadata collection undermines end-to-end encryption",
-        "url": "https://symbolic.software/blog/2026-12-30-whatsapp/",
+        "title": "Performance Prompts",
+        "url": "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html",
         "source": "Hacker News",
-        "score": 212
+        "score": 194
+      },
+      {
+        "title": "Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record",
+        "url": "https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/",
+        "source": "Hacker News",
+        "score": 68
+      },
+      {
+        "title": "Tell HN: Happy New Year",
+        "url": "https://news.ycombinator.com/item?id=51130763",
+        "source": "Hacker News",
+        "score": 512
+      },
+      {
+        "title": "9,502 programming languages in one self-reproducing loop",
+        "url": "https://ghuntley.com/quine/",
+        "source": "Hacker News",
+        "score": 115
       },
       {
         "title": "Chromium, The open-source web browser Google Chrome is built from, is in F-Droid",
         "url": "https://f-droid.org/packages/org.chromium.chrome.fdroid/",
         "source": "Hacker News",
-        "score": 20
+        "score": 213
       },
       {
-        "title": "Show HN: Picgrep – ripgrep for images: cat{2} on sofa -dog, OCR, CLIP",
-        "url": "https://github.com/sunmodza/picgrep",
+        "title": "Show HN: Raxis – I rebuilt PyTorch's core to understand how it works",
+        "url": "https://github.com/pgmesa/raxis",
         "source": "Hacker News",
-        "score": 18
+        "score": 15
       },
       {
-        "title": "Computer, Please",
-        "url": "https://computerplease.dev/",
+        "title": "Goodbye EC-256",
+        "url": "https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256",
         "source": "Hacker News",
-        "score": 214
+        "score": 67
       },
       {
-        "title": "California outlaws free AI tools that won't tag your pictures",
-        "url": "https://reclaimthenet.org/california-outlaws-ai-tools-without-image-tagging",
+        "title": "Foldnano: Extensible open web platform for DNA nanostructure design",
+        "url": "https://www.biorxiv.org/content/10.64898/2026.12.18.775071v2",
         "source": "Hacker News",
-        "score": 85
-      },
-      {
-        "title": "Shrooms.md – recreational drugs for your agent",
-        "url": "https://github.com/xraymemory/shrooms.md",
-        "source": "Hacker News",
-        "score": 578
-      },
-      {
-        "title": "Down the USB-C rabbit hole",
-        "url": "https://chuck.is/usb-c/",
-        "source": "Hacker News",
-        "score": 437
-      },
-      {
-        "title": "Why I love Julia",
-        "url": "https://blog.ofdisorder.de/blogs/006.html",
-        "source": "Hacker News",
-        "score": 173
-      },
-      {
-        "title": "BBB(3, 3) > 10 ↑↑↑ 3",
-        "url": "https://nickdrozd.github.io/2026/12/08/beeping-busy-beaver-record.html",
-        "source": "Hacker News",
-        "score": 173
-      },
-      {
-        "title": "Cosmic Triangles Open a Window to the Origin of Time (2019)",
-        "url": "https://www.quantamagazine.org/the-origin-of-time-bootstrapped-from-fundamental-symmetries-20191029/",
-        "source": "Hacker News",
-        "score": 8
-      },
-      {
-        "title": "Omnifixo: A Different Design Approach to \"Helping Hands\" for Soldering",
-        "url": "https://www.core77.com/posts/146083/Omnifixo-A-Different-Design-Approach-to-Helping-Hands-for-Soldering",
-        "source": "Hacker News",
-        "score": 96
+        "score": 5
       }
     ],
     "ai": [
       {
+        "title": "ChatGPT Desktop uploads local code with training and analytics off",
+        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "source": "Hacker News AI",
+        "score": 827
+      },
+      {
         "title": "Claude Sift Beacon Evidence",
         "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
         "source": "Hacker News AI",
-        "score": 143
+        "score": 1210
+      },
+      {
+        "title": "Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record",
+        "url": "https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/",
+        "source": "Hacker News AI",
+        "score": 68
+      },
+      {
+        "title": "Nice Plaintext Formats",
+        "url": "https://aartaka.me/plaintext-formats.html",
+        "source": "Hacker News AI",
+        "score": 64
+      },
+      {
+        "title": "Claude sent plaintext chat titles to third-party tracker via cloaked subdomain",
+        "url": "https://www.tomshardware.com/tech-industry/cyber-security/claude-desktop-sent-plaintext-chat-titles-to-third-party-tracker-sift-through-a-cloaked-subdomain-telemetry-included-hardware-details-timestamps-and-chat-urls-with-zero-exemptions-for-enterprise-customers",
+        "source": "Hacker News AI",
+        "score": 66
+      },
+      {
+        "title": "Unrequested \"safety\" changes by Claude",
+        "url": "https://claude-safety-audit.hambonethewise.workers.dev",
+        "source": "Hacker News AI",
+        "score": 73
+      },
+      {
+        "title": "Show HN: A word folding puzzle featuring a daily fox cartoon",
+        "url": "https://foxmot.com/",
+        "source": "Hacker News AI",
+        "score": 31
+      },
+      {
+        "title": "Anthropic is f***ing done",
+        "url": "https://twitter.com/atmoio/status/2138267028167467154",
+        "source": "Hacker News AI",
+        "score": 13
+      },
+      {
+        "title": "JD.com to train 100k engineers to run robots remotely",
+        "url": "https://heavytechasia.com/jd-com-to-train-100-000-engineers-to-run-robots-remotely/",
+        "source": "Hacker News AI",
+        "score": 77
       },
       {
         "title": "Sri Lankan 'academy' trains hundreds to flood Britain with AI-generated hate",
         "url": "https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite",
         "source": "Hacker News AI",
-        "score": 14
+        "score": 429
+      },
+      {
+        "title": "OpenAI Lost More Money in 3 Months Than Anthropic Has in Its History",
+        "url": "https://247wallst.com/investing/2026/12/30/openai-lost-more-money-in-3-months-than-anthropic-has-in-its-entire-history-and-it-still-wants-to-go-public/",
+        "source": "Hacker News AI",
+        "score": 151
       },
       {
         "title": "Ladybird is now available for Windows",
         "url": "https://ladybird.org/posts/windows-alpha/",
         "source": "Hacker News AI",
-        "score": 1154
-      },
-      {
-        "title": "California outlaws free AI tools that won't tag your pictures",
-        "url": "https://reclaimthenet.org/california-outlaws-ai-tools-without-image-tagging",
-        "source": "Hacker News AI",
-        "score": 85
+        "score": 1257
       },
       {
         "title": "How LLMs work, an intuitive and visual guide",
         "url": "https://www.jonathanlhuang.com/llms/",
         "source": "Hacker News AI",
-        "score": 1026
-      },
-      {
-        "title": "Oooops they did it again [video]",
-        "url": "https://streaming.media.ccc.de/40c3/relive/d9a83535-ae20-5d7c-bef6-634fcabc78d6",
-        "source": "Hacker News AI",
-        "score": 110
-      },
-      {
-        "title": "SpaceX used Anthropic AI to train Grok",
-        "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
-        "source": "Hacker News AI",
-        "score": 523
-      },
-      {
-        "title": "Anthropic replaced the spyware Umber Finch with another: Glistening Summit",
-        "url": "https://www.reddit.com/r/Anthropic/comments/1yxbzbi/they_just_replaced_the_spyware_with_another/",
-        "source": "Hacker News AI",
-        "score": 526
-      },
-      {
-        "title": "Request Your Claude Data",
-        "url": "https://declauding.org/",
-        "source": "Hacker News AI",
-        "score": 263
-      },
-      {
-        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
-        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
-        "source": "Hacker News AI",
-        "score": 65
+        "score": 1109
       }
     ],
     "news": [
       {
-        "title": "Dozens feared dead after avalanche buries Kashmir village",
+        "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
         "url": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "New year ceasefire between Russia and Ukraine appears to be holding",
-        "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss",
+        "title": "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
+        "url": "https://www.bbc.co.uk/news/articles/c6zjjnpp0nmko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Trump signs legislation to ban Chinese cars from US market",
-        "url": "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss",
+        "title": "Russia and Ukraine swap hundreds more prisoners as new year ceasefire under way",
+        "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -180,13 +192,13 @@
         "source": "BBC World"
       },
       {
-        "title": "UK woman trafficked to Epstein ranch, New Mexico investigation alleges",
-        "url": "https://www.bbc.co.uk/news/articles/c39ww88kpjpro?at_medium=RSS&at_campaign=rss",
+        "title": "Trump signs legislation to ban Chinese cars from US market",
+        "url": "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Woolworths says cyber-attack cost the Australian supermarket giant $647m",
-        "url": "https://www.bbc.co.uk/news/articles/cm933gg8dwl2o?at_medium=RSS&at_campaign=rss",
+        "title": "Tour bus crashes in Turkey, killing 23 and injuring 25",
+        "url": "https://www.bbc.co.uk/news/articles/cxg55q0zp831o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -197,12 +209,22 @@
     ],
     "art": [
       {
+        "title": " 6 artists who inspired us to pick up a pencil in 2026 ",
+        "url": "https://www.creativebloq.com/features/5-artists-who-inspired-us-to-pick-up-a-pencil-in-2026",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 2026 was the year AI plagiarism became a real problem in art and design ",
+        "url": "https://www.creativebloq.com/news/2026-was-the-year-ai-plagiarism-became-a-real-problem-in-art-and-design",
+        "source": "Creative Bloq"
+      },
+      {
         "title": " How to paint beautiful foliage with gouache ",
         "url": "https://www.creativebloq.com/how-to/how-to-paint-beautiful-foliage-with-gouache",
         "source": "Creative Bloq"
       },
       {
-        "title": " The iPhone turns 20 this year – here's why I won't be celebrating ",
+        "title": " The iPhone turns 20 in 2027 – here's why I won't be celebrating ",
         "url": "https://www.creativebloq.com/features/the-iphone-turns-20-this-year-heres-why-i-wont-be-celebrating",
         "source": "Creative Bloq"
       },
@@ -220,16 +242,6 @@
         "title": " The best designs I saw this year weren’t on screens... and we can all learn something from that ",
         "url": "https://www.creativebloq.com/news/the-best-designs-i-saw-this-year-werent-on-screens-and-we-can-all-learn-something-from-that",
         "source": "Creative Bloq"
-      },
-      {
-        "title": " With $90 off this upgraded office chair, 2027 can be the year you start sitting comfortably ",
-        "url": "https://www.creativebloq.com/deals/with-usd90-off-this-upgraded-office-chair-2027-can-be-the-year-you-start-sitting-comfortably",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " This brand responded brilliantly after people roasted its new logo design ",
-        "url": "https://www.creativebloq.com/news/this-brand-made-an-ingenious-comeback-after-people-roasted-its-new-logo-design",
-        "source": "Creative Bloq"
       }
     ],
     "science": [
@@ -241,6 +253,11 @@
       {
         "title": "Life on Mars could be hiding just millimeters beneath the surface",
         "url": "https://www.sciencedaily.com/releases/2026/12/261230080907.htm",
+        "source": "Science Daily"
+      },
+      {
+        "title": "A tiny chip reveals a hidden weakness in a rare kidney cancer",
+        "url": "https://www.sciencedaily.com/releases/2026/12/261230080903.htm",
         "source": "Science Daily"
       },
       {
@@ -262,47 +279,42 @@
         "title": "The zombie fungus that inspired “The Last of Us” has a disturbing new secret",
         "url": "https://www.sciencedaily.com/releases/2026/12/261229020627.htm",
         "source": "Science Daily"
-      },
-      {
-        "title": "Even a broken link can trigger a dangerous AI “meltdown”",
-        "url": "https://www.sciencedaily.com/releases/2026/12/261229020623.htm",
-        "source": "Science Daily"
       }
     ],
     "gaming": [
       {
-        "title": "Magic: The Gathering’s Best and Worst Draft Formats of 2026 Expose a Bigger Problem",
-        "url": "https://www.polygon.com/mtg-magic-the-gathering-2026-draft-limited-review/",
+        "title": "10 Worst Movies of 2026, According to Metacritic",
+        "url": "https://www.polygon.com/worst-movies-2026-metacritic/",
         "source": "Polygon"
       },
       {
-        "title": "31 Years Later, One 'Calvin and Hobbes' Line Remains The Greatest Quote In Comic Strip History",
-        "url": "https://www.polygon.com/calvin-and-hobbes-best-quote-ever/",
+        "title": "What Can We Learn From the State of Video Games in 2026? Nothing!",
+        "url": "https://www.polygon.com/video-game-industry-2026-analysis/",
         "source": "Polygon"
       },
       {
-        "title": "9 Perfect ‘Peanuts’ Comics That Capture the Spirit of New Year’s Eve",
-        "url": "https://www.polygon.com/9-best-peanuts-new-years-eve-comics/",
+        "title": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+        "url": "https://www.polygon.com/grand-theft-auto-6-update-reduce-vignette-feature-revealed-datamine/",
         "source": "Polygon"
       },
       {
-        "title": "Water Temple dungeon walkthrough in Ocarina of Time",
-        "url": "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-water-temple-dungeon-walkthrough/",
+        "title": "Epic Games Store Officially Makes Co-op FPS Free to Claim for Limited Time",
+        "url": "https://www.polygon.com/epic-games-store-free-games-december-31-2026-pc-download/",
         "source": "Polygon"
       },
       {
-        "title": "All gang hideout locations in GTA 6",
-        "url": "https://www.polygon.com/gta-6-gang-hideout-operations-locations/",
+        "title": "Marvel Fans Fear a Long-Awaited Movie Just Got Canceled",
+        "url": "https://www.polygon.com/marvel-armor-wars-cancelled-rumor/",
         "source": "Polygon"
       },
       {
-        "title": "The Blood of Dawnwalker’s Timer Is Here To Stay, but It Could Look Very Different in Future Games",
-        "url": "https://www.polygon.com/the-blood-of-dawnwalker-timer-mechnic-rebel-wolves-interview-goty-talks/",
+        "title": "6 Must-Watch Horror TV Shows of 2026, Ranked",
+        "url": "https://www.polygon.com/best-horror-tv-shows-2026-ranked/",
         "source": "Polygon"
       },
       {
-        "title": "Inside the Great Deku Tree dungeon walkthrough in Ocarina of Time",
-        "url": "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-great-deku-tree-walkthrough-fairy-slingshot/",
+        "title": "Stalker 2 Officially Teases Major New Update for 2027",
+        "url": "https://www.polygon.com/stalker-2-second-expansion-dlc-trailer-teased-make-a-wish/",
         "source": "Polygon"
       }
     ],
