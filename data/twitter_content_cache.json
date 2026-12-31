@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2026-12-30T21:51:21.469186",
-    "total_items": 61
+    "last_updated": "2026-12-31T02:14:13.734331",
+    "total_items": 59
   },
   "content": {
     "tech": [
       {
+        "title": "NIST – Cryptographic Algorithm Transitions",
+        "url": "https://csrc.nist.gov/projects/crypto-transitions",
+        "source": "Hacker News",
+        "score": 302
+      },
+      {
         "title": "Ladybird is now available for Windows",
         "url": "https://ladybird.org/posts/windows-alpha/",
         "source": "Hacker News",
-        "score": 710
+        "score": 937
       },
       {
         "title": "How LLMs work, an intuitive and visual guide",
         "url": "https://www.jonathanlhuang.com/llms/",
         "source": "Hacker News",
-        "score": 503
+        "score": 751
       },
       {
-        "title": "RSS is the best social media network/platform/protocol, here's why",
-        "url": "https://chrs.wales/posts/rss-is-the-best-social-media-networkplatformprotocol,-heres-why.html",
+        "title": "Tactical Lessons of the Gaza War: 2023-2026 [pdf]",
+        "url": "https://mwi.westpoint.edu/wp-content/uploads/2026/12/MWI-Research-Report_Tactical-Lessons-of-Urban-Warfare-From-Gaza.pdf",
         "source": "Hacker News",
-        "score": 162
+        "score": 8
       },
       {
-        "title": "Ask HN: Is requiring Full Disk Access for a coding test normal now?",
-        "url": "https://news.ycombinator.com/item?id=51090202",
+        "title": "Vegetables are now half as nutritious than 60 years ago",
+        "url": "https://www.independent.co.uk/news/uk/home-news/vegetables-nutrition-carrots-soil-quality-decline-b3110058.html",
         "source": "Hacker News",
-        "score": 1044
+        "score": 137
       },
       {
-        "title": "Shrooms.md – recreational drugs for your agent",
-        "url": "https://github.com/xraymemory/shrooms.md",
+        "title": "BBB(3, 3) > 10 ↑↑↑ 3",
+        "url": "https://nickdrozd.github.io/2026/12/08/beeping-busy-beaver-record.html",
         "source": "Hacker News",
-        "score": 275
-      },
-      {
-        "title": "Two disjoint Riemann Hypothesis proofs in constantterm/gln, no Challenge.lean",
-        "url": "https://massr.net/maths/two-synthetic-rh/",
-        "source": "Hacker News",
-        "score": 40
+        "score": 101
       },
       {
         "title": "Down the USB-C rabbit hole",
         "url": "https://chuck.is/usb-c/",
         "source": "Hacker News",
-        "score": 234
+        "score": 319
       },
       {
-        "title": "My Dinner with Rasputin (1924)",
-        "url": "https://longreads.com/2016/05/03/my-dinner-with-rasputin-2/",
+        "title": "Why I love Julia",
+        "url": "https://blog.ofdisorder.de/blogs/006.html",
         "source": "Hacker News",
-        "score": 31
+        "score": 50
       },
       {
-        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
-        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
+        "title": "How to install Anubis on SteamOS",
+        "url": "https://xeiaso.net/blog/2026/anubis-steam-deck/",
         "source": "Hacker News",
-        "score": 35
+        "score": 61
       },
       {
-        "title": "Past Imperfect: The art of telling the full story",
-        "url": "https://yalereview.org/article/yiyun-li-past-imperfect",
+        "title": "Running Windows NT on a PlayStation 2",
+        "url": "https://rgsilva.com/blog/ps2-nt/",
         "source": "Hacker News",
-        "score": 19
+        "score": 42
       },
       {
-        "title": "Nobody asked for this AI future",
-        "url": "https://www.natesilver.net/p/nobody-asked-for-this-ai-future",
+        "title": "Shrooms.md – recreational drugs for your agent",
+        "url": "https://github.com/xraymemory/shrooms.md",
         "source": "Hacker News",
-        "score": 88
+        "score": 403
       },
       {
-        "title": "SpaceX used Anthropic AI to train Grok",
-        "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+        "title": "RSS is the best social media network/platform/protocol, here's why",
+        "url": "https://chrs.wales/posts/rss-is-the-best-social-media-networkplatformprotocol,-heres-why.html",
         "source": "Hacker News",
-        "score": 346
+        "score": 329
       },
       {
-        "title": "A list of websites that are closed for the holidays",
-        "url": "https://www.adriankrebs.ch/blog/holiday-shutdowns/",
+        "title": "Cryptography's Main-Character-Syndrome Problem",
+        "url": "https://www.metzdowd.com/pipermail/cryptography/2026-December/039869.html",
         "source": "Hacker News",
-        "score": 350
+        "score": 144
       },
       {
-        "title": "ARMing Java: digging into an obscure hardware JVM",
-        "url": "https://fractalfir.github.io/generated_html/jazelle.html",
+        "title": "Card skimmer hiding inside an icon as an invisible 1px image",
+        "url": "https://twitter.com/Scott_Helme/status/2138230239595503641",
         "source": "Hacker News",
-        "score": 143
+        "score": 40
       },
       {
-        "title": "Terminal Graphics Kit",
-        "url": "https://www.tgk.dev/",
+        "title": "Computer, Please",
+        "url": "https://computerplease.dev/",
         "source": "Hacker News",
-        "score": 25
+        "score": 13
       }
     ],
     "ai": [
@@ -101,67 +101,55 @@
         "title": "Ladybird is now available for Windows",
         "url": "https://ladybird.org/posts/windows-alpha/",
         "source": "Hacker News AI",
-        "score": 710
+        "score": 937
       },
       {
         "title": "How LLMs work, an intuitive and visual guide",
         "url": "https://www.jonathanlhuang.com/llms/",
         "source": "Hacker News AI",
-        "score": 503
+        "score": 751
       },
       {
-        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
-        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
+        "title": "Cryptography's Main-Character-Syndrome Problem",
+        "url": "https://www.metzdowd.com/pipermail/cryptography/2026-December/039869.html",
         "source": "Hacker News AI",
-        "score": 35
+        "score": 144
       },
       {
-        "title": "Nobody asked for this AI future",
-        "url": "https://www.natesilver.net/p/nobody-asked-for-this-ai-future",
+        "title": "Oooops they did it again [video]",
+        "url": "https://streaming.media.ccc.de/40c3/relive/d9a83535-ae20-5d7c-bef6-634fcabc78d6",
         "source": "Hacker News AI",
-        "score": 88
+        "score": 66
+      },
+      {
+        "title": "When models prefer what humans strongly reject: Revision in open-ended domains",
+        "url": "https://arxiv.org/abs/2612.40127",
+        "source": "Hacker News AI",
+        "score": 101
       },
       {
         "title": "SpaceX used Anthropic AI to train Grok",
         "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
         "source": "Hacker News AI",
-        "score": 346
+        "score": 455
       },
       {
         "title": "A rare portrait of the newsroom on the night the Titanic sank",
         "url": "https://www.nytimes.com/interactive/2026/12/09/world/titanic-sinking-news-coverage-1912.html",
         "source": "Hacker News AI",
-        "score": 157
+        "score": 165
       },
       {
-        "title": "Beating Neural Nets with Code",
-        "url": "https://trinkle23897.github.io/beating-neural-nets/",
-        "source": "Hacker News AI",
-        "score": 306
-      },
-      {
-        "title": "AI Memorized the Internet. That's Not Intelligence. – Yann LeCun [video]",
-        "url": "https://www.youtube.com/watch?v=HjKRaty1dU4",
-        "source": "Hacker News AI",
-        "score": 21
-      },
-      {
-        "title": "Ooops they did it again [video]",
-        "url": "https://media.ccc.de/v/40c3-4034-ooops-they-did-it-again",
-        "source": "Hacker News AI",
-        "score": 15
-      },
-      {
-        "title": "The 'No Claude' license hit 25,000 GitHub stars in 10 days, updated",
-        "url": "https://thenewstack.io/no-claude-license-mitnc/",
+        "title": "Anthropic replaced the spyware Umber Finch with another: Glistening Summit",
+        "url": "https://www.reddit.com/r/Anthropic/comments/1yxbzbi/they_just_replaced_the_spyware_with_another/",
         "source": "Hacker News AI",
         "score": 22
       },
       {
-        "title": "Spain arrests man suspected of AI-powered cyberattack on traffic authority",
-        "url": "https://www.reuters.com/technology/spain-arrests-man-suspected-ai-powered-cyberattack-traffic-authority-2026-12-30/",
+        "title": "Show HN: Strict – Peer-to-peer Mac screen sharing powered by Tailscale",
+        "url": "https://strict.ai/blog/peer-to-peer-mac-screen-sharing",
         "source": "Hacker News AI",
-        "score": 61
+        "score": 56
       }
     ],
     "news": [
@@ -277,6 +265,21 @@
     ],
     "gaming": [
       {
+        "title": "Water Temple dungeon walkthrough in Ocarina of Time",
+        "url": "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-water-temple-dungeon-walkthrough/",
+        "source": "Polygon"
+      },
+      {
+        "title": "All gang hideout locations in GTA 6",
+        "url": "https://www.polygon.com/gta-6-gang-hideout-operations-locations/",
+        "source": "Polygon"
+      },
+      {
+        "title": "The Blood of Dawnwalker’s Timer Is Here To Stay, but It Could Look Very Different in Future Games",
+        "url": "https://www.polygon.com/the-blood-of-dawnwalker-timer-mechnic-rebel-wolves-interview-goty-talks/",
+        "source": "Polygon"
+      },
+      {
         "title": "Inside the Great Deku Tree dungeon walkthrough in Ocarina of Time",
         "url": "https://www.polygon.com/zelda-ocarina-of-time-remake-oot-great-deku-tree-walkthrough-fairy-slingshot/",
         "source": "Polygon"
@@ -294,21 +297,6 @@
       {
         "title": "Every Delisted Game in 2026",
         "url": "https://www.polygon.com/all-delisted-games-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "Werwulf's physical transformation is NOT CG",
-        "url": "https://www.polygon.com/video/werwulf-s-physical-transformation-is-not-cg/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The 'Pokémon' Card Valentine's Day Situation Is Totally Out Of Control",
-        "url": "https://www.polygon.com/pokemon-valentines-day-tcg-price-release-mew-card-real-fake-holofoil/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The MCU Is So Complicated That Marvel Officially Needs a Database to Track It",
-        "url": "https://www.polygon.com/marvel-cinematic-universe-complicated-canon-map-database-lore-bible/",
         "source": "Polygon"
       }
     ],
