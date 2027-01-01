@@ -1,35 +1,32 @@
-/* 消消樂：糖果風。亮色天空漸層＋灑落的糖粒，圓滾滾的果凍方塊、立體的糖果按鈕、過關的星星彈出來 */
+/* 消消樂：糖果店。粉紅遮雨棚、直條紋牆面、木架上的玻璃罐（選關）和木托盤（棋盤） */
 .match3-app {
   --m3-ink: #5b2b86;
   --m3-soft: #a37fd0;
   --m3-card: #ffffff;
-  --m3-shadow: rgba(110, 50, 160, .3);
-  --lv-card: #ffffff; --lv-line: #e5d4fb; --lv-text: #5b2b86; --lv-muted: #a37fd0;
-  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Varela Round", system-ui, sans-serif;
-  background: linear-gradient(180deg, #86d8ff 0%, #b9a7ff 52%, #ffb1dd 100%);
+  --m3-shadow: rgba(58, 42, 34, .4);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; height: var(--app-h, 100vh); min-height: 0; overflow: hidden;
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Varela Round", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: repeating-linear-gradient(90deg, #ffe2cc 0 28px, #ffebdb 28px 56px);
 }
-/* 灑落的糖粒（純裝飾，不擋點擊）；內容都放在它上面 */
+/* 遮雨棚：抬頭後面的紅白條紋，下緣是圓波浪 */
 .match3-app::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .6;
-  background-image: radial-gradient(circle, #fff 0 3px, transparent 4px), radial-gradient(circle, #ffe27a 0 3px, transparent 4px), radial-gradient(circle, #fff 0 2px, transparent 3px);
-  background-size: 92px 92px, 134px 134px, 66px 66px; background-position: 10px 20px, 62px 74px, 34px 46px;
+  content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: calc(var(--sx-top, 12px) + 62px); pointer-events: none;
+  background: repeating-linear-gradient(90deg, #ff7aa8 0 32px, #fff6e3 32px 64px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat, radial-gradient(circle at 16px 0, #000 15px, transparent 16px) bottom left / 32px 15px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat, radial-gradient(circle at 16px 0, #000 15px, transparent 16px) bottom left / 32px 15px repeat-x;
 }
-.match3-app > * { position: relative; }
+.match3-app .gx-hud { flex: none; padding: var(--sx-top, 12px) 12px 16px; }
 
 :where(body[data-app="match-3"]) .match3-app .page {
-  position: relative;
-  min-height: calc(var(--app-h, 100vh) - 96px);
+  position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; align-items: center;
-  padding: 16px; gap: 14px;
+  padding: 10px 14px 16px; gap: 14px;
   background: transparent;
 }
-
-/* 標題列：粉紅糖果色 */
-.match3-app .ios-header { background: linear-gradient(180deg, #ff86bb, #ff5c9a); border-bottom: 3px solid rgba(255, 255, 255, .6); box-shadow: 0 3px 0 rgba(160, 30, 90, .25); }
-.match3-app .ios-header .menu-title { color: #fff !important; font-weight: 900; text-shadow: 0 2px 0 rgba(160, 30, 90, .5); }
-.match3-app .ios-header .ios-back-btn { color: #fff !important; font-weight: 800; }
-/* 手機的狀態列是系統畫的（有重疊時看安全區），共用的 46px 上留白在這裡是空的：收成一般標題列高度。電腦的手機外框模式照舊 */
-body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: 4px; }
+.match3-app .page > * { flex-shrink: 0; }
+/* 內容比畫面短時置中，長的時候照常從上面捲 */
+.match3-app .game-info, .match3-app .m3-cabinet { margin-top: auto; }
+.match3-app .m3-actions, .match3-app .m3-cabinet { margin-bottom: auto; }
 
 /* 上方三個數字：白色的小膠囊 */
 .game-info { display: flex; gap: 10px; }
@@ -39,21 +36,21 @@ body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe
 .info-item:nth-child(3) .info-label { color: #b8860b; }
 .info-value { font-size: 22px; font-weight: 900; color: var(--m3-ink); line-height: 1.15; }
 
-/* 目標：像糖果罐的進度條 */
-.goal { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 350px; padding: 7px 14px; border-radius: 999px; background: var(--m3-card); box-shadow: 0 4px 0 var(--m3-shadow); color: var(--m3-ink); font-size: 13px; font-weight: 800; }
+/* 目標：要蒐集的水果（或分數）＋進度條 */
+.goal { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 350px; padding: 5px 14px; border-radius: 999px; border: 3px solid #3a2a22; background: var(--m3-card); box-shadow: 0 4px 0 var(--m3-shadow); color: var(--m3-ink); font-size: 13px; font-weight: 800; }
 .goal-bar { flex: 1; height: 14px; background: #f1e6ff; border-radius: 999px; overflow: hidden; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .14); }
 .goal-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #ffd96b, #ff8a1f); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55); transition: width .25s; }
 
-/* 棋盤：奶油色的托盤 */
+/* 棋盤：木托盤 */
 .board-wrap { position: relative; width: 100%; max-width: 350px; }
 .match-board {
-  display: grid; gap: 5px; width: 100%; padding: 9px;
-  border: 4px solid #fff; border-radius: 26px;
-  background: linear-gradient(180deg, #fff8e8, #ffe7c4);
-  box-shadow: 0 8px 0 var(--m3-shadow), 0 16px 28px rgba(80, 30, 130, .25), inset 0 0 0 3px #ffd7a0;
+  display: grid; gap: 5px; width: 100%; box-sizing: border-box; padding: 9px;
+  border: 4px solid #3a2a22; border-radius: 22px;
+  background: #d9a86a;
+  box-shadow: 0 7px 0 #6f4426, inset 0 0 0 4px #a9713f;
 }
 
-/* 方塊：果凍糖。每種水果一個糖果色，水果表情放在中間 */
+/* 方塊：果凍糖。底色淡，而且和水果不同色系（黃香蕉配藍底），像素水果才跳得出來 */
 :where(body[data-app="match-3"]) .tile {
   --c1: #ddd; --c2: #bbb;
   position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 32%;
@@ -63,12 +60,12 @@ body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe
   text-shadow: 0 2px 0 rgba(0, 0, 0, .18);
   transition: transform .12s;
 }
-:where(body[data-app="match-3"]) .tile[data-f="0"] { --c1: #ff7b7b; --c2: #e03a3a; }
-:where(body[data-app="match-3"]) .tile[data-f="1"] { --c1: #ffe680; --c2: #ffc61a; }
-:where(body[data-app="match-3"]) .tile[data-f="2"] { --c1: #bda2ff; --c2: #8a5cf0; }
-:where(body[data-app="match-3"]) .tile[data-f="3"] { --c1: #ff93c9; --c2: #f0529c; }
-:where(body[data-app="match-3"]) .tile[data-f="4"] { --c1: #ffb766; --c2: #ff8a1f; }
-:where(body[data-app="match-3"]) .tile[data-f="5"] { --c1: #b2ec7b; --c2: #5bc236; }
+:where(body[data-app="match-3"]) .tile[data-f="0"] { --c1: #ffc2c2; --c2: #ff8f8f; }
+:where(body[data-app="match-3"]) .tile[data-f="1"] { --c1: #d6ecff; --c2: #9fcdf5; }
+:where(body[data-app="match-3"]) .tile[data-f="2"] { --c1: #f1e6ff; --c2: #d3bcff; }
+:where(body[data-app="match-3"]) .tile[data-f="3"] { --c1: #e3f7d2; --c2: #b6e693; }
+:where(body[data-app="match-3"]) .tile[data-f="4"] { --c1: #ffe6bd; --c2: #ffc676; }
+:where(body[data-app="match-3"]) .tile[data-f="5"] { --c1: #fff6c2; --c2: #ffe27a; }
 /* 高光：左上角一小片白光，像糖衣反光 */
 :where(body[data-app="match-3"]) .tile::before {
   content: ''; position: absolute; left: 13%; top: 9%; width: 38%; height: 22%; border-radius: 50%;
@@ -95,19 +92,11 @@ body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe
 }
 @keyframes m3praise { 0% { transform: translate(-50%, -30%) scale(.3) rotate(-8deg); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); opacity: 1; } 70% { transform: translate(-50%, -60%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -90%) scale(1); opacity: 0; } }
 
-/* 糖果按鈕：厚厚的白邊、底下一條立體的陰影，按下去會下沉 */
+/* 提示、重新開始 */
 .m3-actions { display: flex; gap: 12px; }
-.restart-btn {
-  padding: 12px 22px; border: 3px solid #fff; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 15px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(150, 60, 0, .5);
-  background: linear-gradient(180deg, #ffb340, #ff8a1f);
-  box-shadow: 0 5px 0 #c2570a, 0 8px 14px rgba(0, 0, 0, .2);
-  transition: transform .08s, box-shadow .08s;
-}
-.restart-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c2570a, 0 4px 8px rgba(0, 0, 0, .2); }
-.restart-btn[data-act="restart"] { background: linear-gradient(180deg, #ff8fc0, #ff5c9a); box-shadow: 0 5px 0 #b3235f, 0 8px 14px rgba(0, 0, 0, .2); text-shadow: 0 2px 0 rgba(140, 20, 80, .5); }
-.restart-btn[data-act="restart"]:active { box-shadow: 0 2px 0 #b3235f, 0 4px 8px rgba(0, 0, 0, .2); }
-
+.m3-actions .gx-key { min-width: 112px; padding: 11px 16px; font-size: 15px; }
+:where(body[data-app="match-3"]) .tile .px { width: 36px; height: 36px; pointer-events: none; }
+.goal .px { width: 24px; height: 24px; }
 /* 過關／失敗的彈窗 */
 .m3-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(110, 40, 160, .55); }
 .m3-card {
@@ -127,19 +116,17 @@ body:not(.desktop-mode) .match3-app .ios-header { padding-top: max(4px, env(safe
 .m3-btns button:active { transform: translateY(2px); box-shadow: 0 2px 0 #c2570a; }
 .m3-btns button[data-ov="levels"] { background: linear-gradient(180deg, #b9a0ff, #8a5cf0); box-shadow: 0 4px 0 #5b2fb0; }
 
-/* 選關：每一關是一顆糖果；拿到星星的變金色，沒解鎖的灰灰的 */
-:where(body[data-app="match-3"]) .lv-summary { margin: 0; text-align: center; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(90, 40, 130, .45); }
-:where(body[data-app="match-3"]) .lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; width: 100%; max-width: 380px; }
-:where(body[data-app="match-3"]) .lv-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; cursor: pointer; font: inherit;
-  color: #fff; border: 3px solid #fff; border-radius: 22px;
-  background: linear-gradient(160deg, #ff93c9, #ff5c9a); box-shadow: 0 5px 0 #b3235f, 0 8px 12px rgba(0, 0, 0, .15);
-  transition: transform .08s;
-}
-:where(body[data-app="match-3"]) .lv-btn:active:not(.locked) { transform: translateY(3px); box-shadow: 0 2px 0 #b3235f; }
-:where(body[data-app="match-3"]) .lv-btn strong { font-size: 22px; font-weight: 900; text-shadow: 0 2px 0 rgba(140, 20, 80, .5); }
-:where(body[data-app="match-3"]) .lv-btn .lv-stars { font-size: 12px; color: #ffe27a; letter-spacing: 1px; text-shadow: 0 1px 0 rgba(140, 80, 0, .6); }
-:where(body[data-app="match-3"]) .lv-btn small { min-height: 12px; font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, .9); }
-:where(body[data-app="match-3"]) .lv-btn.done { background: linear-gradient(160deg, #ffe680, #ffa51f); box-shadow: 0 5px 0 #c2700a, 0 8px 12px rgba(0, 0, 0, .15); }
-:where(body[data-app="match-3"]) .lv-btn.done strong { text-shadow: 0 2px 0 rgba(150, 80, 0, .55); }
-:where(body[data-app="match-3"]) .lv-btn.locked { cursor: default; background: linear-gradient(160deg, #d9cfe9, #b5a6cf); box-shadow: 0 5px 0 #8a7aa8; opacity: .85; }
+/* 選關：糖果櫃。每層 5 個玻璃罐 */
+.m3-cabinet { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 380px; box-sizing: border-box; padding: 10px 8px 12px; border: 4px solid #3a2a22; border-radius: 18px; background: #a9713f; box-shadow: inset 0 0 0 3px #c99057, 0 6px 0 rgba(58, 42, 34, .3); }
+.m3-shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; align-items: end; padding: 14px 5px 0; border-bottom: 9px solid #e0b077; border-radius: 6px 6px 0 0; background: linear-gradient(#6f4426, #8a5a35); box-shadow: 0 3px 0 #3a2a22; }
+.match3-app .m3-jar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; height: 66px; margin: 0; padding: 4px 0 0; border: 3px solid #3a2a22; border-radius: 10px 10px 13px 13px; background: linear-gradient(90deg, rgba(255, 255, 255, .6) 0 16%, transparent 16%) , #d5f0fb; color: #3a2a22; font: inherit; cursor: pointer; }
+.m3-jar::before { content: ''; position: absolute; left: 12%; right: 12%; top: -11px; height: 12px; border: 3px solid #3a2a22; border-radius: 6px 6px 0 0; background: var(--candy); }
+.match3-app .m3-jar.done { background: linear-gradient(90deg, rgba(255, 255, 255, .55) 0 16%, transparent 16%), radial-gradient(circle, var(--candy) 0 5px, transparent 6px) 0 0 / 13px 13px, #fff3f7; }
+.match3-app .m3-jar.now { background: #fff0b8; animation: m3jar 1s ease-in-out infinite alternate; }
+.match3-app .m3-jar.locked { cursor: default; background: repeating-linear-gradient(45deg, #c9b7a2 0 6px, #bda993 6px 12px); color: #6f5a4c; }
+.m3-jar.locked::before { background: #8f7a68; }
+.m3-jar strong { min-width: 24px; padding: 0 4px; border: 2px solid #3a2a22; border-radius: 8px; background: #fff6e3; font-size: 16px; line-height: 20px; }
+.m3-jar span { min-height: 12px; font-size: 10px; line-height: 12px; letter-spacing: 0; color: #a8561b; font-weight: 900; text-shadow: 0 1px 0 #fff, 0 0 3px #fff; }
+.m3-jar .m3-tag { position: absolute; right: -6px; top: -4px; width: 24px; height: 24px; }
+@keyframes m3jar { to { transform: translateY(-5px); } }
+.m3-dock { flex: none; padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px)); }

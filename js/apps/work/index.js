@@ -1,18 +1,18 @@
 import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
-import { SettingsDB } from '../../db.js';
+import { SettingsDB, UsersDB } from '../../db.js';
 import { getBalance, credit, formatMoney } from '../../core/wallet.js';
 import { askConfirm } from '../../core/dialogs.js';
-import { JOBS, DAILY_SHIFTS, emptyWork, shiftsLeft, startShift, shiftStatus, claimShift, abandonShift, workMemoryText } from '../../core/jobs.js';
+import { JOBS, emptyWork, startShift, shiftStatus, claimShift, abandonShift, workMemoryText } from '../../core/jobs.js';
+import { bindRipple } from '../../core/game-fx.js';
+import { workHtml, JOB_VIEW, fmtLeft, shiftPct } from './board.js';
+import { createDateStage, dateScene, webglOk } from '../dating/date-stage.js';
+import { timeSlot } from '../dating/dating-data.js';
+import { sanitizeLook } from '../dating/pixel.js';
 
 // 打工：選一份工開工，真實時間倒數（沒開 App 也照算），回來領薪水。純邏輯在 core/jobs.js。
 const KEY = 'work_state';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const hours = min => (min >= 60 ? min / 60 + ' 小時' : min + ' 分鐘');
-const fmtLeft = ms => {
-    const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
-};
 
 async function renderWork() {
     const container = createElement('div', 'wk-app');
@@ -20,38 +20,32 @@ async function renderWork() {
     let state = { ...emptyWork(), ...((await SettingsDB.get(KEY)) || {}) };
     let balance = await getBalance();
     const save = () => SettingsDB.set(KEY, state);
+    // 站在場景裡的是約會裡捏的那個小人
+    const [users, looks] = await Promise.all([UsersDB.getAll().catch(() => []), SettingsDB.get('dating_looks').catch(() => null)]);
+    const look = sanitizeLook(looks?.[users[0]?.id] || looks?.me);
+    const stage = createDateStage();
+    let selected = JOBS[0].id, shown = '';
 
+    // 換畫面時只換告示板和抬頭，場景那一塊留著，立體畫布才不會閃
     function draw() {
-        const st = shiftStatus(state, Date.now());
-        const left = shiftsLeft(state, today());
-        const rate = j => Math.round(j.pay / (j.minutes / 60));
-        container.innerHTML = `
-        <header class="wk-top"><button class="wk-icon" data-act="back" aria-label="返回">‹</button><h1>打工</h1><span class="wk-bal">${formatMoney(balance)}</span></header>
-        <main class="wk-body">
-            <section class="wk-summary">
-                <div><span>今天剩下</span><strong>${left} / ${DAILY_SHIFTS} 班</strong></div>
-                <div><span>累計班數</span><strong>${state.shifts}</strong></div>
-                <div><span>累計薪水</span><strong>${formatMoney(state.earned)}</strong></div>
-            </section>
-            ${st ? shiftHtml(st) : ''}
-            <h2 class="wk-h">${st ? '其他工作（上完這班才能再開工）' : '選一份工作'}</h2>
-            ${JOBS.map(j => `<div class="wk-job">
-                <span class="wk-ic">${j.icon}</span>
-                <div class="wk-info"><strong>${j.name}</strong><span>${j.desc}</span><span class="wk-meta">${hours(j.minutes)}　${formatMoney(j.pay)}　時薪約 ${formatMoney(rate(j))}</span></div>
-                <button class="wk-go" data-act="start" data-id="${j.id}" ${st || !left || busy ? 'disabled' : ''}>開工</button></div>`).join('')}
-            <p class="wk-note">每天最多 ${DAILY_SHIFTS} 班，一次只能做一班。倒數用真實時間計算，沒開 App 也會繼續；回來再領薪水。薪水是遊戲裡的虛擬金錢。</p>
-        </main>`;
+        const html = workHtml({ state, day: today(), selected, balance, status: shiftStatus(state, Date.now()), busy });
+        if (!container.firstElementChild) container.innerHTML = html;
+        else {
+            const next = createElement('div');
+            next.innerHTML = html;
+            for (const part of ['.wk-board', '.gx-hud', '.wk-left', '.wk-flat-icon']) container.querySelector(part).replaceWith(next.querySelector(part));
+        }
+        mountScene();
     }
 
-    function shiftHtml(st) {
-        const total = st.end - st.start, pct = Math.min(100, Math.round((1 - st.leftMs / total) * 100));
-        return `<section class="wk-now ${st.done ? 'done' : ''}">
-            <div class="wk-now-head"><span class="wk-ic">${st.job.icon}</span><div><strong>${st.job.name}</strong><span>${st.done ? '這班結束了，可以領薪水' : '上班中…'}</span></div>
-                <b class="wk-clock">${st.done ? '✓' : fmtLeft(st.leftMs)}</b></div>
-            <div class="wk-bar"><i style="width:${st.done ? 100 : pct}%"></i></div>
-            ${st.done ? `<button class="wk-claim" data-act="claim" ${busy ? 'disabled' : ''}>領薪水 ${formatMoney(st.job.pay)}</button>`
-                : '<button class="wk-giveup" data-act="giveup">放棄這班（沒有薪水，今天的班數不退）</button>'}
-        </section>`;
+    function mountScene() {
+        const jobId = state.current?.jobId || selected, view = JOB_VIEW[jobId];
+        if (shown === view.scene) return;
+        shown = view.scene;
+        if (!webglOk()) return;
+        stage.mount(container, dateScene(view.scene, timeSlot().id), [{ key: 'me', look, dx: 0 }])
+            .then(() => { if (alive) container.classList.add('wk-3d'); })
+            .catch(e => console.warn('[work] 立體場景開不起來', e));
     }
 
     // 只更新倒數的文字與進度條，不重畫整頁（按鈕才不會在點擊途中被換掉）
@@ -61,7 +55,7 @@ async function renderWork() {
         if (st.done) { if (!container.querySelector('.wk-now.done')) draw(); return; }
         const clock = container.querySelector('.wk-clock'), bar = container.querySelector('.wk-bar i');
         if (clock) clock.textContent = fmtLeft(st.leftMs);
-        if (bar) bar.style.width = Math.min(100, Math.round((1 - st.leftMs / (st.end - st.start)) * 100)) + '%';
+        if (bar) bar.style.width = shiftPct(st) + '%';
     }
 
     async function onClick(e) {
@@ -69,6 +63,7 @@ async function renderWork() {
         if (!btn || busy) return;
         const act = btn.dataset.act;
         if (act === 'back') return Router.back();
+        if (act === 'pick') { selected = btn.dataset.job; return draw(); }
         busy = true;
         try {
             if (act === 'start') {
@@ -97,9 +92,10 @@ async function renderWork() {
     }
 
     container.addEventListener('click', onClick);
+    bindRipple(container, '.gx-key, .gx-round, .wk-poster');
     draw();
     const timer = setInterval(() => { if (alive && !busy) tick(); }, 1000);
-    return { element: container, cleanup: () => { alive = false; clearInterval(timer); } };
+    return { element: container, cleanup: () => { alive = false; clearInterval(timer); stage.dispose(); } };
 }
 
 export default {

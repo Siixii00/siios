@@ -8,17 +8,16 @@ import { getBalance, charge, credit, formatMoney, WalletError } from '../../core
 import { askConfirm } from '../../core/dialogs.js';
 import { MASTERY_AT, LUCK_HARVESTS, starsOf, perkOf, masteryReward, rollGolden, visitorOffer, migrateSaved, DAILY_GOALS, dailyReward, dailyFor, dailyDone, rollStreak, marketCap, marketFor, marketLeft, unitsWithin, planSellAll, payoutWithin } from './game.js';
 import { sfx, soundOn, setSound } from './sfx.js';
+import { tl, farmHtml, nightFor, lampFor } from './scene.js';
+import { bindRipple } from '../../core/game-fx.js';
 
 // 農場：場景式畫面（俯視的像素農場，白天夜晚與雨天會變色、作物分階段生長、牧場動物會走動）。
 // 規則：種植、澆水施肥、倉庫、每日行情與訂單、動物、等級與經驗；收益與開銷都走「支付」錢包。
 const FARM_KEY = 'farm_state';
 const MIN = 60;
 
-// 像素圖塊來自 Kenney Tiny Farm（CC0，assets/farm/tiny-farm.png）。圖塊用素材表上的 [欄, 列] 表示，一格 16px、間隔 1px。
-// 素材表前 6 列各是一種作物：幼苗、長大、成熟（4、5、6 欄）、收成品（8 欄）、種子袋（9 欄）
+// 素材表（見 scene.js 的 tl）前 6 列各是一種作物：幼苗、長大、成熟（4、5、6 欄）、收成品（8 欄）、種子袋（9 欄）
 const fam = r => ({ s0: [4, r], s1: [5, r], ready: [6, r], item: [8, r], bag: [9, r] });
-// size 省略時用外層的 --t（場景裡一格的大小），面板裡要給像素大小
-const tl = ([c, r], size = 0) => `<i class="fpx" style="--c:${c};--r:${r}${size ? ';--t:' + size + 'px' : ''}"></i>`;
 
 // lvl：農場等級需求；time：成熟秒數；seed：種子價；sell：基礎賣價；xp：收成經驗
 const CROPS = [
@@ -64,15 +63,6 @@ const priceOf = id => Math.max(1, Math.round(itemOf(id).sell * marketMult(id)));
 const fmtDur = s => s >= 3600 ? Math.floor(s / 3600) + 'h' + Math.floor(s % 3600 / 60) + 'm' : s >= 60 ? Math.floor(s / 60) + 'm' + String(Math.floor(s % 60)).padStart(2, '0') + 's' : Math.max(0, Math.floor(s)) + 's';
 const isRainy = () => hash(today() + 'rain') < 0.22;
 
-// 依真實時間決定夜色遮罩的透明度
-function nightFor(h) {
-  if (h >= 21 || h < 5) return 0.5;
-  if (h < 8) return 0.18;
-  if (h < 17) return 0;
-  if (h < 20) return 0.15;
-  return 0.35;
-}
-
 function defaultState() {
   return { plots: Array(START_PLOTS).fill(null), level: 1, xp: 0, inv: {}, animals: [], orders: { date: '', list: [] }, harvested: 0, mastery: {}, luck: 0, visitor: { date: '', choice: null }, daily: { date: '', progress: {}, claimed: false }, market: { date: '', sold: 0 }, streak: { last: '', n: 0 }, lastSeen: 0 };
 }
@@ -98,22 +88,6 @@ function makeOrders(level) {
     return { id: d + '-' + i, item: crop.id, qty, reward: Math.round(qty * crop.sell * 1.35), xp: qty * 3, done: false };
   });
 }
-
-// ───── 靜態場景（只建一次，之後不重畫，動畫才不會被打斷）─────
-// 場景是 7 格寬、10 格高的俯視地圖：piece 把 w×h 塊圖塊擺在第 (x, y) 格
-const piece = ([c, r], w, h, x, y, cls = '') => `<div class="fm-obj ${cls}" style="--w:${w};--x:${x};--y:${y}">${Array.from({ length: w * h }, (_, i) => tl([c + i % w, r + Math.floor(i / w)])).join('')}</div>`;
-const SCENE = `
-  <div class="fm-grass"></div>
-  ${piece([3, 1], 1, 1, 0, 0)}${piece([3, 0], 1, 1, 1, 1)}${piece([3, 2], 1, 1, 0, 2)}${piece([3, 3], 1, 1, 3, 0)}
-  ${piece([6, 7], 3, 4, 4, 0)}
-  ${piece([0, 8], 1, 1, 2, 3)}${piece([1, 9], 1, 1, 3, 3, 'fm-farmer')}
-  ${piece([2, 9], 2, 1, 5, 4)}${piece([11, 0], 1, 1, 5, 5)}${piece([3, 10], 1, 1, 6, 5)}${piece([0, 6], 1, 1, 5, 6)}
-  <div class="fm-field"></div>
-  <button class="fm-visitor" data-act="open" data-sheet="visitor" type="button">${tl([0, 9], 40)}<b>!</b></button>
-  <div class="fm-pen"><span class="fm-pen-sign">牧場</span><div class="fm-animals"></div></div>
-  <div class="fm-rain"></div>
-  <div class="fm-night"></div>
-  <div class="fm-fx"></div>`;
 
 async function renderFarm() {
   const container = createElement('div', 'app-container farm-app');
@@ -151,36 +125,7 @@ async function renderFarm() {
   const pops = []; // 格子的小動畫：等這次畫面同步完才加（格子會被重畫）
   const pop = (idx, kind) => pops.push([idx, kind]);
 
-  container.innerHTML = `
-    <header class="ios-header">
-      <button class="ios-back-btn" data-act="back"><i class="fas fa-chevron-left"></i> 返回</button>
-      <h1 class="menu-title">農場</h1>
-      <div class="coins"><i class="fas fa-coins"></i> <span class="farm-balance"></span></div>
-    </header>
-    <div class="fm-wrap">
-      <div class="fm-stage">
-      <div class="fm-hud"><b class="hud-lv"></b><div class="fm-xp"><i></i></div><span class="hud-xp"></span><span class="hud-weather"></span><button class="fm-snd" data-act="sound" type="button" aria-label="音效"></button></div>
-      <div class="fm-world sx-keep">${SCENE}</div>
-      <div class="fm-hint"></div>
-      </div>
-      <div class="fm-bar">
-      <div class="fm-seedbar"></div>
-      <div class="fm-tools">
-        <button data-act="mode" data-mode="plant">🌱 種植</button>
-        <button data-act="mode" data-mode="water">💧 澆水</button>
-        <button data-act="mode" data-mode="fert">🌿 施肥 ${formatMoney(FERT_PRICE)}</button>
-        <button data-act="harvestall" class="hv">🧺 全部收成<i></i></button>
-      </div>
-      <div class="fm-dock">
-        <button data-act="open" data-sheet="stock">📦 倉庫<i data-badge="stock"></i></button>
-        <button data-act="open" data-sheet="orders">📋 今日<i data-badge="orders"></i></button>
-        <button data-act="open" data-sheet="animals">🐾 牧場商店</button>
-        <button data-act="open" data-sheet="book">📖 圖鑑</button>
-      </div>
-      <p class="fm-credit">像素素材：Kenney.nl（CC0）</p>
-      </div>
-    </div>
-    <div class="fm-sheet-host"></div>`;
+  container.innerHTML = farmHtml(formatMoney(FERT_PRICE));
 
   const $ = s => container.querySelector(s);
   const world = $('.fm-world');
@@ -236,6 +181,7 @@ async function renderFarm() {
     $('.fm-snd').textContent = soundOn() ? '🔊' : '🔇';
     $('.fm-visitor').style.display = st.visitor.choice ? 'none' : '';
     $('.fm-night').style.opacity = nightFor(new Date().getHours());
+    $('.fm-lights').style.setProperty('--lit', lampFor(new Date().getHours()));
     const ready = st.plots.filter(p => p && growSec(p) - elapsed(p) <= 0).length;
     $('.fm-tools .hv i').textContent = ready ? ' ' + ready : '';
     $('.fm-tools .hv').classList.toggle('has', ready > 0);
@@ -535,6 +481,7 @@ async function renderFarm() {
   }
 
   container.addEventListener('click', onClick);
+  bindRipple(container, '.gx-key, .gx-round');
   sync();
   // 離開一陣子再回來：先告訴玩家農場裡發生了什麼事
   const away = st.lastSeen ? Date.now() - st.lastSeen : 0;

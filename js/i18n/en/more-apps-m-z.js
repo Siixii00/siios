@@ -2,6 +2,7 @@
 export default {
     "累計 ★ {} / {}　·　已解鎖 {} / {} 關": "Total ★ {} / {}　·　{} / {} levels unlocked",
     "蒐集{}": "Collect {}",
+    "開始第 {} 關": "Start level {}",
     "得分": "Score",
     "蒐集 {} × {}": "Collect {} × {}",
     "得分 {}": "Score {}",

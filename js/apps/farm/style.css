@@ -1,17 +1,16 @@
 /* 農場：場景式畫面。所有規則限定在 .farm-app 內 */
-.farm-app { position: relative; --fm-text: var(--sx-ink, #33691e); --fm-card: var(--sx-card, #fff); --fm-accent: var(--sx-accent, #8bc34a); --fm-orange: #ff8f00; --fm-bg: var(--sx-bg, #eaf6e0); --fm-sheet: var(--sx-card, #f1f8e9); --fm-soft: var(--sx-accent-soft, #dcedc8); --fm-sub: var(--sx-ink-soft, #5d7a3a); --fm-on: var(--sx-on-accent, #fff); background: var(--fm-bg); }
-.farm-app .coins { font-size: 14px; font-weight: 700; color: #b36200; }
+.farm-app { position: relative; --fm-text: var(--sx-ink, #3a2a22); --fm-card: var(--sx-card, #fffaf0); --fm-accent: var(--sx-accent, #7ccf4c); --fm-orange: #ff8f00; --fm-bg: var(--sx-bg, #bfe3a8); --fm-sheet: var(--sx-card, #fff6e3); --fm-soft: var(--sx-accent-soft, #eadcc4); --fm-sub: var(--sx-ink-soft, #5f4a3a); --fm-on: var(--sx-on-accent, #1f3a10); display: flex; flex-direction: column; box-sizing: border-box; height: var(--app-h, 100vh); min-height: 0; color: var(--fm-text); background: var(--fm-bg); font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif; }
 .fm-wrap { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 0; overflow: hidden; flex: 1 1 0; min-height: 0; }
 .fm-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.fm-bar { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 12px; background: var(--fm-bg); box-shadow: 0 -8px 10px -8px rgba(0,0,0,.18); }
-.fm-hud { display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 8px 12px; background: var(--fm-card); border-radius: 100px; font-size: 12px; color: var(--fm-text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.fm-bar { flex: none; display: flex; flex-direction: column; gap: 9px; padding: 6px 0 calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 4px solid #3a2a22; background: repeating-linear-gradient(0deg, #c48f5c 0 40px, #ab7647 40px 43px); }
+.fm-hud { display: flex; align-items: center; gap: 8px; margin: 0 12px 2px; padding: 5px 10px; background: var(--fm-card); border: 3px solid #3a2a22; border-radius: 100px; font-size: 12px; color: var(--fm-text); box-shadow: 0 4px 0 #3a2a22; }
 .fm-hud b { background: var(--fm-accent); color: var(--sx-on-accent, #1b3a10); padding: 2px 10px; border-radius: 100px; font-size: 13px; }
 .fm-xp { flex: 1; height: 10px; background: var(--fm-soft); border-radius: 100px; overflow: hidden; } .fm-xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--fm-accent), var(--sx-accent-soft, #cddc39)); transition: width .4s; }
 .hud-weather { font-weight: 700; }
 
 /* 世界：7 格寬、10 格高的俯視像素地圖。圖塊來自 Kenney Tiny Farm（CC0）。
    --t 是一格的大小，跟著容器寬度走（最大 336px）；不能用視窗寬度算，桌面版的手機外框比視窗窄 */
-.fm-world { position: relative; width: min(calc(100% - 16px), 336px); aspect-ratio: 7 / 10; margin: 0 auto; border-radius: 12px; overflow: hidden; container-type: inline-size; isolation: isolate; background: #84c669; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+.fm-world { position: relative; width: min(calc(100% - 16px), 336px); aspect-ratio: 7 / 10; margin: 0 auto; border: 4px solid #3a2a22; box-sizing: content-box; border-radius: 12px; overflow: hidden; container-type: inline-size; isolation: isolate; background: #84c669; box-shadow: 0 7px 0 #6f4426; }
 .fm-world > * { --t: calc(100cqw / 7); }
 .fpx { display: inline-block; flex: none; vertical-align: middle; width: var(--t); height: var(--t); background: url('../../../assets/farm/tiny-farm.png') no-repeat; image-rendering: pixelated; background-size: calc(var(--t) * 12.6875) calc(var(--t) * 11.625); background-position: calc(var(--t) * var(--c) * -1.0625) calc(var(--t) * var(--r) * -1.0625); font-style: normal; }
 .fm-grass { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 var(--t), rgba(0,0,0,.04) var(--t) calc(var(--t) * 2)); }
@@ -59,18 +58,19 @@
 @keyframes floatup { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -48px; } }
 
 /* 工具與底部按鈕 */
-.fm-hint { margin: 0 14px; font-size: 12px; color: var(--fm-sub); text-align: center; min-height: 16px; }
-.fm-seedbar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 12px; scrollbar-width: none; }
+.fm-hint { margin: 4px 14px 2px; font-size: 12px; font-weight: 700; color: var(--fm-text); text-align: center; min-height: 16px; }
+.fm-seedbar { display: flex; gap: 6px; overflow-x: auto; padding: 3px 12px 5px; scrollbar-width: none; }
 .fm-seedbar::-webkit-scrollbar { display: none; }
-.seed { flex: none; width: 54px; padding: 6px 0; border: 2px solid transparent; border-radius: 14px; background: var(--fm-card); display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit; }
-.seed span { font-size: 24px; line-height: 30px; } .seed small { font-size: 10px; color: var(--sx-ink-soft, #8a6d3b); font-weight: 700; } .seed.on { border-color: var(--fm-accent); background: var(--fm-sheet); } .seed.locked { opacity: .5; }
-.fm-tools, .fm-dock { display: flex; gap: 6px; margin: 0 12px; }
-.fm-tools button, .fm-dock button { flex: 1; padding: 11px 4px; border: none; border-radius: 100px; background: var(--fm-card); color: var(--fm-text); font-weight: 800; font-size: 12px; cursor: pointer; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-.fm-tools button.on { background: var(--fm-accent); color: var(--fm-on); }
-.fm-tools .hv { background: var(--sx-bg-deep, #cfd8dc); } .fm-tools .hv.has { background: var(--fm-orange); color: #fff; animation: pulse 1s ease-in-out infinite alternate; } .fm-tools .hv i { font-style: normal; }
+.seed { flex: none; width: 54px; padding: 5px 0; border: 3px solid #3a2a22; border-radius: 12px; background: var(--fm-card); box-shadow: 0 4px 0 #6f4426; display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit; }
+.seed span { font-size: 24px; line-height: 30px; } .seed small { font-size: 10px; color: var(--sx-ink-soft, #8a6d3b); font-weight: 700; } .seed.on { background: var(--sx-accent-soft, #d6f5b0); transform: translateY(-2px); } .seed.locked { opacity: .6; }
+.fm-tools, .fm-dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px; }
+.fm-tools .gx-key, .fm-dock .gx-key { --c: var(--fm-card); --d: #cdb08a; color: var(--fm-text); min-width: 0; padding: 5px 2px; font-size: 11px; white-space: nowrap; }
+.fm-dock .gx-key { --c: var(--sx-accent-soft, #ffe08a); --d: #c98f2e; }
+.fm-tools .gx-key.on { --c: var(--fm-accent); --d: #5fa83c; color: var(--fm-on); }
+.fm-tools .hv.has { --c: #ffb25c; --d: #c2672f; animation: pulse 1s ease-in-out infinite alternate; } .fm-tools .hv i { position: absolute; top: -6px; right: -2px; font-style: normal; font-size: 12px; min-width: 16px; } .fm-tools .hv i:not(:empty) { border-radius: 100px; background: #e53935; color: #fff; border: 2px solid #3a2a22; line-height: 14px; }
 @keyframes pulse { to { filter: brightness(1.25); } }
-.fm-dock i { position: absolute; top: 2px; right: 12px; font-style: normal; color: #e53935; font-size: 12px; }
-.fm-credit { margin: 0; text-align: center; font-size: 10px; color: var(--fm-sub); }
+.fm-dock i { position: absolute; top: -5px; right: 2px; font-style: normal; color: #e53935; font-size: 14px; -webkit-text-stroke: 2px #3a2a22; paint-order: stroke fill; }
+.fm-credit { margin: -2px 0 0; text-align: center; font-size: 10px; color: #3a2a22; }
 
 /* 面板（倉庫、訂單、商店） */
 .fm-btn { padding: 8px 14px; border: none; border-radius: 100px; background: var(--fm-accent); color: var(--fm-on); font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
@@ -100,3 +100,31 @@
 
 .fm-dim { opacity: .5; } .stock-row .bk-icon { width: 34px; text-align: center; } .stock-row .st-name small { display: block; } .bk-stars { color: #ffb300; letter-spacing: 1px; }
 .stock-row .fpx, .order .fpx, .shop-row .fpx, .fm-sheet h3 .fpx { vertical-align: middle; }
+
+/* 整張地圖要一次看得到：寬度跟著剩下的高度縮（抬頭列和提示大約佔 92px）。不支援 cqh 的舊裝置維持原寬、可捲動 */
+@supports (height: 1cqh) {
+  .farm-app .fm-stage { container-type: size; }
+  .farm-app .fm-world { width: clamp(220px, calc((100cqh - 92px) * .7), min(calc(100% - 24px), 336px)); }
+}
+
+/* 面板裡的按鈕和列也用同一套深色邊 */
+.fm-sheet { border-top: 4px solid #3a2a22; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.farm-app .stock-row, .farm-app .order, .farm-app .shop-row { border: 2px solid #3a2a22; }
+.farm-app .fm-primary, .farm-app .fm-btn { border: 3px solid #3a2a22; box-shadow: 0 4px 0 #3a2a22; }
+.farm-app .fm-primary { margin-bottom: 4px; }
+
+/* 炊煙、路燈和螢火蟲：--lit 是亮度（0 白天、1 深夜） */
+.fm-smoke { position: absolute; left: calc(var(--t) * 6.05); top: calc(var(--t) * .55); width: 10px; height: 12px; pointer-events: none; background: #8d5a2e; border: 2px solid #2b1b17; }
+.fm-smoke i { position: absolute; left: 1px; top: -10px; width: 8px; height: 8px; background: #f1ece2; opacity: 0; animation: fm-smoke 3s linear infinite; }
+.fm-smoke i:nth-child(2) { animation-delay: -1s; } .fm-smoke i:nth-child(3) { animation-delay: -2s; }
+@keyframes fm-smoke { from { transform: translate(0, 4px) scale(.6); opacity: .9; } to { transform: translate(12px, -22px) scale(1.7); opacity: 0; } }
+.fm-lights { position: absolute; inset: 0; z-index: 4; pointer-events: none; --lit: 0; }
+.fm-lamp { position: absolute; left: calc(var(--t) * var(--x)); top: calc(var(--t) * var(--y)); width: calc(var(--t) * .75); height: calc(var(--t) * 1.6); }
+.fm-lamp::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 6px; height: 74%; margin-left: -3px; background: #6f5a4c; border: 1px solid #2b1b17; }
+.fm-lamp b { position: absolute; left: 50%; top: 12%; width: 14px; height: 14px; margin-left: -10px; border: 3px solid #2b1b17; border-radius: 3px; background: #d8ccaa; box-shadow: 0 -5px 0 -2px #2b1b17; }
+.fm-lamp b::after { content: ''; position: absolute; inset: 0; background: #ffe27a; opacity: var(--lit); }
+.fm-lamp i { position: absolute; left: 50%; top: 24%; width: calc(var(--t) * 3.2); height: calc(var(--t) * 3.2); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 110, .6), rgba(255, 214, 110, 0) 68%); mix-blend-mode: screen; opacity: var(--lit); }
+.fm-firefly { position: absolute; width: 4px; height: 4px; background: #f4ff8a; box-shadow: 0 0 6px 2px rgba(220, 255, 120, .8); opacity: var(--lit); animation: fm-fly 4s ease-in-out var(--dl) infinite alternate; }
+@keyframes fm-fly { 50% { transform: translate(14px, -12px); } 100% { transform: translate(-10px, 9px); } }
+@media (prefers-reduced-motion: reduce) { .fm-smoke i, .fm-firefly { animation: none; } }
+html[data-motion="off"] .fm-smoke i, html[data-motion="off"] .fm-firefly { animation: none; }
