@@ -80,6 +80,7 @@ async function loadApps() {
         import('./personal-wiki/index.js'),
         import('./smart-painter/index.js'),
         import('./guzi-guide/index.js'),
+        import('./omikuji/index.js'),
         import('./countdown/index.js'),
         import('./shelf/index.js'),
         import('./plush/index.js'),

@@ -1,4 +1,4 @@
-/* 盼日子、痛櫃、棉花窩、小樹時光、碎碎念 */
+/* 盼日子、痛櫃、棉花窩、小樹時光、碎碎念、抽籤 */
 .mn-main { padding: 12px 14px 96px; color: var(--ios-text); }
 .mn-card { background: var(--ios-surface); border: 1px solid var(--ios-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
 .mn-row { display: flex; align-items: center; gap: 10px; }
@@ -51,3 +51,22 @@
 .mu-replies .mu-replies .mu-replies { margin-left: 0; padding-left: 0; border-left: 0; }
 .mu-post { padding: 8px 0; }
 .mu-thread { border-bottom: 1px solid var(--ios-border); padding-bottom: 4px; margin-bottom: 4px; }
+
+/* 抽籤 */
+.om-stage { overflow-x: auto; border-radius: 14px; }
+.om-stage canvas { height: 58vh; width: auto; max-width: none; margin: 0 auto; border-radius: 14px; }
+.om-actions { display: flex; gap: 8px; margin: 10px 0; }
+.om-actions .mn-btn { flex: 1; padding: 9px; font-size: 14px; }
+.om-field { margin-bottom: 12px; }
+.om-label { display: block; font-size: 12px; color: var(--ios-muted); margin-bottom: 4px; }
+.om-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.om-row .om-label { margin-bottom: 0; }
+.om-input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--ios-border); border-radius: 10px; background: var(--ios-surface); color: var(--ios-text); font-size: 16px; box-sizing: border-box; }
+.om-input.om-narrow { flex: 0 0 36%; }
+.om-input.om-tiny { flex: 0 0 5.6em; }
+.om-color { width: 48px; height: 34px; padding: 2px; border: 1px solid var(--ios-border); border-radius: 8px; background: var(--ios-surface); margin-right: 12px; }
+.om-range { width: 100%; }
+.om-toggle.on { background: var(--ios-text); color: var(--ios-bg); }
+.om-result { padding: 12px 16px 20px; text-align: center; }
+.om-result img { max-width: 100%; max-height: 50vh; border-radius: 10px; }
+.om-result .mn-actions { justify-content: center; margin-top: 10px; }

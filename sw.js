@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v440';
+const CACHE_NAME = 'sxios-v441';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -204,6 +204,8 @@ const APP_ASSETS = [
   '/siios/js/apps/music/soundcloud.js',
   '/siios/js/apps/music/studio.js',
   '/siios/js/apps/music/style.css',
+  '/siios/js/apps/omikuji/draw.js',
+  '/siios/js/apps/omikuji/index.js',
   '/siios/js/apps/passkey/index.js',
   '/siios/js/apps/passkey/style.css',
   '/siios/js/apps/payment-code/index.js',
@@ -412,10 +414,11 @@ const APP_ASSETS = [
   '/siios/js/core/music-library.js',
   '/siios/js/core/music-render.js',
   '/siios/js/core/music-suggest.js',
+  '/siios/js/core/omikuji.js',
   '/siios/js/core/onboarding-core.js',
   '/siios/js/core/onboarding.js',
-  '/siios/js/core/openai-compat.js',
   '/siios/js/core/openai-compat-install.js',
+  '/siios/js/core/openai-compat.js',
   '/siios/js/core/orders.js',
   '/siios/js/core/penalty.js',
   '/siios/js/core/period-calculator.js',
