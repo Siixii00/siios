@@ -14,6 +14,10 @@ import {
 } from './house.js';
 import { relationStage, emptyRelation, SOUVENIRS, SCENES } from '../dating/dating-data.js';
 import { GROCERY, sanitizePantry } from '../dating/menus.js';
+import { createDiorama, webglOk } from '../../core/diorama.js';
+import { roomSpec, cellAt } from './room3d.js';
+import { lightFor } from '../dating/scene3d.js';
+import { timeSlot } from '../dating/dating-data.js';
 
 // 宅家：佈置房間（家具從錢包購買）、做活動恢復精力、邀請角色來家裡、每日任務。
 // 房子有好幾個空間：我的房間、客廳（自己佈置）、角色的房間（角色自己佈置，存下來）、小孩的房間（要蓋）、家門外的儲藏室與車庫。
@@ -134,7 +138,34 @@ async function renderHome() {
   // 素材表上 (c, r) 開始、w×h 塊的圖塊；每塊分開畫，避免素材的 1px 間隙出現在家具中間
   const tiles = (c, r, w, h) => Array.from({ length: w * h }, (_, i) => `<i class="tl" style="--c:${c + i % w};--r:${r + Math.floor(i / w)}"></i>`).join('');
   const piece = (c, r, w, h, style, cls = '', attrs = '') => `<div class="furn ${cls}" ${attrs} style="--w:${w};${style}">${tiles(c, r, w, h)}</div>`;
-  const cellOf = (fl, e) => { const r = fl.getBoundingClientRect(), t = r.width / COLS; return [Math.floor((e.clientX - r.left) / t), Math.floor((e.clientY - r.top) / t)]; };
+  const cellOf = (fl, e) => {
+    if (fl.hasAttribute('data-room3d')) {
+      const p = dio?.pick(e.clientX, e.clientY), r = cur(), at = p?.key && r.pos[p.key], a = at && ART[r.placed[p.key]];
+      if (a && !a.flat) return [Math.max(at.x, Math.min(at.x + a.w - 1, Math.floor(p.hit.x))), at.y];
+      return (p?.floor && cellAt(p.floor.x, p.floor.z)) || null;
+    }
+    const r = fl.getBoundingClientRect(), t = r.width / COLS; return [Math.floor((e.clientX - r.left) / t), Math.floor((e.clientY - r.top) / t)];
+  };
+
+  // 把立體房間放進剛畫好的頁面。畫布整個 App 只建一次
+  function mount3d() {
+    const host = container.querySelector('[data-room3d]');
+    if (!host || !use3d) return;
+    const place = (tries = 60) => {
+      if (!alive || !host.isConnected) { if (alive && tries) requestAnimationFrame(() => place(tries - 1)); return; } // 第一次畫的時候頁面還沒接上
+      const { r, editable } = board, w = host.clientWidth, spec = roomSpec(r, WALLS[r.wall]?.hex || WALLS[0].hex);
+      host.appendChild(dio.canvas);
+      // 室內開著燈：晚上也看得清楚，只有色調和檯燈跟著時段
+      const day = lightFor(timeSlot().id);
+      dio.show({ parts: spec.shell, items: spec.items }, { ...day, hemi: Math.max(day.hemi, 1.7), sun: Math.max(day.sun, 1.15), sunColor: day.lamps ? '#ffe2bd' : day.sunColor });
+      dio.frame({ target: [COLS / 2, 0.5, ROWS / 2 - 0.3], tilt: 43, dist: 22, fitW: COLS + 0.45, fitH: 6.3, area: 6 }, w, host.clientHeight);
+      if (editable && sel && r.placed[sel]) dio.select(sel, ART[r.placed[sel]].w);
+      dio.render();
+    };
+    if (dio) return place();
+    dioLoading ||= createDiorama().then(d => { if (alive) dio = d; else d.dispose(); }).catch(e => { console.warn('[stay] 立體房間開不起來，改用平面圖', e); use3d = false; });
+    dioLoading.then(() => { if (!alive) return; if (use3d) place(); else draw(); });
+  }
 
   function moveTo(slot, x, y) {
     const r = cur(), p = snap(r.placed[slot], x, y);
@@ -144,7 +175,11 @@ async function renderHome() {
   }
 
   // 一個房間的畫面。editable：可以點、拖曳（角色的房間只能看）
+  let board = null; // 現在畫面上是哪一間房
+  let dio = null, dioLoading = null, use3d = webglOk();
   function boardHtml(r, editable) {
+    board = { r, editable };
+    if (use3d) return `<div class="r-board r-3d sx-keep${editable && sel ? ' sel' : ''}" data-room3d ${editable ? 'data-act="floor"' : ''}></div>`;
     const furniture = Object.keys(r.placed).map(slot => {
       const a = ART[r.placed[slot]], p = r.pos[slot];
       return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x};--y:${p.y};z-index:${a.flat ? 1 : 2 + p.y}`, `${a.flat ? 'flat' : ''} ${editable && sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
@@ -269,6 +304,7 @@ async function renderHome() {
   function draw() {
     const at = ['.page', '.shop-strip', '.h-rooms', '.h-subtabs', '.h-sheet'].map(q => { const el = container.querySelector(q); return el && [q, el.scrollTop, el.scrollLeft]; }).filter(Boolean);
     container.innerHTML = shown = view();
+    mount3d();
     for (const [q, top, left] of at) { const el = container.querySelector(q); if (el) { el.scrollTop = top; el.scrollLeft = left; } }
   }
 
@@ -406,7 +442,9 @@ async function renderHome() {
     if (act === 'visitroom') return run(() => visitRoom(charSel || chars[0]?.id));
     if (act === 'floor') {
       if (Date.now() - lastDrag < 300) return; // 剛拖曳完，後面接著來的 click 不算
-      const r = cur(), [cx, cy] = cellOf(el, e), hit = itemAt(r.placed, r.pos, cx, cy);
+      const r = cur(), cell = cellOf(el, e);
+      if (!cell) return;
+      const [cx, cy] = cell, hit = itemAt(r.placed, r.pos, cx, cy);
       if (hit && !ART[r.placed[hit]].flat) sel = hit === sel ? null : hit;
       else if (sel && moveTo(sel, cx, cy)) return run(async () => {});
       else sel = hit === sel ? null : hit;
@@ -461,11 +499,12 @@ async function renderHome() {
   container.addEventListener('change', e => { if (e.target.matches('[data-act="charsel"]')) { charSel = e.target.value; draw(); } });
   // 拖曳：先點選家具，再按住它移動（沒選取時不攔截，頁面照常能捲動）
   container.addEventListener('pointerdown', e => {
-    const fl = e.target.closest('.r-floor');
+    const fl = e.target.closest('.r-floor, [data-room3d]');
     if (!fl || !sel || busy || room === 'char' || room === 'out') return;
-    const r = cur();
-    if (itemAt(r.placed, r.pos, ...cellOf(fl, e)) !== sel) return;
-    drag = { fl, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+    const r = cur(), cell = cellOf(fl, e);
+    if (!cell || itemAt(r.placed, r.pos, ...cell) !== sel) return;
+    const from = fl.hasAttribute('data-room3d') ? dio.pick(e.clientX, e.clientY).floor : null;
+    drag = { fl, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, from };
     fl.setPointerCapture(e.pointerId);
   });
   container.addEventListener('pointermove', e => {
@@ -473,7 +512,10 @@ async function renderHome() {
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     drag.moved = true;
-    drag.fl.querySelector('.furn.on').style.transform = `translate(${dx}px,${dy}px)`;
+    if (drag.from) {
+      const to = dio.pick(e.clientX, e.clientY).floor;
+      if (to) { drag.by = [to.x - drag.from.x, to.z - drag.from.z]; dio.move(sel, ...drag.by); }
+    } else drag.fl.querySelector('.furn.on').style.transform = `translate(${dx}px,${dy}px)`;
   });
   container.addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -481,8 +523,10 @@ async function renderHome() {
     drag = null;
     if (!d.moved) return;
     lastDrag = Date.now();
-    const t = d.fl.getBoundingClientRect().width / COLS, p = cur().pos[sel];
-    run(async () => { moveTo(sel, p.x + Math.round((e.clientX - d.x0) / t), p.y + Math.round((e.clientY - d.y0) / t)); });
+    const p = cur().pos[sel];
+    const t = d.from ? 0 : d.fl.getBoundingClientRect().width / COLS;
+    const [mx, my] = d.from ? d.by || [0, 0] : [(e.clientX - d.x0) / t, (e.clientY - d.y0) / t];
+    run(async () => { moveTo(sel, p.x + Math.round(mx), p.y + Math.round(my)); });
   });
   container.addEventListener('pointercancel', () => { if (drag) { drag = null; draw(); } });
   draw();
@@ -495,7 +539,7 @@ async function renderHome() {
     }
     if (view() !== shown) draw(); // 沒有東西變就不重畫
   }, 5000);
-  return { element: container, cleanup: () => { alive = false; clearInterval(timer); } };
+  return { element: container, cleanup: () => { alive = false; clearInterval(timer); dio?.dispose(); dio = null; } };
 }
 
 export default {

@@ -91,3 +91,8 @@
 .h-store { background: var(--home-card); border-radius: 12px; padding: 12px 14px; color: var(--home-text); }
 .h-store h3 { margin: 10px 0 6px; font-size: 13px; color: var(--home-muted); } .h-store h3:first-child { margin-top: 0; }
 .h-store .h-chips { margin-bottom: 4px; } .h-store small { font-size: 11px; color: var(--home-sub); }
+
+/* 立體房間（js/core/diorama.js 畫的）。沒有 WebGL 時不會出現，用上面的平面版 */
+.r-3d { aspect-ratio: 1 / 0.92; background: linear-gradient(#4a3f55, #2f2838); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.r-3d.sel { touch-action: none; }
+.r-3d canvas { pointer-events: none; }

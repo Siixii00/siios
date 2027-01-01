@@ -205,4 +205,16 @@ export default {
     "立繪": "Tranh nhân vật",
     "暫停": "Tạm dừng",
     "重置": "Đặt lại",
+    // 街機廳大廳
+    "紀錄": "Kỷ lục",
+    "今日挑戰": "Thử thách hôm nay",
+    "還有 {} 個": "Còn {}",
+    "都完成了": "Đã xong hết",
+    "今天的挑戰都完成了，明天再來": "Đã hoàn thành mọi thử thách hôm nay, mai quay lại nhé",
+    "祈願機": "Máy cầu nguyện",
+    "聲音：開": "Âm thanh: bật",
+    "聲音：關": "Âm thanh: tắt",
+    "累計星星": "Tổng số sao",
+    "每日挑戰連續天數": "Số ngày thử thách liên tiếp",
+    "抽卡總抽數": "Tổng lượt gacha",
 };

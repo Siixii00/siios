@@ -117,4 +117,16 @@ export default {
     '立繪': 'Artwork',
     '暫停': 'Pause',
     '重置': 'Reset',
+    // 街機廳大廳
+    "紀錄": "Records",
+    "今日挑戰": "Daily challenge",
+    "還有 {} 個": "{} left",
+    "都完成了": "All done",
+    "今天的挑戰都完成了，明天再來": "All of today’s challenges are done. Come back tomorrow",
+    "祈願機": "Wish machine",
+    "聲音：開": "Sound: on",
+    "聲音：關": "Sound: off",
+    "累計星星": "Total stars",
+    "每日挑戰連續天數": "Daily streak (days)",
+    "抽卡總抽數": "Total pulls",
 };

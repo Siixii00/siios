@@ -3,7 +3,10 @@ import { createElement, createToast } from '../../components.js';
 import { isRestricted } from '../../core/age-gate.js';
 import { SettingsDB } from '../../db.js';
 import { getBalance, charge, formatMoney, WalletError } from '../../core/wallet.js';
-import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak } from './games/levels.js';
+import { loadProgress, totalStars, GEMS_PER_STAR, loadStreak, loadDaily } from './games/levels.js';
+import { lobbyHtml, nextDaily, DAILY_GAMES } from './lobby.js';
+import { sfx, soundOn, setSound } from '../../core/game-sfx.js';
+import { bindRipple } from '../../core/game-fx.js';
 import { openWish } from './gacha-wish.js';
 import { PITY4, rate5At, rateInfo, pick5, upOf, recentHistory } from './gacha-rates.js';
 import { LEVELS as L2048 } from './games/g2048-core.js';
@@ -289,12 +292,14 @@ const GAMES = [
 // 各遊戲累計的星星（不含消消樂，它有自己的 App）
 async function starSummary() {
   let got = 0, all = 0;
+  const stars = {};
   for (const g of GAMES) {
     if (!g.store) continue;
-    got += totalStars(await loadProgress(g.store));
+    stars[g.id] = totalStars(await loadProgress(g.store));
+    got += stars[g.id];
     all += g.total * 3;
   }
-  return { got, all };
+  return { got, all, stars };
 }
 
 async function renderArcade(params) {
@@ -312,18 +317,74 @@ async function renderArcade(params) {
     
     <div class="page">
       <p class="arcade-summary" id="arcade-summary"></p>
-      <nav class="arcade-nav">${GAMES.map(g => `<button class="arcade-nav-btn" data-game="${g.id}">${g.name}</button>`).join('')}</nav>
       <div id="arcade-content"></div>
     </div>
   `;
   
   const backBtn = container.querySelector('.ios-back-btn');
-  backBtn.onclick = () => Router.back();
+  const title = container.querySelector('.menu-title');
   
   let content = container.querySelector('#arcade-content');
   let stopGame = null;
   let token = 0;
-  const lastGame = (await SettingsDB.get('arcade_last_game')) || 'gacha';
+  let lastGame = (await SettingsDB.get('arcade_last_game')) || '';
+  let inGame = false;
+  bindRipple(container, '.ar-cab, .ar-machine, .ar-dock button, .ar-round');
+  // 遊戲裡按返回回大廳；大廳按返回才離開街機廳
+  backBtn.onclick = () => { sfx('back'); inGame ? showLobby() : Router.back(); };
+
+  function freshContent() {
+    const fresh = document.createElement('div');
+    fresh.id = 'arcade-content';
+    content.replaceWith(fresh);
+    content = fresh;
+    return fresh;
+  }
+  async function dailyDone() {
+    const done = {};
+    for (const id of DAILY_GAMES) done[id] = !!(await loadDaily(id));
+    return done;
+  }
+
+  async function showLobby() {
+    const mine = ++token;
+    if (stopGame) { stopGame(); stopGame = null; }
+    inGame = false;
+    await loadGachaState();
+    const [{ got, all, stars }, done] = await Promise.all([starSummary(), dailyDone()]);
+    if (mine !== token) return;
+    container.classList.add('ar-home');
+    const target = freshContent();
+    target.innerHTML = lobbyHtml({ games: GAMES, stars, total: got, all, gems: gachaState.currency, done, last: lastGame });
+    target.querySelectorAll('[data-game]').forEach(b => { b.onclick = () => { sfx('open'); show(b.dataset.game); }; });
+    target.querySelector('[data-act="back"]').onclick = () => { sfx('back'); Router.back(); };
+    target.querySelector('[data-act="records"]').onclick = () => { sfx('pop'); showRecords(target); };
+    const sound = target.querySelector('[data-act="sound"]');
+    const paintSound = () => { sound.setAttribute('aria-pressed', String(soundOn())); sound.textContent = soundOn() ? '聲音：開' : '聲音：關'; };
+    paintSound();
+    sound.onclick = () => { setSound(!soundOn()); paintSound(); sfx('tap'); };
+    target.querySelector('[data-act="daily"]').onclick = async () => {
+      sfx('open');
+      const id = nextDaily(await dailyDone());
+      if (!id) return createToast('今天的挑戰都完成了，明天再來', 'info');
+      show(id);
+    };
+  }
+
+  // 紀錄：各遊戲的星星、每日挑戰連續天數、抽卡總抽數
+  async function showRecords(target) {
+    const [{ got, all, stars }, streak] = await Promise.all([starSummary(), loadStreak()]);
+    const sheet = document.createElement('div');
+    sheet.className = 'ar-sheet';
+    sheet.innerHTML = `<div class="ar-card"><h3>紀錄</h3>
+      <ul>${GAMES.filter(g => g.store).map(g => `<li><span>${g.name}</span><b>★ ${stars[g.id]} / ${g.total * 3}</b></li>`).join('')}
+        <li><span>累計星星</span><b>★ ${got} / ${all}</b></li>
+        <li><span>每日挑戰連續天數</span><b>${streak}</b></li>
+        <li><span>抽卡總抽數</span><b>${gachaState.stats.total}</b></li></ul>
+      <button class="ar-close">關閉</button></div>`;
+    sheet.onclick = e => { if (e.target === sheet || e.target.closest('.ar-close')) sheet.remove(); };
+    target.querySelector('.ar-lobby')?.appendChild(sheet);
+  }
 
   async function refreshSummary() {
     const { got, all } = await starSummary();
@@ -334,15 +395,15 @@ async function renderArcade(params) {
 
   async function show(id) {
     const mine = ++token;
-    refreshSummary();
     if (stopGame) { stopGame(); stopGame = null; }
-    container.querySelectorAll('.arcade-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.game === id));
+    inGame = true;
+    lastGame = id;
+    container.classList.remove('ar-home');
+    title.textContent = GAMES.find(g => g.id === id)?.name || '街機廳';
+    refreshSummary();
     // 每個遊戲用全新的容器：各遊戲會在容器上綁點擊事件，換遊戲時舊的事件如果還在，會和新遊戲互相干擾（例如貪吃蛇的方向按鈕會被別的遊戲的 data-d 觸發）
-    const fresh = document.createElement('div');
-    fresh.id = 'arcade-content';
-    content.replaceWith(fresh);
-    content = fresh;
-    const target = fresh; // 之後有 await，使用者可能已經切到別的遊戲，所以不能再讀 content
+    const target = freshContent(); // 之後有 await，使用者可能已經切到別的遊戲，所以不能再讀 content
+    target.className = 'fx-screen';
     SettingsDB.set('arcade_last_game', id);
     if (id === 'gacha') {
       if (isRestricted('gacha')) {
@@ -358,8 +419,7 @@ async function renderArcade(params) {
     if (mine !== token) stop?.(); else stopGame = stop;
   }
 
-  container.querySelectorAll('.arcade-nav-btn').forEach(b => { b.onclick = () => show(b.dataset.game); });
-  show(GAMES.some(g => g.id === lastGame) ? lastGame : 'gacha');
+  showLobby();
 
   return { element: container, cleanup: () => { token++; if (stopGame) stopGame(); closeWish?.(false); closeWish = null; } };
 }

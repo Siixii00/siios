@@ -104,3 +104,69 @@ html[data-motion="off"] .home-page-dot,
 html[data-motion="off"] .kakao-bottom-sheet { transition: none; }
 html[data-motion="off"] button:not(:disabled):active,
 html[data-motion="off"] [role="button"]:active { scale: 1; }
+
+/* ───── 遊戲畫面（街機廳、約會）的手感 ─────
+   曲線沿用上面的；水波紋由 js/core/game-fx.js 加上去 */
+@property --fx-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes fx-spin { to { --fx-angle: 360deg; } }
+
+/* 立體按鈕：按下沉下去、放開彈回，不要用跳的 */
+button.ar-round, .ar-dock button, button.dt-round, .dt-dock button, button.dt-hud-chip {
+    transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, scale 0.2s var(--motion-spring);
+}
+
+/* 水波紋 */
+:where(.ar-cab, .ar-machine, .ar-dock button, .ar-round, .dt-dock button, .dt-round, .dt-hud-chip, .dt-who-btn) { position: relative; }
+.fx-ripple { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.fx-ripple > i { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: fx-ripple 0.45s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes fx-ripple { from { opacity: 0.3; scale: 0.1; } to { opacity: 0; scale: 1; } }
+
+/* 主按鈕：一道光沿著邊框走，一個畫面只有一顆 */
+.fx-beam { position: relative; }
+.fx-beam::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    padding: 3px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--fx-angle, 0deg), transparent 0 66%, rgba(255, 238, 150, 0.9) 82%, #fff 90%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: fx-spin 3.2s linear infinite;
+}
+
+/* 進場：機台一台一台出現、換頁淡入、首頁的對話框從尖角彈出 */
+@keyframes fx-enter { from { opacity: 0; translate: 0 10px; scale: 0.96; } }
+.ar-grid > * { animation: fx-enter 0.22s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes fx-screen { from { opacity: 0.4; translate: 0 8px; } }
+.fx-screen { animation: fx-screen 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes fx-pop { from { opacity: 0; scale: 0.9; } }
+/* 對話框本身用 transform 往左上移過，尖角落在元素的 0 0 */
+.dt-say-bubble { transform-origin: 0 0; animation: fx-pop 0.22s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+
+/* AI 思考中：三個點換成一顆轉動的小球 */
+.dt-typing .dt-bubble > .dt-dot { display: none; }
+.dt-typing .dt-bubble::before {
+    content: '';
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 9%, transparent 36%),
+        conic-gradient(from var(--fx-angle, 0deg), #ff9d7a, #ffd166, #9ad0ff, #c7a6ff, #ff9d7a);
+    animation: fx-spin 1.4s linear infinite;
+}
+
+html[data-motion="off"] .fx-beam::after,
+html[data-motion="off"] .fx-screen,
+html[data-motion="off"] .ar-grid > *,
+html[data-motion="off"] .dt-say-bubble,
+html[data-motion="off"] .dt-typing .dt-bubble::before { animation: none; }
+html[data-motion="off"] .fx-ripple { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-beam::after, .fx-screen, .ar-grid > *, .dt-say-bubble, .dt-typing .dt-bubble::before { animation: none; }
+    .fx-ripple { display: none; }
+}

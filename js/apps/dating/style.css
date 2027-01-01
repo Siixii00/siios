@@ -348,3 +348,57 @@ p.nl-bad { margin: 0; font-size: 12.5px; }
 .sc-tmdb input { width: 100%; box-sizing: border-box; margin: 6px 0; }
 .sc-design .nl { margin-bottom: 8px; }
 .dt-play { border: 1px solid var(--dt-primary); }
+
+/* ───── 約會畫面的立體場景（date-stage.js）。沒有 WebGL 時不會掛 dt-has3d，維持上面的平面版 ───── */
+.dt-has3d { isolation: isolate; overflow: hidden; }
+.dt-stage3d { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.dt-stage3d canvas { display: block; }
+.dt-view3d { flex: 1 1 0; min-height: 0; }
+.dt-has3d .dt-head { box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.dt-has3d .dt-messages { flex: 0 1 38%; min-height: 96px; -webkit-mask-image: linear-gradient(transparent, #000 22px); mask-image: linear-gradient(transparent, #000 22px); padding-top: 18px; }
+.dt-has3d .dt-narration, .dt-has3d .dt-bubble { box-shadow: 0 3px 10px rgba(0, 0, 0, .16); }
+/* 小人已經站在場景裡，上面那排就不重複放（立繪照舊顯示） */
+.dt-has3d .dt-head .dt-duo > .dt-sprite { display: none; }
+.dt-has3d .dt-head .dt-duo:not(:has(.dt-fig)) { display: none; }
+.dt-has3d .dt-input-area, .dt-has3d .dt-panel { box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+
+/* ───── 立體首頁：小鎮背景＋遊戲式的卡片與按鈕（沒有 WebGL 時不會出現） ───── */
+.dating-app.dt-town-home > .ios-header { display: none !important; }
+.dt-town-home .dt-page { padding: 0 !important; overflow: hidden; }
+.dt-home { --dt-top: max(12px, env(safe-area-inset-top, 0px)); --g-ink: #4a2c1d; --g-cream: #fff6e3; --g-gold: #ffd86b; --g-orange: #ff9d5c; position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: var(--dt-top) 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+body.sx-bars .dt-home { --dt-top: max(36px, env(safe-area-inset-top, 0px)); }
+.dt-home button { font-family: inherit; color: var(--g-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dt-hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.dt-round { justify-self: start; width: 44px; height: 44px; border-radius: 50%; background: var(--g-cream); border: 3px solid var(--g-ink); box-shadow: 0 4px 0 var(--g-ink); font-size: 16px; }
+.dt-signboard { margin: 0; padding: 8px 28px; border-radius: 14px; background: #b8503f; color: #fff6e3; border: 3px solid var(--g-ink); box-shadow: 0 5px 0 var(--g-ink); font-size: 20px; letter-spacing: .2em; text-indent: .2em; white-space: nowrap; }
+.dt-coin { justify-self: end; min-width: 0; padding: 6px 14px; border-radius: 999px; background: var(--g-cream); color: var(--g-ink); border: 3px solid var(--g-ink); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dt-coin:empty { visibility: hidden; }
+.dt-hud-row { display: flex; justify-content: flex-end; gap: 8px; }
+.dt-hud-chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--g-cream); border: 2px solid var(--g-ink); font-size: 12px; }
+.dt-home .dt-view3d { position: relative; }
+.dt-say-bubble { position: absolute; left: 50%; transform: translate(-50%, -100%); margin-top: -10px; padding: 7px 14px; border-radius: 14px; background: #fff; color: var(--g-ink); border: 3px solid var(--g-ink); font-size: 13px; font-weight: 700; white-space: nowrap; top: 40%; }
+.dt-say-bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; background: #fff; border: solid var(--g-ink); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
+.dt-who { display: flex; gap: 8px; justify-content: center; overflow-x: auto; padding: 2px; flex: none; }
+.dt-who-btn { flex: none; padding: 2px; border-radius: 50%; border: 3px solid rgba(74, 44, 29, .35); background: var(--g-cream); }
+.dt-who-btn.on { border-color: var(--g-ink); background: var(--g-gold); transform: translateY(-2px); }
+.dt-who-btn .dt-avatar { width: 34px; height: 34px; }
+.dt-homecard { position: relative; display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; box-sizing: border-box; flex: none; margin-top: 12px; padding: 22px 14px 14px; border-radius: 18px; background: var(--g-cream); border: 3px solid var(--g-ink); box-shadow: 0 6px 0 var(--g-ink); }
+.dt-homecard-name, .dt-homecard-stage { position: absolute; top: -14px; padding: 3px 14px; border: 3px solid var(--g-ink); border-radius: 10px; font-weight: 700; white-space: nowrap; }
+.dt-homecard-name { left: 14px; background: #3f5a73; color: #fff; font-size: 14px; max-width: 58%; overflow: hidden; text-overflow: ellipsis; }
+.dt-homecard-stage { right: 14px; background: var(--g-gold); font-size: 12px; }
+.dt-homecard-face { flex: none; width: 66px; height: 78px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 12px; border: 2px solid var(--g-ink); background: linear-gradient(#bfe3f5 60%, #a8d48f 60%); }
+.dt-homecard .dt-fig.dt-homecard-face .dt-portrait { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.dt-homecard-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.dt-homecard-info > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-homecard-info small { font-size: 11px; color: #8a6a55; }
+.dt-homecard .dt-bar { width: 100%; background: #ecdcc0; }
+.dt-dock { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; align-items: end; flex: none; padding-bottom: 5px; }
+.dt-dock button { padding: 14px 4px; border-radius: 16px; background: var(--g-gold); border: 3px solid var(--g-ink); box-shadow: 0 5px 0 var(--g-ink); font-weight: 700; font-size: 14px; }
+.dt-dock .dt-dock-main { padding: 19px 4px; background: var(--g-orange); font-size: 18px; }
+.dt-dock button:active, .dt-round:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--g-ink); }
+
+.dt-who-initial { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-weight: 700; font-size: 15px; }
+/* 打開動作面板時也要看得到兩個人：場景留一塊，面板矮一點、對話多讓一些 */
+.dt-has3d .dt-view3d { flex: 1 0.2 150px; }
+.dt-has3d .dt-panel { max-height: calc(var(--app-h, 100vh) * 0.28); flex: 0 1 auto; min-height: 0; }
+.dt-home .dt-view3d { flex: 1 1 0; }

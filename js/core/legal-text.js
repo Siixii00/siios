@@ -93,7 +93,8 @@ export const CREDITS = {
                 'idb 8.0.4（Jake Archibald）：ISC，IndexedDB 的小包裝。',
                 'qrcode-generator（Kazuhiko Arase）：MIT，產生付款碼的 QR Code。「QR Code」是 DENSO WAVE INCORPORATED 的註冊商標。',
                 'Tailwind CSS 3.4.17（含 forms、container-queries 外掛）：MIT，用來建置樣式，產生的 CSS 檔開頭保留了它的授權標示。',
-                'three.js 0.160.0：MIT，3D 預覽與約會的 3D 場景用到，自架在 App 裡。',
+                'three.js 0.160.0：MIT，3D 預覽與約會、宅家的 3D 場景用到，自架在 App 裡。',
+                'SoundWeaver 的按鈕音效（Copyright 2026 SoundWeaver contributors）：MIT，街機廳和約會首頁用到，授權全文放在 assets/sfx/LICENSE.txt。',
                 'opencc-js 1.4.2（nk2028）：MIT，簡體中文介面的繁簡轉換，自架在 App 裡；內含的 OpenCC 詞庫是 Apache License 2.0。',
                 'JSZip 3.10.2：MIT 或 GPLv3（擇一），MCP 市集打包下載用到，自架在 App 裡。',
                 '紫微斗數 MCP 的 Worker 範本，會請你自己安裝 Hono（MIT）與 lunar-javascript（MIT）。'

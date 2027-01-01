@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v445';
+const CACHE_NAME = 'sxios-v446';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -40,6 +40,7 @@ const APP_ASSETS = [
   '/siios/js/apps/arcade/games/sudoku-core.js',
   '/siios/js/apps/arcade/games/sudoku.js',
   '/siios/js/apps/arcade/index.js',
+  '/siios/js/apps/arcade/lobby.js',
   '/siios/js/apps/arcade/style.css',
   '/siios/js/apps/bilibili/index.js',
   '/siios/js/apps/bilibili/library.js',
@@ -91,6 +92,8 @@ const APP_ASSETS = [
   '/siios/js/apps/dating/three-models.js',
   '/siios/js/apps/dating/three-stage.js',
   '/siios/js/apps/dating/town.js',
+  '/siios/js/apps/dating/scene3d.js',
+  '/siios/js/apps/dating/date-stage.js',
   '/siios/js/apps/dating/wardrobe-items.js',
   '/siios/js/apps/dating/wardrobe.js',
   '/siios/js/apps/delivery/index.js',
@@ -164,6 +167,7 @@ const APP_ASSETS = [
   '/siios/js/apps/home/house.js',
   '/siios/js/apps/home/index.js',
   '/siios/js/apps/home/room.js',
+  '/siios/js/apps/home/room3d.js',
   '/siios/js/apps/home/style.css',
   '/siios/js/apps/instagram/index.js',
   '/siios/js/apps/instagram/style.css',
@@ -439,6 +443,14 @@ const APP_ASSETS = [
   '/siios/js/core/savings-store.js',
   '/siios/js/core/savings.js',
   '/siios/js/core/seeded.js',
+  '/siios/js/core/props3d.js',
+  '/siios/js/core/diorama.js',
+  '/siios/js/core/game-sfx.js',
+  '/siios/js/core/game-fx.js',
+  '/siios/assets/sfx/click-soft-tap.wav',
+  '/siios/assets/sfx/nav-forward.wav',
+  '/siios/assets/sfx/nav-back.wav',
+  '/siios/assets/sfx/popover-pop.wav',
   '/siios/js/core/share-link.js',
   '/siios/js/core/shelf.js',
   '/siios/js/core/shopping-store.js',

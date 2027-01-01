@@ -1490,4 +1490,8 @@ export default {
     "（第 {} 次約會{}）": "(date #{}{})",
     "，關係進展到「{}」": ", the relationship moved to “{}”",
     "在{}約會：{}": "Date at {}: {}",
+    // 約會首頁
+    "今天想去哪？": "Where to today?",
+    "衣櫥": "Wardrobe",
+    "出發約會": "Go on a date",
 };

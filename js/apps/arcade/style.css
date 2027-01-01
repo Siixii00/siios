@@ -457,3 +457,82 @@ body:not(.desktop-mode) .arcade-app .ios-header { padding-top: max(4px, env(safe
 :where(body[data-app="arcade"]) .gk-me .ag-msg { flex: 1; text-align: left; }
 :where(body[data-app="arcade"]) .gk-char { max-width: 140px; padding: 6px 10px; border-radius: 100px; background: var(--arcade-card); color: var(--arcade-text); border: 2px solid var(--arcade-border); font-size: 14px; }
 :where(body[data-app="arcade"]) .gk-talk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--arcade-muted); }
+
+/* ───── 大廳：一台遊戲一座機台（lobby.js） ───── */
+.arcade-app.ar-home > .ios-header, .arcade-app.ar-home .arcade-summary { display: none !important; }
+:where(body[data-app="arcade"]) .arcade-app.ar-home .page { padding: 0; background: #2a2050; }
+.arcade-app.ar-home #arcade-content { min-height: 100%; display: flex; flex-direction: column; }
+.ar-lobby { --g-ink: #231a3d; position: relative; isolation: isolate; box-sizing: border-box; flex: 1; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: var(--sx-top, 12px) 14px calc(12px + env(safe-area-inset-bottom, 0px)); color: #fff6e3; background: #2a2050; }
+.ar-lights { height: 7px; flex: none; margin: calc(-1 * var(--sx-top, 12px)) -14px 0; background: repeating-linear-gradient(90deg, #ffd34d 0 10px, #ff8a8a 10px 20px, #6fd6c8 20px 30px); }
+.ar-lobby button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ar-hud { display: flex; align-items: center; gap: 8px; }
+.ar-round { margin-right: auto; width: 44px; height: 44px; border-radius: 50%; background: #fff6e3; color: var(--g-ink); border: 3px solid var(--g-ink); box-shadow: 0 4px 0 var(--g-ink); font-size: 16px; }
+.ar-chip { display: inline-flex; gap: 6px; align-items: center; padding: 6px 14px; border-radius: 999px; background: #fff6e3; color: var(--g-ink); border: 3px solid var(--g-ink); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ar-sign { align-self: center; margin: 0; padding: 8px 30px; border-radius: 14px; background: #b8503f; color: #fff6e3; border: 3px solid var(--g-ink); box-shadow: 0 5px 0 var(--g-ink); font-size: 20px; letter-spacing: .2em; text-indent: .2em; }
+.ar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin-top: 6px; }
+.ar-cab { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: none; background: none; color: inherit; min-width: 0; }
+.ar-title { padding: 4px 2px; border: 3px solid var(--g-ink); border-radius: 10px 10px 0 0; background: var(--cab); color: var(--g-ink); font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-body { display: flex; justify-content: center; padding: 7px 0; margin: 0 6px; background: color-mix(in srgb, var(--cab) 35%, var(--g-ink)); border: solid var(--g-ink); border-width: 0 3px; }
+.ar-screen { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: 1fr; gap: 2px; box-sizing: border-box; width: 52px; height: 52px; padding: 4px; border-radius: 8px; background: #171230; border: 3px solid var(--g-ink); box-shadow: inset 0 0 8px rgba(120, 200, 255, .35); }
+.ar-c { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: hidden; border-radius: 2px; font: 800 11px/1 system-ui, sans-serif; color: var(--g-ink); background: #ffe6b0; }
+.ar-c-none, .ar-c-f { background: rgba(255, 255, 255, .07); }
+.ar-c-o { background: #fff; border-radius: 50%; }
+.ar-c-x { background: #000; border-radius: 50%; box-shadow: 0 0 0 1px #fff; }
+.ar-c-g { background: #6fe07a; }
+.ar-c-n { background: #4b4570; }
+.ar-c-r { background: #ff7a8a; border-radius: 50%; }
+.ar-c-a, .ar-c-b, .ar-c-c, .ar-c-d, .ar-c-e { color: transparent; }
+.ar-c-a { background: #ff7a8a; }
+.ar-c-b { background: #8fc6f0; }
+.ar-c-c { background: #ffd34d; }
+.ar-c-d { background: #6fd6c8; }
+.ar-c-e { background: #b9a4e6; }
+.ar-panel { display: flex; justify-content: center; gap: 8px; padding: 4px 0; border: 3px solid var(--g-ink); border-radius: 4px; background: var(--cab); box-shadow: 0 5px 0 var(--g-ink); }
+.ar-panel b { width: 7px; height: 7px; border-radius: 50%; background: #fff; border: 2px solid var(--g-ink); }
+.ar-stars { margin-top: 8px; min-height: 14px; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.ar-cab:active .ar-body, .ar-machine:active { filter: brightness(1.15); }
+.ar-cab .fx-ripple { bottom: 22px; border-radius: 10px 10px 4px 4px; } /* 水波紋只在機台上，不蓋下面的星數 */
+.ar-cab.ar-last { outline: 2px solid rgba(255, 255, 255, .75); outline-offset: 4px; border-radius: 12px; }
+.ar-machine.ar-last .ar-base { outline: 3px solid #fff; outline-offset: 2px; }
+.ar-floor { flex: 1; display: flex; align-items: flex-end; justify-content: space-around; min-height: 132px; margin: 0 -14px; padding: 6px 14px 4px; border-top: 8px solid #3a2b22; background: repeating-conic-gradient(#5a4781 0 25%, #4b3a6e 0 50%) 0 0 / 44px 44px; }
+.ar-guest .dt-sprite { display: block; width: calc(32px * var(--sp, 1)); height: calc(44px * var(--sp, 1)); background-size: calc(64px * var(--sp, 1)) calc(44px * var(--sp, 1)); background-repeat: no-repeat; image-rendering: pixelated; }
+.ar-guest .dt-sprite.flip { transform: scaleX(-1); }
+.ar-machine { display: flex; flex-direction: column; align-items: center; padding: 0; border: none; background: none; }
+.ar-dome { position: relative; width: 92px; height: 62px; border: 3px solid var(--g-ink); border-bottom: none; border-radius: 46px 46px 0 0; background: rgba(190, 220, 255, .35); }
+.ar-dome i { position: absolute; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--g-ink); left: 11px; bottom: 3px; background: #ffd34d; }
+.ar-dome i:nth-child(2) { left: 32px; background: #6fd6c8; }
+.ar-dome i:nth-child(3) { left: 53px; background: #ff7a8a; }
+.ar-dome i:nth-child(4) { left: 21px; bottom: 24px; background: #b9a4e6; }
+.ar-dome i:nth-child(5) { left: 43px; bottom: 24px; background: #7fe08a; }
+.ar-base { width: 112px; padding: 14px 0; border: 3px solid var(--g-ink); border-radius: 10px; background: #e8564a; color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 5px 0 var(--g-ink); }
+.ar-dock { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; align-items: end; flex: none; padding-bottom: 5px; }
+.ar-dock button { padding: 14px 4px; border-radius: 16px; background: #ffd86b; color: var(--g-ink); border: 3px solid var(--g-ink); box-shadow: 0 5px 0 var(--g-ink); font-weight: 700; font-size: 14px; }
+.ar-dock .ar-dock-main { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; background: #ff9d5c; font-size: 17px; }
+.ar-dock-main small { font-size: 11px; font-weight: 600; opacity: .8; }
+.ar-dock button:active, .ar-round:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--g-ink); }
+.ar-sheet { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, .65); }
+.ar-card { width: 100%; max-width: 320px; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: #fff6e3; color: var(--g-ink); border: 3px solid var(--g-ink); box-shadow: 0 6px 0 var(--g-ink); }
+.ar-card h3 { margin: 0 0 8px; text-align: center; }
+.ar-card ul { list-style: none; margin: 0; padding: 0; }
+.ar-card li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(35, 26, 61, .25); font-size: 14px; }
+.ar-close { width: 100%; margin-top: 12px; padding: 10px; border-radius: 12px; background: #ffd86b; color: var(--g-ink); border: 3px solid var(--g-ink); font-weight: 700; }
+/* 矮螢幕：整間大廳一頁放得下 */
+@media (max-height: 740px) {
+  .ar-lobby { gap: 6px; }
+  .ar-round { width: 38px; height: 38px; }
+  .ar-sign { padding: 3px 20px; font-size: 15px; }
+  .ar-grid { gap: 7px 14px; margin-top: 0; }
+  .ar-title { padding: 2px; font-size: 12px; }
+  .ar-body { padding: 2px 0; }
+  .ar-screen { width: 38px; height: 38px; padding: 2px; gap: 1px; }
+  .ar-c { font-size: 9px; }
+  .ar-panel { padding: 1px 0; box-shadow: 0 3px 0 var(--g-ink); }
+  .ar-stars { margin-top: 4px; min-height: 12px; font-size: 10px; }
+  .ar-cab .fx-ripple { bottom: 16px; }
+  .ar-floor { min-height: 74px; }
+  .ar-dome { display: none; }
+  .ar-base { padding: 10px 0; }
+  .ar-dock button { padding: 9px 4px; }
+  .ar-dock .ar-dock-main { padding: 6px 4px; font-size: 15px; }
+}
+.ar-machine .ar-base { width: auto; min-width: 112px; padding-left: 14px; padding-right: 14px; }

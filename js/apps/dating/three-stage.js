@@ -4,8 +4,17 @@
 let loading = null;
 export const loadThree = () => (loading ||= import('../../vendor/three.module.min.js').catch(e => { loading = null; throw e; }));
 
+// 只試一次：手機上能同時開的 WebGL 有限，每問一次就開一個會把畫面上的場景擠掉
+let webgl = null;
 export function webglOk() {
-    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+    if (webgl === null) {
+        try {
+            const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+            webgl = !!gl;
+            gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        } catch { webgl = false; }
+    }
+    return webgl;
 }
 
 export function disposeTree(obj) {
