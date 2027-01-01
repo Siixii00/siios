@@ -1,5 +1,18 @@
 // 盼日子、痛櫃、棉花窩、小樹時光、碎碎念
 export default {
+    // 五子棋
+    "五子棋": "Cờ caro",
+    "角色邊下邊說話（會用到你的 API）": "Nhân vật vừa chơi vừa nói (dùng API của bạn)",
+    "重新開局": "Ván mới",
+    "你是綠色鈕扣，先下。五顆以上連成一線就贏（沒有禁手）": "Bạn là cúc áo màu xanh và đi trước. Năm chiếc trở lên thẳng hàng là thắng (không có nước cấm)",
+    "還沒有角色，先跟電腦下；到「Char 設定」新增後就能找角色陪你": "Chưa có nhân vật nên bạn chơi với máy. Thêm trong cài đặt Char để chơi cùng",
+    "讓我一點": "Nhường tôi chút",
+    "認真下": "Chơi nghiêm túc",
+    "輪到你了": "Đến lượt bạn",
+    "對方思考中…": "Đang suy nghĩ…",
+    "🎉 你贏了！": "🎉 Bạn thắng!",
+    "😢 你輸了": "😢 Bạn thua",
+    "和局": "Hòa",
     "盼日子": "Đếm ngày",
     "痛櫃": "Tủ oshi",
     "棉花窩": "Tổ thú bông",

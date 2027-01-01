@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v440';
+const CACHE_NAME = 'sxios-v441';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -24,6 +24,8 @@ const APP_ASSETS = [
   '/siios/js/apps/arcade/games/daily.js',
   '/siios/js/apps/arcade/games/g2048-core.js',
   '/siios/js/apps/arcade/games/g2048.js',
+  '/siios/js/apps/arcade/games/gomoku-core.js',
+  '/siios/js/apps/arcade/games/gomoku.js',
   '/siios/js/apps/arcade/games/levels.js',
   '/siios/js/apps/arcade/games/lights-core.js',
   '/siios/js/apps/arcade/games/lights.js',

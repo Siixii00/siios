@@ -1,5 +1,18 @@
 // 盼日子、痛櫃、棉花窩、小樹時光、碎碎念
 export default {
+    // 五子棋
+    "五子棋": "Gomoku",
+    "角色邊下邊說話（會用到你的 API）": "Character talks while playing (uses your API)",
+    "重新開局": "New game",
+    "你是綠色鈕扣，先下。五顆以上連成一線就贏（沒有禁手）": "You are the green button and move first. Five or more in a row wins (no forbidden moves)",
+    "還沒有角色，先跟電腦下；到「Char 設定」新增後就能找角色陪你": "No characters yet, so you play the computer. Add one in Char settings to play together",
+    "讓我一點": "Go easy on me",
+    "認真下": "Play seriously",
+    "輪到你了": "Your turn",
+    "對方思考中…": "Thinking…",
+    "🎉 你贏了！": "🎉 You win!",
+    "😢 你輸了": "😢 You lost",
+    "和局": "Draw",
     '盼日子': 'Countdown', '痛櫃': 'Merch Shelf', '棉花窩': 'Plush Nest', '小樹時光': 'Little Grove', '碎碎念': 'Murmurs',
     '＋ 新增': '＋ Add', '已儲存': 'Saved', '照片': 'Photo', '選照片': 'Choose photo',
 

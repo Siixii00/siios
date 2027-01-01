@@ -275,6 +275,7 @@ function renderGachaGame(container) {
 // total：關卡數（累計星數的分母）；store：關卡進度存在 SettingsDB 的哪個鍵（見 games/levels.js 的 key）
 const GAMES = [
   { id: 'gacha', name: '抽卡模擬' },
+  { id: 'gomoku', name: '五子棋' },
   { id: 'g2048', name: '2048', store: '2048', total: L2048.length },
   { id: 'snake', name: '貪吃蛇', store: 'snake', total: LSNAKE },
   { id: 'memory', name: '翻牌配對', store: 'memory', total: LMEMORY.length },
