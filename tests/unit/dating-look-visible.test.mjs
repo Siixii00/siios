@@ -48,7 +48,7 @@ test('衣服設計器：欄位什麼時候出現，和小人實際畫得出來�
     const rnd = lcg(7);
     for (let k = 0; k < 300; k++) {
         const v = sanitizeValues(OUTFIT, Object.fromEntries(OUTFIT.fields.map(f => [f.key, f.kind === 'choice' ? Math.floor(rnd() * f.options.length) : f.kind === 'color' ? f.palette[Math.floor(rnd() * f.palette.length)].hex : ''])));
-        for (const key of ['topColor', 'topPattern', 'bottomColor', 'shoeColor', 'gearColor']) {
+        for (const key of ['topColor', 'topPattern', 'outerColor', 'bottomColor', 'shoeColor', 'gearColor']) {
             const f = OUTFIT.fields.find(x => x.key === key);
             const variants = f.kind === 'color' ? f.palette.map(p => p.hex) : f.options.map((_, i) => i);
             const sig = new Set(variants.map(x => spriteSvg({ ...DEFAULT_LOOK, ...outfitToLook({ ...v, [key]: x }) }))).size;

@@ -1,39 +1,7 @@
-// 3D 模型：妝容用的頭、金工飾品。Three.js 由 three-stage.js 載入後傳進來（THREE）。
-import { drawFace } from './design-draw.js';
+// 3D 模型：金工飾品、餐桌；頭和衣服人台在 three-head.js、three-outfit.js。Three.js 由 three-stage.js 載入後傳進來（THREE）。
 import { METALS } from './design-specs.js';
-import { SKINS, HAIR_COLORS, EYE_COLORS } from './pixel.js';
-
-// ───── 頭：臉（含妝）畫在貼圖上，貼在橢圓球的正面 ─────
-export function buildHead(THREE, v, look) {
-    const g = new THREE.Group();
-    const skin = SKINS[look.skin], hair = HAIR_COLORS[look.hairColor];
-    const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = skin; ctx.fillRect(0, 0, 1024, 512);
-    // 球的正面在貼圖橫向 25% 的位置；臉的範圍約水平 ±55°、垂直 ±45°
-    drawFace(ctx, { cx: 256, cy: 256, w: 330, h: 270, v, skin, eye: EYE_COLORS[look.eyeColor], hair, oval: false });
-    const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const gloss = v.base === 2;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(2, 64, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: gloss ? 0.32 : v.base === 1 ? 0.9 : 0.62, metalness: 0, envMapIntensity: 0.5 }));
-    head.scale.set(0.9, 1.08, 0.94); g.add(head);
-
-    const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.5, envMapIntensity: 0.5 });
-    // 頭頂與兩側的頭髮，前面留出額頭
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(2.1, 48, 28, Math.PI / 2 + 0.75, Math.PI * 2 - 1.5, 0, Math.PI * 0.62), hairMat);
-    cap.scale.set(0.93, 1.1, 0.98); g.add(cap);
-    const part = (geo, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, hairMat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); g.add(m); };
-    const ball = new THREE.SphereGeometry(1, 24, 16);
-    if ([2, 3, 6].includes(look.hair)) part(ball, 0, -1.2, -0.55, 1.75, 2.5, 1.2);
-    else if (look.hair === 1) part(ball, 0, -0.45, -0.3, 1.9, 1.55, 1.5);
-    else if (look.hair === 4) part(ball, 0, -0.2, -2.1, 0.55, 1.3, 0.55);
-    else if (look.hair === 5) { part(ball, -2.0, -0.6, -0.2, 0.5, 1.4, 0.5); part(ball, 2.0, -0.6, -0.2, 0.5, 1.4, 0.5); }
-    else if (look.hair === 7) part(ball, 0, 2.3, -0.2, 0.7, 0.7, 0.7);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.72, 1.3, 24), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 }));
-    neck.position.set(0, -2.15, -0.1); g.add(neck);
-    for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 })); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 1.82, -0.05, -0.05); g.add(ear); }
-    g.position.y = 0.4;
-    return g;
-}
+export { buildHead } from './three-head.js';
+export { buildMannequin } from './three-outfit.js';
 
 // ───── 金工飾品 ─────
 function gemMesh(THREE, stone, hex, r) {
@@ -109,76 +77,6 @@ export function buildJewelry(THREE, v) {
         stone(0, -R - r * 0.6, 0, r * 0.85, false);
         g.rotation.set(-0.5, 0.3, 0);
     }
-    return g;
-}
-
-// ───── 人台：穿上衣服設計的樣子（顏色、花紋、袖長、版型、上下身、鞋襪、配件）─────
-function patternTexture(THREE, pattern, hex) {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const x = c.getContext('2d');
-    x.fillStyle = hex; x.fillRect(0, 0, 128, 128);
-    x.fillStyle = 'rgba(255,255,255,.4)'; x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 10;
-    if (pattern === 1) for (let y = 0; y < 128; y += 32) x.fillRect(0, y, 128, 14);
-    else if (pattern === 2) { for (let i = 0; i < 128; i += 42) { x.fillRect(i, 0, 12, 128); x.fillRect(0, i, 128, 12); } }
-    else if (pattern === 3) { x.fillStyle = '#ffffff'; for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) { x.beginPath(); x.arc(16 + q * 32 + (r % 2) * 16, 16 + r * 32, 6, 0, Math.PI * 2); x.fill(); } }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
-    return t;
-}
-
-export function buildMannequin(THREE, v, look) {
-    const g = new THREE.Group();
-    const skin = SKINS[look.skin], hairHex = HAIR_COLORS[look.hairColor];
-    const mat = (hex, rough = 0.85, map = null) => new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : hex, map, roughness: rough, envMapIntensity: 0.4, side: THREE.DoubleSide });
-    const col = k => v[k]; // 衣服設計裡的顏色本來就是色碼
-    const add = (geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); g.add(o); return o; };
-    const skinM = mat(skin, 0.7), top = col('topColor');
-    const topM = mat(top, 0.85, v.topPattern ? patternTexture(THREE, v.topPattern, top) : null);
-    const bottomM = mat(col('bottomColor'));
-    const wide = [1, 1.18, 1.4][v.fit] ?? 1, onepiece = v.top === 2 || v.top === 6;
-    // 頭與頭髮
-    add(new THREE.SphereGeometry(0.62, 32, 24), skinM, 0, 2.55, 0);
-    add(new THREE.SphereGeometry(0.66, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(hairHex, 0.55), 0, 2.58, -0.03);
-    for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.06, 10, 8), mat('#2b2024', 0.4), s * 0.22, 2.55, 0.57);
-    add(new THREE.CylinderGeometry(0.2, 0.24, 0.35, 16), skinM, 0, 1.95, 0);
-    // 上身與袖子（袖長：無袖 0、短袖 0.55、七分袖 1.05、長袖 1.55）
-    add(new THREE.CylinderGeometry(0.72 * wide, 0.6 * wide, 1.7, 24), topM, 0, 1.0, 0);
-    const sleeve = [0, 0.55, 1.05, 1.55][v.sleeve] ?? 0.55;
-    for (const s of [-1, 1]) {
-        const arm = new THREE.Group(); arm.position.set(s * (0.86 * wide), 1.7, 0); arm.rotation.z = s * 0.14; g.add(arm);
-        const part = (len, y, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * Math.sqrt(wide), 0.15, len, 12), m); o.position.y = y; arm.add(o); };
-        part(1.6, -0.8, skinM);
-        if (v.top !== 2 && sleeve > 0) part(sleeve, -sleeve / 2 + 0.05, topM);
-        if (v.top === 2) part(1.3, -0.65, topM);
-    }
-    // 下身：洋裝、浴衣是整件；其他是褲子或裙子
-    const legTop = -0.1;
-    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.2, 0.17, 2.1, 14), skinM, s * 0.3, legTop - 1.05, 0);
-    if (onepiece) add(new THREE.CylinderGeometry(0.6 * wide, (v.top === 2 ? 0.95 : 1.15) * wide, v.top === 2 ? 2.2 : 1.5, 28), topM, 0, v.top === 2 ? -0.95 : -0.55, 0);
-    else if (v.bottom === 0) for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.22 * Math.sqrt(wide), 0.19, 2.1, 14), bottomM, s * 0.3, legTop - 1.05, 0);
-    else if (v.bottom === 1) for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.23, 0.22, 0.8, 14), bottomM, s * 0.3, legTop - 0.4, 0);
-    else add(new THREE.CylinderGeometry(0.62 * wide, (v.bottom === 3 ? 1.0 : 0.95) * wide, v.bottom === 3 ? 2.0 : 0.95, v.bottom === 4 ? 16 : 28), v.bottom === 4 ? new THREE.MeshStandardMaterial({ color: col('bottomColor'), roughness: 0.85, flatShading: true, side: THREE.DoubleSide }) : bottomM, 0, v.bottom === 3 ? -0.9 : -0.55, 0);
-    // 襪子與鞋
-    if (v.socks) for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.19, 0.17, v.socks === 1 ? 0.35 : 0.9, 12), mat(v.socks === 2 ? '#2b2830' : '#f4f1ea'), s * 0.3, -2.0, 0);
-    const shoeM = mat(col('shoeColor'), 0.6);
-    for (const s of [-1, 1]) {
-        add(new THREE.BoxGeometry(0.4, v.shoes === 1 ? 0.7 : 0.25, 0.7), shoeM, s * 0.3, v.shoes === 1 ? -2.0 : -2.2, 0.1);
-        if (v.shoes === 4) add(new THREE.BoxGeometry(0.4, 0.15, 0.55), mat('#8a5a3a'), s * 0.3, -2.4, 0.1);
-    }
-    // 配件
-    const gear = col('gearColor'), gm = mat(gear, 0.7);
-    if (v.headgear === 1 || v.headgear === 2) for (const s of [-1, 1]) add(new THREE.TorusGeometry(0.2, 0.025, 8, 24), mat('#2b2830', 0.4), s * 0.23, 2.55, 0.6);
-    if (v.headgear === 3) for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.2, 0.45, 4), mat(hairHex, 0.55), s * 0.38, 3.15, 0, 0, -s * 0.3);
-    if (v.headgear === 4) { add(new THREE.SphereGeometry(0.68, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), gm, 0, 2.62, 0); add(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 20, 1, false, -Math.PI / 2, Math.PI), gm, 0, 2.62, 0.45); }
-    if (v.headgear === 5) { add(new THREE.SphereGeometry(0.7, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), gm, 0, 2.62, 0); add(new THREE.SphereGeometry(0.14, 12, 10), mat('#f4f1ea'), 0, 3.3, 0); }
-    if (v.headgear === 6) add(new THREE.TorusGeometry(0.65, 0.06, 8, 32), gm, 0, 2.95, 0, Math.PI / 2 - 0.2);
-    if (v.headgear === 7) add(new THREE.SphereGeometry(0.16, 14, 10), mat('#e86a8a'), 0.5, 3.0, 0.3);
-    if (v.neckwear === 1) add(new THREE.TorusGeometry(0.34, 0.12, 10, 24), gm, 0, 1.85, 0, Math.PI / 2);
-    if (v.neckwear === 2) add(new THREE.TorusGeometry(0.27, 0.03, 8, 24), mat('#2b2830', 0.4), 0, 1.9, 0, Math.PI / 2);
-    if (v.neckwear === 3) for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.16, 0.34, 8), gm, s * 0.16, 1.78, 0.5, 0, s * 1.5);
-    if (v.bag === 1) add(new THREE.BoxGeometry(1.0 * wide, 1.2, 0.5), mat('#8a5a3a'), 0, 1.0, -0.6);
-    if (v.bag === 2) add(new THREE.BoxGeometry(0.7, 0.55, 0.3), mat('#8a5a3a'), -1.0, 0.1, 0.1);
-    if (v.bag === 3) add(new THREE.BoxGeometry(0.6, 0.55, 0.3), mat('#c9b48f'), 1.15, -0.55, 0.1);
-    g.position.y = 0.3;
     return g;
 }
 

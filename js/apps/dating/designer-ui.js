@@ -99,7 +99,7 @@ function drawPreview(spec, root, ctx) {
         if (spec.key === 'outfit') { box.innerHTML = `<div class="dg-sprite">${spriteHtml({ ...look, ...outfitToLook(v) }, { scale: 3.5 })}</div>`; S.stage = null; return; }
         let cv = box.querySelector('canvas.nl-chart');
         if (!cv) { box.innerHTML = '<canvas class="nl-chart"></canvas>'; cv = box.firstChild; S.stage = null; }
-        if (spec.key === 'makeup') drawFacePreview(cv, v, { skin: SKINS[look.skin], eye: EYE_COLORS[look.eyeColor], hair: HAIR_COLORS[look.hairColor] });
+        if (spec.key === 'makeup') drawFacePreview(cv, v, { skin: SKINS[look.skin], eye: EYE_COLORS[look.eyeColor], hair: HAIR_COLORS[look.hairColor], bangs: look.bangs, eyes: look.eyes, brows: look.brows, mouth: look.mouth, mark: look.mark });
         else drawJewelry(cv, v);
         return;
     }
@@ -107,8 +107,8 @@ function drawPreview(spec, root, ctx) {
     if (!host) { box.innerHTML = '<div class="nl-stage">3D 載入中…</div>'; host = box.firstChild; S.stage = null; }
     const model = THREE => (spec.key === 'makeup' ? buildHead(THREE, v, look) : spec.key === 'outfit' ? buildMannequin(THREE, v, look) : buildJewelry(THREE, v));
     if (S.stage && host.contains(S.stage.renderer.domElement)) { S.stage.show(model(S.stage.THREE)); return; }
-    const cam = spec.key === 'makeup' ? [0, 0.4, 9.5] : spec.key === 'outfit' ? [0, 0.3, 13.5] : v.type === 2 ? [0, 0, 11] : [0, 0, 8];
-    createStage(host, { height: spec.key === 'outfit' ? 340 : 300, cam, look: [0, spec.key === 'makeup' ? 0.4 : spec.key === 'outfit' ? 0.3 : 0, 0] })
+    const cam = spec.key === 'makeup' ? [0, 0.4, 10.5] : spec.key === 'outfit' ? [0, 0, 11] : v.type === 2 ? [0, 0, 11] : [0, 0, 8];
+    createStage(host, { height: spec.key === 'outfit' ? 340 : 300, cam, look: [0, spec.key === 'makeup' ? 0.4 : 0, 0] })
         .then(stage => { S.stage = stage; stage.show(model(stage.THREE)); })
         .catch(e => { console.warn('[Dating] 3D 預覽失敗：', e); S.view = 'flat'; drawPreview(spec, root, ctx); ctx.toast('這台裝置暫時開不了 3D，先用平面圖', 'info'); });
 }

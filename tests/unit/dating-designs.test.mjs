@@ -135,7 +135,7 @@ test('衣服：自訂顏色只能是調色盤裡的（小人才畫得出來）�
 test('衣服 ↔ 小人：設計換成小人的選項，再換回來不變', () => {
     const look = sanitizeLook({ ...DEFAULT_LOOK, top: 3, topColor: 7, topPattern: 1, bottom: 2, bottomColor: 4, shoes: 1, shoeColor: 6, socks: 2, headgear: 4, gearColor: 2, neckwear: 3, bag: 1 });
     const v = lookToOutfit(look);
-    assert.deepEqual(outfitToLook(v), { top: 3, topColor: 7, topPattern: 1, bottom: 2, bottomColor: 4, shoes: 1, shoeColor: 6, socks: 2, headgear: 4, gearColor: 2, neckwear: 3, bag: 1 });
+    assert.deepEqual(outfitToLook(v), { top: 3, topColor: 7, topPattern: 1, bottom: 2, bottomColor: 4, shoes: 1, shoeColor: 6, socks: 2, headgear: 4, gearColor: 2, neckwear: 3, bag: 1, outer: 0, outerColor: 6 });
     const patched = sanitizeLook({ ...look, ...outfitToLook(sanitizeValues(OUTFIT, { top: 6, topColor: '#d98aa0', shoes: 3 })) });
     assert.equal(patched.top, 6);
     assert.equal(patched.topColor, 7);
@@ -190,4 +190,12 @@ test('穿戴的文字：妝容、飾品、衣服收在一起，沒有戴的不�
     const char = await wornAppearance(db, 'char:c1');
     assert.ok(char.includes('洋裝') && !char.includes('襯衫') && !char.includes('妝容'));
     assert.equal(await wornAppearance(db, 'nobody'), '');
+});
+
+test('衣服：外搭寫進文字描述，沒穿就不寫；舊的設計沒有這欄當作沒穿', () => {
+    const with3 = OUTFIT.describe(sanitizeValues(OUTFIT, { top: 6, outer: 3, outerColor: '#3f5a6e' }));
+    assert.ok(with3.includes('藍鼠西裝外套'), with3);
+    assert.equal(sanitizeValues(OUTFIT, { top: 1 }).outer, 0);
+    assert.ok(!OUTFIT.describe(sanitizeValues(OUTFIT, { top: 1 })).includes('開衫'));
+    for (const top of [2, 6, 10]) assert.equal(isVisible(OUTFIT.fields.find(f => f.key === 'bottom'), { top }), false, '整件的沒有下身 ' + top);
 });
