@@ -20,6 +20,7 @@ import { paintWorldStrip, openWorldSheet, rewindWorld } from './world-ui.js';
 import { stripReasoning } from '../../core/reasoning-filter.js';
 import { canExportCharacter } from '../../core/card-source.js';
 import { MEDIA_SIZE_KEY, applyMediaSize } from './media-size.js';
+import { getResponseMode, splitChatReply, mergeReplyParts } from '../../constants/rp-system-prompt.js';
 
 let currentChat = null;
 let messages = [];
@@ -1018,6 +1019,23 @@ async function renderChat(params) {
         if (atBottom) main.scrollTop = main.scrollHeight;
     }
     
+    // 角色的一則回覆存成訊息並做出氣泡：「多句回應」拆成幾則。第二則起標 meta.part（送給模型時接回一則）；世界狀態掛在最後一則
+    async function saveReply(fullContent, memberId, avatar, name, extra) {
+        const mode = getResponseMode(currentChat.response_mode, currentChat.custom_response_prompt).id;
+        const parts = mode === 'dialogue_multi' ? splitChatReply(fullContent) : [fullContent];
+        // 中間不能 await：一次排進去編號才連續，群聊裡別的成員的回覆不會插進來
+        const saved = await Promise.all(parts.map((text, i) => {
+            const meta = { ...(i && { part: true }), ...(i === parts.length - 1 && extra?.world && { world: extra.world }) };
+            return MessagesDB.create(chatId, 'assistant', text, memberId, Object.keys(meta).length ? { meta } : {});
+        }));
+        await ChatsDB.update(chatId, { last_message: parts.at(-1).substring(0, 50) });
+        return saved.map(msg => {
+            const bubble = createKakaoBubble('ai', msg.content, avatar, name, memberId ?? undefined);
+            setupBubbleLongPress(bubble, msg.id, 'assistant');
+            return bubble;
+        });
+    }
+
     async function startGroupResponses(userMessage) {
         const memberIds = currentChat.member_ids || [];
         if (memberIds.length === 0) return;
@@ -1056,25 +1074,21 @@ async function renderChat(params) {
                     }
                 },
                 onComplete: async (fullContent) => {
-                    const msg = await MessagesDB.create(chatId, 'assistant', fullContent, memberId);
-                    
+                    const bubbles = await saveReply(fullContent, memberId, avatar, name);
+
                     const placeholder = streamingPlaceholders.get(memberId);
                     if (placeholder) {
-                        const finalBubble = createKakaoBubble('ai', fullContent, avatar, name, memberId);
-                        setupBubbleLongPress(finalBubble, msg.id, 'assistant');
-                        followIfAtBottom(() => placeholder.replaceWith(finalBubble));
+                        followIfAtBottom(() => placeholder.replaceWith(...bubbles));
                         streamingPlaceholders.delete(memberId);
                     }
-                    
-                    await ChatsDB.update(chatId, { last_message: fullContent.substring(0, 50) });
-                    
-                    messageCount++;
+
+                    messageCount = mergeReplyParts(await MessagesDB.getByChatId(chatId)).length;
                     if (messageCount % 10 === 0 && window.App?.memorySystem && !batchProcessing) {
                         const settings = await SettingsDB.getAll();
                         if (settings.memory_enabled) {
                             batchProcessing = true;
                             const recentMessages = await MessagesDB.getByChatId(chatId);
-                            const last10 = recentMessages.slice(-10);
+                            const last10 = mergeReplyParts(recentMessages).slice(-10);
                             const primaryCharId = (currentChat.member_ids && currentChat.member_ids[0]) || currentChat.character_id;
                             window.App.memorySystem.processBatch(forMemory(last10), chatId, primaryCharId)
                                 .catch((e) => { console.error('[Chat] 記憶處理失敗:', e); createToast('記憶處理失敗：' + (e?.message || e), 'error'); })
@@ -1184,21 +1198,16 @@ async function renderChat(params) {
                     followIfAtBottom(() => { bubbleText.textContent = fullContent; });
                 },
                 async (fullContent, extra) => {
-                    const msg = await MessagesDB.create(chatId, 'assistant', fullContent, null, extra?.world ? { meta: { world: extra.world } } : {});
-                    
-                    const aiBubble = createKakaoBubble('ai', fullContent, currentChat.character_avatar, currentChat.character_name);
-                    setupBubbleLongPress(aiBubble, msg.id, 'assistant');
-                    followIfAtBottom(() => streamingBubble.replaceWith(aiBubble));
-                    
-                    await ChatsDB.update(chatId, { last_message: fullContent.substring(0, 50) });
-                    
-                    messageCount++;
+                    const bubbles = await saveReply(fullContent, null, currentChat.character_avatar, currentChat.character_name, extra);
+                    followIfAtBottom(() => streamingBubble.replaceWith(...bubbles));
+
+                    messageCount = mergeReplyParts(await MessagesDB.getByChatId(chatId)).length;
                     if (messageCount % 10 === 0 && window.App?.memorySystem && !batchProcessing) {
                         const settings = await SettingsDB.getAll();
                         if (settings.memory_enabled) {
                             batchProcessing = true;
                             const recentMessages = await MessagesDB.getByChatId(chatId);
-                            const last10 = recentMessages.slice(-10);
+                            const last10 = mergeReplyParts(recentMessages).slice(-10);
                             window.App.memorySystem.processBatch(forMemory(last10), chatId, currentChat.character_id)
                                 .catch((e) => { console.error('[Chat] 記憶處理失敗:', e); createToast('記憶處理失敗：' + (e?.message || e), 'error'); })
                                 .finally(() => { batchProcessing = false; });

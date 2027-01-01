@@ -5,7 +5,7 @@ import { SettingsDB, ChatsDB, CharactersDB, UsersDB, HealthDB, ZiweiCacheDB } fr
 import { loadWorldInfoContext } from './core/world-info-loader.js';
 import { characterSheet } from './core/character-sheet.js';
 import { modelPrompt } from './core/model-identity.js';
-import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder } from './constants/rp-system-prompt.js';
+import { generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder, mergeReplyParts } from './constants/rp-system-prompt.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { normalizeState, splitVars, applyUpdates, tick, promptFor, snapshot, today } from './core/world-vars.js';
 import { contentOf, reasoningOf, sseData, parseWholeResponse, parseSseText, describeEmpty, shouldVerifyReply } from './core/api-response.js';
@@ -251,7 +251,7 @@ const APIClient = {
         const visionIds = new Set(settings.vision_enabled
             ? historyMessages.filter(m => m.type === 'image' && m.meta?.src).slice(-3).map(m => m.id)
             : []);
-        const conversationMessages = historyMessages.map(m => ({
+        const conversationMessages = mergeReplyParts(historyMessages).map(m => ({
             role: m.role,
             content: visionIds.has(m.id)
                 ? [

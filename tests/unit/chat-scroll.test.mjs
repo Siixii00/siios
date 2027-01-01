@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../../js/apps/chats/chat.js', import.meta.url), 'utf8');
 
 test('角色回覆換上正式氣泡時，停在最底下的人要跟著捲（不然沒有逐字輸出時，回覆會躲在輸入列後面）', () => {
-    for (const mark of ['streamingBubble.replaceWith(aiBubble)', 'placeholder.replaceWith(finalBubble)']) {
+    for (const mark of ['streamingBubble.replaceWith(...bubbles)', 'placeholder.replaceWith(...bubbles)']) {
         assert.ok(src.includes(`followIfAtBottom(() => ${mark});`), mark);
     }
 });

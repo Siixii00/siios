@@ -75,8 +75,8 @@ const RESPONSE_MODES = {
         maxTokens: 800
     },
     dialogue_multi: {
-        prompt: '本次回覆使用【對話模式（多句回應）】：用流暢的幾句話回應使用者，以對話為主，不需要過多動作或場景描述。',
-        reminder: '【回應格式：多句對話】用流暢的幾句話回應，以對話為主，不需要過多動作或場景描述。',
+        prompt: '本次回覆使用【對話模式（多句回應）】：像傳訊息一樣，分成 2～5 則簡短的訊息回應使用者，每則一行（直接換行分開，不要編號），以對話為主，不需要過多動作或場景描述。',
+        reminder: '【回應格式：多句對話】分成 2～5 則簡短的訊息回應，每則一行，不要編號；以對話為主，不需要過多動作或場景描述。',
         maxTokens: 2000
     }
 };
@@ -107,4 +107,63 @@ function withResponseReminder(content, mode, customPrompt) {
     return reminder ? String(content ?? '') + '\n\n' + reminder + RESPONSE_REMINDER_NOTE : content;
 }
 
-export { RP_SYSTEM_PROMPT_TEMPLATE, generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder, DEFAULT_RESPONSE_MODE, RESPONSE_MODES };
+// 「多句回應」的回覆在聊天室拆成幾則訊息。模型常不聽換行的要求、整段回在一起，所以沒換行就照句尾標點拆。
+// 引號、括號、*動作* 裡面不拆；程式碼、表格、HTML 整段保留；超過上限的併進最後一則，一個字都不丟。
+const MAX_REPLY_PARTS = 6;
+const CLOSERS = { '「': '」', '『': '』', '（': '）', '(': ')', '【': '】', '《': '》', '“': '”', '[': ']' };
+
+// 在 isEnd(text, i) 回傳「切在哪裡」的地方切開（引號、括號裡面不切）；括號沒收好（顏文字）就不管巢狀重切一次
+function cut(text, isEnd, nested = true) {
+    const parts = [], open = [];
+    let from = 0;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (nested) {
+            if (c === open.at(-1)) { open.pop(); continue; }
+            if (c === '*') { open.push('*'); continue; }
+            if (CLOSERS[c]) { open.push(CLOSERS[c]); continue; }
+        }
+        const end = open.length ? 0 : isEnd(text, i);
+        if (!end) continue;
+        parts.push(text.slice(from, end));
+        from = end;
+        i = end - 1;
+    }
+    if (open.length) return cut(text, isEnd, false);
+    parts.push(text.slice(from));
+    return parts.map(p => p.trim()).filter(Boolean);
+}
+
+const lineEnd = (text, i) => (text[i] === '\n' ? i + 1 : 0);
+
+function sentenceEnd(text, i) {
+    const c = text[i];
+    // 英文句點：前面是三個字母以上的字、後面接空白和大寫才算（避開 Mr.、3.5）
+    const period = c === '.' && /[a-z]{3}$/.test(text.slice(Math.max(0, i - 3), i)) && /^\s+[A-Z"“]/.test(text.slice(i + 1, i + 6));
+    if (!period && !'。！？!?'.includes(c)) return 0;
+    const tail = /^[。！？!?…]*(?:[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}])*/u.exec(text.slice(i + 1))[0];
+    return i + 1 + tail.length;
+}
+
+function splitChatReply(text) {
+    const clean = String(text ?? '').trim();
+    if (!clean || clean.includes('```') || /^\s*[|<]/m.test(clean)) return [clean];
+    let parts = cut(clean, lineEnd);
+    if (parts.length === 1) parts = cut(parts[0], sentenceEnd);
+    if (parts.length > MAX_REPLY_PARTS) parts = [...parts.slice(0, MAX_REPLY_PARTS - 1), parts.slice(MAX_REPLY_PARTS - 1).join('\n')];
+    return parts;
+}
+
+// 拆開存的回覆（第二則起有 meta.part）送給模型、寫記憶前接回一則
+function mergeReplyParts(messages) {
+    const out = [];
+    for (const m of messages) {
+        const prev = out.at(-1);
+        if (m.meta?.part && prev?.role === m.role && prev.speaker_character_id === m.speaker_character_id) {
+            out[out.length - 1] = { ...prev, content: prev.content + '\n' + m.content };
+        } else out.push(m);
+    }
+    return out;
+}
+
+export { RP_SYSTEM_PROMPT_TEMPLATE, generateRPPrompt, buildResponseModePrompt, getResponseMode, withResponseReminder, splitChatReply, mergeReplyParts, DEFAULT_RESPONSE_MODE, RESPONSE_MODES };

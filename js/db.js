@@ -193,8 +193,8 @@ function dropCallAudio(message) {
     if (message?.meta?.callId) import('./core/call-audio.js').then(m => m.deleteCall(message.meta.callId)).catch(() => {});
 }
 
-function generateId() {
-    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 9);
+function generateId(at = Date.now()) {
+    return 'id-' + at.toString(36) + '-' + Math.random().toString(36).substr(2, 9);
 }
 
 function hashContent(content) {
@@ -282,6 +282,9 @@ const ChatsDB = {
     }
 };
 
+// 訊息照編號排序：同一毫秒連建兩則（一則回覆拆成幾則）也要維持先後，編號裡的時間只往前走
+let lastMessageMs = 0;
+
 const MessagesDB = {
     async getAll() {
         const database = await initDB();
@@ -310,7 +313,7 @@ const MessagesDB = {
     // extra: 選填 { type, meta }；未提供時訊息格式與舊版完全相同（type 視為 'text'）
     async create(chatId, role, content, speakerCharacterId = null, extra = {}) {
         const database = await initDB();
-        const id = generateId();
+        const id = generateId(lastMessageMs = Math.max(Date.now(), lastMessageMs + 1));
         const message = {
             id,
             chat_id: chatId,
