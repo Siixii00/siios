@@ -22,7 +22,7 @@ function el(tag, css, text) {
 }
 
 export function openPhoneCheck({ chat, character }) {
-    const name = character.name || chat.character_name || 'TA';
+    const name = character.name || chat.character_name || '對方';
     createKakaoBottomSheet([
         { icon: 'person_search', label: `我看${name}的手機`, onSelect: () => openCharPhone(chat, character, name) },
         { icon: 'visibility', label: `${name}看我的手機`, onSelect: () => letCharCheck(chat, character, name).catch(e => createToast(e.message || '查手機失敗', 'error')) }
@@ -69,7 +69,7 @@ function lockScreen(name) {
 async function letCharCheck(chat, character, name) {
     const screens = await gatherScreens(character.id);
     if (!screens.length) return createToast('手機裡還沒有可以看的東西');
-    const ok = await askConfirm(`${name}會翻你手機裡的：${screens.map(s => s.name).join('、')}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。`, { title: '把手機交出去？', confirmLabel: '交給 TA' });
+    const ok = await askConfirm(`${name}會翻你手機裡的：${screens.map(s => s.name).join('、')}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。`, { title: '把手機交出去？', confirmLabel: '交給他' });
     if (!ok) return;
     const lock = lockScreen(name);
     try {

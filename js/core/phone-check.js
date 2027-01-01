@@ -73,7 +73,7 @@ export const CHAR_PHONE_SECTIONS = [
 export function buildCharPhoneMessages({ systemPrompt, charName, userName, recent }) {
     return [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: `最近${userName}跟${charName}的對話：\n${recent || '（還沒聊過）'}\n\n現在${userName}拿起了${charName}的手機。請寫出手機裡實際有的東西，要符合${charName}的個性和生活，也可以看得出 TA 在意${userName}。\n只輸出 JSON：{"lock":"鎖定畫面上的一句話","chats":[{"with":"聊天對象（不是${userName}）","lines":["對象：…","我：…"]}],"notes":["備忘錄"],"searches":["搜尋過的字"],"photos":["照片拍了什麼"],"songs":["歌名 — 歌手"],"schedule":["行程"],"draft":"打好了但沒傳給${userName}的話"}\n每一類 2～5 個，人名與店名用虛構的。` }
+        { role: 'user', content: `最近${userName}跟${charName}的對話：\n${recent || '（還沒聊過）'}\n\n現在${userName}拿起了${charName}的手機。請寫出手機裡實際有的東西，要符合${charName}的個性和生活，也可以看得出${charName}在意${userName}。\n只輸出 JSON：{"lock":"鎖定畫面上的一句話","chats":[{"with":"聊天對象（不是${userName}）","lines":["對象：…","我：…"]}],"notes":["備忘錄"],"searches":["搜尋過的字"],"photos":["照片拍了什麼"],"songs":["歌名 — 歌手"],"schedule":["行程"],"draft":"打好了但沒傳給${userName}的話"}\n每一類 2～5 個，人名與店名用虛構的。` }
     ];
 }
 

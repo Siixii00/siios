@@ -19,7 +19,7 @@ export async function renderAllowanceSection(onWalletChange) {
         const rows = eligible.map(s => `<div class="al-row"><span>${esc(s.name)}（${STAGE_NAME[s.stageId] || ''}）</span><span>每週 ${formatMoney(s.weekly)}${s.next ? '，下次 ' + fmtDay(s.next) : ''}</span></div>`).join('');
         box.innerHTML = `<h3>零用錢與紅包</h3>
             ${itemsHtml || '<div class="empty-tx">目前沒有可以收的。</div>'}
-            ${rows ? `<div class="al-rows">${rows}</div>` : `<p class="fund-note">和角色約會、關係到「曖昧」以上，而且最近 ${RECENT_DATE_DAYS} 天內有約會過，TA 就會每週給你零用錢，生日、紀念日、節日還有紅包。</p>`}
+            ${rows ? `<div class="al-rows">${rows}</div>` : `<p class="fund-note">和角色約會、關係到「曖昧」以上，而且最近 ${RECENT_DATE_DAYS} 天內有約會過，他就會每週給你零用錢，生日、紀念日、節日還有紅包。</p>`}
             <p class="fund-note">全部角色合計，每 7 天最多收 ${formatMoney(WEEKLY_CAP)}（這週還能收 ${formatMoney(due.capLeft)}）。沒開 App 也照算，最多補 2 週。</p>`;
         box.querySelectorAll('.al-item button').forEach(b => {
             b.onclick = async () => {

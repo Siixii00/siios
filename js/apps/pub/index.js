@@ -91,7 +91,7 @@ async function renderPub() {
             <button class="pub-seat" data-action="sit" data-id="${c.id}">
                 ${avatarHtml(c.name, c.avatar, 'lg')}
                 <span class="pub-seat-name">${esc(c.name)}</span>
-                <span class="pub-seat-hint">坐到 TA 旁邊</span>
+                <span class="pub-seat-hint">坐到他旁邊</span>
             </button>`).join('')
             : '<div class="pub-empty"><div>🍺</div><p>酒館裡還沒有人</p><p>先到設定建立角色，就能邀他們來喝一杯。</p></div>';
         return `${header('酒館', 'back')}<main class="pub-list"><p class="pub-sign">🏮 今晚想和誰喝一杯？</p><div class="pub-seats">${body}</div><p class="pub-note">請適量飲酒。這裡的酒都是虛擬的，用錢包的錢支付。</p></main>`;

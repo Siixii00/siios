@@ -1839,7 +1839,7 @@ export default {
     "威士忌": "Whisky",
     "熱茶（解酒）": "Hot tea (sobering)",
     "炸薯條（墊胃）": "Fries (something to eat)",
-    "坐到 TA 旁邊": "Sit next to them",
+    "坐到他旁邊": "Sit next to them",
     "酒館裡還沒有人": "Nobody’s in the tavern yet",
     "先到設定建立角色，就能邀他們來喝一杯。": "Create characters in Settings first, then invite them for a drink.",
     "🏮 今晚想和誰喝一杯？": "🏮 Who do you want a drink with tonight?",
