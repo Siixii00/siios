@@ -197,7 +197,7 @@ ${note ? `<p><b>${escape(note)}</b></p>` : ''}
 <p>上次錯誤：${err ? `${time(err.at)}　${escape(err.message)}` : '沒有'}</p>
 ${a.help(url, keys, q)}
 <form method="post" action="/save?${q}">
-<fieldset><legend>AI</legend>${[['api_url', 'API 網址'], ['api_key', 'API 金鑰', true], ['model', '模型名稱']].map(field).join('')}</fieldset>
+<fieldset><legend>AI</legend>${[['api_url', 'API 網址（有沒有寫 /v1 都可以）'], ['api_key', 'API 金鑰', true], ['model', '模型名稱']].map(field).join('')}</fieldset>
 ${a.fields.length ? `<fieldset><legend>${a.name}</legend>${a.fields.map(field).join('')}</fieldset>` : ''}
 <button>儲存</button></form>
 ${modelPicker(q)}`);
