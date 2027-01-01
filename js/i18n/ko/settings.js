@@ -267,8 +267,8 @@ export default {
     "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "유리: 원래 모습. 테두리: 흰색 테두리. 캡슐: 둥근 흰색 아이콘과 캡슐 모양 버튼. 다이어리: 미색 바탕에 진한 테두리와 또렷한 그림자. 홈 화면 아이콘과 저장·추가 같은 주요 버튼에 적용돼요. 직접 색을 바꾼 아이콘은 그 색을 유지해요.",
     // 聊天橋接
     "聊天橋接": "채팅 연동",
-    "微信、LINE、臉書、KakaoTalk、Telegram": "WeChat, LINE, Facebook, KakaoTalk, Telegram",
-    "讓角色在微信、LINE、臉書、KakaoTalk、Telegram 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "캐릭터가 WeChat, LINE, Facebook, KakaoTalk, Telegram에서 답합니다. 봇은 본인의 Cloudflare에 플랫폼마다 하나씩 배포합니다.",
+    "微信、LINE、臉書、KakaoTalk": "WeChat, LINE, Facebook, KakaoTalk",
+    "讓角色在微信、LINE、臉書、KakaoTalk 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "캐릭터가 WeChat, LINE, Facebook, KakaoTalk에서 답합니다. 봇은 본인의 Cloudflare에 플랫폼마다 하나씩 배포합니다.",
     "程式碼與部署步驟": "코드와 배포 방법",
     "同步": "동기화",
     "機器人網址 https://…workers.dev": "봇 주소 https://…workers.dev",

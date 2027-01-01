@@ -267,8 +267,8 @@ export default {
     "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "Kính: giao diện ban đầu. Viền: khung trắng. Viên thuốc: biểu tượng tròn nền trắng và nút bo tròn. Sổ tay: nền trắng ngà, viền đậm và bóng cứng. Áp dụng cho biểu tượng màn hình chính và các nút chính như Lưu, Thêm; biểu tượng bạn đã đổi màu vẫn giữ màu đó.",
     // 聊天橋接
     "聊天橋接": "Cầu nối chat",
-    "微信、LINE、臉書、KakaoTalk、Telegram": "WeChat, LINE, Facebook, KakaoTalk, Telegram",
-    "讓角色在微信、LINE、臉書、KakaoTalk、Telegram 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "Để nhân vật trả lời bạn trên WeChat, LINE, Facebook, KakaoTalk hoặc Telegram. Bot chạy trên Cloudflare của chính bạn, mỗi nền tảng một bot.",
+    "微信、LINE、臉書、KakaoTalk": "WeChat, LINE, Facebook, KakaoTalk",
+    "讓角色在微信、LINE、臉書、KakaoTalk 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "Để nhân vật trả lời bạn trên WeChat, LINE, Facebook, KakaoTalk. Bot chạy trên Cloudflare của chính bạn, mỗi nền tảng một bot.",
     "程式碼與部署步驟": "Mã nguồn và cách triển khai",
     "同步": "Đồng bộ",
     "機器人網址 https://…workers.dev": "Địa chỉ bot https://…workers.dev",

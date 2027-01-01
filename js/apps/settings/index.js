@@ -164,7 +164,7 @@ async function renderSettings() {
             icon: 'hub',
             iconBg: 'bg-emerald-600',
             title: '聊天橋接',
-            desc: '微信、LINE、臉書、KakaoTalk、Telegram',
+            desc: '微信、LINE、臉書、KakaoTalk',
             path: '/settings/chat-bridge'
         },
         {

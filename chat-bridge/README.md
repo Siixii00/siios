@@ -1,14 +1,14 @@
 # SIIOS 聊天橋接
 
-讓你的角色在微信、LINE、臉書 Messenger、KakaoTalk、Telegram 回你。
+讓你的角色在微信、LINE、臉書 Messenger、KakaoTalk 回你。
 每個平台是**各自獨立**的機器人，部署在你自己的 Cloudflare，想用哪個部署哪個。
 平台金鑰、API 金鑰、角色資料和對話都只存在你自己的資料庫。
 
-**目前狀態**：微信的收發用本機程式實測過；其他平台和雲端版只用假伺服器測過，還沒有接真的帳號。
+**目前狀態**：微信和 LINE 的雲端版用真帳號實測過；臉書和 KakaoTalk 只用假伺服器測過。
 
 ## 部署（每個平台步驟相同）
 
-需要：Node.js、Cloudflare 免費帳號。下面以 `line` 為例，其他換成 `wechat`、`messenger`、`kakao`、`telegram`。
+需要：Node.js、Cloudflare 免費帳號。下面以 `line` 為例，其他換成 `wechat`、`messenger`、`kakao`。
 
 1. 下載這個資料夾，在資料夾裡打開終端機，執行 `npx wrangler login`
 2. `npx wrangler d1 create siios-line-bot`，把輸出的 `database_id` 貼進 `wrangler.line.toml`
@@ -45,9 +45,6 @@ Cloudflare 免費帳號最多 5 個排程，排滿的話部署會失敗。
 2. Skill 網址填設定頁顯示的那一串；接到「폴백 블록」並打開 **Callback**，然後部署
 
 只能你先傳、角色才回。韓國以外的帳號能不能開、上線要不要事業者認證，尚未確認。
-
-### Telegram
-向 [@BotFather](https://t.me/BotFather) 申請 token，填到設定頁按儲存，就接好了。
 
 ## 限制
 - 只做文字私聊，沒有圖片、語音、群聊

@@ -170,8 +170,8 @@ export default {
     "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "Glass: the original look. Outline: white borders. Pill: round white icons and pill-shaped buttons. Scrapbook: off-white with dark borders and hard shadows. Applies to home screen icons and main buttons such as Save and Add; icons you recoloured keep your colours.",
     // 聊天橋接
     "聊天橋接": "Chat bridges",
-    "微信、LINE、臉書、KakaoTalk、Telegram": "WeChat, LINE, Facebook, KakaoTalk, Telegram",
-    "讓角色在微信、LINE、臉書、KakaoTalk、Telegram 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "Let your character reply on WeChat, LINE, Facebook, KakaoTalk or Telegram. The bot runs on your own Cloudflare, one per platform.",
+    "微信、LINE、臉書、KakaoTalk": "WeChat, LINE, Facebook, KakaoTalk",
+    "讓角色在微信、LINE、臉書、KakaoTalk 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "Let your character reply on WeChat, LINE, Facebook or KakaoTalk. The bot runs on your own Cloudflare, one per platform.",
     "程式碼與部署步驟": "Code and setup steps",
     "同步": "Sync",
     "機器人網址 https://…workers.dev": "Bot URL https://…workers.dev",

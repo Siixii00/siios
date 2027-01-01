@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import line from './line.js';
 import messenger from './messenger.js';
-import telegram from './telegram.js';
 import kakao from './kakao.js';
 import wechat from './wechat.js';
 
@@ -135,17 +134,6 @@ test('臉書：驗證網址、簽章、回覆', async () => {
     await say('在嗎');
     const sent = sentTo('/me/messages').at(-1).body;
     assert.deepEqual([sent.recipient.id, sent.message.text], ['F1', '角色回覆']);
-});
-
-test('Telegram：儲存時註冊 webhook、驗證密鑰、回覆', async () => {
-    const env = await setup(telegram, { tg_token: 'tt' });
-    const hook = sentTo('setWebhook')[0].body;
-    assert.equal(hook.url, 'https://w.test/webhook');
-    const say = (text, secret = hook.secret_token) => post(telegram, env, '/webhook', { message: { chat: { id: 7, type: 'private' }, text } }, { 'x-telegram-bot-api-secret-token': secret });
-    assert.equal((await say('hi', 'wrong')).status, 401);
-    await say(await pairCode(telegram, env));
-    await say('在嗎');
-    assert.equal(sentTo('/sendMessage').at(-1).body.text, '角色回覆');
 });
 
 test('KakaoTalk：先回稍後回覆，再打 callback；網址要帶密鑰', async () => {

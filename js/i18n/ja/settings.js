@@ -267,8 +267,8 @@ export default {
     "玻璃：原本的樣子。外框：白色框線。膠囊：圓形白底圖示、膠囊形按鈕。手帳：米白底、深色框和硬陰影。會套用到主畫面圖示和儲存、新增這類主要按鈕；自己改過顏色的圖示保留你選的顏色。": "ガラス：これまでの見た目。枠線：白い枠。カプセル：丸い白地アイコンとカプセル型ボタン。手帳：生成り色に濃い枠とくっきりした影。ホーム画面のアイコンと、保存・追加などの主なボタンに適用されます。自分で色を変えたアイコンは、その色のままです。",
     // 聊天橋接
     "聊天橋接": "チャット連携",
-    "微信、LINE、臉書、KakaoTalk、Telegram": "WeChat、LINE、Facebook、KakaoTalk、Telegram",
-    "讓角色在微信、LINE、臉書、KakaoTalk、Telegram 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "キャラが WeChat、LINE、Facebook、KakaoTalk、Telegram で返信します。ボットは自分の Cloudflare に、プラットフォームごとに一つ配置します。",
+    "微信、LINE、臉書、KakaoTalk": "WeChat、LINE、Facebook、KakaoTalk",
+    "讓角色在微信、LINE、臉書、KakaoTalk 回你。機器人部署在你自己的 Cloudflare，一個平台一個。": "キャラが WeChat、LINE、Facebook、KakaoTalk で返信します。ボットは自分の Cloudflare に、プラットフォームごとに一つ配置します。",
     "程式碼與部署步驟": "コードと配置手順",
     "同步": "同期",
     "機器人網址 https://…workers.dev": "ボットの URL https://…workers.dev",

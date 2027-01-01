@@ -1,7 +1,7 @@
-// 聊天橋接（微信、LINE、臉書、KakaoTalk、Telegram 的自架機器人）要用的資料整理。
+// 聊天橋接（微信、LINE、臉書、KakaoTalk 的自架機器人）要用的資料整理。
 // 只放判斷邏輯，不碰資料庫（單元測試才跑得動）；畫面和同步在 apps/settings/chat-bridge.js。
 
-export const PLATFORM_NAMES = { wechat: '微信', line: 'LINE', messenger: '臉書', kakao: 'KakaoTalk', telegram: 'Telegram' };
+export const PLATFORM_NAMES = { wechat: '微信', line: 'LINE', messenger: '臉書', kakao: 'KakaoTalk' };
 const MAX_MEMORIES = 200;
 const MAX_MEMORY_CHARS = 500;
 

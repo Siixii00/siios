@@ -64,7 +64,7 @@ async function render() {
     const draw = () => {
         main.replaceChildren();
         const intro = createElement('div', 'p-4 bg-white rounded-xl text-sm text-gray-600');
-        intro.appendChild(createElement('p', '', { textContent: '讓角色在微信、LINE、臉書、KakaoTalk、Telegram 回你。機器人部署在你自己的 Cloudflare，一個平台一個。' }));
+        intro.appendChild(createElement('p', '', { textContent: '讓角色在微信、LINE、臉書、KakaoTalk 回你。機器人部署在你自己的 Cloudflare，一個平台一個。' }));
         const guide = createElement('a', 'text-blue-600 underline', { textContent: '程式碼與部署步驟' });
         Object.assign(guide, { href: CODE_URL, target: '_blank', rel: 'noopener noreferrer' });
         intro.appendChild(guide);
