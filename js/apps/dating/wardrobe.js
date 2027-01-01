@@ -1,7 +1,7 @@
 // 衣櫥的邏輯：能送哪些、角色怎麼挑、挑完怎麼說。純函式（不碰 DOM、不呼叫 API），方便測試。
 import { CATEGORIES } from './wardrobe-items.js';
 import {
-    TOPS, BOTTOMS, SHOES, SOCKS, PATTERNS, HEADGEAR, NECKWEAR, BAGS, HAIR_STYLES, BANGS, EYES, BROWS, MOUTHS, BLUSH, MARKS,
+    TOPS, OUTERS, ONEPIECE, BOTTOMS, SHOES, SOCKS, PATTERNS, HEADGEAR, NECKWEAR, BAGS, HAIR_STYLES, BANGS, EYES, BROWS, MOUTHS, BLUSH, MARKS,
     OUTFIT_COLOR_NAMES, SKIN_NAMES, HAIR_COLOR_NAMES, HAIR_TIP_NAMES, EYE_COLOR_NAMES, hashStr, sanitizeLook
 } from './pixel.js';
 
@@ -46,9 +46,10 @@ export function wornNames(look) {
 // 「藍鼠條紋 T 恤、墨黑短裙、生成白球鞋、白短襪、朱紅棒球帽」
 export function describeOutfit(look) {
     const l = sanitizeLook(look), col = i => OUTFIT_COLOR_NAMES[i];
-    const dress = l.top === 2 || l.top === 6; // 浴衣、洋裝是一整件，沒有下身
+    const dress = ONEPIECE.includes(l.top); // 浴衣、洋裝、旗袍是一整件，沒有下身
     return [
         `${col(l.topColor)}${l.topPattern ? PATTERNS[l.topPattern] : ''}${TOPS[l.top]}`,
+        l.outer ? `${col(l.outerColor)}${OUTERS[l.outer]}` : '',
         dress ? '' : `${col(l.bottomColor)}${BOTTOMS[l.bottom]}`,
         `${col(l.shoeColor)}${SHOES[l.shoes]}${l.socks ? '、' + SOCKS[l.socks] : ''}`,
         l.headgear ? `${col(l.gearColor)}${HEADGEAR[l.headgear]}` : '', l.neckwear ? NECKWEAR[l.neckwear] : '', l.bag ? BAGS[l.bag] : ''

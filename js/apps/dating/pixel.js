@@ -1,4 +1,4 @@
-// 約會的像素小人：用程式畫的 32×44 小人，臉、髮、衣、飾共 23 個部位都能換。
+// 約會的像素小人：用程式畫的 32×44 小人，臉、髮、衣、飾共 25 個部位都能換。
 // 輸出成 SVG 精靈圖（兩格：站著、踏步），畫面用 background 顯示。純函式，不碰 DOM，方便測試。
 
 import { HAIRPINS, CHARMS } from './wardrobe-items.js';
@@ -21,22 +21,25 @@ export const BROWS = ['柔和', '平直', '上揚', '粗眉', '無'];
 export const MOUTHS = ['微笑', '平靜', '張口', '貓嘴', '嘟嘴'];
 export const BLUSH = ['無', '淡淡', '紅潤'];
 export const MARKS = ['無', '雀斑', '淚痣'];
-export const TOPS = ['T 恤', '連帽衫', '浴衣', '制服', '毛衣', '襯衫', '洋裝', '外套'];
-export const BOTTOMS = ['長褲', '短褲', '短裙', '長裙', '百褶裙'];
+export const TOPS = ['T 恤', '連帽衫', '浴衣', '制服', '毛衣', '襯衫', '洋裝', '外套', '吊帶背心', '水手服', '旗袍'];
+export const OUTERS = ['無', '針織開衫', '牛仔外套', '西裝外套', '長版大衣', '背心']; // 外搭：疊在任何上衣、洋裝外面
+export const ONEPIECE = [2, 6, 10]; // 浴衣、洋裝、旗袍是一整件，沒有下身
+export const NO_PATTERN = [2, 3, 7, 9]; // 浴衣、制服、外套、水手服沒有花紋
+export const BOTTOMS = ['長褲', '短褲', '短裙', '長裙', '百褶裙', '寬褲', '吊帶裙', '吊帶褲'];
 export const OUTFIT_COLORS = ['#b4503f', '#3f5a6e', '#5b7a52', '#d9a441', '#7a6a9a', '#e9e4da', '#2f2c2a', '#d98aa0', '#8fb3c9', '#c9b48f'];
 export const OUTFIT_COLOR_NAMES = ['朱紅', '藍鼠', '松葉綠', '山吹黃', '藤紫', '生成白', '墨黑', '桃粉', '霧藍', '卡其'];
 export const PATTERNS = ['純色', '條紋', '格紋', '圓點'];
-export const SHOES = ['球鞋', '靴子', '涼鞋', '皮鞋', '木屐'];
+export const SHOES = ['球鞋', '靴子', '涼鞋', '皮鞋', '木屐', '瑪麗珍鞋', '長靴'];
 export const SOCKS = ['無', '白短襪', '黑長襪', '條紋襪'];
-export const HEADGEAR = ['無', '眼鏡', '圓框眼鏡', '貓耳', '棒球帽', '毛帽', '髮帶', '小花'];
-export const NECKWEAR = ['無', '圍巾', '項圈', '領結'];
+export const HEADGEAR = ['無', '眼鏡', '圓框眼鏡', '貓耳', '棒球帽', '毛帽', '髮帶', '小花', '貝雷帽', '大蝴蝶結'];
+export const NECKWEAR = ['無', '圍巾', '項圈', '領結', '領帶'];
 export const BAGS = ['無', '後背包', '側背包', '手提袋'];
 
 // 編輯器的分組：[欄位, 顯示名稱, 選項, 選項的名稱（顏色類才需要）]
 export const LOOK_GROUPS = [
     { name: '臉', fields: [['skin', '膚色', SKINS, SKIN_NAMES], ['eyes', '眼睛', EYES], ['eyeColor', '瞳色', EYE_COLORS, EYE_COLOR_NAMES], ['brows', '眉毛', BROWS], ['mouth', '嘴巴', MOUTHS], ['blush', '腮紅', BLUSH], ['mark', '點綴', MARKS]] },
     { name: '髮', fields: [['hair', '髮型', HAIR_STYLES], ['bangs', '瀏海', BANGS], ['hairColor', '髮色', HAIR_COLORS, HAIR_COLOR_NAMES], ['hairTip', '挑染', HAIR_TIP_OPTIONS, HAIR_TIP_NAMES]] },
-    { name: '衣', fields: [['top', '上衣', TOPS], ['topColor', '上衣色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['topPattern', '花紋', PATTERNS], ['bottom', '下身', BOTTOMS], ['bottomColor', '下身色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['shoes', '鞋子', SHOES], ['shoeColor', '鞋色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['socks', '襪子', SOCKS]] },
+    { name: '衣', fields: [['top', '上衣', TOPS], ['topColor', '上衣色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['topPattern', '花紋', PATTERNS], ['outer', '外搭', OUTERS], ['outerColor', '外搭色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['bottom', '下身', BOTTOMS], ['bottomColor', '下身色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['shoes', '鞋子', SHOES], ['shoeColor', '鞋色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['socks', '襪子', SOCKS]] },
     { name: '飾', fields: [['headgear', '頭上', HEADGEAR], ['gearColor', '配件色', OUTFIT_COLORS, OUTFIT_COLOR_NAMES], ['neckwear', '頸部', NECKWEAR], ['bag', '包包', BAGS]] }
 ];
 const FIELDS = LOOK_GROUPS.flatMap(g => g.fields);
@@ -46,7 +49,7 @@ const ITEM_FIELDS = [['hairpin', HAIRPINS], ['charm', CHARMS]];
 
 export const DEFAULT_LOOK = {
     skin: 1, eyes: 0, eyeColor: 1, brows: 0, mouth: 0, blush: 1, mark: 0, hair: 0, bangs: 0, hairColor: 1, hairTip: 0,
-    top: 0, topColor: 1, topPattern: 0, bottom: 0, bottomColor: 6, shoes: 0, shoeColor: 5, socks: 0,
+    top: 0, topColor: 1, topPattern: 0, outer: 0, outerColor: 6, bottom: 0, bottomColor: 6, shoes: 0, shoeColor: 5, socks: 0,
     headgear: 0, gearColor: 0, neckwear: 0, bag: 0, hairpin: 0, charm: 0, nailColor: '', lipColor: '', blushColor: ''
 };
 
@@ -83,11 +86,15 @@ export function hashStr(s) {
     return h;
 }
 
-// 對方的小人：由名字決定，同一個角色永遠長一樣
+// 對方的小人：由名字決定，同一個角色永遠長一樣。所以只用最早那批欄位與款式數來算：
+// 之後加的外搭、新款式不算進去，不然既有角色會突然換衣服
+const SEED_COUNTS = { top: 8, bottom: 5, shoes: 5, headgear: 8, neckwear: 4 };
+const ADDED_LATER = ['outer', 'outerColor'];
 export function lookFromSeed(seed) {
     let h = hashStr(seed);
     const rng = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
-    return { ...randomLook(rng), headgear: 0, neckwear: 0, bag: 0 }; // 預設不戴配件，看起來乾淨一點
+    const picked = Object.fromEntries(BASE_FIELDS.filter(([key]) => !ADDED_LATER.includes(key)).map(([key, list]) => [key, Math.floor(rng() * (SEED_COUNTS[key] || list.length))]));
+    return { ...sanitizeLook(picked), headgear: 0, neckwear: 0, bag: 0 }; // 預設不戴配件，看起來乾淨一點
 }
 
 // 欄位值的文字（顏色類取名稱）
@@ -100,19 +107,23 @@ export function optionName(key, i) {
 
 // 這個欄位現在選了也看不出來的原因（空字串＝看得出來）。介面用它把選項弄灰並說明原因，不然會以為選了沒套用；
 // 這份規則要和下面畫圖的程式一致，tests/unit/dating-look-visible.test.mjs 會逐一核對「說看不出來的，真的畫不出差別」
-export const GEAR_COLORED = { headgear: [4, 5, 6], neckwear: [1, 3] }; // 吃「配件色」的配件：棒球帽、毛帽、髮帶；圍巾、領結（眼鏡、貓耳、小花、項圈顏色固定）
+export const GEAR_COLORED = { headgear: [4, 5, 6, 8, 9], neckwear: [1, 3, 4] }; // 吃「配件色」的配件：棒球帽、毛帽、髮帶、貝雷帽、大蝴蝶結；圍巾、領結、領帶（眼鏡、貓耳、小花、項圈顏色固定）
 export function inactiveReason(look, key) {
-    const dress = look.top === 2 || look.top === 6; // 浴衣、洋裝是一整件
+    const dress = ONEPIECE.includes(look.top);
     switch (key) {
         case 'eyeColor': return look.eyes === 1 || look.eyes === 5 ? '笑眼、點點看不到瞳孔，換成別的眼睛才看得到瞳色' : '';
         case 'hairTip':
             if (look.hair === 6 && look.bag === 3) return '手提袋剛好蓋住了辮子的髮尾，換個包包才看得到';
             return look.hair >= 1 && look.hair <= 6 ? '' : '這個髮型沒有可以挑染的髮尾，換成鮑伯、長髮、馬尾或麻花辮才看得到';
-        case 'topPattern': return [2, 3, 7].includes(look.top) ? '浴衣、制服、外套沒有花紋' : '';
-        case 'bottom': case 'bottomColor': return dress ? '浴衣、洋裝是一整件，沒有下身' : '';
+        case 'topPattern': return NO_PATTERN.includes(look.top) ? '浴衣、制服、外套、水手服沒有花紋' : '';
+        case 'outerColor': return look.outer ? '' : '要穿外搭才看得到外搭色';
+        case 'bottom': case 'bottomColor': return dress ? '浴衣、洋裝、旗袍是一整件，沒有下身' : '';
         case 'shoeColor': return look.shoes === 4 ? '木屐只有一種顏色' : '';
-        case 'socks': return look.bottom === 3 && !dress ? '長裙蓋住了襪子' : '';
-        case 'gearColor': return GEAR_COLORED.headgear.includes(look.headgear) || GEAR_COLORED.neckwear.includes(look.neckwear) ? '' : '要戴棒球帽、毛帽、髮帶，或圍巾、領結，才看得到配件色';
+        case 'socks':
+            if (look.shoes === 6) return '長靴蓋住了襪子';
+            if (dress) return '';
+            return look.bottom === 3 ? '長裙蓋住了襪子' : look.bottom === 5 ? '寬褲蓋住了襪子' : '';
+        case 'gearColor': return GEAR_COLORED.headgear.includes(look.headgear) || GEAR_COLORED.neckwear.includes(look.neckwear) ? '' : '要戴帽子、髮帶、蝴蝶結，或圍巾、領結、領帶，才看得到配件色';
         default: return '';
     }
 }
@@ -170,7 +181,9 @@ function frame(look, f) {
     const sc = OUTFIT_COLORS[look.shoeColor], sd = mix(sc, '#000000', 0.3);
     const gc = OUTFIT_COLORS[look.gearColor], gd = mix(gc, '#000000', 0.25);
     const eyeC = EYE_COLORS[look.eyeColor];
-    const dressLike = look.top === 2 || look.top === 6;
+    const oc = OUTFIT_COLORS[look.outerColor], od = mix(oc, '#000000', 0.28), ol = mix(oc, '#ffffff', 0.32);
+    const dressLike = ONEPIECE.includes(look.top);
+    const longPants = !dressLike && [0, 5, 7].includes(look.bottom);
     const tipFrom = (y0, x0, x1) => { if (tip) for (let y = y0; y < H; y++) for (let x = x0; x <= x1; x++) if (g[y][x] === hc) g[y][x] = tip; };
 
     // 1) 後面的頭髮（身體後面）
@@ -184,14 +197,16 @@ function frame(look, f) {
 
     // 2) 腿、襪子、下身
     const lift = f === 1 ? 1 : 0; // 第二格：右腳抬起來
-    const legColor = look.bottom === 0 && !dressLike ? bc : skin;
+    const legColor = longPants ? bc : skin;
     rect(g, 11, 37, 4, 5, legColor); rect(g, 17, 37, 4, 5 - lift, legColor);
     if (legColor === skin || look.socks === 1) {
         const rows = look.socks === 1 ? [40, 41] : [38, 39, 40, 41];
         if (look.socks > 0) for (const [x, up] of [[11, 0], [17, lift]]) for (const y of rows) if (y <= 41 - up) rect(g, x, y, 4, 1, look.socks === 2 ? '#2b2830' : look.socks === 3 && y % 2 ? '#b8c4d6' : WHITE);
     }
     if (!dressLike) {
-        if (look.bottom === 0) { rect(g, 11, 41, 4, 1, bd); rect(g, 17, 41 - lift, 4, 1, bd); }
+        if (look.bottom === 0 || look.bottom === 7) { rect(g, 11, 41, 4, 1, bd); rect(g, 17, 41 - lift, 4, 1, bd); }
+        if (look.bottom === 5) { rect(g, 10, 36, 6, 6, bc); rect(g, 16, 36, 6, 6 - lift, bc); rect(g, 15, 38, 2, 4, bd); } // 寬褲
+        if (look.bottom === 6) { rect(g, 10, 36, 12, 1, bc); rect(g, 9, 37, 14, 3, bc); rect(g, 9, 39, 14, 1, bd); } // 吊帶裙的裙襬
         if (look.bottom === 1) { rect(g, 11, 37, 4, 2, bc); rect(g, 17, 37, 4, 2, bc); rect(g, 11, 38, 4, 1, bd); rect(g, 17, 38, 4, 1, bd); }
         if (look.bottom === 2 || look.bottom === 4) {
             rect(g, 10, 36, 12, 1, bc); rect(g, 9, 37, 14, 2, bc); rect(g, 9, 38, 14, 1, bd);
@@ -208,6 +223,8 @@ function frame(look, f) {
         if (look.shoes === 2) { rect(g, x, y + 1, 5, 1, sc); rect(g, x + 1, y, 3, 1, skin); put(g, x + 2, y, sc); }
         if (look.shoes === 3) { rect(g, x, y, 5, 2, sd); put(g, x + 1, y, mix(sd, '#ffffff', 0.45)); }
         if (look.shoes === 4) { rect(g, x, y, 5, 1, skin); rect(g, x, y + 1, 5, 1, '#8a5a3a'); }
+        if (look.shoes === 5) { rect(g, x, y + 1, 5, 1, sc); put(g, x, y, sc); rect(g, x + 3, y, 2, 1, sc); rect(g, x + 2, y - 1, 2, 1, sd); put(g, x + 4, y, mix(sc, '#ffffff', 0.4)); } // 瑪麗珍：淺口加一條帶子，露出襪子
+        if (look.shoes === 6) { rect(g, x, y - 3, 5, 4, sc); rect(g, x, y - 3, 5, 1, sd); rect(g, x, y + 1, 5, 1, sd); rect(g, x + 1, y - 2, 1, 2, mix(sc, '#ffffff', 0.35)); } // 長靴（上面留一列露出褲子）
     };
     foot(10, 0); foot(17, lift);
 
@@ -246,10 +263,32 @@ function frame(look, f) {
     } else if (look.top === 6) { // 洋裝：小泡泡袖、蓬裙
         rect(g, 10, 27, 12, 5, tc); rect(g, 8, 28, 2, 2, tc); rect(g, 22, 28, 2, 2, tc);
         rect(g, 10, 32, 12, 1, td); rect(g, 9, 33, 14, 2, tc); rect(g, 8, 35, 16, 2, tc); rect(g, 7, 37, 18, 3, tc); rect(g, 7, 39, 18, 1, td); pattern(7, 27, 24, 38);
+    } else if (look.top === 8) { // 吊帶背心：露出肩膀和鎖骨
+        rect(g, 10, 27, 12, 2, skin); rect(g, 11, 29, 10, 8, tc); rect(g, 12, 27, 1, 2, tc); rect(g, 19, 27, 1, 2, tc); rect(g, 11, 36, 10, 1, td); pattern(11, 29, 20, 35);
+    } else if (look.top === 9) { // 水手服：大方領、領巾（淺色衣服配藏青領、深色配白領）
+        const light = [3, 4, 5, 7, 8, 9].includes(look.topColor), flap = light ? '#3f5a6e' : WHITE;
+        rect(g, 10, 27, 12, 10, tc); rect(g, 8, 28, 2, 4, tc); rect(g, 22, 28, 2, 4, tc); rect(g, 8, 31, 2, 1, WHITE); rect(g, 22, 31, 2, 1, WHITE);
+        dots(g, [[10, 27], [11, 27], [12, 27], [13, 27], [11, 28], [12, 28], [13, 28], [14, 28], [13, 29], [14, 29], [21, 27], [20, 27], [19, 27], [18, 27], [20, 28], [19, 28], [18, 28], [17, 28], [18, 29], [17, 29]], flap);
+        dots(g, [[12, 29], [19, 29], [15, 30], [16, 30]], light ? WHITE : '#3f5a6e');
+        rect(g, 15, 31, 2, 2, look.topColor === 0 || look.topColor === 7 ? '#3f5a6e' : '#b4503f'); rect(g, 10, 36, 12, 1, td);
+    } else if (look.top === 10) { // 旗袍：立領、斜襟、盤釦、側開衩
+        rect(g, 10, 27, 12, 13, tc); rect(g, 8, 28, 2, 2, tc); rect(g, 22, 28, 2, 2, tc); pattern(10, 28, 21, 38);
+        rect(g, 13, 26, 6, 1, tl); dots(g, [[16, 28], [17, 29], [18, 30], [19, 31], [20, 32]], '#d9a441'); rect(g, 10, 39, 12, 1, '#d9a441'); rect(g, 19, 36, 1, 3, skin);
     } else { // 外套：敞開的夾克、裡面是白 T
         rect(g, 10, 27, 12, 10, tc); rect(g, 8, 28, 2, 8, tc); rect(g, 22, 28, 2, 8, tc); rect(g, 8, 35, 2, 1, td); rect(g, 22, 35, 2, 1, td);
         rect(g, 14, 27, 4, 10, WHITE); rect(g, 13, 27, 1, 10, td); rect(g, 18, 27, 1, 10, td); rect(g, 11, 26, 3, 2, tl); rect(g, 18, 26, 3, 2, tl);
     }
+    // 吊帶裙、吊帶褲的胸前片和吊帶，穿在上衣外面
+    if (!dressLike && (look.bottom === 6 || look.bottom === 7)) {
+        rect(g, 12, 33, 8, 4, bc); rect(g, 12, 33, 8, 1, bd); rect(g, 12, 27, 1, 6, bc); rect(g, 19, 27, 1, 6, bc); put(g, 13, 34, '#d9a441'); put(g, 18, 34, '#d9a441');
+    }
+    // 外搭：前面敞開，裡面的衣服看得到
+    const both = (x, y, w, h, c) => { rect(g, x, y, w, h, c); rect(g, 32 - x - w, y, w, h, c); }; // 左右對稱畫
+    if (look.outer === 1) { both(10, 27, 3, 11, oc); both(8, 28, 2, 8, oc); both(8, 35, 2, 1, od); both(12, 27, 1, 11, od); both(10, 37, 3, 1, od); put(g, 12, 30, ol); put(g, 12, 33, ol); }
+    if (look.outer === 2) { both(10, 27, 3, 6, oc); both(8, 28, 2, 8, oc); both(11, 26, 3, 2, ol); both(10, 30, 3, 1, od); both(10, 32, 3, 1, od); both(8, 35, 2, 1, od); }
+    if (look.outer === 3) { both(10, 27, 4, 10, oc); both(8, 28, 2, 9, oc); both(13, 27, 1, 5, od); both(12, 28, 1, 2, od); both(10, 34, 3, 1, od); put(g, 13, 33, '#d9a441'); }
+    if (look.outer === 4) { both(9, 27, 5, 14, oc); both(8, 28, 2, 9, oc); both(13, 27, 1, 2, ol); both(12, 29, 1, 2, ol); both(9, 33, 5, 1, od); both(9, 40, 5, 1, od); }
+    if (look.outer === 5) { both(10, 28, 4, 8, oc); both(13, 28, 1, 4, od); both(10, 35, 4, 1, od); put(g, 13, 33, ol); }
     if (look.nailColor && look.top !== 2) rect(g, 8, 37, 2, 1, look.nailColor), rect(g, 22, 37, 2, 1, look.nailColor);
 
     // 6) 頭、臉
@@ -280,15 +319,17 @@ function frame(look, f) {
     for (let x = 5; x < 27; x++) if (g[15][x] === hc && look.bangs < 4) g[15][x] = hd; // 瀏海下緣的陰影
     rect(g, 10, 6, 5, 1, hl); rect(g, 11, 7, 3, 1, hl);
     const side = (w, h, extra = null) => { rect(g, 5, 13, w, h, hc); rect(g, 27 - w, 13, w, h, hc); if (extra) extra(); };
-    if (look.hair === 1) side(3, 12); else if (look.hair === 2) side(3, 24);
-    else if (look.hair === 3) for (let y = 13; y < 38; y++) { const w = 3 + ((y >> 1) & 1); rect(g, 5, y, w, 1, hc); rect(g, 27 - w, y, w, 1, hc); }
+    if (look.hair === 1 || look.hair === 2) {
+        const h = look.hair === 1 ? 12 : 24, y0 = look.hair === 1 ? 23 : 34;
+        side(3, h);
+        if (tip) for (const x of [5, 24]) rect(g, x, y0, 3, 13 + h - y0, tip);
+    } else if (look.hair === 3) for (let y = 13; y < 38; y++) { const w = 3 + ((y >> 1) & 1), c = tip && y >= 35 ? tip : hc; rect(g, 5, y, w, 1, c); rect(g, 27 - w, y, w, 1, c); }
     else if (look.hair === 9) side(1, 5); else side(2, 6);
-    if (look.hair === 3 || look.hair === 2 || look.hair === 1) tipFrom(look.hair === 1 ? 23 : look.hair === 2 ? 34 : 35, 3, 28);
     if (look.hair === 4) rect(g, 26, 13, 3, 2, '#e86a8a');
     if (look.hair === 5) { rect(g, 2, 13, 3, 2, '#e86a8a'); rect(g, 27, 13, 3, 2, '#e86a8a'); }
     if (look.hair === 6) {
-        for (let y = 22; y < 40; y++) rect(g, 6 + ((y >> 1) & 1), y, 3, 1, hc);
-        rect(g, 6, 40, 4, 1, '#e86a8a'); tipFrom(37, 5, 10);
+        for (let y = 22; y < 40; y++) rect(g, 6 + ((y >> 1) & 1), y, 3, 1, tip && y >= 37 ? tip : hc);
+        rect(g, 6, 40, 4, 1, '#e86a8a');
     }
     if (look.hair === 7) { ell(g, 16, 4.5, 5.5, 4, hc); rect(g, 11, 8, 10, 1, '#e86a8a'); put(g, 14, 3, hl); put(g, 15, 3, hl); }
     if (look.hair === 8) for (const [x, h] of [[7, 3], [11, 4], [15, 3], [19, 4], [23, 3]]) for (let j = 0; j < h; j++) rect(g, x, 4 - j, 2, 1, hc);
@@ -311,11 +352,14 @@ function frame(look, f) {
     if (hg === 5) { ell(g, 16, 9, 12, 7, gc, 12); rect(g, 4, 10, 24, 3, gd); for (let x = 5; x < 27; x += 2) put(g, x, 11, gc); ell(g, 16, 2.5, 2.5, 1.8, tl); }
     if (hg === 6) { rect(g, 5, 9, 22, 2, gc); rect(g, 22, 6, 5, 6, gc); rect(g, 24, 8, 1, 2, gd); }
     if (hg === 7) { rect(g, 22, 7, 5, 5, '#f7d6e0'); rect(g, 23, 8, 3, 3, '#e86a8a'); put(g, 24, 9, '#f7d36b'); }
+    if (hg === 8) { ell(g, 14, 7.5, 11, 4.5, gc); rect(g, 7, 10, 18, 1, gd); rect(g, 12, 2, 2, 2, gd); } // 貝雷帽：歪一邊
+    if (hg === 9) { rect(g, 8, 2, 6, 6, gc); rect(g, 18, 2, 6, 6, gc); rect(g, 14, 4, 4, 3, gd); put(g, 8, 4, null); put(g, 23, 4, null); }
     // 衣櫥送的髮飾、吊飾：圖案是 16×22 時代畫的，這裡每格放大成 2×2
     HAIRPINS[look.hairpin]?.px?.forEach(([x, y, c]) => rect(g, x * 2, y * 2, 2, 2, c));
     if (look.neckwear === 1) { rect(g, 11, 26, 10, 3, tc === gc ? tl : gc); rect(g, 19, 28, 3, 6, gc === tc ? td : gd); rect(g, 11, 28, 10, 1, gd); }
     if (look.neckwear === 2) { rect(g, 13, 26, 6, 1, '#2b2830'); put(g, 16, 27, '#e0b84a'); }
     if (look.neckwear === 3) { rect(g, 13, 27, 3, 3, gc); rect(g, 17, 27, 3, 3, gc); rect(g, 16, 28, 1, 1, gd); }
+    if (look.neckwear === 4) { const tie = gc === tc ? gd : gc; rect(g, 15, 27, 2, 1, gd); rect(g, 15, 28, 2, 6, tie); put(g, 14, 33, tie); put(g, 17, 33, tie); put(g, 15, 34, tie); }
     if (look.bag === 1) { rect(g, 11, 28, 2, 8, '#6b4a2f'); rect(g, 19, 28, 2, 8, '#6b4a2f'); rect(g, 24, 29, 3, 9, '#8a5a3a'); }
     if (look.bag === 2) { for (let i = 0; i < 9; i++) put(g, 21 - i, 28 + i, '#6b4a2f'); rect(g, 6, 34, 6, 5, '#8a5a3a'); rect(g, 6, 34, 6, 1, '#6b4a2f'); }
     if (look.bag === 3) { rect(g, 4, 37, 6, 5, '#c9b48f'); rect(g, 5, 35, 1, 2, '#6b4a2f'); rect(g, 8, 35, 1, 2, '#6b4a2f'); rect(g, 5, 35, 4, 1, '#6b4a2f'); }

@@ -1,7 +1,7 @@
 // 設計器的規格：妝容、金工飾品。每個設計器是一份「欄位清單」，通用的介面、收藏、角色推薦、問意見都靠它運作；
 // 這裡也放文字描述（模型看不到圖，只看得到字）與沒有 AI 時依個性的備用設計。純資料與純函式，不碰 DOM。
 import {
-    hashStr, TOPS, BOTTOMS, SHOES, SOCKS, PATTERNS as PAT, HEADGEAR, NECKWEAR, BAGS, OUTFIT_COLORS, OUTFIT_COLOR_NAMES, sanitizeLook, inactiveReason, GEAR_COLORED
+    hashStr, TOPS, OUTERS, ONEPIECE, BOTTOMS, SHOES, SOCKS, PATTERNS as PAT, HEADGEAR, NECKWEAR, BAGS, OUTFIT_COLORS, OUTFIT_COLOR_NAMES, sanitizeLook, inactiveReason, GEAR_COLORED
 } from './pixel.js';
 import { pickStyle, seeded, nameColor, matchName } from './nails.js';
 import { stageGroup } from './wardrobe.js';
@@ -97,17 +97,19 @@ const SLEEVES = ['無袖', '短袖', '七分袖', '長袖'], NECKS = ['圓領', 
 const FABRICS = ['棉', '亞麻', '絲綢', '羊毛', '牛仔', '蕾絲', '針織'], FITS = ['合身', '寬鬆', '超大'];
 const DETAILS = ['無', '蝴蝶結', '荷葉邊', '口袋', '刺繡', '釦子', '拉鍊', '蕾絲邊'];
 const OUTFIT_STYLES = ['休閒', '甜美', '街頭', '優雅', '和風', '學院', '運動'];
-const onepiece = v => v.top === 2 || v.top === 6; // 浴衣、洋裝是一整件，沒有下身
+const onepiece = v => ONEPIECE.includes(v.top); // 浴衣、洋裝、旗袍是一整件，沒有下身
 
 export const OUTFIT = {
     key: 'outfit', name: '衣服', icon: '👗', defaultName: '新衣服',
-    defaults: { sleeve: 1, topColor: '#3f5a6e', bottomColor: '#2f2c2a', shoeColor: '#e9e4da', gearColor: '#b4503f' },
+    defaults: { sleeve: 1, topColor: '#3f5a6e', bottomColor: '#2f2c2a', shoeColor: '#e9e4da', gearColor: '#b4503f', outerColor: '#2f2c2a' },
     fields: [
         { key: 'top', label: '上衣', group: '上半身', kind: 'choice', options: TOPS },
         { key: 'topColor', label: '上衣色', kind: 'color', palette: OC, noCustom: true },
         { key: 'topPattern', label: '花紋', kind: 'choice', options: PAT, when: v => !inactiveReason(outfitToLook(v), 'topPattern') },
         { key: 'sleeve', label: '袖長', kind: 'choice', options: SLEEVES, hint: '平面小人看不出來，3D 看得到，也會存成文字' },
-        { key: 'neckline', label: '領口', kind: 'choice', options: NECKS, hint: '小人畫不出來，會存成文字' },
+        { key: 'neckline', label: '領口', kind: 'choice', options: NECKS, hint: '平面小人看不出來，3D 看得到，也會存成文字' },
+        { key: 'outer', label: '外搭', kind: 'choice', options: OUTERS },
+        { key: 'outerColor', label: '外搭色', kind: 'color', palette: OC, noCustom: true, when: v => !inactiveReason(outfitToLook(v), 'outerColor') },
         { key: 'bottom', label: '下身', group: '下半身', kind: 'choice', options: BOTTOMS, when: v => !onepiece(v) },
         { key: 'bottomColor', label: '下身色', kind: 'color', palette: OC, noCustom: true, when: v => !onepiece(v) },
         { key: 'shoes', label: '鞋子', group: '鞋襪', kind: 'choice', options: SHOES },
@@ -128,6 +130,7 @@ export const OUTFIT = {
         const col = k => OC.find(p => p.hex === v[k])?.name || '', shows = k => !inactiveReason(outfitToLook(v), k);
         const gear = (part, i) => (GEAR_COLORED[part].includes(i) ? col('gearColor') : '');
         const parts = [`${col('topColor')}${v.topPattern && shows('topPattern') ? PAT[v.topPattern] : ''}${SLEEVES[v.sleeve]}${TOPS[v.top]}（${FABRICS[v.fabric]}、${FITS[v.fit]}、${NECKS[v.neckline]}${v.detail ? '、' + DETAILS[v.detail] : ''}）`];
+        if (v.outer) parts.push(`${col('outerColor')}${OUTERS[v.outer]}`);
         if (!onepiece(v)) parts.push(`${col('bottomColor')}${BOTTOMS[v.bottom]}`);
         parts.push(`${shows('shoeColor') ? col('shoeColor') : ''}${SHOES[v.shoes]}${v.socks ? '配' + SOCKS[v.socks] : ''}`);
         if (v.headgear) parts.push(`${gear('headgear', v.headgear)}${HEADGEAR[v.headgear]}`);
@@ -139,12 +142,12 @@ export const OUTFIT = {
     fromStyle(style, rng) {
         const pick = a => a[Math.floor(rng() * a.length)];
         const by = {
-            gentle: { top: 4, topColor: pick(['#d98aa0', '#e9e4da', '#8fb3c9']), bottom: 3, bottomColor: '#e9e4da', shoes: 3, socks: 1, style: 1, fabric: 6, fit: 1, detail: 1, neckline: 0, sleeve: 3 },
-            cool: { top: 5, topColor: pick(['#e9e4da', '#3f5a6e']), bottom: 0, bottomColor: '#2f2c2a', shoes: 3, shoeColor: '#2f2c2a', style: 3, fabric: 0, fit: 0, detail: 5, neckline: 4, sleeve: 3 },
+            gentle: { outer: 1, outerColor: '#e9e4da', top: 4, topColor: pick(['#d98aa0', '#e9e4da', '#8fb3c9']), bottom: 3, bottomColor: '#e9e4da', shoes: 3, socks: 1, style: 1, fabric: 6, fit: 1, detail: 1, neckline: 0, sleeve: 3 },
+            cool: { outer: 4, outerColor: '#2f2c2a', top: 5, topColor: pick(['#e9e4da', '#3f5a6e']), bottom: 0, bottomColor: '#2f2c2a', shoes: 3, shoeColor: '#2f2c2a', style: 3, fabric: 0, fit: 0, detail: 5, neckline: 4, sleeve: 3 },
             lively: { top: 1, topColor: pick(['#d9a441', '#b4503f', '#5b7a52']), bottom: 1, bottomColor: '#3f5a6e', shoes: 0, headgear: 4, gearColor: '#b4503f', style: 2, fabric: 0, fit: 1, detail: 3, neckline: 0, sleeve: 3 },
             romantic: { top: 6, topColor: pick(['#d98aa0', '#b4503f']), shoes: 3, shoeColor: '#e9e4da', style: 1, fabric: 2, fit: 0, detail: 2, neckline: 5, sleeve: 0 },
             mystic: { top: 7, topColor: '#2f2c2a', bottom: 0, bottomColor: '#2f2c2a', shoes: 1, shoeColor: '#2f2c2a', neckwear: 2, style: 3, fabric: 3, fit: 0, detail: 6, neckline: 3, sleeve: 3 },
-            artsy: { top: 4, topColor: '#c9b48f', topPattern: 2, bottom: 3, bottomColor: '#5b7a52', shoes: 3, shoeColor: '#2f2c2a', headgear: 5, gearColor: '#7a6a9a', style: 5, fabric: 1, fit: 1, detail: 4, neckline: 0, sleeve: 3 }
+            artsy: { outer: 5, outerColor: '#8fb3c9', top: 4, topColor: '#c9b48f', topPattern: 2, bottom: 3, bottomColor: '#5b7a52', shoes: 3, shoeColor: '#2f2c2a', headgear: 5, gearColor: '#7a6a9a', style: 5, fabric: 1, fit: 1, detail: 4, neckline: 0, sleeve: 3 }
         };
         return by[style.id] || by.gentle;
     },
@@ -160,14 +163,14 @@ const cIdx = hex => Math.max(0, OC.findIndex(p => p.hex === hex));
 export function outfitToLook(v) {
     return {
         top: v.top, topColor: cIdx(v.topColor), topPattern: v.topPattern, bottom: v.bottom, bottomColor: cIdx(v.bottomColor),
-        shoes: v.shoes, shoeColor: cIdx(v.shoeColor), socks: v.socks, headgear: v.headgear, gearColor: cIdx(v.gearColor), neckwear: v.neckwear, bag: v.bag
+        shoes: v.shoes, shoeColor: cIdx(v.shoeColor), socks: v.socks, headgear: v.headgear, gearColor: cIdx(v.gearColor), neckwear: v.neckwear, bag: v.bag, outer: v.outer, outerColor: cIdx(v.outerColor)
     };
 }
 export function lookToOutfit(look) {
     const l = sanitizeLook(look);
     return sanitizeValues(OUTFIT, {
         top: l.top, topColor: OC[l.topColor].hex, topPattern: l.topPattern, bottom: l.bottom, bottomColor: OC[l.bottomColor].hex,
-        shoes: l.shoes, shoeColor: OC[l.shoeColor].hex, socks: l.socks, headgear: l.headgear, gearColor: OC[l.gearColor].hex, neckwear: l.neckwear, bag: l.bag
+        shoes: l.shoes, shoeColor: OC[l.shoeColor].hex, socks: l.socks, headgear: l.headgear, gearColor: OC[l.gearColor].hex, neckwear: l.neckwear, bag: l.bag, outer: l.outer, outerColor: OC[l.outerColor].hex
     });
 }
 // 一開始的衣櫃：現在身上這套（日常服），加上依個性挑的一套（外出服）。每個人只有這兩件，其他的靠自己設計

@@ -69,6 +69,23 @@ test('小人：對方的外觀由名字決定，永遠一樣', () => {
     assert.notDeepEqual(lookFromSeed('小夜'), lookFromSeed('阿明'));
 });
 
+test('小人：加了新款式，既有角色的預設外觀不能跟著變', () => {
+    const keys = ["top","topColor","bottom","bottomColor","shoes","shoeColor","socks","hair","hairColor","eyes"];
+    for (const [name, want] of [["小夜",[5,4,1,0,4,9,0,1,3,3]],["阿明",[6,5,0,1,0,3,0,7,5,1]],["c1",[4,8,3,6,1,1,3,5,0,5]],["char-1700000000000",[4,4,2,1,2,1,2,3,3,5]]]) assert.deepEqual(keys.map(k => lookFromSeed(name)[k]), want, name);
+});
+
+test('小人：衣服的每個款式畫出來都不一樣，外搭可以疊在任何上衣外面', () => {
+    const fields = LOOK_GROUPS.flatMap(g => g.fields), list = key => fields.find(f => f[0] === key)?.[2] || [];
+    for (const [key, least] of [['top', 11], ['bottom', 8], ['shoes', 7], ['headgear', 10], ['neckwear', 5], ['outer', 6]]) {
+        assert.ok(list(key).length >= least, key + ' 只有 ' + list(key).length + ' 種');
+        assert.equal(new Set(list(key).map((_, i) => spriteSvg({ ...DEFAULT_LOOK, [key]: i }))).size, list(key).length, key);
+    }
+    for (let top = 0; top < list('top').length; top++) {
+        const base = { ...DEFAULT_LOOK, top };
+        assert.notEqual(spriteSvg({ ...base, outer: 1, outerColor: 0 }), spriteSvg(base), '上衣 ' + top + ' 疊不上外搭');
+    }
+});
+
 test('地圖：12 棟建築剛好對應 12 個約會地點，彼此不重疊，門口走得到', () => {
     assert.deepEqual(BUILDINGS.map(b => b.id).sort(), SCENES.map(s => s.id).sort());
     const used = new Set();
