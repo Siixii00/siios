@@ -1,4 +1,5 @@
-﻿import Router from './router.js';
+﻿import './core/openai-compat-install.js';
+import Router from './router.js';
 import { SettingsDB, initDB, GlobalForbiddenDB, ActivitySettingsDB } from './db.js';
 import { createElement, createIcon, createToast, createErrorModal } from './components.js';
 import LockScreen from './lockscreen.js';
