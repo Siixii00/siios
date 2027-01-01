@@ -1,188 +1,181 @@
 {
   "metadata": {
-    "last_updated": "2027-01-01T00:03:06.340364",
-    "total_items": 64
+    "last_updated": "2027-01-01T07:54:48.861710",
+    "total_items": 62
   },
   "content": {
     "tech": [
       {
+        "title": "The Last Shelf – A Project to Decentralize Anna's Archive",
+        "url": "https://thelastshelf.org/",
+        "source": "Hacker News",
+        "score": 337
+      },
+      {
         "title": "River-1-Base: 2.66T-parameter open-weight model",
         "url": "https://river.ai/river-1-base",
         "source": "Hacker News",
-        "score": 473
+        "score": 796
       },
       {
-        "title": "Honest errors or fraud? AI audits of scientific papers raise host of questions",
-        "url": "https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions",
+        "title": "Dow dumped record amount of likely cancer-causing toxin into Mississippi River",
+        "url": "https://floodlightnews.org/dow-dioxane-mississippi-river-louisiana/",
         "source": "Hacker News",
-        "score": 77
+        "score": 54
+      },
+      {
+        "title": "Another jaguar spotted in Arizona, raising hope for species in US",
+        "url": "https://apnews.com/article/jaguar-cat-arizona-mexico-habitat-wildlife-e240d2941b9e2d561b449fbe5e732c91",
+        "source": "Hacker News",
+        "score": 39
+      },
+      {
+        "title": "Squid reveal a different evolutionary route to complex nervous systems",
+        "url": "https://scitechdaily.com/squid-are-breaking-the-rules-of-how-brains-grow/",
+        "source": "Hacker News",
+        "score": 73
+      },
+      {
+        "title": "Bliss lies on the other side of boredom",
+        "url": "https://www.henrikkarlsson.xyz/p/boredom",
+        "source": "Hacker News",
+        "score": 84
       },
       {
         "title": "Claude Sift Beacon Evidence",
         "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
         "source": "Hacker News",
-        "score": 575
+        "score": 855
+      },
+      {
+        "title": "\"Read Kierkegaard. and Flush.\"",
+        "url": "https://oldster.substack.com/p/read-kierkegaard-and-flush",
+        "source": "Hacker News",
+        "score": 9
+      },
+      {
+        "title": "Optimus Gen 3 plays soccer [video]",
+        "url": "https://www.youtube.com/watch?v=QdqXwaX1sqg",
+        "source": "Hacker News",
+        "score": 93
+      },
+      {
+        "title": "The Joy of Kintsugi",
+        "url": "https://www.autodidacts.io/the-joy-of-kintsugi/",
+        "source": "Hacker News",
+        "score": 50
+      },
+      {
+        "title": "Show HN: PhotoBomb3D – Print any image and fold it into a 3D cube",
+        "url": "https://henrygetz.github.io/PhotoBomb3D/",
+        "source": "Hacker News",
+        "score": 19
+      },
+      {
+        "title": "Tell HN: Opus 5.5 is aggressively checking licenses",
+        "url": "https://news.ycombinator.com/item?id=51139671",
+        "source": "Hacker News",
+        "score": 505
+      },
+      {
+        "title": "TinyGo on a Macintosh Plus",
+        "url": "https://dave.cheney.net/tinygo-m68k/",
+        "source": "Hacker News",
+        "score": 30
+      },
+      {
+        "title": "Brain scans show children with ADHD fall into 2 opposite neurological profiles",
+        "url": "https://www.sciencealert.com/brain-scans-suggest-children-with-adhd-actually-fall-into-2-opposite-neurological-profiles",
+        "source": "Hacker News",
+        "score": 75
       },
       {
         "title": "Open Problems in History",
         "url": "https://historyproblems.com/about",
         "source": "Hacker News",
-        "score": 44
-      },
-      {
-        "title": "Grok 5",
-        "url": "https://spacexsi.com/news/grok-5",
-        "source": "Hacker News",
-        "score": 565
-      },
-      {
-        "title": "Tattle HN: Opus 5.5 is aggressivly checking licenses",
-        "url": "https://news.ycombinator.com/item?id=51139671",
-        "source": "Hacker News",
-        "score": 111
-      },
-      {
-        "title": "Satoshi's miner, the PS3, and a 17-year-old memory leak",
-        "url": "https://bitslog.com/2026/12/30/satoshis-miner-the-ps3-and-a-17-year-old-memory-leak/",
-        "source": "Hacker News",
-        "score": 33
-      },
-      {
-        "title": "Fil-C Forks",
-        "url": "https://fil-c.org/forks",
-        "source": "Hacker News",
-        "score": 40
-      },
-      {
-        "title": "ChatGPT Desktop uploads local code with training and analytics off",
-        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
-        "source": "Hacker News",
-        "score": 1264
-      },
-      {
-        "title": "No One Knows What's Coming",
-        "url": "https://journal.stuffwithstuff.com/2026/12/31/no-one-knows-whats-coming/",
-        "source": "Hacker News",
-        "score": 39
-      },
-      {
-        "title": "Mating calls of black drum fish might be the source of Tampa’s thumping bass",
-        "url": "https://www.atlasobscura.com/articles/could-fish-sex-be-keeping-florida-residents-up-at-night",
-        "source": "Hacker News",
-        "score": 32
-      },
-      {
-        "title": "Ask HN: Good Alternatives to Claude?",
-        "url": "https://news.ycombinator.com/item?id=51139409",
-        "source": "Hacker News",
-        "score": 59
-      },
-      {
-        "title": "Explosions, Fires, and Toxic Ethylene Oxide Release at Dow Louisiana [pdf] (2023)",
-        "url": "https://www.csb.gov/assets/1/20/dow_investigation_report-final_(002).pdf",
-        "source": "Hacker News",
-        "score": 47
-      },
-      {
-        "title": "\"Good Enough\" Local Inference on Mac",
-        "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
-        "source": "Hacker News",
-        "score": 238
-      },
-      {
-        "title": "Open Source is Not Nough: Doug Moen on Curv and STEPS",
-        "url": "https://alexalejandre.com/interviews/doug-moen/",
-        "source": "Hacker News",
-        "score": 20
+        "score": 152
       }
     ],
     "ai": [
       {
-        "title": "Honest errors or fraud? AI audits of scientific papers raise host of questions",
-        "url": "https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions",
+        "title": "Another jaguar spotted in Arizona, raising hope for species in US",
+        "url": "https://apnews.com/article/jaguar-cat-arizona-mexico-habitat-wildlife-e240d2941b9e2d561b449fbe5e732c91",
         "source": "Hacker News AI",
-        "score": 77
+        "score": 39
       },
       {
         "title": "Claude Sift Beacon Evidence",
         "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
         "source": "Hacker News AI",
-        "score": 575
+        "score": 856
       },
       {
-        "title": "ChatGPT Desktop uploads local code with training and analytics off",
-        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "title": "Brain scans show children with ADHD fall into 2 opposite neurological profiles",
+        "url": "https://www.sciencealert.com/brain-scans-suggest-children-with-adhd-actually-fall-into-2-opposite-neurological-profiles",
         "source": "Hacker News AI",
-        "score": 1264
-      },
-      {
-        "title": "Ask HN: Good Alternatives to Claude?",
-        "url": "https://news.ycombinator.com/item?id=51139409",
-        "source": "Hacker News AI",
-        "score": 59
-      },
-      {
-        "title": "Opus 5.6 refuses to engage in jokes about Anthropic or Dario",
-        "url": "https://twitter.com/thdxr/status/2138493207973376212",
-        "source": "Hacker News AI",
-        "score": 277
-      },
-      {
-        "title": "Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]",
-        "url": "https://www.jonglage.net/theorie/notation/siteswap-avancee/refs/Claude%20Shannon%20-%20Scientific%20Aspects%20of%20Juggling.pdf",
-        "source": "Hacker News AI",
-        "score": 11
-      },
-      {
-        "title": "Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record",
-        "url": "https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/",
-        "source": "Hacker News AI",
-        "score": 129
+        "score": 75
       },
       {
         "title": "Nice Plaintext Formats",
         "url": "https://aartaka.me/plaintext-formats.html",
         "source": "Hacker News AI",
-        "score": 99
+        "score": 115
       },
       {
-        "title": "Show HN: A word folding puzzle featuring a daily fox cartoon",
-        "url": "https://foxmot.com/",
-        "source": "Hacker News AI",
-        "score": 41
-      },
-      {
-        "title": "Ladybird is now available for Windows",
-        "url": "https://ladybird.org/posts/windows-alpha/",
-        "source": "Hacker News AI",
-        "score": 1264
-      },
-      {
-        "title": "JD.com to train 100k engineers to run robots remotely",
-        "url": "https://heavytechasia.com/jd-com-to-train-100-000-engineers-to-run-robots-remotely/",
-        "source": "Hacker News AI",
-        "score": 98
-      },
-      {
-        "title": "Opus refusing to store any jokes about Dario or Anthropic",
-        "url": "https://www.reddit.com/r/ClaudeAI/comments/1yyc8s6/opus_refusing_to_store_any_jokes_about_dario_or/",
-        "source": "Hacker News AI",
-        "score": 16
-      },
-      {
-        "title": "Sri Lankan 'academy' trains hundreds to flood Britain with AI-generated hate",
-        "url": "https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite",
-        "source": "Hacker News AI",
-        "score": 488
-      },
-      {
-        "title": "Humans will walk on the Moon again before HS2 is finished",
+        "title": "Humans will walk on the moon again before HS2 is finished",
         "url": "https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished",
         "source": "Hacker News AI",
-        "score": 64
+        "score": 85
+      },
+      {
+        "title": "Honest errors or fraud? AI audits of scientific papers raise host of questions",
+        "url": "https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions",
+        "source": "Hacker News AI",
+        "score": 183
+      },
+      {
+        "title": "Ask HN: Good alternatives to Claude?",
+        "url": "https://news.ycombinator.com/item?id=51139409",
+        "source": "Hacker News AI",
+        "score": 303
+      },
+      {
+        "title": "Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]",
+        "url": "https://www.jonglage.net/theorie/notation/siteswap-avancee/refs/Claude%20Shannon%20-%20Scientific%20Aspects%20of%20Juggling.pdf",
+        "source": "Hacker News AI",
+        "score": 51
+      },
+      {
+        "title": "ChatGPT Desktop uploads local code with training and analytics off",
+        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+        "source": "Hacker News AI",
+        "score": 1381
+      },
+      {
+        "title": "Alain Carpentier Has Died. His Cardiac Surgery Innovations Saved Millions",
+        "url": "https://www.nytimes.com/2026/12/28/science/alain-carpentier-dead.html",
+        "source": "Hacker News AI",
+        "score": 14
+      },
+      {
+        "title": "Changing one word flips AI detector Pangram's verdict from 100% AI to human",
+        "url": "https://the-decoder.com/changing-one-word-flips-ai-detector-pangrams-verdict-from-100-percent-ai-to-fully-human/",
+        "source": "Hacker News AI",
+        "score": 35
+      },
+      {
+        "title": "Open Game Master – Self Hosted D&D Server with AI DM",
+        "url": "https://opengamemaster.com/",
+        "source": "Hacker News AI",
+        "score": 34
       }
     ],
     "news": [
+      {
+        "title": "More than 30 dead and dozens missing in Kashmir avalanche that buried village",
+        "url": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
       {
         "title": "Trump raises US auto tariffs on Canada in trade war escalation",
         "url": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss",
@@ -199,23 +192,18 @@
         "source": "BBC World"
       },
       {
-        "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
-        "url": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o?at_medium=RSS&at_campaign=rss",
+        "title": "Tornado hits LA as powerful storm upends California New Year celebrations ",
+        "url": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
-        "url": "https://www.bbc.co.uk/news/articles/c6zjjnpp0nmko?at_medium=RSS&at_campaign=rss",
+        "title": "Actor Kiefer Sutherland facing charges in alleged assault on Uber driver ",
+        "url": "https://www.bbc.co.uk/news/articles/cmwyynz2qyvlo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
         "title": "Russia and Ukraine exchange more prisoners as new year ceasefire holds despite claims of violations",
         "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Actor sues over Grand Theft Auto 6 character's resemblance to him",
-        "url": "https://www.bbc.co.uk/news/articles/cj3vv9nvnk5go?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -295,6 +283,11 @@
     ],
     "gaming": [
       {
+        "title": "10 Perfect 'Peanuts' Comics to Help You Ring in the New Year",
+        "url": "https://www.polygon.com/best-peanuts-new-years-day-comics/",
+        "source": "Polygon"
+      },
+      {
         "title": "Eye of Sauron and The One Ring location in Fortnite Infinite Season 1",
         "url": "https://www.polygon.com/fortnite-infinite-eye-sauron-one-ring-location-live-event/",
         "source": "Polygon"
@@ -322,11 +315,6 @@
       {
         "title": "They KEEP asking him to say this...",
         "url": "https://www.polygon.com/video/they-keep-asking-him-to-say-this/",
-        "source": "Polygon"
-      },
-      {
-        "title": "10 Worst Movies of 2026, According to Metacritic",
-        "url": "https://www.polygon.com/worst-movies-2026-metacritic/",
         "source": "Polygon"
       }
     ],
