@@ -24,6 +24,8 @@ const APP_ASSETS = [
   '/siios/js/apps/arcade/games/daily.js',
   '/siios/js/apps/arcade/games/g2048-core.js',
   '/siios/js/apps/arcade/games/g2048.js',
+  '/siios/js/apps/arcade/games/gomoku-core.js',
+  '/siios/js/apps/arcade/games/gomoku.js',
   '/siios/js/apps/arcade/games/levels.js',
   '/siios/js/apps/arcade/games/lights-core.js',
   '/siios/js/apps/arcade/games/lights.js',
