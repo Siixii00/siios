@@ -276,7 +276,7 @@ async function renderSettings() {
     if (realPhoneAvailable()) {
         cards.splice(cards.findIndex(c => c.path === '/settings/user') + 1, 0, {
             icon: 'smartphone',
-            iconBg: 'bg-green-600',
+            iconBg: 'bg-green-500',
             title: '真實手機',
             desc: '讓角色查手機時看得到這支手機的內容（預設關閉）',
             path: '/settings/real-phone'
