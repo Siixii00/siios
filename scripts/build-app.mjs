@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const COPY = ['index.html', 'manifest.json', 'privacy.html', 'terms.html', 'disclaimer.html', 'credits.html', 'LICENSE', 'js', 'css', 'assets', 'data', 'worldbook'];
+const COPY = ['index.html', 'manifest.json', 'privacy.html', 'terms.html', 'disclaimer.html', 'credits.html', 'android-app.html', 'LICENSE', 'js', 'css', 'assets', 'data', 'worldbook'];
 
 export function buildWww({ edition, out }) {
     if (!['store', 'web'].includes(edition)) throw new Error('版本只能是 store 或 web');

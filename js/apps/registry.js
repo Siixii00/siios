@@ -42,6 +42,7 @@ async function loadApps() {
         import('./settings/memory-settings.js'),
         import('./settings/synth-settings.js'),
         import('./settings/push-settings.js'),
+        import('./settings/real-phone-settings.js'),
         import('./settings/voice-call-settings.js'),
         import('./memory/index.js'),
         import('./album/index.js'),

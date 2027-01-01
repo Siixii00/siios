@@ -23,6 +23,22 @@ if [ "$platform" = android ]; then
     manifest=android/app/src/main/AndroidManifest.xml
     sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />|' "$manifest"
     grep -q RECORD_AUDIO "$manifest"
+    # 查手機看真實手機：只放網頁版。上架版不能有這些權限（Google Play 會擋）
+    if [ "$edition" = web ]; then
+        java=android/app/src/main/java/io/github/siixii00/siios
+        test -f "$java/MainActivity.java"
+        cp ../../native/android/*.java "$java/"
+        perms=''
+        for p in PACKAGE_USAGE_STATS READ_CALENDAR READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED; do
+            perms="$perms    <uses-permission android:name=\"android.permission.$p\" />\\n"
+        done
+        perms="$perms    <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\" />\\n"
+        queries='    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>'
+        service='        <service android:name=".NotificationReader" android:label="SIIOS" android:exported="false" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>'
+        sed -i "s|</application>|$service\\n    </application>|; s|</manifest>|$perms$queries\\n</manifest>|" "$manifest"
+        grep -q NotificationReader "$manifest"
+        grep -q PACKAGE_USAGE_STATS "$manifest"
+    fi
     # versionCode 要一次比一次大，才能蓋掉舊版安裝
     if [ -n "${VERSION_CODE:-}" ]; then
         sed -i "s/versionCode 1\$/versionCode $VERSION_CODE/" android/app/build.gradle
