@@ -1,4 +1,4 @@
-// 番茄鐘的陪伴場景：角色坐在書桌前陪讀。有立繪網址用立繪，沒有就用約會那套像素小人（同一個角色長一樣）。
+// 番茄鐘的陪伴場景：角色站在房間裡陪你（像素小人坐在書桌前）。有立繪網址用立繪，沒有就用約會那套像素小人（同一個角色長一樣）。
 import { spriteUrl, sanitizeLook, lookFromSeed } from '../dating/pixel.js';
 import { okUrl, portraitUrl } from '../dating/portrait.js';
 
@@ -11,6 +11,12 @@ export function companionArt({ charId, name, config, datingPortraits, datingRela
 }
 
 export const sceneState = (running, mode) => (mode !== 'focus' ? 'break' : running ? 'focus' : 'idle');
+
+// 左上角的量表：每完成一個番茄填一格，填滿一輪（長休間隔）升一級；專注中那一格跟著時間長
+export function gauge({ completed, longGap, mode, remaining, total }) {
+    const now = mode === 'focus' && total ? 1 - remaining / total : 0;
+    return { level: Math.floor(completed / longGap) + 1, ratio: (completed % longGap + now) / longGap };
+}
 
 // 點一下小人的回應：固定台詞，不花 token
 export const TAP_LINES = {
@@ -35,8 +41,6 @@ export function sceneHtml(art, state) {
     }
     return `
         <div class="pm-room state-${state} ${art.kind}">
-            <div class="pm-window"></div>
-            <div class="pm-lamp"></div>
             <div class="pm-who">${who}</div>
             <div class="pm-desk">
                 <div class="pm-book"><i></i><i></i><b></b></div>

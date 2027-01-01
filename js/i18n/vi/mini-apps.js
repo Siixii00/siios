@@ -195,4 +195,14 @@ export default {
     "末吉": "Mạt cát 末吉",
     "凶": "Hung 凶",
     "大凶": "Đại hung 大凶",
+
+    // 番茄鐘
+    "專注量表": "Thanh tập trung",
+    "放大立繪": "Phóng to nhân vật",
+    "番茄鐘背景": "Hình nền Pomodoro",
+    "背景圖片網址": "Địa chỉ ảnh nền",
+    "先把圖上傳到圖床（例如 catbox.moe），貼上直接連到圖片的網址。只存網址、不存圖片。留空＝用內建的房間。": "Hãy tải ảnh lên một trang lưu ảnh (ví dụ catbox.moe) rồi dán địa chỉ dẫn thẳng tới ảnh. Chỉ lưu địa chỉ. Để trống thì dùng căn phòng có sẵn.",
+    "立繪": "Tranh nhân vật",
+    "暫停": "Tạm dừng",
+    "重置": "Đặt lại",
 };

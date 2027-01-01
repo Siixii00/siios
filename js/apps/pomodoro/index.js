@@ -5,7 +5,7 @@ import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askForm } from '../../core/dialogs.js';
 import { okUrl } from '../dating/portrait.js';
-import { companionArt, sceneHtml, sceneState, tapLine } from './scene.js';
+import { companionArt, sceneHtml, sceneState, tapLine, gauge } from './scene.js';
 import { replyText } from '../../core/api-response.js';
 
 const CONFIG_KEY = 'pomodoro_config';
@@ -19,7 +19,8 @@ const defaultConfig = {
     companionInterval: 5,
     companionCharId: null,
     aiLines: false, // 定時鼓勵要不要用 AI（會花 token），預設關
-    portraits: {} // { [角色 id]: 立繪圖片網址 }
+    portraits: {}, // { [角色 id]: 立繪圖片網址 }
+    background: '' // 背景圖片網址，留空＝內建房間
 };
 
 let config = { ...defaultConfig };
@@ -28,7 +29,6 @@ let remaining = 25 * 60;
 let timerId = null;
 let running = false;
 let completed = 0;
-let cycle = 1;
 let companionTimer = null;
 let currentCompanion = null;
 let isGeneratingMessage = false;
@@ -283,75 +283,72 @@ async function renderPomodoro() {
     
     config = await loadConfig();
     completed = await loadCompleted();
+    mode = 'focus';
     remaining = config.focus * 60;
     
     const activeCompanion = await getCharConfig();
     currentCompanion = activeCompanion;
     
     container.innerHTML = `
-        <header class="ios-header">
-            <button class="ios-back-btn">
-                <i class="fas fa-chevron-left"></i> 返回
-            </button>
-            <h1 class="menu-title">番茄鐘</h1>
-            <button class="icon-btn ghost" id="settings-btn">
-                <i class="fas fa-cog"></i>
-            </button>
-        </header>
+        <div class="pm-bg" id="pm-bg">
+            <div class="pm-window"></div><div class="pm-shelf"></div><div class="pm-floor"></div><div class="pm-lamp"></div>
+        </div>
 
-        <div class="page">
-            <div class="pm-scene" id="pm-scene">
-                <div id="pm-stage"></div>
-                <div class="pm-bubble" id="pm-bubble" hidden></div>
+        <div class="pm-hud">
+            <div class="pm-top">
+                <div class="pm-gauge">
+                    <span class="pm-badge"><i class="fas fa-heart"></i></span>
+                    <span class="pm-gauge-name"><small>專注量表</small><b id="pm-level"></b></span>
+                    <span class="pm-progress"><i id="pm-fill"></i></span>
+                    <span class="pm-count" id="completed-count">${completed}</span>
+                </div>
+                <div class="pm-round">
+                    <button type="button" id="zoom-btn" aria-label="放大立繪" aria-pressed="false"><i class="fas fa-magnifying-glass-plus"></i></button>
+                    <button type="button" class="pm-close" aria-label="返回"><i class="fas fa-xmark"></i></button>
+                </div>
             </div>
 
-            <div class="pomodoro-panel">
+            <div class="pm-timer">
                 <div class="mode-tabs">
-                    <button class="tab active" data-mode="focus">專注</button>
-                    <button class="tab" data-mode="short">短休</button>
-                    <button class="tab" data-mode="long">長休</button>
+                    <button type="button" class="tab active" data-mode="focus">專注</button>
+                    <button type="button" class="tab" data-mode="short">短休</button>
+                    <button type="button" class="tab" data-mode="long">長休</button>
                 </div>
-                <div class="time-display" id="time-display">${format(remaining)}</div>
+                <div class="pm-clock">
+                    <span class="time-display" id="time-display">${format(remaining)}</span>
+                    <button type="button" id="reset-btn" aria-label="重置"><i class="fas fa-rotate-left"></i></button>
+                </div>
                 <div class="status" id="status">Ready</div>
-                <div class="actions">
-                    <button class="primary" id="start-btn">開始</button>
-                    <button class="ghost secondary" id="reset-btn">重置</button>
+            </div>
+
+            <div class="pm-scene"><div id="pm-stage"></div></div>
+
+            <div class="pm-bottom">
+                <div class="pm-chat" id="chat-sheet" hidden>
+                    <div class="companion-chat" id="companion-chat"></div>
+                    <form class="pm-reply" id="pm-reply">
+                        <input type="text" id="companion-input" placeholder="跟夥伴說句話…" aria-label="跟夥伴說句話">
+                        <button type="submit">送出</button>
+                    </form>
                 </div>
-                <div class="stats">
-                    <div class="stat-item">
-                        <div class="stat-label">已完成</div>
-                        <div class="stat-value" id="completed-count">${completed}</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-label">循環</div>
-                        <div class="stat-value" id="cycle-info">${cycle} / ${config.longGap}</div>
+                <div class="pm-dialog">
+                    <div class="companion-tag"><i class="fas fa-crown"></i><span class="companion-name" id="companion-name">${escapeHtml(currentCompanion.name)}</span></div>
+                    <div class="companion-line" id="companion-line" aria-live="polite">開始後將定時送上鼓勵</div>
+                    <div class="pm-actions">
+                        <button type="button" id="select-companion-btn"><i class="fas fa-face-smile"></i><span>角色</span></button>
+                        <button type="button" id="start-btn" class="main"><i class="fas fa-play"></i><span>開始</span></button>
+                        <button type="button" id="bg-btn"><i class="fas fa-image"></i><span>背景</span></button>
+                        <button type="button" id="chat-btn" aria-expanded="false"><i class="fas fa-comment"></i><span>聊天</span></button>
+                        <button type="button" id="settings-btn"><i class="fas fa-gear"></i><span>設定</span></button>
                     </div>
                 </div>
             </div>
-
-            <div class="companion-card" id="companion-card">
-                <div class="companion-avatar" id="companion-avatar" style="${currentCompanion.avatar ? `background-image: url('${currentCompanion.avatar}')` : 'background: linear-gradient(135deg, #4f8bff, #8ec5ff)'}"></div>
-                <div class="companion-body">
-                    <div class="companion-name" id="companion-name">${escapeHtml(currentCompanion.name)}</div>
-                    <div class="companion-line" id="companion-line">開始後將定時送上鼓勵</div>
-                </div>
-                <div class="pm-card-btns">
-                    <button class="ghost" id="select-companion-btn">選擇</button>
-                    <button class="ghost" id="portrait-btn">立繪</button>
-                </div>
-            </div>
-
-            <div class="companion-chat" id="companion-chat"></div>
-            <form class="pm-reply" id="pm-reply">
-                <input type="text" id="companion-input" placeholder="跟夥伴說句話…" aria-label="跟夥伴說句話">
-                <button type="submit" class="ghost">送出</button>
-            </form>
         </div>
 
         <div class="panel hidden" id="settings-panel">
             <div class="panel-header">
                 <span>設定</span>
-                <button class="ghost" id="close-settings" style="font-size: 12px; padding: 4px 8px;">關閉</button>
+                <button class="ghost" id="close-settings">關閉</button>
             </div>
             <div class="panel-grid">
                 <label>專注時間 (分)
@@ -379,9 +376,12 @@ async function renderPomodoro() {
         <div class="panel hidden" id="companion-select-panel">
             <div class="panel-header">
                 <span>選擇夥伴</span>
-                <button class="ghost" id="close-companion-select" style="font-size: 12px; padding: 4px 8px;">關閉</button>
+                <button class="ghost" id="close-companion-select">關閉</button>
             </div>
             <div class="companion-list" id="companion-list"></div>
+            <div class="panel-actions">
+                <button class="ghost" id="portrait-btn"><i class="fas fa-image-portrait"></i> 立繪</button>
+            </div>
         </div>
 
     `;
@@ -392,14 +392,14 @@ async function renderPomodoro() {
     const resetBtn = container.querySelector('#reset-btn');
     const tabs = container.querySelectorAll('.mode-tabs .tab');
     const completedEl = container.querySelector('#completed-count');
-    const cycleInfoEl = container.querySelector('#cycle-info');
+    const levelEl = container.querySelector('#pm-level');
+    const fillEl = container.querySelector('#pm-fill');
+    const bg = container.querySelector('#pm-bg');
     const companionLine = container.querySelector('#companion-line');
-    const companionAvatar = container.querySelector('#companion-avatar');
     const companionName = container.querySelector('#companion-name');
     const companionChat = container.querySelector('#companion-chat');
     const stage = container.querySelector('#pm-stage');
-    const bubble = container.querySelector('#pm-bubble');
-    let bubbleTimer = null, drawn = '';
+    let drawn = '';
 
     // 依角色與狀態畫書桌場景；沒有變化就不重畫（重畫會讓動畫跳一下）
     async function drawScene() {
@@ -407,19 +407,25 @@ async function renderPomodoro() {
         const art = companionArt({ charId: currentCompanion?.id, name: currentCompanion?.name, config, datingPortraits, datingRelations });
         const html = sceneHtml(art, sceneState(running, mode));
         if (html !== drawn) { drawn = html; stage.innerHTML = html; }
+        bg.dataset.state = sceneState(running, mode);
+        const image = okUrl(config.background) ? `url("${config.background}")` : '';
+        bg.style.backgroundImage = image;
+        bg.classList.toggle('custom', !!image);
     }
 
-    function say(text, ms = 8000) {
-        bubble.textContent = text;
-        bubble.hidden = false;
-        clearTimeout(bubbleTimer);
-        bubbleTimer = setTimeout(() => { bubble.hidden = true; }, ms);
+    function say(text) {
+        companionLine.textContent = text;
+    }
+
+    function showStart(playing) {
+        startBtn.querySelector('span').textContent = playing ? '暫停' : '開始';
+        startBtn.querySelector('i').className = playing ? 'fas fa-pause' : 'fas fa-play';
     }
 
     // 點小人：固定台詞加一顆愛心
     stage.addEventListener('click', e => {
         if (!e.target.closest('.pm-who')) return;
-        say(tapLine(sceneState(running, mode)), 3500);
+        say(tapLine(sceneState(running, mode)));
         const heart = createElement('span', 'pm-heart', { textContent: '♥' });
         stage.querySelector('.pm-room')?.appendChild(heart);
         setTimeout(() => heart.remove(), 1200);
@@ -429,7 +435,10 @@ async function renderPomodoro() {
     function updateDisplay() {
         timeDisplay.textContent = format(remaining);
         completedEl.textContent = completed;
-        cycleInfoEl.textContent = `${cycle} / ${config.longGap}`;
+        const meter = gauge({ completed, longGap: config.longGap, mode, remaining, total: config[mode] * 60 });
+        levelEl.textContent = `Lv.${meter.level}`;
+        fillEl.style.width = `${meter.ratio * 100}%`;
+        fillEl.parentElement.style.setProperty('--n', config.longGap);
     }
 
     function setMode(next) {
@@ -455,7 +464,7 @@ async function renderPomodoro() {
     function start() {
         if (running) return pause();
         running = true;
-        startBtn.textContent = '暫停';
+        showStart(true);
         statusEl.textContent = modeLabel(mode) + ' 中';
         timerId = setInterval(tick, 1000);
         startCompanion();
@@ -464,7 +473,7 @@ async function renderPomodoro() {
 
     function pause() {
         running = false;
-        startBtn.textContent = '開始';
+        showStart(false);
         statusEl.textContent = '已暫停';
         clearInterval(timerId);
         stopCompanion();
@@ -488,13 +497,7 @@ async function renderPomodoro() {
                     content: `陪用戶完成了一個 ${config.focus} 分鐘的專注時段（番茄鐘，累計第 ${completed} 個）`, importance: 0.35
                 }).catch(() => {});
             }
-            if (completed % config.longGap === 0) {
-                mode = 'long';
-                cycle = 1;
-            } else {
-                mode = 'short';
-                cycle = (cycle % config.longGap) + 1;
-            }
+            mode = completed % config.longGap === 0 ? 'long' : 'short';
         } else {
             mode = 'focus';
         }
@@ -517,11 +520,6 @@ async function renderPomodoro() {
     function showCompanionCard() {
         const mask = getActiveMask();
         companionName.textContent = mask.name || 'AI 夥伴';
-        if (mask.avatar) {
-            companionAvatar.style.backgroundImage = `url('${mask.avatar}')`;
-        } else {
-            companionAvatar.style.backgroundImage = 'linear-gradient(135deg,#4f8bff,#8ec5ff)';
-        }
         companionLine.textContent = '開始後將定時送上鼓勵';
     }
 
@@ -670,8 +668,37 @@ async function renderPomodoro() {
         });
     }
 
-    const backBtn = container.querySelector('.ios-back-btn');
-    backBtn.onclick = () => Router.back();
+    container.querySelector('.pm-close').onclick = () => Router.back();
+
+    const zoomBtn = container.querySelector('#zoom-btn');
+    zoomBtn.addEventListener('click', () => {
+        const on = container.classList.toggle('zoomed');
+        zoomBtn.setAttribute('aria-pressed', String(on));
+        zoomBtn.querySelector('i').className = on ? 'fas fa-magnifying-glass-minus' : 'fas fa-magnifying-glass-plus';
+    });
+
+    const chatBtn = container.querySelector('#chat-btn');
+    const chatSheet = container.querySelector('#chat-sheet');
+    chatBtn.addEventListener('click', () => {
+        chatSheet.hidden = !chatSheet.hidden;
+        chatBtn.setAttribute('aria-expanded', String(!chatSheet.hidden));
+        companionChat.scrollTop = companionChat.scrollHeight;
+    });
+
+    container.querySelector('#bg-btn').addEventListener('click', async () => {
+        const v = await askForm({
+            title: '番茄鐘背景',
+            hint: '先把圖上傳到圖床（例如 catbox.moe），貼上直接連到圖片的網址。只存網址、不存圖片。留空＝用內建的房間。',
+            fields: [{ key: 'url', label: '背景圖片網址', placeholder: 'https://…', value: config.background || '' }],
+            submitLabel: '儲存'
+        });
+        if (!v) return;
+        const url = String(v.url || '').trim();
+        if (url && !okUrl(url)) { createToast('網址要以 http:// 或 https:// 開頭，且不能有空白'); return; }
+        config = { ...config, background: url };
+        await saveConfig(config);
+        await drawScene();
+    });
 
     tabs.forEach(tab => {
         tab.addEventListener('click', () => {
@@ -744,6 +771,7 @@ async function renderPomodoro() {
     });
 
     container.querySelector('#portrait-btn').addEventListener('click', async () => {
+        container.querySelector('#companion-select-panel').classList.add('hidden');
         const id = currentCompanion?.id || 'default';
         const v = await askForm({
             title: `${currentCompanion?.name || '夥伴'} 的陪伴立繪`,
@@ -791,7 +819,6 @@ async function renderPomodoro() {
         cleanup: () => {
             if (timerId) clearInterval(timerId);
             if (companionTimer) clearInterval(companionTimer);
-            clearTimeout(bubbleTimer);
             running = false; // 離開再回來要是「還沒開始」
         }
     };

@@ -107,4 +107,14 @@ export default {
     "末吉": "Later luck 末吉",
     "凶": "Bad luck 凶",
     "大凶": "Great bad luck 大凶",
+
+    // 番茄鐘
+    '專注量表': 'Focus meter',
+    '放大立繪': 'Zoom in on the character',
+    '番茄鐘背景': 'Pomodoro background',
+    '背景圖片網址': 'Background image URL',
+    '先把圖上傳到圖床（例如 catbox.moe），貼上直接連到圖片的網址。只存網址、不存圖片。留空＝用內建的房間。': 'Upload the picture to an image host first (e.g. catbox.moe) and paste the direct image link. Only the link is stored. Empty = the built-in room.',
+    '立繪': 'Artwork',
+    '暫停': 'Pause',
+    '重置': 'Reset',
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { companionArt, sceneHtml, tapLine, TAP_LINES, sceneState } from '../../js/apps/pomodoro/scene.js';
+import { companionArt, sceneHtml, tapLine, TAP_LINES, sceneState, gauge } from '../../js/apps/pomodoro/scene.js';
 
 const URL1 = 'https://files.example.invalid/a.png', URL2 = 'https://files.example.invalid/b.png';
 
@@ -40,4 +40,12 @@ test('狀態：專注中、休息、還沒開始', () => {
 test('點一下小人說的話：依狀態挑、不呼叫 AI', () => {
     for (const s of ['focus', 'break', 'idle']) assert.ok(TAP_LINES[s].includes(tapLine(s, () => 0)));
     assert.equal(tapLine('沒有這種', () => 0), TAP_LINES.idle[0]);
+});
+
+test('量表：每完成一個番茄填一格，填滿一輪升一級；專注中那一格跟著時間長，休息不算', () => {
+    const at = (completed, mode, remaining, total = 1500) => gauge({ completed, longGap: 4, mode, remaining, total });
+    assert.deepEqual(at(0, 'focus', 1500), { level: 1, ratio: 0 });
+    assert.deepEqual(at(1, 'focus', 750), { level: 1, ratio: 0.375 });
+    assert.deepEqual(at(4, 'long', 900, 900), { level: 2, ratio: 0 });
+    assert.deepEqual(at(2, 'short', 10, 300), { level: 1, ratio: 0.5 });
 });
