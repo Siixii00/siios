@@ -48,10 +48,10 @@ async function renderAppearance() {
         <p class="ap-hint">選好照片後可以拖曳、縮放，按「完成」就換好；主畫面和鎖定畫面用同一張。想要兩邊不一樣，到「相簿」打開照片，再分別按「桌布」「鎖屏」。</p>
       </div>
 
-      <h2 class="section-title">App 圖示</h2>
+      <h2 class="section-title">App 圖示和顏色</h2>
+      <p class="ap-hint">點一個 App 換圖示、底色和圖示顏色。在主畫面長按進入編輯後，點圖示也可以。</p>
       <div class="ap-icons sx-keep"></div>
       <button class="ap-mini ap-icons-reset">全部圖示恢復原本</button>
-      <p class="ap-hint">點一個 App 換圖示、底色和圖示顏色。在主畫面長按進入編輯後，點圖示也可以。</p>
 
       <h2 class="section-title">桌面風格</h2>
       <div class="ap-seg" data-group="ui">

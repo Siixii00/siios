@@ -109,8 +109,9 @@ export function openIconEditor({ app, prefs, onChange }) {
         preview,
         createElement('div', 'icon-editor-label', { textContent: '底色' }), tiles,
         createElement('div', 'icon-editor-label', { textContent: '圖示顏色' }), inks,
+        all,
         createElement('div', 'icon-editor-label', { textContent: '圖示' }), symbols, upload, adjust, file,
-        all, reset
+        reset
     );
     draw();
     createKakaoBottomSheet([], { title: appName(app.label), customContent: content }).open();

@@ -203,6 +203,7 @@ export default {
     "雙子座流星雨": "Mưa sao băng Geminid",
     "小熊座流星雨": "Mưa sao băng Ursid",
     "App 圖示": "Biểu tượng ứng dụng",
+    "App 圖示和顏色": "Biểu tượng và màu ứng dụng",
     "底色": "Màu nền",
     "圖示顏色": "Màu hình vẽ",
     "用自己的圖片": "Dùng ảnh của mình",
