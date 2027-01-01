@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v447';
+const CACHE_NAME = 'sxios-v448';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -91,11 +91,11 @@ const APP_ASSETS = [
   '/siios/js/apps/dating/scene3d.js',
   '/siios/js/apps/dating/studio.js',
   '/siios/js/apps/dating/style.css',
-  '/siios/js/apps/dating/three-models.js',
   '/siios/js/apps/dating/three-head.js',
+  '/siios/js/apps/dating/three-models.js',
   '/siios/js/apps/dating/three-outfit.js',
-  '/siios/js/apps/dating/three-toon.js',
   '/siios/js/apps/dating/three-stage.js',
+  '/siios/js/apps/dating/three-toon.js',
   '/siios/js/apps/dating/town.js',
   '/siios/js/apps/dating/wardrobe-items.js',
   '/siios/js/apps/dating/wardrobe.js',
