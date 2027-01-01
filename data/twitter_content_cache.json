@@ -1,200 +1,175 @@
 {
   "metadata": {
-    "last_updated": "2027-01-01T16:26:03.745569",
-    "total_items": 64
+    "last_updated": "2027-01-01T22:34:28.123392",
+    "total_items": 59
   },
   "content": {
     "tech": [
       {
-        "title": "Silicon Valley's Obsession with AI Looks a Lot Like Religion (2024)",
-        "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
+        "title": "TRELLIS.3",
+        "url": "https://microsoft.github.io/TRELLIS.3/",
         "source": "Hacker News",
-        "score": 111
+        "score": 541
       },
       {
-        "title": "localhost has automatic subdomains",
-        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "title": "Show HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer",
+        "url": "https://ooopsie.dev/",
         "source": "Hacker News",
-        "score": 432
+        "score": 90
       },
       {
-        "title": "The frustrations of Show HN in the AI age",
-        "url": "https://timjansen.id/p/feed/post/21",
-        "source": "Hacker News",
-        "score": 47
-      },
-      {
-        "title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
-        "url": "https://github.com/openai/codex/issues/71902",
-        "source": "Hacker News",
-        "score": 875
-      },
-      {
-        "title": "Public Domain Day 2027 in Literature",
-        "url": "https://standardebooks.org/blog/public-domain-day-2027",
-        "source": "Hacker News",
-        "score": 35
-      },
-      {
-        "title": "The Last Shelf – A Project to Decentralize Anna's Archive",
-        "url": "https://thelastshelf.org/",
-        "source": "Hacker News",
-        "score": 877
-      },
-      {
-        "title": "Tell HN: You can't ever change your Anthropic email",
-        "url": "https://news.ycombinator.com/item?id=51145835",
-        "source": "Hacker News",
-        "score": 272
-      },
-      {
-        "title": "Dow dumped record amount of likely cancer-causing toxin into Mississippi River",
-        "url": "https://floodlightnews.org/dow-dioxane-mississippi-river-louisiana/",
-        "source": "Hacker News",
-        "score": 423
-      },
-      {
-        "title": "A toy phone sold on Amazon had a hidden program in it to check in and send texts",
-        "url": "https://aaddrick.com/blog/a-toy-phone-that-knows-how-to-phone-home",
-        "source": "Hacker News",
-        "score": 237
-      },
-      {
-        "title": "River-1-Base: 2.66T-parameter open-weight model",
-        "url": "https://river.ai/river-1-base",
-        "source": "Hacker News",
-        "score": 984
-      },
-      {
-        "title": "How not to release historic source code (2024)",
-        "url": "https://www.os2museum.com/wp/how-not-to-release-historic-source-code/",
+        "title": "The 1931 Joy of Cooking’s ePub is ready for your phone or e-reader",
+        "url": "https://blog.archive.org/2027/01/01/the-1931-joy-of-cookings-epub-is-ready-for-your-phone-or-e-reader/",
         "source": "Hacker News",
         "score": 71
       },
       {
-        "title": "Functor, Applicative, Monad",
-        "url": "https://vitez.me/functor-applicative-monad",
+        "title": "What if the bottleneck is software demand, not supply?",
+        "url": "https://codemanship.wordpress.com/2027/01/01/what-if-the-bottleneck-is-software-demand-not-supply/",
         "source": "Hacker News",
-        "score": 9
-      },
-      {
-        "title": "Tell HN: Opus 5.5 is aggressively checking licenses",
-        "url": "https://news.ycombinator.com/item?id=51139671",
-        "source": "Hacker News",
-        "score": 829
-      },
-      {
-        "title": "Alternative Firmware for Oasis Mini Sand Tables",
-        "url": "https://thrl.ing/",
-        "source": "Hacker News",
-        "score": 10
-      },
-      {
-        "title": "My ears are getting worse and disk space is getting more expensive",
-        "url": "https://shkspr.mobi/blog/2027/01/my-ears-are-getting-worse-and-disk-space-is-getting-more-expensive/",
-        "source": "Hacker News",
-        "score": 36
-      }
-    ],
-    "ai": [
-      {
-        "title": "Silicon Valley's Obsession with AI Looks a Lot Like Religion (2024)",
-        "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
-        "source": "Hacker News AI",
-        "score": 111
+        "score": 371
       },
       {
         "title": "localhost has automatic subdomains",
         "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "source": "Hacker News",
+        "score": 807
+      },
+      {
+        "title": "Ask HN: What tools are you using to avoid AI lock in?",
+        "url": "https://news.ycombinator.com/item?id=51147014",
+        "source": "Hacker News",
+        "score": 22
+      },
+      {
+        "title": "Italian Radio 1983: A technical discussion",
+        "url": "https://nihilarity.com/reconstructing-rock-time/",
+        "source": "Hacker News",
+        "score": 18
+      },
+      {
+        "title": "Detecting speech without AI in just 18 KiB of C",
+        "url": "https://arxiv.org/abs/2612.49265",
+        "source": "Hacker News",
+        "score": 51
+      },
+      {
+        "title": "Helios (YC F26) Is Hiring a Founding Engineer in Boston",
+        "url": "https://www.heliosinc.ai/engineer",
+        "source": "Hacker News",
+        "score": 1
+      },
+      {
+        "title": "Tell HN: Travis CI shutting down by July 2027",
+        "url": "https://news.ycombinator.com/item?id=51150413",
+        "source": "Hacker News",
+        "score": 243
+      },
+      {
+        "title": "Is there anything left in the dream of cold fusion?",
+        "url": "https://www.quantamagazine.org/is-there-anything-left-in-the-dream-of-cold-fusion-20261102/",
+        "source": "Hacker News",
+        "score": 6
+      },
+      {
+        "title": "BigTime – Characterizing Large Time Service Providers",
+        "url": "https://dl.acm.org/doi/abs/10.1145/3856960",
+        "source": "Hacker News",
+        "score": 11
+      },
+      {
+        "title": "The frustrations of Show HN in the AI age",
+        "url": "https://timjansen.id/p/feed/post/21",
+        "source": "Hacker News",
+        "score": 234
+      },
+      {
+        "title": "Newer Claude seems more willing to implement user tracking",
+        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
+        "source": "Hacker News",
+        "score": 216
+      },
+      {
+        "title": "We got a copy of a scammer's computer drive",
+        "url": "https://techxplore.com/news/2026-12-scammer-revealed.html",
+        "source": "Hacker News",
+        "score": 11
+      }
+    ],
+    "ai": [
+      {
+        "title": "localhost has automatic subdomains",
+        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
         "source": "Hacker News AI",
-        "score": 432
+        "score": 807
+      },
+      {
+        "title": "Ask HN: What tools are you using to avoid AI lock in?",
+        "url": "https://news.ycombinator.com/item?id=51147014",
+        "source": "Hacker News AI",
+        "score": 22
+      },
+      {
+        "title": "Detecting speech without AI in just 18 KiB of C",
+        "url": "https://arxiv.org/abs/2612.49265",
+        "source": "Hacker News AI",
+        "score": 51
       },
       {
         "title": "The frustrations of Show HN in the AI age",
         "url": "https://timjansen.id/p/feed/post/21",
         "source": "Hacker News AI",
-        "score": 47
+        "score": 234
       },
       {
-        "title": "Codex Desktop sends raw Git diffs to analytics with analytics disabled",
-        "url": "https://github.com/openai/codex/issues/71902",
+        "title": "Newer Claude seems more willing to implement user tracking",
+        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
         "source": "Hacker News AI",
-        "score": 875
+        "score": 216
+      },
+      {
+        "title": "Ask HN: What career will you switch to when AI replaces developers?",
+        "url": "https://news.ycombinator.com/item?id=51146328",
+        "source": "Hacker News AI",
+        "score": 329
       },
       {
         "title": "Public Domain Day 2027 in Literature",
         "url": "https://standardebooks.org/blog/public-domain-day-2027",
         "source": "Hacker News AI",
-        "score": 35
+        "score": 164
       },
       {
-        "title": "Tell HN: You can't ever change your Anthropic email",
-        "url": "https://news.ycombinator.com/item?id=51145835",
+        "title": "Crusader Kings III and AI Use",
+        "url": "https://forum.paradoxplaza.com/forum/threads/crusader-kings-iii-and-ai-use.1954809/",
         "source": "Hacker News AI",
-        "score": 272
+        "score": 94
       },
       {
-        "title": "We exposed customer account details on December 30",
-        "url": "https://37signals.com/notice/2026-12-30/post-mortem",
+        "title": "Silicon Valley's obsession with AI looks a lot like religion (2024)",
+        "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
         "source": "Hacker News AI",
-        "score": 43
-      },
-      {
-        "title": "Another jaguar spotted in Arizona, raising hope for species in US",
-        "url": "https://apnews.com/article/jaguar-cat-arizona-mexico-habitat-wildlife-e240d2941b9e2d561b449fbe5e732c91",
-        "source": "Hacker News AI",
-        "score": 142
-      },
-      {
-        "title": "Ask HN: Good alternatives to Claude?",
-        "url": "https://news.ycombinator.com/item?id=51139409",
-        "source": "Hacker News AI",
-        "score": 493
-      },
-      {
-        "title": "Humans will walk on the Moon again before HS2 is finished",
-        "url": "https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished",
-        "source": "Hacker News AI",
-        "score": 145
-      },
-      {
-        "title": "Nice Plaintext Formats",
-        "url": "https://aartaka.me/plaintext-formats.html",
-        "source": "Hacker News AI",
-        "score": 165
-      },
-      {
-        "title": "Claude Sift Beacon Evidence",
-        "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
-        "source": "Hacker News AI",
-        "score": 935
-      },
-      {
-        "title": "ChatGPT Desktop uploads local code with training and analytics off",
-        "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
-        "source": "Hacker News AI",
-        "score": 1442
-      },
-      {
-        "title": "Show HN: Uncraq – Put Humpty Dumpty back together with AI in the browser",
-        "url": "https://omalled.com/projects/apps/uncraq/",
-        "source": "Hacker News AI",
-        "score": 33
+        "score": 420
       }
     ],
     "news": [
       {
-        "title": "Raúl Castro says Cuba will 'overcome obstacles' as Trump says Castros could leave country",
-        "url": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "News of Kashmir avalanche did not reach outside world for days, locals tell BBC",
+        "title": "Kashmir villagers tell BBC they dug for avalanche survivors for days",
         "url": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Israeli attacks kill 18 Palestinians in Gaza, medics and witnesses say",
+        "title": "Inside Havana shipyard targeted by US strikes",
+        "url": "https://www.bbc.co.uk/news/videos/c6pww7z5782ko?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Cuba says drones targeted in US strikes were for 'defensive' use",
+        "url": "https://www.bbc.co.uk/news/articles/c94ggked2rzjo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Israeli attacks kill 20 Palestinians in Gaza, medics and witnesses say",
         "url": "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -204,18 +179,13 @@
         "source": "BBC World"
       },
       {
+        "title": "Staff temporarily pulled out of UK embassy in Iran, says Foreign Office",
+        "url": "https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
         "title": "In pictures: World rings in new year with spectacular celebrations",
         "url": "https://www.bbc.co.uk/news/articles/crgjj845g0ewo?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "'Nothing imminent' planned against Iran, Trump says after reports he was weighing strikes",
-        "url": "https://www.bbc.co.uk/news/articles/ckeqqr4qwpv7o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "Trump raises US auto tariffs on Canada in trade war escalation",
-        "url": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
@@ -295,6 +265,31 @@
     ],
     "gaming": [
       {
+        "title": "Every Free Game on Steam Right Now (Jan. 1-7)",
+        "url": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/",
+        "source": "Polygon"
+      },
+      {
+        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (January 1 – 3)",
+        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-january-1-3/",
+        "source": "Polygon"
+      },
+      {
+        "title": "8 New TV Shows to Watch This Weekend on Netflix, Paramount, and Peacock (January 1 – 3)",
+        "url": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-january-1-3/",
+        "source": "Polygon"
+      },
+      {
+        "title": "3 Underrated Sci-Fi Movies on Netflix That Are 10/10 Masterpieces",
+        "url": "https://www.polygon.com/3-sci-fi-masterpieces-netflix-watch-january-2027/",
+        "source": "Polygon"
+      },
+      {
+        "title": "‘Dracula,’ ‘Frankenstein,’ and More Classics Officially Enter the Public Domain in 2027",
+        "url": "https://www.polygon.com/public-domain-list-2027/",
+        "source": "Polygon"
+      },
+      {
         "title": "10 Best Sci-Fi and Fantasy TV Shows of 2026, Ranked",
         "url": "https://www.polygon.com/best-science-fiction-fantasy-tv-shows-2026/",
         "source": "Polygon"
@@ -302,31 +297,6 @@
       {
         "title": "2026’s Most Overlooked R-Rated Sci-Fi Thriller Is Now Streaming on HBO Max",
         "url": "https://www.polygon.com/onslaught-2026-streaming-release-hbo-max/",
-        "source": "Polygon"
-      },
-      {
-        "title": "How to Join the Vindictus: Defying Fate Open Beta Test ",
-        "url": "https://www.polygon.com/vindictus-defying-fate-open-beta-details/",
-        "source": "Polygon"
-      },
-      {
-        "title": "BG3's Romances Finally Get a Fan-Demanded Update After 3 Years",
-        "url": "https://www.polygon.com/baldurs-gate-3-romance-mod-romantic-pursuits/",
-        "source": "Polygon"
-      },
-      {
-        "title": "The 50 Most Anticipated Games of 2027",
-        "url": "https://www.polygon.com/most-anticipated-games-2027/",
-        "source": "Polygon"
-      },
-      {
-        "title": "37 Years Later, 'Calvin and Hobbes' Still Has the Perfect Response to New Year’s Resolutions",
-        "url": "https://www.polygon.com/calvin-and-hobbes-new-years-resolutions/",
-        "source": "Polygon"
-      },
-      {
-        "title": "10 Perfect 'Peanuts' Comics to Help You Ring in the New Year",
-        "url": "https://www.polygon.com/best-peanuts-new-years-day-comics/",
         "source": "Polygon"
       }
     ],
