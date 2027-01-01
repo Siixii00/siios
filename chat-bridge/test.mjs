@@ -28,7 +28,8 @@ const calls = [];
 let ilinkMsgs = [];
 globalThis.fetch = async (url, opt = {}) => {
     const u = String(url);
-    calls.push({ url: u, body: opt.body ? JSON.parse(opt.body) : null });
+    calls.push({ url: u, body: opt.body ? JSON.parse(opt.body) : null, auth: opt.headers?.Authorization });
+    if (u.endsWith('/models')) return new Response(JSON.stringify({ data: [{ id: 'm-b' }, { id: 'm-a' }] }));
     const json = o => new Response(JSON.stringify(o));
     if (u.includes('/chat/completions')) return json({ choices: [{ message: { content: '角色回覆' } }] });
     if (u.includes('getupdates')) { const msgs = ilinkMsgs; ilinkMsgs = []; return msgs.length ? json({ ret: 0, get_updates_buf: 'c1', msgs }) : new Response('', { status: 524 }); }
@@ -175,4 +176,19 @@ test('微信：掃碼登入後排程收訊回覆', async () => {
     assert.equal(env.kv.has('err'), false);
     await call(wechat, env, '/send?key=k');
     assert.match(sentTo('sendmessage').at(-1).body.msg.item_list[0].text_item.text, /主動測試/);
+});
+
+test('設定頁可以拉取模型清單：用剛打的或已存的金鑰，已存金鑰不送到別的網址', async () => {
+    const env = await setup(line, LINE);
+    assert.match((await call(line, env, '/?key=k')).text, /拉取模型/);
+    const models = async body => JSON.parse((await post(line, env, '/models?key=k', body)).text);
+    calls.length = 0;
+    assert.deepEqual(await models({ api_url: 'https://new.test', api_key: 'sk-new' }), { success: true, models: ['m-a', 'm-b'] });
+    assert.deepEqual([calls[0].url, calls[0].auth], ['https://new.test/v1/models', 'Bearer sk-new']);
+    await models({ api_url: 'https://ai.test/v1/', api_key: '' });
+    assert.equal(calls.at(-1).auth, 'Bearer sk-secret');
+    calls.length = 0;
+    assert.equal((await models({ api_url: 'https://evil.test', api_key: '' })).success, false);
+    assert.equal(calls.length, 0);
+    assert.equal((await post(line, env, '/models', { api_url: 'https://ai.test/v1/' })).status, 401);
 });

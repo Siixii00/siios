@@ -56,13 +56,28 @@ export function buildSystem(bundle, text, now = new Date()) {
     ].filter(Boolean).join('\n\n');
 }
 
+const apiBase = url => {
+    const base = url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+    return /\/v\d+[a-z]*$|\/openai$/.test(base) ? base : base + '/v1';
+};
+
+// 設定頁的「拉取模型」。已存的金鑰只會送到已存的那個網址
+async function listModels(env, { api_url = '', api_key = '' }) {
+    const cfg = await config(env), url = api_url.trim();
+    const key = api_key.trim() || (url === cfg.api_url ? cfg.api_key : '');
+    if (!url || !key) throw new Error('先填 API 網址和金鑰');
+    const res = await fetch(apiBase(url) + '/models', { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`供應商回應 HTTP ${res.status}`);
+    const data = await res.json();
+    return (data.data || data.models || []).map(m => m.id || m.name).filter(Boolean).sort();
+}
+
 async function generate(env, text) {
     const cfg = await config(env);
     if (!cfg.api_url || !cfg.api_key || !cfg.model) return '（還沒在設定頁填 API）';
-    const base = cfg.api_url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
     const bundle = (await load(env, 'bundle')) || {};
     const recent = (await env.DB.prepare('SELECT user, reply FROM log ORDER BY at DESC LIMIT ?').bind(HISTORY).all()).results.reverse();
-    const res = await fetch(`${/\/v\d+[a-z]*$|\/openai$/.test(base) ? base : base + '/v1'}/chat/completions`, {
+    const res = await fetch(apiBase(cfg.api_url) + '/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.api_key },
         body: JSON.stringify({ model: cfg.model, messages: [
@@ -122,6 +137,26 @@ const time = t => new Date(t).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei',
 export const html = body => new Response(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>SIIOS 聊天橋接</title>
 <style>body{font-family:sans-serif;max-width:34rem;margin:auto;padding:1rem}input{width:100%;box-sizing:border-box;margin:.2rem 0 .8rem;padding:.4rem}fieldset{margin-bottom:1rem}code{word-break:break-all}</style><body>${body}`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 
+const modelPicker = q => `<script>
+const f = document.querySelector('form'), model = f.elements.model;
+const button = Object.assign(document.createElement('button'), { type: 'button', textContent: '拉取模型' });
+const list = Object.assign(document.createElement('select'), { hidden: true });
+list.style.cssText = 'width:100%;margin:.2rem 0 .8rem;padding:.4rem';
+model.closest('fieldset').append(button, list);
+list.onchange = () => { model.value = list.value; };
+button.onclick = async () => {
+    button.disabled = true; button.textContent = '拉取中…';
+    try {
+        const r = await (await fetch('/models?' + ${JSON.stringify(q)}, { method: 'POST', body: JSON.stringify({ api_url: f.elements.api_url.value, api_key: f.elements.api_key.value }) })).json();
+        if (!r.success) throw new Error(r.error);
+        if (!r.models.length) throw new Error('供應商沒有給模型清單，請自己打名稱');
+        list.replaceChildren(new Option('選一個模型（' + r.models.length + ' 個）', ''), ...r.models.map(m => new Option(m, m)));
+        list.hidden = false;
+    } catch (e) { alert('拉取失敗：' + e.message); }
+    button.disabled = false; button.textContent = '拉取模型';
+};
+</script>`;
+
 // ---------- SIIOS 同步 ----------
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
 const json = (data, status = 200) => Response.json(data, { status, headers: CORS });
@@ -164,7 +199,8 @@ ${a.help(url, keys, q)}
 <form method="post" action="/save?${q}">
 <fieldset><legend>AI</legend>${[['api_url', 'API 網址'], ['api_key', 'API 金鑰', true], ['model', '模型名稱']].map(field).join('')}</fieldset>
 ${a.fields.length ? `<fieldset><legend>${a.name}</legend>${a.fields.map(field).join('')}</fieldset>` : ''}
-<button>儲存</button></form>`);
+<button>儲存</button></form>
+${modelPicker(q)}`);
     }
 
     async function handle(req, env, ctx) {
@@ -181,6 +217,13 @@ ${a.fields.length ? `<fieldset><legend>${a.name}</legend>${a.fields.map(field).j
         try {
             const extra = await a.extra?.(req, env, url, q);
             if (extra) return extra;
+            if (path === '/models' && req.method === 'POST') {
+                try {
+                    return json({ success: true, models: await listModels(env, await req.json()) });
+                } catch (e) {
+                    return json({ success: false, error: e.message });
+                }
+            }
             if (path === '/save' && req.method === 'POST') {
                 const cfg = await config(env), form = new URLSearchParams(await req.text());
                 const secrets = ['api_key', ...a.fields.filter(f => f[2]).map(f => f[0])];
