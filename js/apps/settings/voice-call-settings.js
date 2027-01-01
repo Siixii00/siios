@@ -196,6 +196,13 @@ async function renderVoiceCallSettings() {
                 label(box, FIELDS[key].label);
                 input(box, { type: FIELDS[key].secret ? 'password' : 'text', value: draft[key] || '' }, v => { draft[key] = v; });
             }
+            const steps = chosen.flatMap(p => p.steps || []);
+            if (steps.length) {
+                const list = createElement('ol', 'text-sm text-ios-muted mt-2');
+                list.style.cssText = 'list-style:decimal;padding-left:1.4em;';
+                for (const step of steps) list.appendChild(createElement('li', 'mb-1', { textContent: step }));
+                box.appendChild(list);
+            }
             for (const provider of new Map(chosen.filter(p => p.link).map(p => [p.link, p])).values()) {
                 const link = createElement('a', 'block text-sm mt-4', { textContent: `到 ${provider.name} 申請金鑰`, href: provider.link, target: '_blank', rel: 'noopener noreferrer' });
                 link.style.color = '#007aff';

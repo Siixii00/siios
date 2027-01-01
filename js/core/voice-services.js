@@ -16,7 +16,11 @@ export const FIELDS = {
 };
 
 export const TTS_PROVIDERS = {
-    fish: { name: 'Fish Audio', label: 'Fish Audio（s3-pro-free 免費模型）', link: 'https://fish.audio', fields: ['fishKey'] },
+    fish: { name: 'Fish Audio', label: 'Fish Audio（s3-pro-free 免費模型）', link: 'https://fish.audio/app/developers/get-started/', fields: ['fishKey'], steps: [
+        '點下面藍色的連結，到 Fish Audio 註冊或登入（要收驗證信）',
+        '按「Create API key」，複製整串金鑰',
+        '回來貼到上面那一格，按「試聽預設聲音」；聽得到就按最下面的「儲存」'
+    ] },
     browser: { name: '內建朗讀', label: '手機／瀏覽器內建朗讀（免費、免金鑰）', fields: [] },
     gemini: { name: 'Gemini', label: 'Google Gemini（有免費層）', link: 'https://aistudio.google.com/apikey', fields: ['geminiKey'] },
     eleven: { name: 'ElevenLabs', label: 'ElevenLabs（免費方案有每月額度）', link: 'https://elevenlabs.io', fields: ['elevenKey'] },
@@ -30,7 +34,7 @@ export const STT_PROVIDERS = {
     gemini: { name: 'Gemini', label: 'Google Gemini（有免費層）', link: 'https://aistudio.google.com/apikey', fields: ['geminiKey'] },
     eleven: { name: 'ElevenLabs', label: 'ElevenLabs Scribe（免費方案有額度）', link: 'https://elevenlabs.io', fields: ['elevenKey'] },
     azure: { name: 'Azure', label: 'Microsoft Azure（免費層每月 5 小時音訊）', link: 'https://portal.azure.com', fields: ['azureKey', 'azureRegion'] },
-    fish: { name: 'Fish Audio', label: 'Fish（付費，官方標價每小時音訊 US$0.06，2027 年起 US$0.16）', link: 'https://fish.audio', fields: ['fishKey'] },
+    fish: { name: 'Fish Audio', label: 'Fish（付費，官方標價每小時音訊 US$0.06，2027 年起 US$0.16）', link: 'https://fish.audio/app/developers/get-started/', fields: ['fishKey'] },
     openai: { name: 'OpenAI 相容服務', label: 'OpenAI 相容服務（自己填網址）', fields: ['openaiKey', 'openaiUrl', 'openaiSttModel'] },
     worker: { name: '合成服務', label: '合成服務的語音辨識', fields: [] }
 };
