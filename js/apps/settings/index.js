@@ -161,6 +161,13 @@ async function renderSettings() {
             path: '/settings/discord'
         },
         {
+            icon: 'hub',
+            iconBg: 'bg-emerald-600',
+            title: '聊天橋接',
+            desc: '微信、LINE、臉書、KakaoTalk、Telegram',
+            path: '/settings/chat-bridge'
+        },
+        {
             icon: 'sync',
             iconBg: 'bg-indigo-500',
             title: '活動同步',

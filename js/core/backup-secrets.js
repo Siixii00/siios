@@ -2,7 +2,7 @@
 import { FIELDS } from './voice-services.js';
 
 // 整個設定值就是憑證的（之後新增的 *_api_key／*_token／*_cookie 也會算進來）
-const SECRET_SETTING = /(^|_)(api_key|token|cookie)$|^discord_(worker|backup)_key$|^cross_device_sync$/;
+const SECRET_SETTING = /(^|_)(api_key|token|cookie)$|^discord_(worker|backup)_key$|^cross_device_sync$|^chat_bridges$/;
 
 // 金鑰 → 跟著它的設定（第一個是它會被送去的網址）
 const GOES_WITH = {

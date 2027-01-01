@@ -1,0 +1,9 @@
+# 部署：wrangler deploy -c wrangler.line.toml（步驟見 README.md）
+name = "siios-line-bot"
+main = "line.js"
+compatibility_date = "2024-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "siios-line-bot"
+database_id = "<貼上 wrangler d1 create 輸出的 database_id>"

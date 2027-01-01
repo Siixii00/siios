@@ -105,6 +105,7 @@ async function loadApps() {
         import('./settings/discord-settings.js'),
         import('./settings/discord-user-binding.js'),
         import('./settings/discord-guide.js'),
+        import('./settings/chat-bridge.js'),
         import('./settings/activity-privacy-settings.js'),
         import('./settings/cross-device-settings.js'),
         import('./settings/research-settings.js'),
