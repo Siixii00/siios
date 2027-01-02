@@ -38,11 +38,12 @@ export function myPhoneScreens({ characterId, describe, chats = [], messagesByCh
     ].filter(s => s.lines.length);
 }
 
-export function buildCheckMessages({ systemPrompt, charName, userName, screens }) {
+export function buildCheckMessages({ systemPrompt, charName, userName, screens, images = [] }) {
     const content = screens.map(s => `## ${s.key}（${s.name}）\n${s.lines.join('\n')}`).join('\n\n');
+    const ask = `手機裡看得到的內容：\n\n${content}\n\n請只輸出 JSON：{"screens":[{"key":"畫面代號","comment":"看到這個畫面時脫口而出的一兩句話"}],"verdict":"看完把手機還回去時對${userName}說的話","taken_back":"如果看到一半手機被拿回去，你會說的一句話"}\n畫面代號只能用上面列出的，照你想看的順序排，每個畫面一次。只根據看得到的內容，不要編造手機裡沒有的事。`;
     return [
         { role: 'system', content: `${systemPrompt}\n\n# 現在的情境\n${userName}把手機交給你，讓你隨便看。你是${charName}，照你的個性翻看。` },
-        { role: 'user', content: `手機裡看得到的內容：\n\n${content}\n\n請只輸出 JSON：{"screens":[{"key":"畫面代號","comment":"看到這個畫面時脫口而出的一兩句話"}],"verdict":"看完把手機還回去時對${userName}說的話","taken_back":"如果看到一半手機被拿回去，你會說的一句話"}\n畫面代號只能用上面列出的，照你想看的順序排，每個畫面一次。只根據看得到的內容，不要編造手機裡沒有的事。` }
+        { role: 'user', content: images.length ? [{ type: 'text', text: ask }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))] : ask }
     ];
 }
 

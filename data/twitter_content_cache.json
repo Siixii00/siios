@@ -1,155 +1,185 @@
 {
   "metadata": {
-    "last_updated": "2027-01-01T22:34:28.123392",
-    "total_items": 59
+    "last_updated": "2027-01-02T03:07:44.000251",
+    "total_items": 57
   },
   "content": {
     "tech": [
       {
+        "title": "Ask HN: What tools are you using to avoid AI lock in?",
+        "url": "https://news.ycombinator.com/item?id=51147014",
+        "source": "Hacker News",
+        "score": 324
+      },
+      {
         "title": "TRELLIS.3",
         "url": "https://microsoft.github.io/TRELLIS.3/",
         "source": "Hacker News",
-        "score": 541
+        "score": 708
+      },
+      {
+        "title": "2026 in LLMs: The year of tools in a loop",
+        "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+        "source": "Hacker News",
+        "score": 35
+      },
+      {
+        "title": "OpenAudible has been discontinued",
+        "url": "https://openaudible.org/",
+        "source": "Hacker News",
+        "score": 39
       },
       {
         "title": "Show HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer",
         "url": "https://ooopsie.dev/",
         "source": "Hacker News",
-        "score": 90
+        "score": 178
+      },
+      {
+        "title": "Vim flaw allows Linux, macOS command execution when opening files",
+        "url": "https://github.com/vim/vim/security/advisories/GHSA-f7c2-f595-5frh",
+        "source": "Hacker News",
+        "score": 135
       },
       {
         "title": "The 1931 Joy of Cooking’s ePub is ready for your phone or e-reader",
         "url": "https://blog.archive.org/2027/01/01/the-1931-joy-of-cookings-epub-is-ready-for-your-phone-or-e-reader/",
         "source": "Hacker News",
-        "score": 71
+        "score": 168
+      },
+      {
+        "title": "174 new Polymarket accounts bet 18.6x normal before the Iran strike",
+        "url": "https://www.petervijeh.com/projects/iran-strike",
+        "source": "Hacker News",
+        "score": 96
+      },
+      {
+        "title": "Detecting speech without AI in just 18 KiB of C",
+        "url": "https://arxiv.org/abs/2612.49265",
+        "source": "Hacker News",
+        "score": 160
       },
       {
         "title": "What if the bottleneck is software demand, not supply?",
         "url": "https://codemanship.wordpress.com/2027/01/01/what-if-the-bottleneck-is-software-demand-not-supply/",
         "source": "Hacker News",
-        "score": 371
+        "score": 499
       },
       {
         "title": "localhost has automatic subdomains",
         "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
         "source": "Hacker News",
-        "score": 807
-      },
-      {
-        "title": "Ask HN: What tools are you using to avoid AI lock in?",
-        "url": "https://news.ycombinator.com/item?id=51147014",
-        "source": "Hacker News",
-        "score": 22
-      },
-      {
-        "title": "Italian Radio 1983: A technical discussion",
-        "url": "https://nihilarity.com/reconstructing-rock-time/",
-        "source": "Hacker News",
-        "score": 18
-      },
-      {
-        "title": "Detecting speech without AI in just 18 KiB of C",
-        "url": "https://arxiv.org/abs/2612.49265",
-        "source": "Hacker News",
-        "score": 51
-      },
-      {
-        "title": "Helios (YC F26) Is Hiring a Founding Engineer in Boston",
-        "url": "https://www.heliosinc.ai/engineer",
-        "source": "Hacker News",
-        "score": 1
-      },
-      {
-        "title": "Tell HN: Travis CI shutting down by July 2027",
-        "url": "https://news.ycombinator.com/item?id=51150413",
-        "source": "Hacker News",
-        "score": 243
+        "score": 901
       },
       {
         "title": "Is there anything left in the dream of cold fusion?",
         "url": "https://www.quantamagazine.org/is-there-anything-left-in-the-dream-of-cold-fusion-20261102/",
         "source": "Hacker News",
-        "score": 6
+        "score": 72
       },
       {
-        "title": "BigTime – Characterizing Large Time Service Providers",
-        "url": "https://dl.acm.org/doi/abs/10.1145/3856960",
+        "title": "Turn your Mermaid architecture into claymotion",
+        "url": "https://suvirbhargav.github.io/claymaid/",
         "source": "Hacker News",
-        "score": 11
+        "score": 27
       },
       {
-        "title": "The frustrations of Show HN in the AI age",
-        "url": "https://timjansen.id/p/feed/post/21",
+        "title": "Ask HN: What hidden gems did you ship in 2026?",
+        "url": "https://news.ycombinator.com/item?id=51144935",
         "source": "Hacker News",
-        "score": 234
+        "score": 104
       },
       {
-        "title": "Newer Claude seems more willing to implement user tracking",
-        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
+        "title": "Tell HN: Travis CI shutting down by July 2027",
+        "url": "https://news.ycombinator.com/item?id=51150413",
         "source": "Hacker News",
-        "score": 216
-      },
-      {
-        "title": "We got a copy of a scammer's computer drive",
-        "url": "https://techxplore.com/news/2026-12-scammer-revealed.html",
-        "source": "Hacker News",
-        "score": 11
+        "score": 343
       }
     ],
     "ai": [
       {
-        "title": "localhost has automatic subdomains",
-        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
-        "source": "Hacker News AI",
-        "score": 807
-      },
-      {
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "url": "https://news.ycombinator.com/item?id=51147014",
         "source": "Hacker News AI",
-        "score": 22
+        "score": 324
+      },
+      {
+        "title": "2026 in LLMs: The year of tools in a loop",
+        "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+        "source": "Hacker News AI",
+        "score": 35
       },
       {
         "title": "Detecting speech without AI in just 18 KiB of C",
         "url": "https://arxiv.org/abs/2612.49265",
         "source": "Hacker News AI",
-        "score": 51
+        "score": 160
+      },
+      {
+        "title": "localhost has automatic subdomains",
+        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "source": "Hacker News AI",
+        "score": 901
+      },
+      {
+        "title": "Turn your Mermaid architecture into claymotion",
+        "url": "https://suvirbhargav.github.io/claymaid/",
+        "source": "Hacker News AI",
+        "score": 27
       },
       {
         "title": "The frustrations of Show HN in the AI age",
         "url": "https://timjansen.id/p/feed/post/21",
         "source": "Hacker News AI",
-        "score": 234
-      },
-      {
-        "title": "Newer Claude seems more willing to implement user tracking",
-        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
-        "source": "Hacker News AI",
-        "score": 216
+        "score": 308
       },
       {
         "title": "Ask HN: What career will you switch to when AI replaces developers?",
         "url": "https://news.ycombinator.com/item?id=51146328",
         "source": "Hacker News AI",
-        "score": 329
+        "score": 434
+      },
+      {
+        "title": "Newer Claude seems more willing to implement user tracking",
+        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
+        "source": "Hacker News AI",
+        "score": 269
       },
       {
         "title": "Public Domain Day 2027 in Literature",
         "url": "https://standardebooks.org/blog/public-domain-day-2027",
         "source": "Hacker News AI",
-        "score": 164
+        "score": 177
+      },
+      {
+        "title": "Grok TOU Claims Irrevocable Right to Use, Reproduce, and Redistribute Your Work",
+        "url": "https://spacexsi.com/legal/terms-of-service",
+        "source": "Hacker News AI",
+        "score": 29
+      },
+      {
+        "title": "Gandi.net outage, looks to be a security incident",
+        "url": "https://status.gandi.net",
+        "source": "Hacker News AI",
+        "score": 31
+      },
+      {
+        "title": "AI Has Dehumanized Me",
+        "url": "https://news.ycombinator.com/item?id=51154938",
+        "source": "Hacker News AI",
+        "score": 26
       },
       {
         "title": "Crusader Kings III and AI Use",
         "url": "https://forum.paradoxplaza.com/forum/threads/crusader-kings-iii-and-ai-use.1954809/",
         "source": "Hacker News AI",
-        "score": 94
+        "score": 104
       },
       {
         "title": "Silicon Valley's obsession with AI looks a lot like religion (2024)",
         "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
         "source": "Hacker News AI",
-        "score": 420
+        "score": 436
       }
     ],
     "news": [
@@ -179,7 +209,7 @@
         "source": "BBC World"
       },
       {
-        "title": "Staff temporarily pulled out of UK embassy in Iran, says Foreign Office",
+        "title": "Burnham urged alternative to Iran strikes in Trump call, No 10 says",
         "url": "https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
@@ -189,43 +219,7 @@
         "source": "BBC World"
       }
     ],
-    "art": [
-      {
-        "title": " With up to $400 off at Creality, 2027 is the year to finally take up 3D printing ",
-        "url": "https://www.creativebloq.com/deals/with-up-to-usd400-off-at-creality-2027-is-the-year-to-finally-take-up-3d-printing",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 3 ways GTA 6’s shadow will shape game design in 2027, according to indie devs ",
-        "url": "https://www.creativebloq.com/news/3-ways-gta-6s-shadow-will-shape-game-design-in-2027-according-to-indie-devs",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Sketchbook showcase: ballpoint drawings help this artist define his vision before moving to digital tools ",
-        "url": "https://www.creativebloq.com/features/inside-the-sketchbook-ballpoint-drawings-help-this-artist-define-his-vision-before-turning-to-digital-tools",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 'I want to be open to change, not allow it to paralyze me': New Year's resolutions with Lauren Wong Lee ",
-        "url": "https://www.creativebloq.com/features/i-want-to-be-open-to-change-not-allow-it-to-paralyze-me-new-years-resolutions-with-lauren-wong-lee",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 14 animated movies you'll want to watch in 2027 ",
-        "url": "https://www.creativebloq.com/features/14-animated-movies-youll-want-to-watch-in-2027",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " Don't get FOMO: 3 essential design events to add to your 2027 calendar ",
-        "url": "https://www.creativebloq.com/features/dont-get-fomo-3-essential-design-events-to-add-to-your-2027-calendar",
-        "source": "Creative Bloq"
-      },
-      {
-        "title": " 6 artists who inspired us to pick up a pencil in 2026 ",
-        "url": "https://www.creativebloq.com/features/5-artists-who-inspired-us-to-pick-up-a-pencil-in-2026",
-        "source": "Creative Bloq"
-      }
-    ],
+    "art": [],
     "science": [
       {
         "title": "Do New Year’s resolutions really work? Scientists have a surprising answer",
@@ -265,6 +259,16 @@
     ],
     "gaming": [
       {
+        "title": "New Doom Team Game and Wolfenstein 3 Are Officially Coming From Xbox",
+        "url": "https://www.polygon.com/wolfenstein-3-doom-new-xbox-games/",
+        "source": "Polygon"
+      },
+      {
+        "title": "Pokémon Go Treecko Community Day Classic guide",
+        "url": "https://www.polygon.com/pokemon-go-treecko-community-day-classic-sceptile-moveset/",
+        "source": "Polygon"
+      },
+      {
         "title": "Every Free Game on Steam Right Now (Jan. 1-7)",
         "url": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/",
         "source": "Polygon"
@@ -287,16 +291,6 @@
       {
         "title": "‘Dracula,’ ‘Frankenstein,’ and More Classics Officially Enter the Public Domain in 2027",
         "url": "https://www.polygon.com/public-domain-list-2027/",
-        "source": "Polygon"
-      },
-      {
-        "title": "10 Best Sci-Fi and Fantasy TV Shows of 2026, Ranked",
-        "url": "https://www.polygon.com/best-science-fiction-fantasy-tv-shows-2026/",
-        "source": "Polygon"
-      },
-      {
-        "title": "2026’s Most Overlooked R-Rated Sci-Fi Thriller Is Now Streaming on HBO Max",
-        "url": "https://www.polygon.com/onslaught-2026-streaming-release-hbo-max/",
         "source": "Polygon"
       }
     ],

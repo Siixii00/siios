@@ -10,6 +10,7 @@ import { loadActivityText } from '../../core/activity-context.js';
 import { rememberActivity } from '../../core/activity-memory.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { CHAR_PHONE_SECTIONS, myPhoneScreens, buildCheckMessages, parseCheckScript, buildCharPhoneMessages, parseCharPhone, charPhoneDigest } from '../../core/phone-check.js';
+import { REAL_KINDS, REAL_PREFS_KEY, realPhoneAvailable, phoneData, enabledKinds, realScreens } from '../../core/real-phone.js';
 
 const CACHE_KEY = 'char_phones';
 const STEP_MS = 8000;
@@ -50,6 +51,27 @@ async function gatherScreens(characterId) {
     });
 }
 
+// 設定裡有打開、手機也給了權限的真實手機項目（不是安卓 App 就是空的）
+async function realKinds() {
+    if (!realPhoneAvailable()) return [];
+    try {
+        return enabledKinds(await SettingsDB.get(REAL_PREFS_KEY), await phoneData('status'));
+    } catch (e) {
+        console.warn('讀不到手機權限狀態', e);
+        return [];
+    }
+}
+
+async function readReal(kinds) {
+    if (!kinds.length) return { screens: [], images: [] };
+    try {
+        return realScreens(await phoneData('read', { kinds }), { vision: !!(await APIClient.getSettings()).vision_enabled });
+    } catch (e) {
+        createToast('手機內容讀取失敗：' + (e?.message || e), 'error');
+        return { screens: [], images: [] };
+    }
+}
+
 // 蓋住整個畫面：底下的 App 會換頁，但使用者點不到
 function lockScreen(name) {
     document.activeElement?.blur?.();
@@ -58,23 +80,40 @@ function lockScreen(name) {
     const banner = el('div', 'align-self:center;background:rgba(20,20,19,0.86);color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;', `${name}拿起了你的手機…`);
     const card = el('div', 'background:#fff;color:#141413;border-radius:20px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,0.25);');
     const line = el('div', 'font-size:16px;line-height:1.6;margin:4px 0 12px;min-height:26px;', '……');
+    // 真實手機的內容在 App 裡沒有對應的頁面，直接把看到的東西攤在這裡
+    const peek = el('div', 'flex:1;min-height:0;overflow-y:auto;background:#fff;color:#141413;border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.7;display:none;touch-action:pan-y;');
+    peek.setAttribute('data-no-i18n', '');
+    const showPeek = step => {
+        peek.style.display = step.route ? 'none' : 'block';
+        if (step.route) return;
+        peek.replaceChildren(...step.lines.map(l => el('div', 'margin-bottom:6px;', l)), ...(step.images || []).map(src => {
+            const img = el('img', 'width:calc(50% - 6px);margin:3px;border-radius:10px;');
+            img.src = src;
+            return img;
+        }));
+    };
     const takeBack = el('button', 'width:100%;border:none;border-radius:12px;padding:11px;background:#141413;color:#fff;font-size:15px;cursor:pointer;', '把手機拿回來');
     card.append(el('div', 'font-weight:700;font-size:14px;', name), line, takeBack);
-    root.append(banner, card);
+    root.append(banner, peek, card);
     document.body.appendChild(root);
     const takenBack = new Promise(resolve => { takeBack.onclick = () => resolve(true); });
-    return { banner, line, takenBack, close: () => root.remove() };
+    return { banner, line, showPeek, takenBack, close: () => root.remove() };
 }
 
 async function letCharCheck(chat, character, name) {
-    const screens = await gatherScreens(character.id);
-    if (!screens.length) return createToast('手機裡還沒有可以看的東西');
-    const ok = await askConfirm(`${name}會翻你手機裡的：${screens.map(s => s.name).join('、')}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。`, { title: '把手機交出去？', confirmLabel: '交給他' });
+    let screens = await gatherScreens(character.id);
+    const kinds = await realKinds();
+    if (!screens.length && !kinds.length) return createToast('手機裡還沒有可以看的東西');
+    const names = [...screens.map(s => s.name), ...REAL_KINDS.filter(k => kinds.includes(k.key)).map(k => `手機${k.name}`)].join('、');
+    const ok = await askConfirm(`${name}會翻你手機裡的：${names}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。`, { title: '把手機交出去？', confirmLabel: '交給他' });
     if (!ok) return;
+    const real = await readReal(kinds); // 按下「交給他」才讀
+    screens = [...screens, ...real.screens];
+    if (!screens.length) return createToast('手機裡還沒有可以看的東西');
     const lock = lockScreen(name);
     try {
         const ctx = await buildAppContext({ characterId: character.id, userMessage: '查看對方的手機', chatId: chat.id });
-        const reply = APIClient.complete(buildCheckMessages({ systemPrompt: ctx.systemPrompt, charName: name, userName: ctx.user?.name || '使用者', screens }), { maxTokens: 1500, temperature: 0.9 });
+        const reply = APIClient.complete(buildCheckMessages({ systemPrompt: ctx.systemPrompt, charName: name, userName: ctx.user?.name || '使用者', screens, images: real.images }), { maxTokens: 1500, temperature: 0.9 });
         const first = await Promise.race([reply.then(text => ({ text })), lock.takenBack.then(() => null)]);
         if (!first) return; // 還沒開始看就拿回來：什麼都沒看到
         const script = parseCheckScript(first.text, screens);
@@ -82,7 +121,8 @@ async function letCharCheck(chat, character, name) {
         const seen = [];
         let interrupted = false;
         for (const step of script.steps) {
-            location.hash = step.route;
+            if (step.route) location.hash = step.route;
+            lock.showPeek(screens.find(s => s.key === step.key));
             seen.push(step);
             lock.banner.textContent = `${name}正在看你的${step.name}`;
             lock.line.textContent = step.comment;

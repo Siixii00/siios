@@ -7,6 +7,7 @@ import { askForm, askConfirm } from '../../core/dialogs.js';
 import { clearAppCode } from '../../core/force-update.js';
 import { RESEARCH_ENDPOINT } from '../../core/research-config.js';
 import { APP_VERSION } from '../../core/app-version.js';
+import { realPhoneAvailable } from '../../core/real-phone.js';
 import { LEGAL_SITE_URL } from '../../core/legal-text.js';
 import { LANGS, getLang, setLang } from '../../core/i18n.js';
 import { DEFAULT_LIBRARY_URL, LIBRARY_URL_KEY, normalizeLibraryUrl } from '../../core/library-config.js';
@@ -271,6 +272,16 @@ async function renderSettings() {
             } catch (e) { createToast(e.message, 'error'); }
         }
     });
+
+    if (realPhoneAvailable()) {
+        cards.splice(cards.findIndex(c => c.path === '/settings/user') + 1, 0, {
+            icon: 'smartphone',
+            iconBg: 'bg-green-500',
+            title: '真實手機',
+            desc: '讓角色查手機時看得到這支手機的內容（預設關閉）',
+            path: '/settings/real-phone'
+        });
+    }
 
     const group = createElement('div', 'ios-grouped-list mx-4');
 

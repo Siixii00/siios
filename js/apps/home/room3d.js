@@ -1,6 +1,6 @@
 // 宅家的立體房間：每件家具的造型和整個房間。只放資料與純函式，不碰 DOM。
 // 座標和平面版一樣：7×6 格，z = 0 靠後牆；每件家具的零件以它佔的格子左後角為原點。
-import { COLS, ROWS, ART } from './room.js';
+import { COLS, ROWS, ART, footprint } from './room.js';
 import { box, cyl, ball, shelfUnit, windowOn, picture, at } from '../../core/props3d.js';
 
 const WOOD = '#b98a5c', DARK = '#7d5836', WHITE = '#f6f1e6', METAL = '#4a4a55';
@@ -83,10 +83,20 @@ function shell(wall) {
     ];
 }
 
+// 整件家具順時針轉 dir 個 90 度（從上面看）。w×h 是轉之前佔的格子；盒子每轉一次寬和深對調
+function turned(parts, w, h, dir) {
+    for (let i = 0; i < dir; i++) {
+        parts = parts.map(q => ({ ...q, p: [h - q.p[2], q.p[1], q.p[0]], ...(q.s && { s: [q.s[2], q.s[1], q.s[0]] }) }));
+        [w, h] = [h, w];
+    }
+    return parts;
+}
+
 // r：房間存檔 { placed: {格子: 家具 id}, pos }
 export function roomSpec(r, wall) {
-    const items = Object.keys(r.placed).filter(slot => r.pos[slot] && ART[r.placed[slot]]).map(slot => ({
-        key: slot, x: r.pos[slot].x, z: r.pos[slot].y, w: ART[r.placed[slot]].w, parts: furnitureParts(r.placed[slot])
-    }));
+    const items = Object.keys(r.placed).filter(slot => r.pos[slot] && ART[r.placed[slot]]).map(slot => {
+        const id = r.placed[slot], p = r.pos[slot], f = footprint(id, p.dir);
+        return { key: slot, x: p.x, z: p.y, w: f.w, d: f.h, parts: turned(furnitureParts(id), ART[id].w, ART[id].h, p.dir || 0) };
+    });
     return { shell: shell(wall), items };
 }

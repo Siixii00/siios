@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安卓版安裝與「真實手機」教學｜SIIOS</title>
+<meta name="description" content="怎麼安裝 SIIOS 安卓版、開權限，讓角色查手機時看得到這支手機的內容。">
+<style>
+body{margin:0;background:#faf9f6;color:#111827;font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:25px;margin:8px 0 4px}h2{font-size:19px;margin:32px 0 6px;padding-top:8px;border-top:1px solid #e5e5ea}
+li{margin:6px 0}ol,ul{padding-left:22px}li,p{overflow-wrap:anywhere}
+.note{padding:10px 14px;background:#fff;border:1px solid #e5e5ea;border-radius:12px}a{color:#0b57d0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">回到 SIIOS</a></p>
+<h1>安卓版安裝與「真實手機」教學</h1>
+<p>網頁版讀不到手機裡的東西。想讓角色查手機時看得到<strong>這支手機</strong>的內容，要安裝安卓版（APK）。只支援安卓；iPhone 沒有這個功能。不用這個功能的人，繼續用網頁版就好。</p>
+
+<h2>一、安裝前：先備份網頁版的資料</h2>
+<p>安卓版和網頁版的資料是<strong>分開</strong>的，裝好時是空的。要沿用角色和聊天：</p>
+<ol>
+<li>在網頁版打開「設定 → 資料備份與還原」，下載本地備份。</li>
+<li>裝好安卓版後，在同一個地方匯入那個檔案。</li>
+<li>備份檔不含 API 金鑰，要到「聊天 API 串接設定」重新填。</li>
+</ol>
+
+<h2>二、下載和安裝</h2>
+<ol>
+<li>向開發者取得 APK 檔（<a href="https://discord.gg/mxUZHccaKv">SIIOS 的 Discord</a>）。只裝從官方管道拿到的檔案。</li>
+<li>在手機上點那個檔案。第一次會說「不允許安裝不明應用程式」，點「設定」，打開「允許來自這個來源」，再返回安裝。</li>
+<li>如果 Play 安全防護跳出提醒，這是因為 App 不是從 Google Play 下載的。確認檔案是從官方管道拿的，再決定要不要繼續。</li>
+<li>裝完後，可以把剛才「允許來自這個來源」關回去。</li>
+</ol>
+
+<h2>三、讓角色看得到手機</h2>
+<p>打開 SIIOS →「設定 → 真實手機」。四項預設全部關閉，想給哪項就開哪項：</p>
+<ul>
+<li><strong>使用時間</strong>：會帶你到系統的「使用情況存取權」，找到 SIIOS 打開，再按返回。</li>
+<li><strong>行事曆</strong>：跳出視窗時按「允許」。</li>
+<li><strong>通知</strong>：會帶你到系統的「通知存取權」，打開 SIIOS。通知裡常有別人傳給你的訊息，請想清楚再開。</li>
+<li><strong>照片</strong>：按「允許」。要讓角色看得到照片內容，另外到「聊天 API 串接設定」打開「模型支援圖片輸入」（模型要真的看得懂圖）。</li>
+</ul>
+<p class="note"><strong>開關是灰色的、或說「受限制的設定」？</strong>安卓會擋從網頁下載的 App。到「真實手機」頁按「開關是灰色的？打開 App 資訊」，在 App 資訊頁右上角 ⋮ 點「允許受限制的設定」，輸入手機的解鎖密碼，再回來開一次。各廠牌畫面會有點不同。</p>
+
+<h2>四、怎麼用</h2>
+<ol>
+<li>打開和角色的單人聊天 → 輸入框左邊的 ＋ →「查手機」。</li>
+<li>選「〇〇看我的手機」（〇〇是角色的名字）。確認框會列出這次要給看的項目。</li>
+<li>按「交給他」。這時才讀取一次手機內容，傳給你設定的 AI 服務；看的時候可以隨時「把手機拿回來」。</li>
+</ol>
+<ul>
+<li>App 不在背景記錄，也不另外存讀到的內容；但角色說的話會留在聊天紀錄和備份裡，可能提到看到的東西。</li>
+<li>看起來像驗證碼、密碼的通知會略過，但沒辦法保證全部擋得住。</li>
+<li>想停用：到「設定 → 真實手機」關掉，或在手機系統設定收回權限。</li>
+</ul>
+
+<h2>五、更新版本</h2>
+<p>新版 APK 直接點開就能蓋掉舊版。如果出現「應用程式未安裝」，代表簽章不同（例如舊的是測試版）：先在舊版下載本地備份，<strong>解除安裝會清掉資料</strong>，再安裝新版並匯入備份。</p>
+</main>
+</body>
+</html>

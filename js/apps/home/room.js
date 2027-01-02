@@ -27,29 +27,51 @@ export const ART = {
   shelf1: { w: 2, h: 1, tile: [19, 17], wa: 10 }
 };
 
-const rectOf = (id, p) => ({ x: p.x, y: p.y, w: ART[id].w, h: ART[id].h });
+// 家具轉向：dir 是順時針轉了幾個 90 度（0～3），奇數時佔的格子長寬對調。沒轉過的位置不存 dir
+const dirOf = d => (d === 1 || d === 2 || d === 3 ? d : 0);
+const spot = (x, y, dir) => (dirOf(dir) ? { x, y, dir: dirOf(dir) } : { x, y });
+export function footprint(id, dir) {
+  const a = ART[id];
+  return dirOf(dir) % 2 ? { w: a.h, h: a.w } : { w: a.w, h: a.h };
+}
+const rectOf = (id, p) => ({ x: p.x, y: p.y, ...footprint(id, p.dir) });
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // 把家具左上角拉回房間內（拖到邊緣、點到邊角時用）
-export function snap(id, x, y) {
-  return { x: Math.max(0, Math.min(COLS - ART[id].w, x)), y: Math.max(0, Math.min(ROWS - ART[id].h, y)) };
+export function snap(id, x, y, dir = 0) {
+  const f = footprint(id, dir);
+  return { x: Math.max(0, Math.min(COLS - f.w, x)), y: Math.max(0, Math.min(ROWS - f.h, y)) };
 }
 
 // placed：{格子: 家具id}；pos：{格子: {x, y}}。slot 這件家具放在 (x, y) 行不行
-export function canPlace(placed, pos, slot, x, y) {
-  const a = ART[placed[slot]];
-  if (x < 0 || y < 0 || x + a.w > COLS || y + a.h > ROWS) return false;
-  if (a.flat) return true;
-  const r = { x, y, w: a.w, h: a.h };
+export function canPlace(placed, pos, slot, x, y, dir = pos[slot]?.dir) {
+  const f = footprint(placed[slot], dir);
+  if (x < 0 || y < 0 || x + f.w > COLS || y + f.h > ROWS) return false;
+  if (ART[placed[slot]].flat) return true;
+  const r = { x, y, ...f };
   return Object.keys(placed).every(o => o === slot || ART[placed[o]].flat || !pos[o] || !overlap(r, rectOf(placed[o], pos[o])));
 }
 
 // 找第一個放得下的位置：一般家具由上往下（靠牆），地毯由下往上
-export function autoPlace(placed, pos, slot) {
+export function autoPlace(placed, pos, slot, dir = pos[slot]?.dir) {
   const ys = Array.from({ length: ROWS }, (_, y) => y);
   if (ART[placed[slot]].flat) ys.reverse();
-  for (const y of ys) for (let x = 0; x < COLS; x++) if (canPlace(placed, pos, slot, x, y)) return { x, y };
-  return null; // 每件家具都只佔一列，最多 6 件實心家具擋不住 6 列，實際上不會發生
+  for (const y of ys) for (let x = 0; x < COLS; x++) if (canPlace(placed, pos, slot, x, y, dir)) return spot(x, y, dir);
+  return dirOf(dir) ? autoPlace(placed, pos, slot, 0) : null; // 轉直的放不下就轉回來；橫的一定放得下
+}
+
+// 順時針轉 90 度。原地放得下就原地，不然挪到最近放得下的地方（比中心的距離）；那個方向整間都放不下就再多轉一格
+export function turn(placed, pos, slot) {
+  const id = placed[slot], from = pos[slot], a = footprint(id, from.dir);
+  const cx = from.x + a.w / 2, cy = from.y + a.h / 2;
+  for (let step = 1; step < 4; step++) {
+    const dir = (dirOf(from.dir) + step) % 4, f = footprint(id, dir);
+    const far = p => (p.x + f.w / 2 - cx) ** 2 + (p.y + f.h / 2 - cy) ** 2;
+    const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ x: i % COLS, y: Math.floor(i / COLS) })).sort((p, q) => far(p) - far(q));
+    const free = [snap(id, from.x, from.y, dir), ...cells].find(p => canPlace(placed, pos, slot, p.x, p.y, dir));
+    if (free) return spot(free.x, free.y, dir);
+  }
+  return from;
 }
 
 // 補齊或修正位置（舊存檔沒有位置、位置跑出房間或疊在一起時重新安排）
@@ -58,7 +80,7 @@ export function normalize(placed, pos = {}) {
   for (const slot of Object.keys(placed)) {
     sub[slot] = placed[slot];
     const p = pos[slot];
-    out[slot] = p && canPlace(sub, out, slot, p.x, p.y) ? { x: p.x, y: p.y } : autoPlace(sub, out, slot);
+    out[slot] = p && canPlace(sub, out, slot, p.x, p.y, p.dir) ? spot(p.x, p.y, p.dir) : autoPlace(sub, out, slot, p?.dir);
   }
   return out;
 }

@@ -70,6 +70,23 @@ try {
     await sleep(2500);
     await shot('3-settings');
 
+    // 查手機看真實手機：只有網頁版有。用 adb 給權限，實際讀一次
+    if (edition === 'web') {
+        const call = (method, options = {}) => page.evaluate(([m, o]) => window.Capacitor.nativePromise('PhoneData', m, o), [method, options]);
+        assert.deepEqual(await call('status'), { usage: false, calendar: false, notifications: false, photos: false });
+        adb(`shell appops set ${PKG} GET_USAGE_STATS allow`);
+        adb(`shell pm grant ${PKG} android.permission.READ_CALENDAR`);
+        adb(`shell pm grant ${PKG} android.permission.READ_MEDIA_IMAGES`);
+        adb(`shell cmd notification allow_listener ${PKG}/${PKG}.NotificationReader`);
+        adb(`shell cmd notification post -t smoke tag hello`);
+        await sleep(3000);
+        assert.deepEqual(await call('status'), { usage: true, calendar: true, notifications: true, photos: true });
+        const data = await call('read', { kinds: ['usage', 'calendar', 'notifications', 'photos'] });
+        log.push('[test] PhoneData ' + JSON.stringify(data).slice(0, 1500));
+        assert.ok(Array.isArray(data.usage.today) && Array.isArray(data.calendar) && Array.isArray(data.photos));
+        assert.ok(data.notifications.some(n => n.text === 'hello'), '讀不到剛發的通知');
+    }
+
     // 下載要變成「存檔＋分享面板」
     await page.evaluate(() => {
         const a = document.createElement('a');
