@@ -618,8 +618,8 @@ async function renderExchangeDiary(params) {
     </nav>
     <div class="diary-writer-bar"></div>
     <div class="diary-segmented">
-      <button class="diary-segmented-btn active" data-view="calendar">Calendar</button>
-      <button class="diary-segmented-btn" data-view="timeline">Timeline</button>
+      <button class="diary-segmented-btn active" data-view="calendar">月曆</button>
+      <button class="diary-segmented-btn" data-view="timeline">時間軸</button>
     </div>
     <div class="diary-body"></div>
     <button class="diary-fab">+</button>

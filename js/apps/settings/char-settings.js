@@ -481,14 +481,15 @@ async function renderCharEdit(params) {
     discordEnableRow.appendChild(discordEnableText);
 
     const discordToggle = createElement('button', 'relative w-12 h-7 rounded-full transition-colors');
-    discordToggle.className = char.discord_enabled ? 'bg-green-500' : 'bg-gray-300';
+    discordToggle.classList.add(char.discord_enabled ? 'bg-green-500' : 'bg-gray-300');
     const discordToggleKnob = createElement('div', 'absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform');
     discordToggleKnob.style.transform = char.discord_enabled ? 'translateX(24px)' : 'translateX(4px)';
     discordToggle.appendChild(discordToggleKnob);
     discordToggle.onclick = (e) => {
         e.stopPropagation();
         const enabled = !discordToggle.classList.contains('bg-green-500');
-        discordToggle.className = enabled ? 'bg-green-500' : 'bg-gray-300';
+        discordToggle.classList.toggle('bg-green-500', enabled);
+        discordToggle.classList.toggle('bg-gray-300', !enabled);
         discordToggleKnob.style.transform = enabled ? 'translateX(24px)' : 'translateX(4px)';
     };
     discordEnableRow.appendChild(discordToggle);

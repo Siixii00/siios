@@ -1000,6 +1000,10 @@
     gap: 12px;
 }
 
+.twitch-app [hidden] {
+    display: none;
+}
+
 .twitch-stream-card {
     display: flex;
     gap: 12px;

@@ -865,7 +865,7 @@ body.desktop-mode #app {
     display: flex;
     justify-content: center;
     gap: 6px;
-    margin-top: 12px;
+    margin: 12px 0 8px;
 }
 
 .home-page-dot {

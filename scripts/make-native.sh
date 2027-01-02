@@ -13,7 +13,10 @@ cp assets/icons/icon-1024.png "$app/assets/icon-only.png"
 cd "$app"
 echo '{ "name": "siios-app", "version": "1.0.0", "private": true }' > package.json
 echo '{ "appId": "io.github.siixii00.siios", "appName": "SIIOS", "webDir": "www" }' > capacitor.config.json
-npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 "@capacitor/$platform@8" @capacitor/filesystem@8 @capacitor/share@8 @capacitor/assets@4
+# 鍵盤外掛：不裝的話 iOS 打字時整頁往上跑、標題列跑出畫面。Android 本來就正常，不裝
+keyboard=''
+[ "$platform" = ios ] && keyboard='@capacitor/keyboard@8'
+npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 "@capacitor/$platform@8" @capacitor/filesystem@8 @capacitor/share@8 @capacitor/assets@4 $keyboard
 npx cap add "$platform"
 npx capacitor-assets generate "--$platform" --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'
 npx cap sync "$platform"

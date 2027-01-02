@@ -37,7 +37,7 @@ async function renderEmojiShop(params) {
       <div class="emoji-grid">
         ${EMOJIS.map(e => `
           <div class="emoji-item ${owned.includes(e.id) ? 'owned' : ''}" data-id="${e.id}">
-            <span class="emoji-icon">${e.emoji}</span>
+            <span class="emoji-icon sx-keep">${e.emoji}</span>
             <span class="emoji-name">${e.name}</span>
             <span class="${owned.includes(e.id) ? 'owned' : 'price'}">${owned.includes(e.id) ? '已擁有' : (e.price === 0 ? '免費' : formatMoney(e.price))}</span>
           </div>

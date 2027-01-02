@@ -542,7 +542,7 @@ async function renderPerChatSettings(params) {
         mcpToggleRow.appendChild(createElement('span', 'text-base', { textContent: '啟用 MCP 工具' }));
         
         const toggle = createElement('button', 'relative w-12 h-7 rounded-full transition-colors');
-        toggle.className = mcpEnabled ? 'bg-green-500' : 'bg-gray-300';
+        toggle.classList.add(mcpEnabled ? 'bg-green-500' : 'bg-gray-300');
         const toggleKnob = createElement('div', 'absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform');
         toggleKnob.style.transform = mcpEnabled ? 'translateX(24px)' : 'translateX(4px)';
         toggle.appendChild(toggleKnob);

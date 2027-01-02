@@ -1,5 +1,5 @@
 ﻿import Router from '../../router.js';
-import { createElement, createIcon, createKakaoBubble, createToast, createKakaoBottomSheet, createKakaoSideMenu, createGroupTypingIndicator } from '../../components.js';
+import { createElement, createIcon, createKakaoBubble, createToast, createKakaoBottomSheet, createKakaoSideMenu, createGroupTypingIndicator, setTextKeepingEmoji } from '../../components.js';
 import { dressChatRoom } from '../../core/chat-skin-store.js';
 import { ChatsDB, MessagesDB, SettingsDB, MemoryDB, CharactersDB, UsersDB } from '../../db.js';
 import APIClient, { describeMessageForAI } from '../../api.js';
@@ -496,7 +496,7 @@ async function renderChat(params) {
         
         const restore = () => {
             wrapper.replaceWith(textEl);
-            textEl.textContent = originalContent;
+            setTextKeepingEmoji(textEl, originalContent);
         };
         
         cancelBtn.onclick = restore;
@@ -507,7 +507,7 @@ async function renderChat(params) {
                 return;
             }
             await MessagesDB.update(messageId, { content: newContent });
-            textEl.textContent = newContent;
+            setTextKeepingEmoji(textEl, newContent);
             wrapper.replaceWith(textEl);
             createToast('已更新');
         };

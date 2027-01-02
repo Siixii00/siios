@@ -7,6 +7,7 @@ import APIClient from '../../api.js';
 import { buildAppContext } from '../../core/app-context-builder.js';
 import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { replyText } from '../../core/api-response.js';
+import { matchStreams } from './filter.js';
 
 const streamThumbnailColors = [
     ['#9146FF', '#772CE8'],
@@ -359,6 +360,15 @@ async function generateLivestreams(count = 8) {
     return streams;
 }
 
+// 把符合分類／關鍵字的直播畫進清單
+function showStreams(feed, options) {
+    const list = matchStreams(state.liveStreams, options);
+    feed.replaceChildren(...list.map(stream => createStreamCard(stream, (s) => {
+        Router.navigate(`/twitch/stream/${s.id}/${encodeURIComponent(s.title)}/${encodeURIComponent(s.streamer)}`);
+    })));
+    if (!list.length) feed.appendChild(createElement('div', 'twitch-empty', { textContent: '沒有符合的直播' }));
+}
+
 async function renderHome() {
     await loadCharacters();
     const container = createElement('div', 'twitch-app');
@@ -368,7 +378,7 @@ async function renderHome() {
         largeTitle: false,
         backPath: '/home',
         rightActions: [
-            { icon: 'search', onClick: () => {} },
+            { icon: 'search', onClick: () => Router.navigate('/twitch/explore') },
             { icon: 'notifications', onClick: () => Router.navigate('/twitch/notifications') }
         ]
     });
@@ -385,6 +395,7 @@ async function renderHome() {
         btn.onclick = () => {
             container.querySelectorAll('.twitch-cat-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            showStreams(container.querySelector('.twitch-feed'), { category: cat });
         };
         categories.appendChild(btn);
     });
@@ -401,11 +412,7 @@ async function renderHome() {
         state.liveStreams = await generateLivestreams(8);
     }
     
-    state.liveStreams.forEach(stream => {
-        feed.appendChild(createStreamCard(stream, (s) => {
-            Router.navigate(`/twitch/stream/${s.id}/${encodeURIComponent(s.title)}/${encodeURIComponent(s.streamer)}`);
-        }));
-    });
+    showStreams(feed);
     
     section.appendChild(feed);
     main.appendChild(section);
@@ -589,7 +596,8 @@ async function renderExplore() {
     const search = createElement('div', 'twitch-search-row');
     const searchBox = createElement('div', 'twitch-search');
     searchBox.appendChild(createIcon('search', 'text-ios-muted'));
-    searchBox.appendChild(createElement('input', '', { type: 'text', placeholder: '搜尋直播或頻道' }));
+    const input = createElement('input', '', { type: 'text', placeholder: '搜尋直播或頻道' });
+    searchBox.appendChild(input);
     search.appendChild(searchBox);
     container.appendChild(search);
     
@@ -605,11 +613,24 @@ async function renderExplore() {
         const card = createElement('div', 'twitch-game-card');
         card.style.background = generateThumbnail();
         card.appendChild(createElement('div', 'twitch-game-name', { textContent: game }));
+        card.onclick = () => { input.value = game; runSearch(); };
         gamesGrid.appendChild(card);
     });
     
     gamesSection.appendChild(gamesGrid);
     main.appendChild(gamesSection);
+
+    // 打字就在目前的直播裡找；清空回到分類
+    const results = createElement('div', 'twitch-feed');
+    results.hidden = true;
+    main.appendChild(results);
+    const runSearch = () => {
+        const word = input.value.trim();
+        gamesSection.hidden = !!word;
+        results.hidden = !word;
+        if (word) showStreams(results, { word });
+    };
+    input.addEventListener('input', runSearch);
     container.appendChild(main);
     
     const nav = createTwitchBottomNav();

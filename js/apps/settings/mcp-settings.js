@@ -144,7 +144,7 @@ function createConfigCell(config) {
     cell.appendChild(content);
 
     const toggle = createElement('button', 'relative w-12 h-7 rounded-full transition-colors');
-    toggle.className = config.enabled ? 'bg-green-500' : 'bg-gray-300';
+    toggle.classList.add(config.enabled ? 'bg-green-500' : 'bg-gray-300');
     const toggleKnob = createElement('div', 'absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform');
     toggleKnob.style.transform = config.enabled ? 'translateX(24px)' : 'translateX(4px)';
     toggle.appendChild(toggleKnob);
@@ -152,7 +152,8 @@ function createConfigCell(config) {
     toggle.onclick = async (e) => {
         e.stopPropagation();
         const updated = await MCPConfigDB.toggle(config.id);
-        toggle.className = updated.enabled ? 'bg-green-500' : 'bg-gray-300';
+        toggle.classList.toggle('bg-green-500', updated.enabled);
+        toggle.classList.toggle('bg-gray-300', !updated.enabled);
         toggleKnob.style.transform = updated.enabled ? 'translateX(24px)' : 'translateX(4px)';
         createToast(updated.enabled ? '已啟用' : '已停用', 'success');
     };

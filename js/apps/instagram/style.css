@@ -26,7 +26,7 @@
     max-width: 480px;
     margin: 0 auto;
     height: var(--app-h, 100vh);
-    padding-bottom: 70px;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -300,7 +300,7 @@
     border-top: 1px solid var(--ig-border);
     display: flex;
     justify-content: space-around;
-    padding: 8px 0;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
     background: var(--ig-bg);
     position: fixed;
     bottom: 0;

@@ -61,13 +61,12 @@ async function renderWorldInfo() {
     titleContainer.style.transform = 'translateX(-50%)';
     titleContainer.style.color = '#111827';
     titleContainer.style.fontFamily = 'Inter, sans-serif';
-    titleContainer.style.fontSize = '32px';
+    titleContainer.style.fontSize = '17px';
     titleContainer.style.fontStyle = 'normal';
-    titleContainer.style.fontWeight = '400';
-    titleContainer.style.lineHeight = '38.4px';
-    titleContainer.style.letterSpacing = '-0.5px';
+    titleContainer.style.fontWeight = '600';
+    titleContainer.style.lineHeight = '22px';
     titleContainer.style.whiteSpace = 'nowrap';
-    titleContainer.textContent = 'World Info';
+    titleContainer.textContent = '世界書';
     inner.appendChild(titleContainer);
     
     header.appendChild(inner);

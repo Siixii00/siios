@@ -2,6 +2,13 @@
 import Router from './router.js';
 import { stripReasoning } from './core/reasoning-filter.js';
 import { getLang } from './core/i18n.js';
+import { splitEmoji } from './core/emoji-keep.js';
+
+// 深色模式是把整頁反相，彩色表情會跟著變暗：表情單獨包起來、不反相（.sx-keep）
+function setTextKeepingEmoji(el, text) {
+    el.replaceChildren(...splitEmoji(String(text ?? '')).map((part) => part.emoji ? createElement('span', 'sx-keep', { textContent: part.text }) : part.text));
+    return el;
+}
 
 function createElement(tag, className, attrs = {}) {
     const el = document.createElement(tag);
@@ -402,7 +409,7 @@ function createBubbleBody(content, type, meta) {
         }
         return { el: card, framed: true };
     }
-    const text = createElement('span', 'kakao-bubble-text', { textContent: content });
+    const text = setTextKeepingEmoji(createElement('span', 'kakao-bubble-text'), content);
     if (meta.tts_src && String(meta.tts_src).toLowerCase().startsWith('data:audio/')) {
         const wrap = createElement('div', 'kakao-bubble-audio');
         const audio = createElement('audio', '', { src: meta.tts_src, preload: 'metadata' });
@@ -770,5 +777,6 @@ export {
     formatTime,
     createKakaoBottomSheet,
     createKakaoSideMenu,
-    createGroupTypingIndicator
+    createGroupTypingIndicator,
+    setTextKeepingEmoji
 };

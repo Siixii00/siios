@@ -299,7 +299,7 @@ async function renderHome() {
   let chars = [];
   let shown = ''; // 目前畫面用的 HTML
   const view = () => `
-      <header class="ios-header"><button class="ios-back-btn" data-act="back"><i class="fas fa-chevron-left"></i> 返回</button><h1 class="menu-title">Stay</h1><span class="h-wallet">${formatMoney(balance)}</span></header>
+      <header class="ios-header"><button class="ios-back-btn" data-act="back"><i class="fas fa-chevron-left"></i> 返回</button><h1 class="menu-title">宅家</h1><span class="h-wallet">${formatMoney(balance)}</span></header>
       <div class="page">${status()}
         ${tab === 'room' ? roomHtml() : tab === 'act' ? activitiesHtml() : tab === 'visit' ? visitsHtml(chars) : tasksHtml()}
       </div>

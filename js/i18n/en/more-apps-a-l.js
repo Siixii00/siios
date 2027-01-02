@@ -381,6 +381,8 @@ export default {
     "貼紙": "Sticker",
     "便利貼": "Sticky notes",
     "月曆": "Calendar",
+    "時間軸": "Timeline",
+    "沒有符合的直播": "No matching streams",
     "紙袋": "Paper bag",
     "筆記本": "Notebook",
     "資料夾": "File folder",

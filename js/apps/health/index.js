@@ -40,7 +40,7 @@ async function renderHealth(params) {
             <button class="ios-back-btn">
                 <span class="material-symbols-outlined">chevron_left</span> 返回
             </button>
-            <h1>健康管理</h1>
+            <h1 class="menu-title">健康管理</h1>
         </header>
 
         <div class="health-content">

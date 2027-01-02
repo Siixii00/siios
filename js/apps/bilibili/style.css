@@ -920,3 +920,8 @@ body.desktop-mode .bili-video-list {
     padding: 6px;
     cursor: pointer;
 }
+
+/* 「選擇角色」那一列不要貼著螢幕邊 */
+.bili-char-selector {
+    padding: 0 12px;
+}

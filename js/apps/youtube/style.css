@@ -1177,8 +1177,8 @@
 }
 
 .yt-tabbar {
-    height: 78px;
-    padding: 8px 12px 18px;
+    height: calc(60px + max(18px, env(safe-area-inset-bottom)));
+    padding: 8px 12px max(18px, env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     align-items: end;

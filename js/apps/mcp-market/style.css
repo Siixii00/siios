@@ -136,6 +136,7 @@
 }
 
 #mcp-bottom-bar {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 40;
     background: var(--claude-nav-bg);
     backdrop-filter: blur(12px);
