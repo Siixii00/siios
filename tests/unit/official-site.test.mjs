@@ -40,3 +40,13 @@ test('手機版有漢堡選單，七頁都切得過去，也有上一頁和下�
   assert.match(html, /id="prev"/);
   assert.match(html, /id="next"/);
 });
+
+test('下載彈窗有 Sideloadly 安裝教學，連到官方來源並講清楚帳密和限制', () => {
+  const guide = html.match(/<details class="guide">[\s\S]*?<\/details>/)?.[0];
+  assert.ok(guide, '缺少教學');
+  assert.match(guide, /href="https:\/\/sideloadly\.io\/"/);
+  assert.match(guide, /href="https:\/\/www\.apple\.com\/itunes\/download\/win64"/);
+  assert.match(guide, /href="https:\/\/updates\.cdn-apple\.com\/[^"]+iCloudSetup\.exe"/);
+  assert.match(guide, /第三方工具/);
+  assert.match(guide, /7 天/);
+});

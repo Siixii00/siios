@@ -106,6 +106,13 @@ dialog::backdrop { background:rgba(8,20,16,.75); }
 .way { background:#fff; border:2px solid var(--ink); border-radius:10px; padding:20px; display:flex; flex-direction:column; }
 .way ol { padding-left:1.2em; margin:12px 0 20px; flex:1; }
 .way h3 { margin:0; align-self:flex-start; }
+.guide { margin-top:20px; border:2px solid var(--ink); border-radius:10px; background:#fff; padding:0 18px; }
+.guide summary { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; font-weight:700; }
+.guide summary::after { content:'＋'; font-size:1.3rem; }
+.guide[open] summary::after { content:'－'; }
+.guide li { margin-bottom:8px; }
+.guide .links { display:flex; flex-wrap:wrap; gap:8px 20px; font-weight:700; }
+.guide p:last-child { margin-bottom:16px; }
 .note { border:2px dashed var(--rule); background:#fff; padding:14px 18px; margin-top:22px; }
 .note h3 { margin:0; }
 #menu, #gate { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; border-radius:0; }
@@ -342,11 +349,26 @@ dialog::backdrop { background:rgba(8,20,16,.75); }
       <a class="btn" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web-unsigned.ipa">下載 IPA</a>
     </div>
   </div>
+  <details class="guide">
+    <summary>Sideloadly 安裝教學（Windows＋iPhone）</summary>
+    <ol>
+      <li>電腦安裝 Apple 官網版的 iTunes 和 iCloud。如果裝過 Microsoft Store 版，先移除。iCloud 裝好就行，不用登入，跳出登入視窗直接關掉。</li>
+      <li>安裝 Sideloadly，並在本頁下載 IPA。</li>
+      <li>用傳輸線把 iPhone 接上電腦，手機跳出詢問時按「信任」。</li>
+      <li>打開 Sideloadly，把 IPA 拖進去，輸入你的 Apple ID，按 Start；跳出六位數驗證碼就填進去。</li>
+      <li>在手機打開「設定 → 一般 → VPN 與裝置管理」，點你的 Apple ID，按「信任」。</li>
+      <li>iOS 16 以上：打開「設定 → 隱私權與安全性 → 開發者模式」，重新開機後按「開啟」。找不到這一項，通常是 App 還沒裝進手機。</li>
+    </ol>
+    <p class="links"><a href="https://sideloadly.io/" rel="noopener">Sideloadly 官網</a> <a href="https://www.apple.com/itunes/download/win64" rel="noopener">iTunes（Apple 下載）</a> <a href="https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe" rel="noopener">iCloud（Apple 下載）</a></p>
+    <p class="fine">Sideloadly 是第三方工具，Apple ID 的帳號密碼是打在它裡面，喜依机拿不到。不放心的話，可以另外開一個 Apple ID。</p>
+    <p class="fine">免費 Apple ID 簽的 App 7 天到期。用同一個 Apple ID 重簽、直接覆蓋安裝，資料會保留。這種方式同時最多裝 3 個 App。</p>
+    <p class="fine">抓不到手機時：重開電腦，換一條線或換一個 USB 孔。</p>
+  </details>
   <div class="note"><h3>為什麼應用商店找不到？</h3><p>上架要付開發者費用：蘋果每年 99 美元，Google Play 一次 25 美元。喜依机免費、禁止營利，目前沒辦法負擔這筆費用，所以沒有上架，改在這裡提供安裝檔。</p></div>
   <p class="fine" style="margin:18px 0 0">iPhone 不想用電腦的話，選「直接用」再加到主畫面最簡單。各版本的資料分開存放，換版本前請先在「設定」備份。</p>
 </dialog>
 
-<script src="assets/site/i18n.js?v=4"></script>
+<script src="assets/site/i18n.js?v=5"></script>
 <script>
 const $ = s => document.querySelector(s), secs = [...document.querySelectorAll('main section')];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
