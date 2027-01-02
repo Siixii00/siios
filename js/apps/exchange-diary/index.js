@@ -114,7 +114,7 @@ function renderWriterBar(container) {
   if (!bar) return;
   bar.innerHTML = profiles.map(p => `
     <button class="diary-writer-pill ${p.id === activeWriterId ? 'active' : ''}" data-writer="${p.id}">
-      <span class="diary-writer-avatar" style="background:${p.color};color:${avatarTextColor(p.color)}">${escapeHtml(p.name.charAt(0))}</span>
+      <span class="diary-writer-avatar" data-no-i18n style="background:${p.color};color:${avatarTextColor(p.color)}">${escapeHtml(p.name.charAt(0))}</span>
       ${escapeHtml(p.name)}
     </button>
   `).join('');
@@ -248,7 +248,7 @@ function renderEntryCard(entry, isReply = false) {
   return `
     <div class="diary-entry-card${isReply ? ' reply' : ''}" style="${isReply ? `border-left-color:${borderColor}` : ''}" data-entry-id="${entry.id}">
       <div class="diary-entry-top">
-        <span class="diary-entry-avatar" style="background:${writer?.color || '#0075de'};color:${avatarTextColor(writer?.color || '#0075de')}">${writerInitial}</span>
+        <span class="diary-entry-avatar" data-no-i18n style="background:${writer?.color || '#0075de'};color:${avatarTextColor(writer?.color || '#0075de')}">${writerInitial}</span>
         <div class="diary-entry-meta">
           <span class="diary-entry-writer">${writerName}</span>
           <span class="diary-entry-time">${formatTime(entry.createdAt)}</span>
@@ -354,7 +354,7 @@ function openEditor(container, dateStr, replyTo = null) {
       </div>
       <div class="diary-editor-body">
         <div class="diary-editor-writer">
-          <span class="diary-writer-avatar" style="background:${writer.color};color:${avatarTextColor(writer.color)}">${escapeHtml(writer.name.charAt(0))}</span>
+          <span class="diary-writer-avatar" data-no-i18n style="background:${writer.color};color:${avatarTextColor(writer.color)}">${escapeHtml(writer.name.charAt(0))}</span>
           <span class="diary-editor-writer-name">${escapeHtml(writer.name)}</span>
           ${replyEntry ? `<span style="color:var(--nt-ink-faint);font-size:12px;margin-left:8px">回覆 ${replyWriterName}</span>` : ''}
         </div>
@@ -523,7 +523,7 @@ function openProfileModal(container) {
       <div class="diary-profile-list">
         ${profiles.map((p, i) => `
           <div class="diary-profile-item" data-idx="${i}">
-            <span class="diary-writer-avatar" style="background:${p.color};color:${avatarTextColor(p.color)}">${escapeHtml(p.name.charAt(0))}</span>
+            <span class="diary-writer-avatar" data-no-i18n style="background:${p.color};color:${avatarTextColor(p.color)}">${escapeHtml(p.name.charAt(0))}</span>
             <input class="diary-profile-input" value="${escapeHtml(p.name)}" data-field="name" data-idx="${i}">
             <div class="diary-color-picker">
               ${PROFILE_COLORS.map(c => `<span class="diary-color-swatch${c === p.color ? ' active' : ''}" style="background:${c}" data-color="${c}" data-idx="${i}"></span>`).join('')}

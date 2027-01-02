@@ -206,7 +206,7 @@ export default {
     "暫停": "Tạm dừng",
     "重置": "Đặt lại",
     // 街機廳大廳
-    "紀錄": "Kỷ lục",
+    "紀錄": "Lịch sử",
     "今日挑戰": "Thử thách hôm nay",
     "還有 {} 個": "Còn {}",
     "都完成了": "Đã xong hết",

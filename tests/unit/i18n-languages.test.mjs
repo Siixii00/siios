@@ -35,27 +35,23 @@ test('日韓越泰：回報過還是中文的畫面有翻到', async () => {
     }
 });
 
-// 2027-01-02 泰文推特串要用的畫面（另外 11 個 App），只補了泰文
-const THAI_PAGES = [
+// 2027-01-02 推特串要用的 11 個 App（先補泰文，再補韓日越）
+const APP_PAGES = [
     '通話', '晴朗', '下個月', '蔥花蛋餅', '蛋打散加蔥花和鹽', '交易紀錄', '綜合壽司', '讀取檔案失敗', '貼紙', '客廳', '累計班數', '臺中'
 ];
 
-test('泰文：推特串要用的那些 App 畫面有翻到', async () => {
-    const tr = makeTranslator((await import('../../js/i18n/th/index.js')).default);
-    assert.deepEqual(THAI_PAGES.filter(text => tr(text) === null), []);
+test('日韓越泰：推特串要用的那些 App 畫面和御神籤內建文字有翻到', async () => {
+    for (const lang of NEW) {
+        const tr = makeTranslator((await import(`../../js/i18n/${lang}/index.js`)).default);
+        assert.deepEqual([...APP_PAGES, ...SLIP_TEXTS].filter(text => tr(text) === null), [], lang);
+    }
 });
 
-test('泰文：御神籤內建的籤詩、籤解、幸運物都有泰文', async () => {
-    const tr = makeTranslator((await import('../../js/i18n/th/index.js')).default);
-    assert.deepEqual(SLIP_TEXTS.filter(text => tr(text) === null), []);
-});
-
-test('日韓越收錄同一批原文，泰文至少收齊那一批', async () => {
+test('日韓越泰收錄同一批原文', async () => {
     const [ja, ko, vi, th] = await Promise.all(NEW.map(async lang => Object.keys((await import(`../../js/i18n/${lang}/index.js`)).default).sort()));
     assert.deepEqual(ko, ja, 'ko');
     assert.deepEqual(vi, ja, 'vi');
-    const thai = new Set(th);
-    assert.deepEqual(ja.filter(key => !thai.has(key)), [], 'th');
+    assert.deepEqual(th, ja, 'th');
 });
 
 test('語言選單和新使用者的預設語言', () => {
@@ -117,4 +113,10 @@ test('日韓越：語音辨識和內建聲音用那個語言', async () => {
 
 test('泰文：行事曆星期表頭', () => {
     assert.equal('日一二三四五六'.split('').map(w => weekdayHead(w, 'th')).join(' '), 'อา จ อ พ พฤ ศ ส');
+});
+
+test('越南文：記憶一律 ký ức；通話、購物那些分頁的「紀錄」是歷史，不是最高紀錄', async () => {
+    const vi = (await import('../../js/i18n/vi/index.js')).default;
+    assert.equal(vi['紀錄'], 'Lịch sử');
+    assert.deepEqual(Object.values(vi).filter(v => /trí nhớ/i.test(v)), []);
 });

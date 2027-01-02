@@ -185,6 +185,13 @@ test('星期表頭：日韓越整週都用自己的字，各個行事曆每一�
     }
 });
 
+test('交換日記的頭像只放名字第一個字，不拿去翻譯（「小多」的「小」不能變成字級的「小」）', () => {
+    const src = readFileSync(new URL('../../js/apps/exchange-diary/index.js', import.meta.url), 'utf8');
+    const tags = src.match(/<span class="diary-(?:writer|entry)-avatar"[^\n]*?">/g) || [];
+    assert.ok(tags.length >= 4);
+    assert.deepEqual(tags.filter(t => !t.includes('data-no-i18n')), []);
+});
+
 test('{n} 只收數字：量詞句型不會撞到一般句子', () => {
     const tr = makeTranslator({ '{n} 天': '{} days', '{n}-{n} 分': '{}-{} min', '{n}年 {n}月': '{1}-{2}' });
     assert.equal(tr('30 天'), '30 days');

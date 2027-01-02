@@ -62,7 +62,7 @@
 .om-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .om-row .om-label { margin-bottom: 0; }
 .om-input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--ios-border); border-radius: 10px; background: var(--ios-surface); color: var(--ios-text); font-size: 16px; box-sizing: border-box; }
-.om-input.om-narrow { flex: 0 0 36%; }
+.om-input.om-narrow { flex: 0 0 auto; min-width: 36%; max-width: 58%; }
 .om-input.om-tiny { flex: 0 0 5.6em; }
 .om-color { width: 48px; height: 34px; padding: 2px; border: 1px solid var(--ios-border); border-radius: 8px; background: var(--ios-surface); margin-right: 12px; }
 .om-range { width: 100%; }
