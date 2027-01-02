@@ -1,99 +1,99 @@
 {
   "metadata": {
-    "last_updated": "2027-01-02T03:07:44.000251",
-    "total_items": 57
+    "last_updated": "2027-01-02T11:08:41.793178",
+    "total_items": 61
   },
   "content": {
     "tech": [
       {
+        "title": "Stewart Brand has died",
+        "url": "https://www.nytimes.com/2027/01/01/us/stewart-brand-dead.html",
+        "source": "Hacker News",
+        "score": 556
+      },
+      {
+        "title": "Blood language: More sweat and tears than proper benchmarking",
+        "url": "https://gist.github.com/fschutt/f5004ca49686f72116dcb2ee999c2fb1",
+        "source": "Hacker News",
+        "score": 274
+      },
+      {
+        "title": "Maple Mono 8: open-source rounded monospace font with variable weight",
+        "url": "https://font.subf.dev/?v=8",
+        "source": "Hacker News",
+        "score": 78
+      },
+      {
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "url": "https://news.ycombinator.com/item?id=51147014",
         "source": "Hacker News",
-        "score": 324
+        "score": 574
       },
       {
-        "title": "TRELLIS.3",
-        "url": "https://microsoft.github.io/TRELLIS.3/",
+        "title": "StarCraft Ghost Full Game Restored (Mostly)",
+        "url": "https://ghost.hack.build",
         "source": "Hacker News",
-        "score": 708
+        "score": 191
+      },
+      {
+        "title": "3D printing: How we print our own server parts",
+        "url": "https://www.hetzner.com/blog/3-d-printing-how-we-print-our-own-server-parts/",
+        "source": "Hacker News",
+        "score": 146
       },
       {
         "title": "2026 in LLMs: The year of tools in a loop",
         "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
         "source": "Hacker News",
-        "score": 35
+        "score": 279
       },
       {
-        "title": "OpenAudible has been discontinued",
-        "url": "https://openaudible.org/",
+        "title": "How many hours does it take to make a friend?",
+        "url": "https://journals.sagepub.com/doi/epub/10.1177/0265407518761225",
         "source": "Hacker News",
-        "score": 39
+        "score": 65
+      },
+      {
+        "title": "TRELLIS.3",
+        "url": "https://microsoft.github.io/TRELLIS.3/",
+        "source": "Hacker News",
+        "score": 808
+      },
+      {
+        "title": "My 250-kilowatt home radar system",
+        "url": "https://beala.substack.com/p/my-250-kilowatt-home-radar-system",
+        "source": "Hacker News",
+        "score": 65
+      },
+      {
+        "title": "Universities are dead. You just haven't noticed yet",
+        "url": "https://dusted.codes/universities-are-already-dead",
+        "source": "Hacker News",
+        "score": 5
       },
       {
         "title": "Show HN: OoOpsie – Out-of-order pipeline simulator and interactive explorer",
         "url": "https://ooopsie.dev/",
         "source": "Hacker News",
-        "score": 178
+        "score": 246
       },
       {
         "title": "Vim flaw allows Linux, macOS command execution when opening files",
         "url": "https://github.com/vim/vim/security/advisories/GHSA-f7c2-f595-5frh",
         "source": "Hacker News",
-        "score": 135
-      },
-      {
-        "title": "The 1931 Joy of Cooking’s ePub is ready for your phone or e-reader",
-        "url": "https://blog.archive.org/2027/01/01/the-1931-joy-of-cookings-epub-is-ready-for-your-phone-or-e-reader/",
-        "source": "Hacker News",
-        "score": 168
-      },
-      {
-        "title": "174 new Polymarket accounts bet 18.6x normal before the Iran strike",
-        "url": "https://www.petervijeh.com/projects/iran-strike",
-        "source": "Hacker News",
-        "score": 96
-      },
-      {
-        "title": "Detecting speech without AI in just 18 KiB of C",
-        "url": "https://arxiv.org/abs/2612.49265",
-        "source": "Hacker News",
-        "score": 160
+        "score": 274
       },
       {
         "title": "What if the bottleneck is software demand, not supply?",
         "url": "https://codemanship.wordpress.com/2027/01/01/what-if-the-bottleneck-is-software-demand-not-supply/",
         "source": "Hacker News",
-        "score": 499
+        "score": 619
       },
       {
-        "title": "localhost has automatic subdomains",
-        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "title": "The 1931 Joy of Cooking’s ePub is ready for your phone or e-reader",
+        "url": "https://blog.archive.org/2027/01/01/the-1931-joy-of-cookings-epub-is-ready-for-your-phone-or-e-reader/",
         "source": "Hacker News",
-        "score": 901
-      },
-      {
-        "title": "Is there anything left in the dream of cold fusion?",
-        "url": "https://www.quantamagazine.org/is-there-anything-left-in-the-dream-of-cold-fusion-20261102/",
-        "source": "Hacker News",
-        "score": 72
-      },
-      {
-        "title": "Turn your Mermaid architecture into claymotion",
-        "url": "https://suvirbhargav.github.io/claymaid/",
-        "source": "Hacker News",
-        "score": 27
-      },
-      {
-        "title": "Ask HN: What hidden gems did you ship in 2026?",
-        "url": "https://news.ycombinator.com/item?id=51144935",
-        "source": "Hacker News",
-        "score": 104
-      },
-      {
-        "title": "Tell HN: Travis CI shutting down by July 2027",
-        "url": "https://news.ycombinator.com/item?id=51150413",
-        "source": "Hacker News",
-        "score": 343
+        "score": 230
       }
     ],
     "ai": [
@@ -101,96 +101,83 @@
         "title": "Ask HN: What tools are you using to avoid AI lock in?",
         "url": "https://news.ycombinator.com/item?id=51147014",
         "source": "Hacker News AI",
-        "score": 324
+        "score": 574
       },
       {
         "title": "2026 in LLMs: The year of tools in a loop",
         "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
         "source": "Hacker News AI",
-        "score": 35
-      },
-      {
-        "title": "Detecting speech without AI in just 18 KiB of C",
-        "url": "https://arxiv.org/abs/2612.49265",
-        "source": "Hacker News AI",
-        "score": 160
-      },
-      {
-        "title": "localhost has automatic subdomains",
-        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
-        "source": "Hacker News AI",
-        "score": 901
+        "score": 279
       },
       {
         "title": "Turn your Mermaid architecture into claymotion",
         "url": "https://suvirbhargav.github.io/claymaid/",
         "source": "Hacker News AI",
-        "score": 27
+        "score": 144
       },
       {
-        "title": "The frustrations of Show HN in the AI age",
-        "url": "https://timjansen.id/p/feed/post/21",
+        "title": "Detecting speech without AI in just 18 KiB of C",
+        "url": "https://arxiv.org/abs/2612.49265",
         "source": "Hacker News AI",
-        "score": 308
-      },
-      {
-        "title": "Ask HN: What career will you switch to when AI replaces developers?",
-        "url": "https://news.ycombinator.com/item?id=51146328",
-        "source": "Hacker News AI",
-        "score": 434
-      },
-      {
-        "title": "Newer Claude seems more willing to implement user tracking",
-        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
-        "source": "Hacker News AI",
-        "score": 269
-      },
-      {
-        "title": "Public Domain Day 2027 in Literature",
-        "url": "https://standardebooks.org/blog/public-domain-day-2027",
-        "source": "Hacker News AI",
-        "score": 177
+        "score": 240
       },
       {
         "title": "Grok TOU Claims Irrevocable Right to Use, Reproduce, and Redistribute Your Work",
         "url": "https://spacexsi.com/legal/terms-of-service",
         "source": "Hacker News AI",
-        "score": 29
+        "score": 165
       },
       {
-        "title": "Gandi.net outage, looks to be a security incident",
-        "url": "https://status.gandi.net",
+        "title": "The frustrations of Show HN in the AI age",
+        "url": "https://timjansen.id/p/feed/post/21",
         "source": "Hacker News AI",
-        "score": 31
+        "score": 400
       },
       {
-        "title": "AI Has Dehumanized Me",
-        "url": "https://news.ycombinator.com/item?id=51154938",
+        "title": "Newer Claude seems more willing to implement user tracking",
+        "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
         "source": "Hacker News AI",
-        "score": 26
+        "score": 312
+      },
+      {
+        "title": "localhost has automatic subdomains",
+        "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/",
+        "source": "Hacker News AI",
+        "score": 974
+      },
+      {
+        "title": "Public Domain Day 2027 in Literature",
+        "url": "https://standardebooks.org/blog/public-domain-day-2027",
+        "source": "Hacker News AI",
+        "score": 186
+      },
+      {
+        "title": "Ask HN: What career will you switch to when AI replaces developers?",
+        "url": "https://news.ycombinator.com/item?id=51146328",
+        "source": "Hacker News AI",
+        "score": 564
       },
       {
         "title": "Crusader Kings III and AI Use",
         "url": "https://forum.paradoxplaza.com/forum/threads/crusader-kings-iii-and-ai-use.1954809/",
         "source": "Hacker News AI",
-        "score": 104
-      },
-      {
-        "title": "Silicon Valley's obsession with AI looks a lot like religion (2024)",
-        "url": "https://thereader.mitpress.mit.edu/silicon-valleys-obsession-with-ai-looks-a-lot-like-religion/",
-        "source": "Hacker News AI",
-        "score": 436
+        "score": 114
       }
     ],
     "news": [
       {
-        "title": "Kashmir villagers tell BBC they dug for avalanche survivors for days",
-        "url": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss",
+        "title": "What we know about US and Israel's latest strikes on Iran",
+        "url": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Inside Havana shipyard targeted by US strikes",
-        "url": "https://www.bbc.co.uk/news/videos/c6pww7z5782ko?at_medium=RSS&at_campaign=rss",
+        "title": "Analysis: Trump reignites Iran war and readies for fight with Congress",
+        "url": "https://www.bbc.co.uk/news/articles/cmkggry0lkxgo?at_medium=RSS&at_campaign=rss",
+        "source": "BBC World"
+      },
+      {
+        "title": "Watch: Moment strikes hit Iran, sending clouds of smoke into sky",
+        "url": "https://www.bbc.co.uk/news/videos/cw622nvrj0r2o?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
@@ -204,22 +191,53 @@
         "source": "BBC World"
       },
       {
-        "title": "'Every step we take is a victory': One year on from deadly Swiss ski resort fire",
-        "url": "https://www.bbc.co.uk/news/articles/cmy44k8v3pk1o?at_medium=RSS&at_campaign=rss",
+        "title": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup",
+        "url": "https://www.bbc.co.uk/news/articles/ck9ddqyqg8gwo?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       },
       {
-        "title": "Burnham urged alternative to Iran strikes in Trump call, No 10 says",
-        "url": "https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&at_campaign=rss",
-        "source": "BBC World"
-      },
-      {
-        "title": "In pictures: World rings in new year with spectacular celebrations",
-        "url": "https://www.bbc.co.uk/news/articles/crgjj845g0ewo?at_medium=RSS&at_campaign=rss",
+        "title": "Celebratory gunfire during Texas new year celebrations leaves one dead and eight hurt",
+        "url": "https://www.bbc.co.uk/news/articles/cre339210x1ko?at_medium=RSS&at_campaign=rss",
         "source": "BBC World"
       }
     ],
-    "art": [],
+    "art": [
+      {
+        "title": " Futura turns 100 in 2027, so why does the font still look so modern? ",
+        "url": "https://www.creativebloq.com/news/futura-turns-100-in-2027-so-why-does-the-font-still-look-so-modern",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " How to draw a head on an angle ",
+        "url": "https://www.creativebloq.com/how-to/how-to-draw-a-head-on-an-angle",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " With up to $400 off at Creality, 2027 is the year to finally take up 3D printing ",
+        "url": "https://www.creativebloq.com/deals/with-up-to-usd400-off-at-creality-2027-is-the-year-to-finally-take-up-3d-printing",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 3 ways GTA 6’s shadow will shape game design in 2027, according to indie devs ",
+        "url": "https://www.creativebloq.com/news/3-ways-gta-6s-shadow-will-shape-game-design-in-2027-according-to-indie-devs",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " Sketchbook showcase: ballpoint drawings help this artist define his vision before moving to digital tools ",
+        "url": "https://www.creativebloq.com/features/inside-the-sketchbook-ballpoint-drawings-help-this-artist-define-his-vision-before-turning-to-digital-tools",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 'I want to be open to change, not allow it to paralyze me': New Year's resolutions with Lauren Wong Lee ",
+        "url": "https://www.creativebloq.com/features/i-want-to-be-open-to-change-not-allow-it-to-paralyze-me-new-years-resolutions-with-lauren-wong-lee",
+        "source": "Creative Bloq"
+      },
+      {
+        "title": " 14 animated movies you'll want to watch in 2027 ",
+        "url": "https://www.creativebloq.com/features/14-animated-movies-youll-want-to-watch-in-2027",
+        "source": "Creative Bloq"
+      }
+    ],
     "science": [
       {
         "title": "Do New Year’s resolutions really work? Scientists have a surprising answer",
@@ -259,38 +277,38 @@
     ],
     "gaming": [
       {
-        "title": "New Doom Team Game and Wolfenstein 3 Are Officially Coming From Xbox",
-        "url": "https://www.polygon.com/wolfenstein-3-doom-new-xbox-games/",
+        "title": "Karl Urban’s R-Rated 116-Minute Action Fantasy Officially Lands on Prime Video",
+        "url": "https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/",
         "source": "Polygon"
       },
       {
-        "title": "Pokémon Go Treecko Community Day Classic guide",
-        "url": "https://www.polygon.com/pokemon-go-treecko-community-day-classic-sceptile-moveset/",
+        "title": "5 Best Gothic Horror Movies To Binge This Winter",
+        "url": "https://www.polygon.com/gothic-horror-movies-binge-winter/",
         "source": "Polygon"
       },
       {
-        "title": "Every Free Game on Steam Right Now (Jan. 1-7)",
-        "url": "https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/",
+        "title": "68 Years Ago, 'Peanuts' Delivered Its Most Ruthless Take on New Year’s Resolutions",
+        "url": "https://www.polygon.com/peanuts-comics-lucy-new-years/",
         "source": "Polygon"
       },
       {
-        "title": "10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (January 1 – 3)",
-        "url": "https://www.polygon.com/new-movies-streaming-this-weekend-netflix-january-1-3/",
+        "title": "James Cameron’s R-Rated 137-Minute Sci-Fi Action Masterpiece Officially Lands on Peacock",
+        "url": "https://www.polygon.com/aliens-james-cameron-peacock-streaming/",
         "source": "Polygon"
       },
       {
-        "title": "8 New TV Shows to Watch This Weekend on Netflix, Paramount, and Peacock (January 1 – 3)",
-        "url": "https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-january-1-3/",
+        "title": "Ryan Gosling’s R-Rated 164-Minute Sci-Fi Flop Officially Lands on Netflix",
+        "url": "https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/",
         "source": "Polygon"
       },
       {
-        "title": "3 Underrated Sci-Fi Movies on Netflix That Are 10/10 Masterpieces",
-        "url": "https://www.polygon.com/3-sci-fi-masterpieces-netflix-watch-january-2027/",
+        "title": "5 Classic Nintendo Games That Are So Good They Never Need a Remake",
+        "url": "https://www.polygon.com/classic-nintendo-games-no-remakes/",
         "source": "Polygon"
       },
       {
-        "title": "‘Dracula,’ ‘Frankenstein,’ and More Classics Officially Enter the Public Domain in 2027",
-        "url": "https://www.polygon.com/public-domain-list-2027/",
+        "title": "10 Years Later, J.J. Abrams' Near-Perfect Space Sci-Fi is Officially Free to Stream",
+        "url": "https://www.polygon.com/star-trek-beyond-streaming-tubi-january-2027/",
         "source": "Polygon"
       }
     ],
