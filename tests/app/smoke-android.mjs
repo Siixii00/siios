@@ -39,11 +39,18 @@ try {
     await page.evaluate(() => document.querySelector('[data-ob="close"]')?.click());
     await page.waitForSelector('.lock-swipe-area', { state: 'attached', timeout: 60000 });
     await sleep(5000); // 等鎖定畫面真的畫出來
-    adb('shell input swipe 540 1900 540 500 250'); // 解鎖
-    await page.waitForSelector('[data-path="/chats"]', { state: 'attached', timeout: 30000 }).catch(async e => {
-        log.push('[test] 解鎖後沒有主畫面：' + await page.evaluate(() => location.hash + ' ' + document.querySelector('#app').innerHTML.slice(0, 300)));
-        throw e;
-    });
+    await page.evaluate(() => ['touchstart', 'touchend'].forEach(t => document.addEventListener(t, e => console.log('[test] ' + t + ' ' + (e.target.className || e.target.id || e.target.tagName)), true)));
+    // 模擬器忙的時候手勢可能掉了：最多滑三次
+    let unlocked = false;
+    for (let i = 1; i <= 3 && !unlocked; i++) {
+        adb('shell input swipe 540 1900 540 500 250'); // 解鎖
+        unlocked = await page.waitForSelector('[data-path="/chats"]', { state: 'attached', timeout: 20000 }).then(() => true, () => false);
+        log.push(`[test] 第 ${i} 次滑動：${unlocked ? '已解鎖' : '沒有反應'}`);
+    }
+    if (!unlocked) {
+        log.push('[test] 解鎖後沒有主畫面：' + await page.evaluate(() => location.hash + ' 點到的元素=' + document.elementFromPoint(innerWidth / 2, innerHeight * 0.75)?.outerHTML.slice(0, 200)));
+        throw new Error('解鎖後沒有主畫面');
+    }
     await sleep(3000);
     await shot('2-home');
 
