@@ -1,20 +1,62 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGS, langForNewUser, withReplyLanguage, weekdayHead } from '../../js/core/i18n.js';
-import { core as en } from '../../js/i18n/en/index.js';
+import { LANGS, langForNewUser, withReplyLanguage, weekdayHead, makeTranslator } from '../../js/core/i18n.js';
+import enAll, { core as en } from '../../js/i18n/en/index.js';
+import { POEMS, ROW_TEXTS, LUCKY, LABELS } from '../../js/core/omikuji.js';
 
 const NEW = ['ja', 'ko', 'vi', 'th'];
 const holes = s => (String(s).match(/\{\d*\}/g) || []).length;
+// 御神籤畫在卡片上的內建文字：只有泰文版翻了（英文版照原樣顯示中文）
+const SLIP_TEXTS = [...Object.values(POEMS).flat(2), ...Object.values(ROW_TEXTS).flat(2), ...LUCKY, ...LABELS, '幸運物'];
 
 for (const lang of NEW) {
-    test(`${lang}：介面對照表和英文收錄一樣的原文，空格數對得上`, async () => {
+    test(`${lang}：介面對照表收齊英文的第一階段，多收的原文英文也要有，空格數對得上`, async () => {
         const dict = (await import(`../../js/i18n/${lang}/index.js`)).default;
         assert.deepEqual(Object.keys(en).filter(k => !(k in dict)), [], '漏翻');
-        assert.deepEqual(Object.keys(dict).filter(k => !(k in en)), [], '多出來的原文');
-        const bad = Object.keys(en).filter(k => k in dict && ((!String(dict[k]).trim() && en[k].trim()) || holes(dict[k]) !== holes(en[k])));
+        assert.deepEqual(Object.keys(dict).filter(k => !(k in enAll) && !SLIP_TEXTS.includes(k)), [], '多出來的原文');
+        const bad = Object.keys(dict).filter(k => k in enAll && ((!String(dict[k]).trim() && enAll[k].trim()) || holes(dict[k]) !== holes(enAll[k])));
         assert.deepEqual(bad, []);
     });
 }
+
+// 2027-01-02 韓文介面回報還是中文的畫面：農場、約會、番茄鐘、音樂、Char 設定的「月入與花費」
+const REPORTED = [
+    '☀️ 晴天', '還沒有動物，點下方「牧場商店」買一隻吧', '點空地種下 🍅番茄（$20）；成熟後點一下收成', '施肥 $30', '全部收成', '牧場商店', '像素素材：Kenney.nl（CC0）',
+    '從聊天室匯入', '今天想去哪？', '神秘的角色', '初識', '約會 0 次 · 還沒約會過', '出發約會',
+    '專注', '短休', '開始後將定時送上鼓勵', 'AI 夥伴',
+    '匯入歌單', '尚未播放', '播放佇列', '-- 選擇角色 --', '種子作曲', 'C 大調 · 109 BPM · 合成器 · 1:28', 'C大調 #7670', 'C#藍調 #5980', '要結束這場約會嗎？\n會替你們整理一份回憶，並記錄約會次數。',
+    '這個月還沒有分配。設定好 API 之後，下次開 App 會自動分配，也可以按下面的「重新分配」。', '重新分配'
+];
+
+test('日韓越泰：回報過還是中文的畫面有翻到', async () => {
+    for (const lang of NEW) {
+        const tr = makeTranslator((await import(`../../js/i18n/${lang}/index.js`)).default);
+        assert.deepEqual(REPORTED.filter(text => tr(text) === null), [], lang);
+    }
+});
+
+// 2027-01-02 泰文推特串要用的畫面（另外 11 個 App），只補了泰文
+const THAI_PAGES = [
+    '通話', '晴朗', '下個月', '蔥花蛋餅', '蛋打散加蔥花和鹽', '交易紀錄', '綜合壽司', '讀取檔案失敗', '貼紙', '客廳', '累計班數', '臺中'
+];
+
+test('泰文：推特串要用的那些 App 畫面有翻到', async () => {
+    const tr = makeTranslator((await import('../../js/i18n/th/index.js')).default);
+    assert.deepEqual(THAI_PAGES.filter(text => tr(text) === null), []);
+});
+
+test('泰文：御神籤內建的籤詩、籤解、幸運物都有泰文', async () => {
+    const tr = makeTranslator((await import('../../js/i18n/th/index.js')).default);
+    assert.deepEqual(SLIP_TEXTS.filter(text => tr(text) === null), []);
+});
+
+test('日韓越收錄同一批原文，泰文至少收齊那一批', async () => {
+    const [ja, ko, vi, th] = await Promise.all(NEW.map(async lang => Object.keys((await import(`../../js/i18n/${lang}/index.js`)).default).sort()));
+    assert.deepEqual(ko, ja, 'ko');
+    assert.deepEqual(vi, ja, 'vi');
+    const thai = new Set(th);
+    assert.deepEqual(ja.filter(key => !thai.has(key)), [], 'th');
+});
 
 test('語言選單和新使用者的預設語言', () => {
     assert.deepEqual(LANGS.map(([id]) => id), ['zh', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'th']);

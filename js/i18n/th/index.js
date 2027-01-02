@@ -8,5 +8,15 @@ import chat from './chat.js';
 import messages from './messages.js';
 import chatMessages from './chat-messages.js';
 import miniApps from './mini-apps.js';
+import moreOmikuji from './more-omikuji.js';
+import moreShared from './more-shared.js';
+import moreRecipes from './more-recipes.js';
+import moreApps from './more-apps.js';
+import moreFarm from './more-farm.js';
+import morePomodoro from './more-pomodoro.js';
+import moreIncome from './more-income.js';
+import moreMusic from './more-music.js';
+import moreDating from './more-dating.js';
+import morePatterns from './more-patterns.js';
 
-export default { ...skin, ...common, ...onboarding, ...onboardingExtra, ...settings, ...chat, ...messages, ...chatMessages, ...miniApps };
+export default { ...moreOmikuji, ...moreShared, ...moreRecipes, ...moreApps, ...moreFarm, ...morePomodoro, ...moreIncome, ...moreMusic, ...moreDating, ...morePatterns, ...skin, ...common, ...onboarding, ...onboardingExtra, ...settings, ...chat, ...messages, ...chatMessages, ...miniApps };

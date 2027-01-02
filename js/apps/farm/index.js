@@ -177,7 +177,9 @@ async function renderFarm() {
     $('.hud-lv').textContent = 'Lv.' + st.level;
     $('.fm-xp i').style.width = (st.xp / xpNeed(st.level) * 100) + '%';
     $('.hud-xp').textContent = st.xp + '/' + xpNeed(st.level);
-    $('.hud-weather').textContent = (rainy ? '🌧 雨天' : '☀️ 晴天') + (st.luck > 0 ? ' 🍀' + st.luck : '') + (st.streak.n >= 2 ? ' 🔥' + st.streak.n : '');
+    // 天氣自己一個文字節點，介面翻譯才對得到；🍀🔥 數字接在後面另一個節點
+    $('.hud-weather').textContent = rainy ? '🌧 雨天' : '☀️ 晴天';
+    $('.hud-weather').append((st.luck > 0 ? ' 🍀' + st.luck : '') + (st.streak.n >= 2 ? ' 🔥' + st.streak.n : ''));
     $('.fm-snd').textContent = soundOn() ? '🔊' : '🔇';
     $('.fm-visitor').style.display = st.visitor.choice ? 'none' : '';
     $('.fm-night').style.opacity = nightFor(new Date().getHours());
