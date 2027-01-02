@@ -7,176 +7,278 @@
 <title>SIIOS 喜依机｜開源的角色陪伴應用</title>
 <meta name="description" content="SIIOS 喜依机：開源、禁止營利的角色陪伴應用。聊天、查手機、交換日記、生活小工具。網頁版直接用，也可下載安卓 APK、蘋果 IPA。限 18 歲以上。">
 <style>
-:root { --paper:#f6f1e4; --ink:#24231f; --soft:#5c574c; --red:#a3271f; --desk:#8b7d6a; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--desk); color:var(--ink); font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',PMingLiU,serif; line-height:1.8; }
-h1,h2,h3 { line-height:1.35; margin:0; font-weight:900; text-wrap:balance; }
-p { margin:0 0 1em; }
-a { color:var(--red); }
-:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
-button { font:inherit; cursor:pointer; }
-.top { max-width:1180px; margin:0 auto; padding:18px 24px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.brand { font-size:1.6rem; font-weight:900; color:#fff; }
-.brand small { font-size:.85rem; margin-left:12px; font-weight:400; }
-.btn { display:inline-block; border:0; border-radius:999px; padding:10px 28px; min-height:44px; background:var(--red); color:#fff; font-weight:700; text-decoration:none; text-align:center; }
-.btn.dark { background:var(--ink); }
-.btn.grey { background:var(--soft); }
-.book { max-width:1180px; margin:0 auto; position:relative; padding:0 64px 0 24px; }
-.tabs { position:absolute; right:8px; top:16px; display:flex; flex-direction:column; gap:4px; z-index:2; }
-.tabs button { writing-mode:vertical-rl; width:56px; min-height:80px; border:0; border-radius:0 14px 14px 0; font-weight:700; letter-spacing:2px; color:var(--ink); background:var(--c); }
-.tabs button[aria-selected="true"] { background:var(--red); color:#fff; width:66px; }
-.page { background:var(--paper); border-radius:16px; box-shadow:0 20px 44px rgba(0,0,0,.28); display:grid; grid-template-columns:1fr 1fr; min-height:680px; position:relative; }
-.page[hidden] { display:none; }
-.page::after { content:""; position:absolute; top:0; bottom:0; left:50%; width:28px; background:linear-gradient(90deg,rgba(0,0,0,.13),transparent); pointer-events:none; }
-.left { padding:52px 56px; }
-.right { padding:40px 32px; display:flex; justify-content:center; align-items:center; position:relative; min-width:0; }
-h1 { font-size:clamp(2.4rem,4.6vw,3.8rem); margin-bottom:22px; }
-h2 { font-size:clamp(2rem,3.6vw,2.8rem); margin-bottom:18px; }
-h3 { font-size:1.12rem; margin-top:20px; }
-.lead { font-size:1.18rem; color:var(--soft); }
-.note { background:#fff; border:2px dashed #b9b2a0; padding:14px 20px; transform:rotate(-1deg); margin:24px 0; }
-.fine { font-size:.9rem; color:var(--soft); }
-.note h3 { margin:0 0 8px; }
-.note p:last-child { margin-bottom:0; }
+@font-face { font-family:'SiteSerif'; src:url('assets/site/serif-900.ttf') format('truetype'); font-weight:900; font-display:swap; }
+:root { --desk:#22332f; --green:#3b5a51; --paper:#f6f2e7; --side:#e9ebe1; --ink:#17201c; --soft:#3f4b45; --lilac:#d7d1f4; --plum:#655a94; --rule:#bdb8a8; color-scheme:light; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--desk); overflow-x:hidden; }
+body { margin:0; color:var(--ink); font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif; font-size:17px; line-height:1.85; }
+:lang(zh-Hans) body { font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif; }
+:lang(ja) body { font-family:system-ui,-apple-system,'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif; }
+:lang(ko) body { font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; word-break:keep-all; }
+button, select, a { font:inherit; color:inherit; }
+button { background:none; border:0; cursor:pointer; }
+a { text-underline-offset:4px; }
+:focus-visible { outline:3px solid #8b80c4; outline-offset:3px; }
+h1,h2,h3,.logo,#menu nav a { font-family:'SiteSerif','Noto Serif TC','Noto Serif CJK TC','Songti TC',PMingLiU,serif; font-weight:900; }
+h1,h2,h3 { margin:0; line-height:1.4; text-wrap:balance; }
+h1 { font-size:clamp(2.4rem,4.4vw,3.9rem); }
+h2 { font-size:clamp(1.8rem,2.9vw,2.6rem); }
+h3 { font-size:1.12rem; margin-top:20px; display:inline-block; background:linear-gradient(transparent 58%,var(--lilac) 58%); padding:0 3px; }
+p { margin:10px 0 0; }
+#bg { position:fixed; inset:0; width:100%; height:100%; z-index:20; pointer-events:none; }
+header { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; max-width:1220px; margin:0 auto; padding:14px 20px; color:var(--paper); }
+.logo { display:flex; align-items:center; gap:10px; font-size:1.4rem; white-space:nowrap; letter-spacing:.08em; }
+.logo::before { content:'喜'; display:grid; place-items:center; width:38px; height:38px; background:var(--lilac); color:var(--desk); font-size:1.25rem; border-radius:6px; transform:rotate(-4deg); }
+nav { display:flex; justify-content:center; gap:26px; white-space:nowrap; min-width:0; overflow-x:auto; }
+header nav a { text-decoration:none; padding:8px 2px; border-bottom:3px solid transparent; }
+header nav a[aria-current="true"] { color:var(--lilac); }
+header nav { position:relative; }
+.ink { position:absolute; bottom:0; left:0; height:3px; width:0; background:var(--lilac); border-radius:2px; transition:transform .45s cubic-bezier(.34,1.4,.64,1),width .45s cubic-bezier(.34,1.4,.64,1); }
+.btn:active, .pager button:active, .dots button:active { scale:.96; }
+.js section :is(h1,h2) { animation:rise .7s .18s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity:0; transform:translateY(22px); filter:blur(6px); } }
+dialog#use[open] { animation:pop .38s cubic-bezier(.34,1.3,.64,1); }
+@keyframes pop { from { opacity:0; transform:translateY(28px) scale(.96); } }
+#menu[open] { animation:reveal .45s ease both; }
+@keyframes reveal { from { clip-path:circle(0 at calc(100% - 34px) 34px); } to { clip-path:circle(150% at calc(100% - 34px) 34px); } }
+.head .apk { border-color:var(--paper); min-height:44px; padding:6px 18px; }
+.head .apk:hover { background:var(--paper); color:var(--ink); }
+.head { display:flex; align-items:center; gap:10px; }
+select { min-width:0; max-width:9.5em; background:var(--paper); color:var(--ink); border:0; border-radius:6px; min-height:40px; padding:0 8px; font-size:.95rem; }
+#snd { display:flex; gap:3px; align-items:center; justify-content:center; width:44px; height:44px; color:var(--paper); }
+#snd i { width:3px; height:7px; background:currentColor; }
+#snd.on i { animation:eq 1.1s ease-in-out infinite; }
+#snd i:nth-child(2) { animation-delay:.2s; } #snd i:nth-child(3) { animation-delay:.45s; } #snd i:nth-child(4) { animation-delay:.1s; }
+@keyframes eq { 50% { height:20px; } }
+main { max-width:1220px; margin:0 auto; padding:0 20px; perspective:2200px; }
+section { scroll-margin-top:240px; position:relative; display:grid; grid-template-columns:1fr 1fr; min-height:max(620px,calc(100svh - 150px)); background:var(--paper); border-radius:14px; box-shadow:0 24px 50px rgba(0,0,0,.4); overflow:hidden; }
+section::before { content:''; position:absolute; top:0; bottom:0; left:50%; width:34px; background:linear-gradient(90deg,rgba(0,0,0,.16),transparent); pointer-events:none; }
+section::after { content:''; position:absolute; top:0; left:calc(50% - 62px); width:30px; height:84px; background:#c6bdee; clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%); }
+.js section { transform-origin:left center; animation:flip .6s ease both; }
+.js section.back { transform-origin:right center; --turn:24deg; }
+@keyframes flip { from { opacity:0; transform:rotateY(var(--turn,-24deg)); } }
+.txt { padding:64px 64px 48px 56px; align-self:center; }
+.txt > p { color:var(--soft); }
+.txt .lead { color:var(--ink); font-size:1.2rem; }
+#home .txt { align-self:stretch; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; background:var(--green); color:var(--paper); }
+#home .txt > p, #home .txt .lead { color:var(--paper); }
+#home .btn { border-color:var(--paper); }
+#home .btn:first-child { background:var(--lilac); border-color:var(--lilac); color:var(--desk); font-weight:700; }
+#home .pager .cta, #home .btn:first-child, #gate .btn { background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%); background-size:260% 100%; animation:shine 3.6s ease-in-out infinite; }
+@keyframes shine { 0%,45% { background-position:130% 0; } 100% { background-position:-40% 0; } }
+.btn:hover { background:var(--paper); color:var(--desk); }
+.facts { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 0; padding:0; list-style:none; }
+.facts li { border:1px dashed var(--lilac); color:var(--lilac); padding:2px 14px; font-weight:700; }
+.txt.wide { grid-column:1/-1; justify-self:center; text-align:center; max-width:36em; padding:96px 24px 64px; }
+.txt.wide .actions { justify-content:center; }
+#repo::before, #repo::after { display:none; }
+.fine { font-size:.94rem; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
-.shots { display:flex; align-items:flex-start; justify-content:center; width:100%; }
-.phone { margin:0; width:min(46%,232px); border:6px solid var(--ink); border-radius:34px; overflow:hidden; background:#fff; box-shadow:0 14px 30px rgba(20,15,5,.28); position:relative; }
-.phone img { display:block; width:100%; height:auto; }
-.shots .phone:nth-child(1) { transform:rotate(-4deg); }
-.shots .phone:nth-child(2) { transform:rotate(5deg); margin:60px 0 0 -14px; }
-.shots.three .phone { width:34%; }
-.shots.three .phone:nth-child(3) { transform:rotate(-2deg); margin:18px 0 0 -14px; }
-footer { max-width:1180px; margin:0 auto; padding:36px 24px 48px; color:#fff; font-size:.92rem; }
-footer a { color:#fff; }
-dialog { width:min(960px,calc(100vw - 24px)); max-height:calc(100vh - 24px); border:0; border-radius:24px; background:#f3eee2; color:var(--ink); padding:32px; }
-dialog::backdrop { background:rgba(30,25,18,.62); }
-.close { float:right; width:44px; height:44px; border:0; background:none; font-size:2rem; line-height:1; }
-.ways { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
-.way { background:#fff; border:3px solid var(--ink); border-radius:18px; padding:22px; display:flex; flex-direction:column; }
+.btn { display:inline-block; border:2px solid var(--ink); border-radius:6px; padding:9px 24px; min-height:48px; font-weight:700; text-decoration:none; text-align:center; transition:background .2s,color .2s,translate .2s; }
+.btn:hover { background:var(--ink); color:var(--paper); translate:0 -2px; }
+.txt .say { color:var(--ink); background:#fff; border-left:5px solid var(--plum); padding:12px 16px; min-height:4.6em; visibility:hidden; }
+.txt .say.show { visibility:visible; }
+.device { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:32px 24px; background:var(--side) radial-gradient(#b9bfaf 1.2px,transparent 1.3px) 0 0/22px 22px; min-width:0; }
+.stage { display:block; position:relative; height:min(66vh,600px); aspect-ratio:390/780; padding:7px; background:var(--ink); border:0; border-radius:38px; box-shadow:0 18px 34px rgba(16,38,32,.35); transition:transform .25s ease-out; touch-action:pan-y; }
+.stage::before { content:''; position:absolute; top:-12px; left:50%; width:92px; height:26px; margin-left:-46px; background:rgba(215,209,244,.92); rotate:-3deg; z-index:1; }
+.stage:active { scale:.98; }
+.stage img { display:block; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:31px; }
+button.stage img { animation:screen .4s ease; }
+@keyframes screen { from { opacity:0; transform:scale(.95); } }
+.dots { display:flex; gap:4px; }
+.dots button { width:30px; height:30px; display:grid; place-items:center; padding:0; }
+.dots button::after { content:''; width:10px; height:10px; border-radius:50%; border:2px solid var(--green); transition:background .3s,transform .3s; }
+.dots button[aria-current="true"]::after { background:var(--green); transform:scale(1.3); }
+.pager { position:sticky; bottom:0; z-index:5; display:flex; align-items:center; justify-content:center; gap:16px; max-width:1180px; margin:10px auto 0; padding:8px 16px calc(8px + env(safe-area-inset-bottom)); background:var(--desk); color:var(--paper); }
+.pager button { min-height:48px; min-width:96px; font-weight:700; }
+.pager .cta { background:var(--lilac); border-color:var(--lilac); color:var(--desk); min-width:140px; }
+.bar { position:absolute; left:0; right:0; top:0; height:3px; background:rgba(246,242,231,.18); }
+.bar i { display:block; height:3px; background:var(--lilac); transition:width .45s; }
+footer { max-width:1220px; margin:0 auto; padding:28px 20px 48px; font-size:.92rem; color:#dbe3dd; }
+#burger { flex:none; display:none; width:44px; height:44px; position:relative; color:var(--paper); }
+#burger::before, #burger::after { content:''; position:absolute; left:10px; width:24px; height:2px; background:currentColor; }
+#burger::before { top:15px; box-shadow:0 6px 0 currentColor; } #burger::after { top:27px; }
+dialog { border:0; border-radius:14px; background:var(--paper); color:var(--ink); padding:32px; width:min(960px,calc(100vw - 24px)); max-height:calc(100vh - 24px); }
+dialog::backdrop { background:rgba(8,20,16,.75); }
+.close { float:right; width:44px; height:44px; font-size:2rem; line-height:1; }
+.ways { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:20px; }
+.way { background:#fff; border:2px solid var(--ink); border-radius:10px; padding:20px; display:flex; flex-direction:column; }
 .way ol { padding-left:1.2em; margin:12px 0 20px; flex:1; }
-.head { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; }
-select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0 12px; background:#f6f1e4; color:var(--ink); }
-:lang(zh-Hans) body { font-family:'Noto Serif SC','Noto Serif CJK SC','Songti SC',SimSun,serif; }
-:lang(ja) body { font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif; }
-:lang(ko) body { font-family:'Noto Serif KR',Batang,'Apple SD Gothic Neo',serif; word-break:keep-all; }
-:lang(en) .tabs button, :lang(vi) .tabs button { letter-spacing:0; }
-@media (max-width:900px) {
-  .top { padding:14px 12px 10px; flex-wrap:wrap; }
-  .head .btn { padding:8px 16px; }
-  .book { padding:0 10px; }
-  .tabs { position:sticky; top:0; right:auto; flex-direction:row; overflow-x:auto; gap:4px; padding:6px 0 0; background:var(--desk); }
-  .tabs button, .tabs button[aria-selected="true"] { writing-mode:horizontal-tb; width:auto; min-height:44px; padding:0 16px; border-radius:12px 12px 0 0; flex:1 0 auto; letter-spacing:0; }
-  .page { grid-template-columns:1fr; border-radius:0 0 16px 16px; }
-  .page::after { display:none; }
-  .left { padding:32px 22px 8px; }
-  .right { padding:16px 12px 40px; }
-  .brand small { display:none; }
+.way h3 { margin:0; align-self:flex-start; }
+.note { border:2px dashed var(--rule); background:#fff; padding:14px 18px; margin-top:22px; }
+.note h3 { margin:0; }
+#menu, #gate { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; border-radius:0; }
+#menu { background:var(--paper); padding:16px 28px 40px; overflow:auto; }
+#menu .logo { font-size:1.3rem; }
+#menu nav { display:block; overflow:visible; margin-top:18px; }
+#menu nav a { display:block; text-decoration:none; font-size:1.6rem; padding:11px 0; border-bottom:1px solid var(--rule); }
+#menu[open] nav a { animation:slide .4s ease both; }
+@keyframes slide { from { opacity:0; transform:translateX(36px); } }
+#menu a:nth-child(2) { animation-delay:.04s; } #menu a:nth-child(3) { animation-delay:.08s; } #menu a:nth-child(4) { animation-delay:.12s; } #menu a:nth-child(5) { animation-delay:.16s; } #menu a:nth-child(6) { animation-delay:.2s; } #menu a:nth-child(7) { animation-delay:.24s; }
+#menu nav a[aria-current="true"] { color:var(--plum); padding-left:18px; box-shadow:inset 6px 0 0 var(--lilac); }
+#menu .btn { margin-top:24px; width:100%; background:var(--green); border-color:var(--green); color:var(--paper); }
+#gate { background:var(--green); color:var(--paper); text-align:center; }
+#gate[open] { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; }
+#gate .logo { font-size:2.4rem; flex-direction:column; gap:18px; }
+#gate .logo::before { width:104px; height:104px; font-size:3.4rem; border-radius:14px; }
+#gate .btn { border-color:var(--lilac); background:var(--lilac); color:var(--desk); }
+#gate #mute { min-height:44px; padding:0 20px; text-decoration:underline; text-underline-offset:5px; }
+@media (max-width:1100px) { header { grid-template-columns:1fr auto; padding:10px 14px; gap:10px; } header nav { display:none; } #burger { display:block; } }
+@media (max-width:860px) {
+  main { padding:0 8px; }
+  section { grid-template-columns:1fr; align-content:start; min-height:calc(100svh - 140px); }
+  section::before { display:none; }
+  section::after { left:auto; right:18px; height:56px; }
+  .txt { padding:40px 22px 32px; }
+  .txt.wide { padding:56px 22px 40px; }
+  .stage { height:min(64vh,540px); }
   .ways { grid-template-columns:1fr; }
+  .head { gap:4px; min-width:0; } select { max-width:7em; } header { padding:10px 8px; gap:6px; } .head .apk { display:none; } .logo { font-size:1.2rem; }
+  .pager { gap:6px; padding-left:6px; padding-right:6px; margin-top:8px; } .pager button { min-width:0; padding:0 10px; } .pager .cta { min-width:104px; }
   dialog { padding:20px; }
 }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">喜依机<small>SIIOS・限 18 歲以上</small></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<dialog id="gate" aria-label="喜依机">
+  <div class="logo">喜依机</div>
+  <button type="button" class="btn" id="enter">開啟聲音進入</button>
+  <button type="button" id="mute">靜音進入</button>
+  <small>限 18 歲以上</small>
+</dialog>
+<header>
+  <div class="logo">喜依机</div>
+  <nav aria-label="功能分頁">
+    <a href="#home">首頁</a>
+    <a href="#chat">聊天</a>
+    <a href="#phone">查手機</a>
+    <a href="#together">陪伴</a>
+    <a href="#life">生活</a>
+    <a href="#tools">小工具</a>
+    <a href="#repo">GitHub</a>
+  </nav>
   <div class="head">
     <select id="lang" aria-label="語言">
       <option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
       <option value="ja">日本語</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option>
     </select>
-    <a class="btn dark apk" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web.apk">下載 APK</a>
-    <button class="btn" data-open>開始使用</button>
+    <button type="button" id="snd" aria-label="聲音開關" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+    <a class="btn apk" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web.apk">下載 APK</a>
+    <button type="button" id="burger" aria-label="選單" aria-controls="menu" aria-expanded="false"></button>
   </div>
 </header>
 
-<main class="book">
-  <div class="tabs" role="tablist" aria-label="功能分頁">
-    <button role="tab" id="t-home" aria-controls="home" style="--c:#d8c7a0">首頁</button>
-    <button role="tab" id="t-chat" aria-controls="chat" style="--c:#b9c4b0">聊天</button>
-    <button role="tab" id="t-phone" aria-controls="phone" style="--c:#c9b6c4">查手機</button>
-    <button role="tab" id="t-home2" aria-controls="together" style="--c:#a9bccb">陪伴</button>
-    <button role="tab" id="t-life" aria-controls="life" style="--c:#d6b49a">生活</button>
-    <button role="tab" id="t-tools" aria-controls="tools" style="--c:#cfcab8">小工具</button>
-    <button role="tab" id="t-repo" aria-controls="repo" style="--c:#bcc3c4">GitHub</button>
-  </div>
+<dialog id="menu" aria-label="選單">
+  <button type="button" class="close" data-close aria-label="關閉">×</button>
+  <div class="logo">喜依机</div>
+  <nav aria-label="功能分頁">
+    <a href="#home">首頁</a>
+    <a href="#chat">聊天</a>
+    <a href="#phone">查手機</a>
+    <a href="#together">陪伴</a>
+    <a href="#life">生活</a>
+    <a href="#tools">小工具</a>
+    <a href="#repo">GitHub</a>
+  </nav>
+  <button type="button" class="btn" data-open>開始使用</button>
+</dialog>
 
-  <section class="page" role="tabpanel" id="home" aria-labelledby="t-home">
-    <div class="left">
+<main>
+<section id="home">
+  <div class="txt">
       <h1>開源的<br>角色陪伴應用</h1>
       <p class="lead">角色你自己寫，AI 金鑰你自己拿，聊天紀錄存在你自己的裝置裡。</p>
       <p>喜依机本身不用註冊帳號。AI 費用依各家官方計算。</p>
-      <div class="actions"><button class="btn" data-open>開始使用</button><button class="btn dark" data-go="phone">看他翻手機</button></div>
-    </div>
-    <div class="right"><div class="shots">
-      <figure class="phone"><img src="assets/site/chat.jpg" alt="和角色阿澈的聊天畫面"></figure>
-      <figure class="phone"><img src="assets/site/chats.jpg" alt="聊天列表"></figure>
-    </div></div>
-  </section>
+      <ul class="facts"><li>免費</li><li>開源</li><li>禁止營利</li></ul>
+      <div class="actions"><button class="btn" data-open>開始使用</button><a class="btn" href="#phone">看他翻手機</a></div>
+      <p class="fine hint">左右滑動換頁；點手機換畫面。</p>
+  </div>
+  <div class="device">
+  <button type="button" class="stage">
+    <img src="assets/site/chat.jpg" alt="和角色阿澈的聊天畫面">
+    <img src="assets/site/chats.jpg" alt="聊天列表" hidden loading="lazy">
+  </button>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="chat" aria-labelledby="t-chat">
-    <div class="left">
+<section id="chat">
+  <div class="txt">
       <h2>舊紀錄搬得進來，記憶改得動</h2>
       <p class="lead">SillyTavern、ChatGPT、Claude 的聊天紀錄和人設可以匯入。</p>
       <h3>記憶</h3><p>聊天、活動、送禮會自動留下記憶，可以查看、搜尋和修改。</p>
       <h3>世界書</h3><p>寫下世界觀和規則；同一個角色可以開好幾間聊天室，各住在不同世界。</p>
       <h3>在通訊軟體回你</h3><p>自己架一個機器人，他也能在 LINE 或微信回你。</p>
       <h3>他主動找你</h3><p>可以讓角色先傳訊息給你（預設關閉）。</p>
-    </div>
-    <div class="right"><div class="shots">
-      <figure class="phone"><img src="assets/site/chat.jpg" alt="和角色的聊天畫面"></figure>
-      <figure class="phone"><img src="assets/site/world-info.jpg" alt="世界書畫面"></figure>
-    </div></div>
-  </section>
+  </div>
+  <div class="device">
+  <button type="button" class="stage">
+    <img src="assets/site/chat.jpg" alt="和角色的聊天畫面">
+    <img src="assets/site/world-info.jpg" alt="世界書畫面" hidden loading="lazy">
+  </button>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="phone" aria-labelledby="t-phone">
-    <div class="left">
+<section id="phone">
+  <div class="txt">
       <h2>安卓版看得到真的手機</h2>
       <p class="lead">「手機借我看一下。」</p>
       <p>把手機交出去，他會翻你的聊天、日記、行事曆、購物和瀏覽紀錄，看到什麼就說什麼。看的時候手機鎖住，你隨時可以拿回來。</p>
-      <div class="note">他看到同事傳「那我去接你」：<br>「你們很熟啊。我怎麼沒聽你提過這個人。」</div>
       <p>安卓 APK 版還能讓他看你真的手機：使用時間、行事曆、通知、照片。四項都預設關閉，開哪項看哪項。反過來，你也可以看他的手機。</p>
+      <div class="actions"><button type="button" class="btn" id="give">把手機交給他</button></div>
+      <p class="say" id="say" aria-live="polite"></p>
       <p class="fine">網頁版只看 App 裡的資料。查看的內容會傳給你設定的 AI 服務。畫面為示意，回覆依模型而異。</p>
-    </div>
-    <div class="right"><div class="shots three">
-      <figure class="phone"><img src="assets/site/confirm.jpg" alt="確認要把手機交給他的視窗"></figure>
-      <figure class="phone"><img src="assets/site/step1.jpg" alt="阿澈正在看聊天列表並留下評語"></figure>
-      <figure class="phone"><img src="assets/site/step2.jpg" alt="阿澈正在看交換日記"></figure>
-    </div></div>
-  </section>
+  </div>
+  <div class="device">
+  <div class="stage"><img id="shot" src="assets/site/confirm.jpg" alt="確認要把手機交給他的視窗"></div>
+  <div hidden>
+    <span data-step="step1" data-alt="阿澈正在看聊天列表並留下評語">「你們很熟啊。我怎麼沒聽你提過這個人。」</span>
+    <span data-step="step2" data-alt="阿澈正在看交換日記">「日記寫到一半就不寫了。後來呢？」</span>
+    <span data-step="confirm" data-alt="確認要把手機交給他的視窗">「好了，還你。週末那場電影，我也要去。」</span>
+    <span id="l-give">把手機交給他</span><span id="l-more">讓他繼續看</span><span id="l-again">再來一次</span>
+  </div>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="together" aria-labelledby="t-home2">
-    <div class="left">
+<section id="together">
+  <div class="txt">
       <h2>B 站和 YouTube，可以一起看</h2>
       <p class="lead">真的影片，邊看邊聊。</p>
       <h3>作息</h3><p>填上你幾點上下班，他知道你什麼時候在忙。</p>
       <h3>宅家</h3><p>佈置房間和客廳，邀請角色來家裡，做活動恢復精力。</p>
       <h3>約會（限 18 歲以上）</h3><p>選個場景和角色出門，約得越多次，越了解彼此。</p>
       <h3>交換日記</h3><p>輪流寫日記，有月曆和時間軸兩種看法。</p>
-    </div>
-    <div class="right"><div class="shots">
-      <figure class="phone"><img src="assets/site/stay.jpg" alt="宅家的房間佈置畫面" loading="lazy"></figure>
-      <figure class="phone"><img src="assets/site/dating.jpg" alt="約會的街道場景" loading="lazy"></figure>
-    </div></div>
-  </section>
+  </div>
+  <div class="device">
+  <button type="button" class="stage">
+    <img src="assets/site/stay.jpg" alt="宅家的房間佈置畫面">
+    <img src="assets/site/dating.jpg" alt="約會的街道場景" hidden loading="lazy">
+  </button>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="life" aria-labelledby="t-life">
-    <div class="left">
+<section id="life">
+  <div class="txt">
       <h2>自己設計周邊，角色會來買</h2>
       <p class="lead">自己畫圖做成吧唧、立牌、娃娃，開店上架，他會來逛、會下手。</p>
       <h3>農場</h3><p>種作物、養動物，天空跟著現實時間變化。</p>
       <h3>打工</h3><p>選一份工開始倒數，時間到了回來領薪水。</p>
       <h3>外送</h3><p>在虛擬餐廳點餐，依真實時間顯示備餐和配送。</p>
       <p class="fine">App 裡的錢全部是虛擬的，不能儲值或兌換。</p>
-    </div>
-    <div class="right"><div class="shots three">
-      <figure class="phone"><img src="assets/site/farm.jpg" alt="像素風農場畫面" loading="lazy"></figure>
-      <figure class="phone"><img src="assets/site/work.jpg" alt="打工選工作的畫面" loading="lazy"></figure>
-      <figure class="phone"><img src="assets/site/delivery.jpg" alt="外送餐廳列表" loading="lazy"></figure>
-    </div></div>
-  </section>
+  </div>
+  <div class="device">
+  <button type="button" class="stage">
+    <img src="assets/site/farm.jpg" alt="像素風農場畫面">
+    <img src="assets/site/work.jpg" alt="打工選工作的畫面" hidden loading="lazy">
+    <img src="assets/site/delivery.jpg" alt="外送餐廳列表" hidden loading="lazy">
+  </button>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="tools" aria-labelledby="t-tools">
-    <div class="left">
+<section id="tools">
+  <div class="txt">
       <h2>番茄鐘、食譜、行事曆、抽籤</h2>
       <p class="lead">每天用得到的東西，角色也在旁邊。</p>
       <h3>時間樹</h3><p>行事曆，行程可以帶時間。</p>
@@ -184,27 +286,34 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
       <h3>番茄鐘</h3><p>專注計時，角色站在畫面裡陪你。</p>
       <h3>抽籤</h3><p>自己做籤，可以匯出圖片或 GIF。</p>
       <p class="fine">還有音樂、天氣、相簿、健康紀錄、谷子圖鑑等。</p>
-    </div>
-    <div class="right"><div class="shots three">
-      <figure class="phone"><img src="assets/site/timetree.jpg" alt="時間樹行事曆" loading="lazy"></figure>
-      <figure class="phone"><img src="assets/site/daily-recipe.jpg" alt="每日食譜畫面" loading="lazy"></figure>
-      <figure class="phone"><img src="assets/site/pomodoro.jpg" alt="番茄鐘與陪伴角色" loading="lazy"></figure>
-    </div></div>
-  </section>
+  </div>
+  <div class="device">
+  <button type="button" class="stage">
+    <img src="assets/site/timetree.jpg" alt="時間樹行事曆">
+    <img src="assets/site/daily-recipe.jpg" alt="每日食譜畫面" hidden loading="lazy">
+    <img src="assets/site/pomodoro.jpg" alt="番茄鐘與陪伴角色" hidden loading="lazy">
+  </button>
+  </div>
+</section>
 
-  <section class="page" role="tabpanel" id="repo" aria-labelledby="t-repo">
-    <div class="left">
+<section id="repo">
+  <div class="txt wide">
       <h2>原始碼公開，禁止營利</h2>
       <p class="lead">原始碼公開在 GitHub，裡面怎麼寫的都看得到。</p>
       <h3>授權</h3><p>可以看、可以改、可以分享，要標示出處，禁止營利（CC BY-NC 4.0）。</p>
       <h3>安裝檔</h3><p>APK 和 IPA 由這個倉庫的自動流程打包，發佈在 Releases。</p>
-      <div class="actions"><a class="btn dark" href="https://github.com/Siixii00/siios">打開 GitHub 倉庫</a></div>
-    </div>
-    <div class="right">
-      <div class="note"><h3>官方原始碼倉庫</h3><p>github.com/Siixii00/siios</p><p class="fine">本軟體免費。付費取得的都不是正當管道，請小心詐騙。本專案不提供、不代理、不代購任何 AI 介面或金鑰。</p></div>
-    </div>
-  </section>
+      <div class="actions"><a class="btn" href="https://github.com/Siixii00/siios">打開 GitHub 倉庫</a></div>
+      <p class="fine">github.com/Siixii00/siios</p>
+  </div>
+</section>
 </main>
+
+<div class="pager">
+  <button type="button" id="prev">‹ <span>上一頁</span></button>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <button type="button" class="btn cta" data-open>下載</button>
+  <button type="button" id="next"><span>下一頁</span> ›</button>
+</div>
 
 <footer>
   <p>本軟體免費。付費取得的都不是正當管道，請小心詐騙。本專案不提供、不代理、不代購任何 AI 介面或金鑰。</p>
@@ -220,7 +329,7 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
     <div class="way">
       <h3>直接用</h3>
       <ol><li>打開網頁版</li><li>用瀏覽器的「加到主畫面」</li><li>永遠是最新版，電腦和手機都可以</li></ol>
-      <a class="btn dark" href="./">打開網頁版</a>
+      <a class="btn" href="./">打開網頁版</a>
     </div>
     <div class="way">
       <h3>安卓 APK</h3>
@@ -230,42 +339,179 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
     <div class="way">
       <h3>蘋果 IPA</h3>
       <ol><li>需要一台電腦和 Sideloadly</li><li>用自己的 Apple ID 簽章安裝</li><li>免費帳號每 7 天要重裝一次</li></ol>
-      <a class="btn grey" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web-unsigned.ipa">下載 IPA</a>
+      <a class="btn" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web-unsigned.ipa">下載 IPA</a>
     </div>
   </div>
   <div class="note"><h3>為什麼應用商店找不到？</h3><p>上架要付開發者費用：蘋果每年 99 美元，Google Play 一次 25 美元。喜依机免費、禁止營利，目前沒辦法負擔這筆費用，所以沒有上架，改在這裡提供安裝檔。</p></div>
   <p class="fine" style="margin:18px 0 0">iPhone 不想用電腦的話，選「直接用」再加到主畫面最簡單。各版本的資料分開存放，換版本前請先在「設定」備份。</p>
 </dialog>
 
-<script src="assets/site/i18n.js?v=3"></script>
+<script src="assets/site/i18n.js?v=4"></script>
 <script>
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-const ids = tabs.map(t => t.getAttribute('aria-controls'));
-function show(id, focus) {
-  if (!ids.includes(id)) id = ids[0];
-  tabs.forEach(t => {
-    const on = t.getAttribute('aria-controls') === id;
-    t.setAttribute('aria-selected', on);
-    t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-    if (on) { t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (focus) t.focus(); }
+const $ = s => document.querySelector(s), secs = [...document.querySelectorAll('main section')];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 聲音：用 WebAudio 即時合成的和弦鋪底與按鍵音，沒有音檔；按下去才會出聲
+let ctx, master, on = false;
+function audio() {
+  if (ctx) return;
+  ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(master);
+  [130.81, 196, 246.94, 329.63, 392].forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain();
+    o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.value = .045;
+    l.frequency.value = .05 + i * .023; d.gain.value = .035; l.connect(d); d.connect(g.gain);
+    o.connect(g); g.connect(lp); o.start(); l.start();
   });
-  history.replaceState(null, '', id === ids[0] ? location.pathname : '#' + id);
 }
-tabs.forEach((t, i) => {
-  t.onclick = () => show(ids[i]);
-  t.onkeydown = e => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (step) { e.preventDefault(); show(ids[(i + step + ids.length) % ids.length], true); }
-  };
+function sound(v) {
+  if (v) { audio(); ctx.resume(); }
+  on = v; if (ctx) master.gain.setTargetAtTime(v ? .9 : 0, ctx.currentTime, .6);
+  $('#snd').classList.toggle('on', v); $('#snd').setAttribute('aria-pressed', v);
+}
+function tick(f = 880) {
+  if (!on) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .26);
+}
+document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : on && ctx.resume(); });
+const gate = $('#gate');
+$('#enter').onclick = () => { sound(true); gate.close(); };
+$('#mute').onclick = () => gate.close();
+$('#snd').onclick = () => sound(!on);
+gate.showModal();
+
+// 一次一頁：導覽、漢堡選單、上下頁、左右滑都走同一個 hash
+const ids = secs.map(s => s.id), links = [...document.querySelectorAll('nav a')];
+const menu = $('#menu'), burger = $('#burger');
+let cur = -1;
+document.documentElement.classList.add('js');
+function show() {
+  const i = Math.max(0, ids.indexOf(location.hash.slice(1)));
+  if (menu.open) menu.close();
+  if (i === cur) return;
+  const back = i < cur;
+  if (cur >= 0) tick(520 + i * 60);
+  cur = i;
+  secs.forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('back', back); });
+  links.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + ids[i]));
+  links[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('#prev').style.visibility = i ? '' : 'hidden';
+  $('#next').style.visibility = i < ids.length - 1 ? '' : 'hidden';
+  $('.bar i').style.width = (i + 1) / ids.length * 100 + '%';
+  scrollTo(0, 0);
+  requestAnimationFrame(mark);
+}
+const ink = document.createElement('i');
+ink.className = 'ink'; ink.setAttribute('aria-hidden', 'true');
+$('header nav').append(ink);
+function mark() {
+  const a = $('header nav a[aria-current="true"]');
+  if (a) { ink.style.width = a.offsetWidth + 'px'; ink.style.transform = 'translateX(' + a.offsetLeft + 'px)'; }
+}
+addEventListener('resize', mark);
+addEventListener('load', mark);
+$('#lang').addEventListener('change', mark);
+document.fonts.ready.then(mark);
+const go = d => { const i = cur + d; if (i >= 0 && i < ids.length) location.hash = ids[i]; };
+const toTop = () => setTimeout(() => scrollTo(0, 0));
+addEventListener('hashchange', () => { show(); toTop(); });
+addEventListener('load', toTop);
+$('#prev').onclick = () => go(-1);
+$('#next').onclick = () => go(1);
+burger.onclick = () => { menu.showModal(); burger.setAttribute('aria-expanded', true); tick(700); };
+menu.addEventListener('close', () => burger.setAttribute('aria-expanded', false));
+menu.querySelector('[data-close]').onclick = () => menu.close();
+menu.addEventListener('click', e => { if (e.target.closest('a,[data-open]')) menu.close(); });
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || e.target.closest('select')) return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
 });
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go, true));
-const dialog = document.getElementById('use');
+
+// 手機上的畫面：點一下換下一張，也能左右滑或點圓點
+document.querySelectorAll('button.stage').forEach(b => {
+  const imgs = [...b.querySelectorAll('img')], dots = document.createElement('div');
+  dots.className = 'dots';
+  let at = 0;
+  const pick = k => {
+    at = (k + imgs.length) % imgs.length;
+    imgs.forEach((m, j) => m.hidden = j !== at);
+    [...dots.children].forEach((d, j) => d.setAttribute('aria-current', j === at));
+  };
+  imgs.forEach((m, j) => {
+    const d = document.createElement('button');
+    d.type = 'button'; d.setAttribute('aria-label', j + 1 + ' / ' + imgs.length);
+    d.onclick = () => { pick(j); tick(760); };
+    dots.append(d);
+  });
+  b.after(dots); pick(0);
+  b.step = d => { pick(at + d); tick(760); };
+  b.onclick = () => { if (!swiped) b.step(1); };
+});
+let from, swiped = false;
+$('main').addEventListener('touchstart', e => { from = e.touches[0]; swiped = false; }, { passive: true });
+$('main').addEventListener('touchend', e => {
+  const to = e.changedTouches[0], dx = to.clientX - from.clientX, dy = to.clientY - from.clientY;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  swiped = true;
+  const stage = e.target.closest('button.stage'), d = dx < 0 ? 1 : -1;
+  if (stage) stage.step(d); else go(d);
+}, { passive: true });
+
+// 查手機示意
+const steps = [...document.querySelectorAll('[data-step]')];
+let n = 0, typing;
+function reset() {
+  n = 0; clearInterval(typing);
+  $('#say').classList.remove('show');
+  $('#give').textContent = $('#l-give').textContent;
+  $('#shot').src = 'assets/site/confirm.jpg';
+  $('#shot').alt = steps[2].dataset.alt;
+}
+$('#give').onclick = () => {
+  const step = steps[n % steps.length], line = step.textContent; n++; tick(990);
+  $('#shot').src = 'assets/site/' + step.dataset.step + '.jpg';
+  const say = $('#say'); say.classList.add('show'); clearInterval(typing);
+  let k = calm ? line.length : 0; say.textContent = line.slice(0, k);
+  typing = setInterval(() => { say.textContent = line.slice(0, ++k); if (k >= line.length) clearInterval(typing); }, 55);
+  $('#give').textContent = $(n % steps.length ? '#l-more' : '#l-again').textContent;
+};
+$('#lang').addEventListener('change', reset);
+
+const dialog = $('#use');
+show();
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => dialog.showModal());
 dialog.querySelector('[data-close]').onclick = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-addEventListener('hashchange', () => show(location.hash.slice(1)));
-show(location.hash.slice(1));
+
+// 手機跟著游標或手指轉動、背景波線；點哪裡就在哪裡起一圈漣漪
+let mx = .5, rings = [];
+addEventListener('pointerdown', e => { if (!calm) rings.push([e.clientX, e.clientY, performance.now()]); });
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0]; mx = t.clientX / innerWidth;
+  const stage = e.target.closest('.stage');
+  if (stage && !calm) stage.style.transform = `perspective(900px) rotateY(${(mx - .5) * 24}deg)`;
+}, { passive: true });
+document.addEventListener('touchend', () => document.querySelectorAll('.stage').forEach(s => s.style.transform = ''), { passive: true });
+document.addEventListener('pointermove', e => {
+  mx = e.clientX / innerWidth;
+  if (calm || e.pointerType !== 'mouse') return;
+  const y = e.clientY / innerHeight - .5;
+  document.querySelectorAll('.stage').forEach(s => s.style.transform = `perspective(1100px) rotateY(${(mx - .5) * 10}deg) rotateX(${-y * 6}deg)`);
+});
+const c = $('#bg'), g = c.getContext('2d');
+function draw(t) {
+  g.clearRect(0, 0, c.width, c.height);
+  rings = rings.filter(r => t - r[2] < 900);
+  for (const [x, y, t0] of rings) {
+    const age = Math.max(0, t - t0) / 900;
+    g.beginPath(); g.strokeStyle = `rgba(139,128,196,${.7 * (1 - age)})`; g.arc(x, y, 8 + age * 130, 0, 7); g.stroke();
+  }
+  if (!calm) requestAnimationFrame(draw);
+}
+const size = () => { c.width = innerWidth; c.height = innerHeight; if (calm) draw(0); };
+addEventListener('resize', size); size(); if (!calm) requestAnimationFrame(draw);
 </script>
 </body>
 </html>
