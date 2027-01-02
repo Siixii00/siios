@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>SIIOS 喜依机｜他住在這支手機裡</title>
-<meta name="description" content="SIIOS 喜依机：開源、禁止營利的角色陪伴 PWA。聊天、查手機、交換日記、生活小工具。網頁版直接用，也可下載安卓 APK、蘋果 IPA。限 18 歲以上。">
+<title>SIIOS 喜依机｜開源的角色陪伴應用</title>
+<meta name="description" content="SIIOS 喜依机：開源、禁止營利的角色陪伴應用。聊天、查手機、交換日記、生活小工具。網頁版直接用，也可下載安卓 APK、蘋果 IPA。限 18 歲以上。">
 <style>
 :root { --paper:#f6f1e4; --ink:#24231f; --soft:#5c574c; --red:#a3271f; --desk:#8b7d6a; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--desk); color:var(--ink); font-family:'Noto Serif TC','Noto Serif CJK TC','Songti TC',PMingLiU,serif; line-height:1.8; }
-h1,h2,h3 { line-height:1.35; margin:0; font-weight:900; }
+h1,h2,h3 { line-height:1.35; margin:0; font-weight:900; text-wrap:balance; }
 p { margin:0 0 1em; }
 a { color:var(--red); }
 :focus-visible { outline:3px solid var(--red); outline-offset:3px; }
@@ -22,10 +22,10 @@ button { font:inherit; cursor:pointer; }
 .btn.dark { background:var(--ink); }
 .btn.grey { background:var(--soft); }
 .book { max-width:1180px; margin:0 auto; position:relative; padding:0 64px 0 24px; }
-.tabs { position:absolute; right:8px; top:28px; display:flex; flex-direction:column; gap:6px; z-index:2; }
-.tabs button { writing-mode:vertical-rl; width:56px; min-height:88px; border:0; border-radius:0 14px 14px 0; font-weight:700; letter-spacing:2px; color:var(--ink); background:var(--c); }
+.tabs { position:absolute; right:8px; top:16px; display:flex; flex-direction:column; gap:4px; z-index:2; }
+.tabs button { writing-mode:vertical-rl; width:56px; min-height:80px; border:0; border-radius:0 14px 14px 0; font-weight:700; letter-spacing:2px; color:var(--ink); background:var(--c); }
 .tabs button[aria-selected="true"] { background:var(--red); color:#fff; width:66px; }
-.page { background:var(--paper); border-radius:16px; box-shadow:0 20px 44px rgba(0,0,0,.28); display:grid; grid-template-columns:1fr 1fr; min-height:660px; position:relative; }
+.page { background:var(--paper); border-radius:16px; box-shadow:0 20px 44px rgba(0,0,0,.28); display:grid; grid-template-columns:1fr 1fr; min-height:680px; position:relative; }
 .page[hidden] { display:none; }
 .page::after { content:""; position:absolute; top:0; bottom:0; left:50%; width:28px; background:linear-gradient(90deg,rgba(0,0,0,.13),transparent); pointer-events:none; }
 .left { padding:52px 56px; }
@@ -36,6 +36,8 @@ h3 { font-size:1.12rem; margin-top:20px; }
 .lead { font-size:1.18rem; color:var(--soft); }
 .note { background:#fff; border:2px dashed #b9b2a0; padding:14px 20px; transform:rotate(-1deg); margin:24px 0; }
 .fine { font-size:.9rem; color:var(--soft); }
+.note h3 { margin:0 0 8px; }
+.note p:last-child { margin-bottom:0; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
 .shots { display:flex; align-items:flex-start; justify-content:center; width:100%; }
 .phone { margin:0; width:min(46%,232px); border:6px solid var(--ink); border-radius:34px; overflow:hidden; background:#fff; box-shadow:0 14px 30px rgba(20,15,5,.28); position:relative; }
@@ -95,13 +97,14 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
     <button role="tab" id="t-home2" aria-controls="together" style="--c:#a9bccb">陪伴</button>
     <button role="tab" id="t-life" aria-controls="life" style="--c:#d6b49a">生活</button>
     <button role="tab" id="t-tools" aria-controls="tools" style="--c:#cfcab8">小工具</button>
+    <button role="tab" id="t-repo" aria-controls="repo" style="--c:#bcc3c4">GitHub</button>
   </div>
 
   <section class="page" role="tabpanel" id="home" aria-labelledby="t-home">
     <div class="left">
-      <h1>他住在<br>這支手機裡</h1>
-      <p class="lead">SIIOS 喜依机是一個跑在瀏覽器裡的角色陪伴 PWA。角色和你聊天、翻你的手機、陪你過日子。</p>
-      <p>角色由你自己建立。需要自備 AI 介面的金鑰，費用依各家官方計算。</p>
+      <h1>開源的<br>角色陪伴應用</h1>
+      <p class="lead">角色你自己寫，AI 金鑰你自己拿，聊天紀錄存在你自己的裝置裡。</p>
+      <p>喜依机本身不用註冊帳號。AI 費用依各家官方計算。</p>
       <div class="actions"><button class="btn" data-open>開始使用</button><button class="btn dark" data-go="phone">看他翻手機</button></div>
     </div>
     <div class="right"><div class="shots">
@@ -112,11 +115,11 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
 
   <section class="page" role="tabpanel" id="chat" aria-labelledby="t-chat">
     <div class="left">
-      <h2>聊天</h2>
-      <p class="lead">每個角色有自己的對話，也記得你說過的事。</p>
+      <h2>舊紀錄搬得進來，記憶改得動</h2>
+      <p class="lead">SillyTavern、ChatGPT、Claude 的聊天紀錄和人設可以匯入。</p>
       <h3>記憶</h3><p>聊天、活動、送禮會自動留下記憶，可以查看、搜尋和修改。</p>
       <h3>世界書</h3><p>寫下世界觀和規則；同一個角色可以開好幾間聊天室，各住在不同世界。</p>
-      <h3>搬家</h3><p>SillyTavern、ChatGPT、Claude 的聊天紀錄和人設可以匯入。</p>
+      <h3>在通訊軟體回你</h3><p>自己架一個機器人，他也能在 LINE 或微信回你。</p>
       <h3>他主動找你</h3><p>可以讓角色先傳訊息給你（預設關閉）。</p>
     </div>
     <div class="right"><div class="shots">
@@ -127,12 +130,12 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
 
   <section class="page" role="tabpanel" id="phone" aria-labelledby="t-phone">
     <div class="left">
-      <h2>查手機</h2>
+      <h2>安卓版看得到真的手機</h2>
       <p class="lead">「手機借我看一下。」</p>
       <p>把手機交出去，他會翻你的聊天、日記、行事曆、購物和瀏覽紀錄，看到什麼就說什麼。看的時候手機鎖住，你隨時可以拿回來。</p>
       <div class="note">他看到同事傳「那我去接你」：<br>「你們很熟啊。我怎麼沒聽你提過這個人。」</div>
-      <p>反過來，你也可以看他的手機。</p>
-      <p class="fine">只看 App 裡的資料。查看的內容會傳給你設定的 AI 服務。畫面為示意，回覆依模型而異。</p>
+      <p>安卓 APK 版還能讓他看你真的手機：使用時間、行事曆、通知、照片。四項都預設關閉，開哪項看哪項。反過來，你也可以看他的手機。</p>
+      <p class="fine">網頁版只看 App 裡的資料。查看的內容會傳給你設定的 AI 服務。畫面為示意，回覆依模型而異。</p>
     </div>
     <div class="right"><div class="shots three">
       <figure class="phone"><img src="assets/site/confirm.jpg" alt="確認要把手機交給他的視窗"></figure>
@@ -143,8 +146,9 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
 
   <section class="page" role="tabpanel" id="together" aria-labelledby="t-home2">
     <div class="left">
-      <h2>陪伴</h2>
-      <p class="lead">不只在聊天室裡見面。</p>
+      <h2>B 站和 YouTube，可以一起看</h2>
+      <p class="lead">真的影片，邊看邊聊。</p>
+      <h3>作息</h3><p>填上你幾點上下班，他知道你什麼時候在忙。</p>
       <h3>宅家</h3><p>佈置房間和客廳，邀請角色來家裡，做活動恢復精力。</p>
       <h3>約會（限 18 歲以上）</h3><p>選個場景和角色出門，約得越多次，越了解彼此。</p>
       <h3>交換日記</h3><p>輪流寫日記，有月曆和時間軸兩種看法。</p>
@@ -157,8 +161,8 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
 
   <section class="page" role="tabpanel" id="life" aria-labelledby="t-life">
     <div class="left">
-      <h2>生活</h2>
-      <p class="lead">賺一點虛擬的錢，過一點小日子。</p>
+      <h2>自己設計周邊，角色會來買</h2>
+      <p class="lead">自己畫圖做成吧唧、立牌、娃娃，開店上架，他會來逛、會下手。</p>
       <h3>農場</h3><p>種作物、養動物，天空跟著現實時間變化。</p>
       <h3>打工</h3><p>選一份工開始倒數，時間到了回來領薪水。</p>
       <h3>外送</h3><p>在虛擬餐廳點餐，依真實時間顯示備餐和配送。</p>
@@ -173,11 +177,12 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
 
   <section class="page" role="tabpanel" id="tools" aria-labelledby="t-tools">
     <div class="left">
-      <h2>小工具</h2>
+      <h2>番茄鐘、食譜、行事曆、抽籤</h2>
       <p class="lead">每天用得到的東西，角色也在旁邊。</p>
       <h3>時間樹</h3><p>行事曆，行程可以帶時間。</p>
       <h3>每日食譜</h3><p>角色推薦今天煮什麼，另有一百六十多道內建食譜。</p>
       <h3>番茄鐘</h3><p>專注計時，角色站在畫面裡陪你。</p>
+      <h3>抽籤</h3><p>自己做籤，可以匯出圖片或 GIF。</p>
       <p class="fine">還有音樂、天氣、相簿、健康紀錄、谷子圖鑑等。</p>
     </div>
     <div class="right"><div class="shots three">
@@ -185,6 +190,19 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
       <figure class="phone"><img src="assets/site/daily-recipe.jpg" alt="每日食譜畫面" loading="lazy"></figure>
       <figure class="phone"><img src="assets/site/pomodoro.jpg" alt="番茄鐘與陪伴角色" loading="lazy"></figure>
     </div></div>
+  </section>
+
+  <section class="page" role="tabpanel" id="repo" aria-labelledby="t-repo">
+    <div class="left">
+      <h2>原始碼公開，禁止營利</h2>
+      <p class="lead">原始碼公開在 GitHub，裡面怎麼寫的都看得到。</p>
+      <h3>授權</h3><p>可以看、可以改、可以分享，要標示出處，禁止營利（CC BY-NC 4.0）。</p>
+      <h3>安裝檔</h3><p>APK 和 IPA 由這個倉庫的自動流程打包，發佈在 Releases。</p>
+      <div class="actions"><a class="btn dark" href="https://github.com/Siixii00/siios">打開 GitHub 倉庫</a></div>
+    </div>
+    <div class="right">
+      <div class="note"><h3>官方原始碼倉庫</h3><p>github.com/Siixii00/siios</p><p class="fine">本軟體免費。付費取得的都不是正當管道，請小心詐騙。本專案不提供、不代理、不代購任何 AI 介面或金鑰。</p></div>
+    </div>
   </section>
 </main>
 
@@ -215,10 +233,11 @@ select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0
       <a class="btn grey" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web-unsigned.ipa">下載 IPA</a>
     </div>
   </div>
+  <div class="note"><h3>為什麼應用商店找不到？</h3><p>上架要付開發者費用：蘋果每年 99 美元，Google Play 一次 25 美元。喜依机免費、禁止營利，目前沒辦法負擔這筆費用，所以沒有上架，改在這裡提供安裝檔。</p></div>
   <p class="fine" style="margin:18px 0 0">iPhone 不想用電腦的話，選「直接用」再加到主畫面最簡單。各版本的資料分開存放，換版本前請先在「設定」備份。</p>
 </dialog>
 
-<script src="assets/site/i18n.js"></script>
+<script src="assets/site/i18n.js?v=3"></script>
 <script>
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const ids = tabs.map(t => t.getAttribute('aria-controls'));
