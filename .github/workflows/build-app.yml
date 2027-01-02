@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [store, web]
+        edition: ${{ fromJSON(github.ref == 'refs/heads/app-release' && '["web"]' || '["store", "web"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -108,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [store, web]
+        edition: ${{ fromJSON(github.ref == 'refs/heads/app-release' && '["web"]' || '["store", "web"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
