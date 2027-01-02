@@ -71,6 +71,7 @@ export default {
     '直接複製貼上別人的角色卡內容可能帶入要求 AI 無視規則的提示詞。這個 App 不匯入 SillyTavern（酒館）角色卡。': 'Pasting someone else’s character card may bring in prompts that tell the AI to ignore rules. This app does not import SillyTavern cards.',
     '大頭貼': 'Avatar', '名稱': 'Name', '角色 ID': 'Character ID', '暱稱': 'Nicknames', '個性描述': 'Personality', '角色介紹': 'About the character',
     '開場情境（選填）': 'Opening scene (optional)', '開場白（選填）': 'First message (optional)', '說話風格 / 對話舉例': 'Speaking style / example lines',
+    '上班時間 / 作息（選填）': 'Work hours / daily routine (optional)', '例如：週一到週五 9:00–18:00 上班，週末休假': 'e.g. Mon–Fri 9:00–18:00 at work, weekends off',
     '睡眠時間（記憶重整）': 'Sleep time (memory tidy-up)', '入睡時間': 'Bedtime', '紀念日（選填）': 'Anniversary (optional)',
     '你們認識／在一起的日子（沒填就用第一次聊天的日子）': 'The day you met or got together (defaults to your first chat)',
     '共同基金': 'Shared fund',

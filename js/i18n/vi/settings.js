@@ -112,6 +112,7 @@ export default {
     "開場情境（選填）": "Bối cảnh mở đầu (tùy chọn)",
     "開場白（選填）": "Câu mở lời (tùy chọn)",
     "說話風格 / 對話舉例": "Cách nói chuyện / ví dụ hội thoại",
+    "上班時間 / 作息（選填）": "Giờ làm việc / sinh hoạt (tùy chọn)", "例如：週一到週五 9:00–18:00 上班，週末休假": "ví dụ: Thứ 2–6 đi làm 9:00–18:00, cuối tuần nghỉ",
     "睡眠時間（記憶重整）": "Giờ ngủ (sắp xếp ký ức)",
     "入睡時間": "Giờ đi ngủ",
     "紀念日（選填）": "Ngày kỷ niệm (tùy chọn)",

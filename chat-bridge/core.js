@@ -42,7 +42,7 @@ export function buildSystem(bundle, text, now = new Date()) {
         lines.push(line);
         used += line.length;
     }
-    const about = [user.name && `名稱：${user.name}`, user.personality && `個性：${user.personality}`, user.speech_style && `說話風格：${user.speech_style}`, user.taboos?.length && `禁忌（避開即可，不要提到）：${[].concat(user.taboos).join('、')}`].filter(Boolean);
+    const about = [user.name && `名稱：${user.name}`, user.personality && `個性：${user.personality}`, user.speech_style && `說話風格：${user.speech_style}`, user.work_schedule && `上班時間／作息：${user.work_schedule}`, user.taboos?.length && `禁忌（避開即可，不要提到）：${[].concat(user.taboos).join('、')}`].filter(Boolean);
     return [
         ...book('front'),
         `你是「${name}」，正在用通訊軟體和對方私聊。像傳訊息一樣自然簡短地回，只說角色會打出來的話。\n現在時間：${now.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}（UTC+8）`,

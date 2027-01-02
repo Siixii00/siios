@@ -32,7 +32,7 @@ export function buildBundle({ platform, character, user, globalSettings = [], gl
         .map(m => ({ content: m.content.slice(0, MAX_MEMORY_CHARS), importance: m.importance ?? 0.5 }));
     return {
         character: { id: character.id, ...pick(character, ['name', 'personality', 'scenario']) },
-        user: pick(user, ['name', 'personality', 'speech_style', 'taboos']),
+        user: pick(user, ['name', 'personality', 'speech_style', 'work_schedule', 'taboos']),
         entries,
         memories: own,
         dislikes,

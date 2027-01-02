@@ -156,6 +156,10 @@ function buildSystemPrompt(context) {
             prompt += `說話風格: ${context.user.speech_style}
 `;
         }
+        if (context.user.work_schedule) {
+            prompt += `上班時間 / 作息: ${context.user.work_schedule}
+`;
+        }
         if (context.user.taboos && context.user.taboos.length > 0) {
             prompt += `禁忌（避開即可，不要提到它們，也不要說明你避開了什麼）: ${context.user.taboos.join(', ')}
 `;
