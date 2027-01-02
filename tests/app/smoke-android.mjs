@@ -16,6 +16,10 @@ adb('shell settings put global hide_error_dialogs 1');
 adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
 adb(`install -r "${apk}"`);
 adb(`shell am start -n ${PKG}/.MainActivity`);
+// 模擬器剛開機時常把畫面重建一次，測試會抓到看不見的舊畫面：等它穩定後整個重開
+await sleep(40000);
+adb(`shell am force-stop ${PKG}`);
+adb(`shell am start -n ${PKG}/.MainActivity`);
 
 const [device] = await android.devices();
 const webview = await device.webView({ pkg: PKG }, { timeout: 90000 });
