@@ -11,6 +11,9 @@ const adb = args => execSync(`adb ${args}`, { encoding: 'utf8' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 mkdirSync('out', { recursive: true });
 
+// CI 模擬器的桌面程式常常自己沒回應，跳出的系統視窗會擋住觸控
+adb('shell settings put global hide_error_dialogs 1');
+adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
 adb(`install -r "${apk}"`);
 adb(`shell am start -n ${PKG}/.MainActivity`);
 
