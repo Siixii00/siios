@@ -281,7 +281,7 @@ async function renderCharEdit(params) {
         value: char.sleep_end || '07:00'
     });
     sleepEnd.appendChild(sleepEndInput);
-    sleepCell.appendChild(sleepEndInput);
+    sleepCell.appendChild(sleepEnd);
     sleepGroup.appendChild(sleepCell);
     main.appendChild(sleepSection);
     main.appendChild(sleepGroup);

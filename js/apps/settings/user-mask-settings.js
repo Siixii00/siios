@@ -227,6 +227,20 @@ async function renderUserEdit(params) {
     main.appendChild(styleSection);
     main.appendChild(styleGroup);
 
+    const workSection = createElement('div', 'mb-2 ml-8 mt-4');
+    workSection.appendChild(createElement('p', 'ios-section-header', { textContent: '上班時間 / 作息（選填）' }));
+    const workGroup = createElement('div', 'ios-grouped-list mx-4');
+    const workCell = createElement('div', 'p-4');
+    const workInput = createElement('textarea', 'ios-input w-full', {
+        placeholder: '例如：週一到週五 9:00–18:00 上班，週末休假',
+        rows: '3'
+    });
+    workInput.value = user.work_schedule || '';
+    workCell.appendChild(workInput);
+    workGroup.appendChild(workCell);
+    main.appendChild(workSection);
+    main.appendChild(workGroup);
+
     const sleepSection = createElement('div', 'mb-2 ml-8 mt-4');
     sleepSection.appendChild(createElement('p', 'ios-section-header', { textContent: '睡眠時間（記憶重整）' }));
     const sleepGroup = createElement('div', 'ios-grouped-list mx-4');
@@ -246,7 +260,7 @@ async function renderUserEdit(params) {
         value: user.sleep_end || '07:00'
     });
     sleepEnd.appendChild(sleepEndInput);
-    sleepCell.appendChild(sleepEndInput);
+    sleepCell.appendChild(sleepEnd);
     sleepGroup.appendChild(sleepCell);
     main.appendChild(sleepSection);
     main.appendChild(sleepGroup);
@@ -319,6 +333,7 @@ async function renderUserEdit(params) {
             personality: personalityInput.value.trim(),
             mbti: mbtiInput.value.trim().toUpperCase(),
             speech_style: styleInput.value.trim(),
+            work_schedule: workInput.value.trim(),
             sleep_start: sleepStartInput.value,
             sleep_end: sleepEndInput.value,
             height: heightInput.value ? Number(heightInput.value) : null,

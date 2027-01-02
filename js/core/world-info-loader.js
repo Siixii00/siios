@@ -138,6 +138,7 @@ async function loadWorldInfoContext(chatId, userMessage, options = {}) {
             if (userData.name) userContent += `用戶名稱: ${userData.name}\n`;
             if (userData.personality) userContent += `用戶個性: ${userData.personality}\n`;
             if (userData.speech_style) userContent += `用戶說話風格: ${userData.speech_style}\n`;
+            if (userData.work_schedule) userContent += `用戶上班時間／作息: ${userData.work_schedule}\n`;
             if (userData.taboos && userData.taboos.length > 0) {
                 userContent += `用戶禁忌（避開即可，不要提到它們，也不要說明你避開了什麼）: ${userData.taboos.join(', ')}\n`;
             }

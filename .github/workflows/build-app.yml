@@ -150,7 +150,7 @@ jobs:
   collect:
     name: collect screenshots
     needs: [android, ios]
-    if: always() && github.ref != 'refs/heads/app-release'
+    if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: write
