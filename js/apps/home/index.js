@@ -7,7 +7,7 @@ import { saveInteractionMemory } from '../../core/memory-saver.js';
 import { askConfirm } from '../../core/dialogs.js';
 import { GIFTS, getInventoryCounts } from '../../core/gifts.js';
 import { getBalance, charge, credit, formatMoney, WalletError } from '../../core/wallet.js';
-import { COLS, ROWS, ART, TEA_AT, canPlace, autoPlace, normalize, itemAt, snap, waOf } from './room.js';
+import { COLS, ROWS, ART, TEA_AT, canPlace, autoPlace, normalize, itemAt, snap, waOf, footprint, turn } from './room.js';
 import {
   SLOTS, itemById, ROOMS, BOARD_ROOMS, WALLS, itemsOfRoom, sanitizeRoom, sanitizeCharRoom, buildRoomPrompt, parseRoom, fallbackRoom, describeRoom,
   sanitizeGarage, VEHICLES, vehicleById
@@ -141,7 +141,10 @@ async function renderHome() {
   const cellOf = (fl, e) => {
     if (fl.hasAttribute('data-room3d')) {
       const p = dio?.pick(e.clientX, e.clientY), r = cur(), at = p?.key && r.pos[p.key], a = at && ART[r.placed[p.key]];
-      if (a && !a.flat) return [Math.max(at.x, Math.min(at.x + a.w - 1, Math.floor(p.hit.x))), at.y];
+      if (a && !a.flat) {
+        const f = footprint(r.placed[p.key], at.dir);
+        return [Math.max(at.x, Math.min(at.x + f.w - 1, Math.floor(p.hit.x))), Math.max(at.y, Math.min(at.y + f.h - 1, Math.floor(p.hit.z)))];
+      }
       return (p?.floor && cellAt(p.floor.x, p.floor.z)) || null;
     }
     const r = fl.getBoundingClientRect(), t = r.width / COLS; return [Math.floor((e.clientX - r.left) / t), Math.floor((e.clientY - r.top) / t)];
@@ -159,7 +162,7 @@ async function renderHome() {
       const day = lightFor(timeSlot().id);
       dio.show({ parts: spec.shell, items: spec.items }, { ...day, hemi: Math.max(day.hemi, 1.7), sun: Math.max(day.sun, 1.15), sunColor: day.lamps ? '#ffe2bd' : day.sunColor });
       dio.frame({ target: [COLS / 2, 0.5, ROWS / 2 - 0.3], tilt: 43, dist: 22, fitW: COLS + 0.45, fitH: 6.3, area: 6 }, w, host.clientHeight);
-      if (editable && sel && r.placed[sel]) dio.select(sel, ART[r.placed[sel]].w);
+      if (editable && sel && r.placed[sel]) { const f = footprint(r.placed[sel], r.pos[sel]?.dir); dio.select(sel, f.w, f.h); }
       dio.render();
     };
     if (dio) return place();
@@ -168,9 +171,9 @@ async function renderHome() {
   }
 
   function moveTo(slot, x, y) {
-    const r = cur(), p = snap(r.placed[slot], x, y);
+    const r = cur(), p = snap(r.placed[slot], x, y, r.pos[slot]?.dir);
     if (!canPlace(r.placed, r.pos, slot, p.x, p.y)) return false;
-    r.pos[slot] = p;
+    r.pos[slot] = { ...r.pos[slot], ...p };
     return true;
   }
 
@@ -181,8 +184,10 @@ async function renderHome() {
     board = { r, editable };
     if (use3d) return `<div class="r-board r-3d sx-keep${editable && sel ? ' sel' : ''}" data-room3d ${editable ? 'data-act="floor"' : ''}></div>`;
     const furniture = Object.keys(r.placed).map(slot => {
-      const a = ART[r.placed[slot]], p = r.pos[slot];
-      return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x};--y:${p.y};z-index:${a.flat ? 1 : 2 + p.y}`, `${a.flat ? 'flat' : ''} ${editable && sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
+      const a = ART[r.placed[slot]], p = r.pos[slot], f = footprint(r.placed[slot], p.dir);
+      // 平面版的圖塊是正面圖：轉 90／270 度把整排立起來，轉 180 度左右翻
+      const spin = !p.dir ? '' : p.dir === 2 ? ';scale:-1 1' : `;rotate:${p.dir === 1 ? 90 : -90}deg`;
+      return piece(a.tile[0], a.tile[1], a.w, a.h, `--x:${p.x + (f.w - a.w) / 2};--y:${p.y + (f.h - a.h) / 2};z-index:${a.flat ? 1 : 1 + p.y + f.h}${spin}`, `${a.flat ? 'flat' : ''} ${editable && sel === slot ? 'on' : ''}`, `data-slot="${slot}"`);
     }).join('');
     return `<div class="r-board sx-keep"><div class="r-wall" style="--wall:${WALLS[r.wall]?.hex || WALLS[0].hex}">${piece(20, 12, 2, 1, '--x:1.5;--y:.4', 'deco')}${piece(19, 12, 1, 1, '--x:5;--y:.4', 'deco')}</div><div class="r-floor ${editable && sel ? 'sel' : ''}" ${editable ? 'data-act="floor"' : ''}>${furniture}</div></div>`;
   }
@@ -200,7 +205,7 @@ async function renderHome() {
     }
     const musthave = room === 'mine' ? Object.keys(DEFAULT_PLACED) : [];
     const bar = sel
-      ? `<div class="r-bar"><b>${itemById(r.placed[sel]).name}</b><button class="h-btn" data-act="slot" data-id="${sel}">更換</button>${musthave.includes(sel) ? '' : '<button class="h-btn ghost" data-act="remove">收起</button>'}<button class="h-btn ghost" data-act="unsel">完成</button></div>`
+      ? `<div class="r-bar"><b>${itemById(r.placed[sel]).name}</b><button class="h-btn" data-act="slot" data-id="${sel}">更換</button><button class="h-btn ghost" data-act="turn">轉向</button>${musthave.includes(sel) ? '' : '<button class="h-btn ghost" data-act="remove">收起</button>'}<button class="h-btn ghost" data-act="unsel">完成</button></div>`
       : '<div class="r-bar"><span class="r-pill">佈置中 · 點家具</span></div>';
     const wallBar = `<div class="r-walls"><small>牆色</small>${WALLS.map((w, i) => `<button class="r-wallbtn ${r.wall === i ? 'on' : ''}" data-act="wall" data-id="${i}" style="background:${w.hex}" aria-label="${w.name}"></button>`).join('')}</div>`;
     const shop = itemsOfRoom(room).filter(i => r.placed[i.slot] !== i.id).sort((a, b) => a.price - b.price).map(it => {
@@ -418,6 +423,7 @@ async function renderHome() {
     if (act === 'closesheet') { sheet = null; return draw(); }
     if (act === 'slot') { sheet = { slot: id }; return draw(); }
     if (act === 'unsel') { sel = null; return draw(); }
+    if (act === 'turn') return run(async () => { const r = cur(); if (r.pos[sel]) r.pos[sel] = turn(r.placed, r.pos, sel); });
     if (act === 'wall') return run(async () => { cur().wall = Number(id); });
     if (act === 'build') return run(async () => {
       const cost = id === 'garage' ? GARAGE_BUILD : ROOMS.find(r => r.id === id).build;
@@ -515,7 +521,7 @@ async function renderHome() {
     if (drag.from) {
       const to = dio.pick(e.clientX, e.clientY).floor;
       if (to) { drag.by = [to.x - drag.from.x, to.z - drag.from.z]; dio.move(sel, ...drag.by); }
-    } else drag.fl.querySelector('.furn.on').style.transform = `translate(${dx}px,${dy}px)`;
+    } else drag.fl.querySelector('.furn.on').style.translate = `${dx}px ${dy}px`; // 用 translate：家具轉過時拖曳方向才不會跟著轉
   });
   container.addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.id) return;

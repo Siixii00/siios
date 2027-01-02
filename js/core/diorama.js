@@ -171,18 +171,18 @@ export async function createDiorama({ fov = 34 } = {}) {
             const g = groups.get(key);
             if (!g) return;
             g.position.set(g.userData.x + dx, 0.12, g.userData.z + dz);
-            if (mark) mark.position.set(g.userData.x + dx + mark.userData.w / 2, 0.06, g.userData.z + dz + 0.5);
+            if (mark) mark.position.set(g.userData.x + dx + mark.userData.w / 2, 0.06, g.userData.z + dz + mark.userData.d / 2);
             renderer.shadowMap.needsUpdate = true;
             api.render();
         },
-        // 選取中的東西腳下墊一塊亮色
-        select(key, w, color = '#ffd34d') {
+        // 選取中的東西腳下墊一塊亮色（w×d 是它佔的格子）
+        select(key, w, d = 1, color = '#ffd34d') {
             if (mark) { release(mark); root.remove(mark); mark = null; }
             const g = groups.get(key);
             if (!g) return;
-            mark = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, 1), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, toneMapped: false }));
-            mark.userData.w = w;
-            mark.position.set(g.userData.x + w / 2, 0.06, g.userData.z + 0.5);
+            mark = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, toneMapped: false }));
+            mark.userData = { w, d };
+            mark.position.set(g.userData.x + w / 2, 0.06, g.userData.z + d / 2);
             root.add(mark);
         },
         // 立牌：像素小人站在場景裡。image 是已經載好的圖或畫布；height 是高度（格）

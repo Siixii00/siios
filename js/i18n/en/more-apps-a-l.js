@@ -902,6 +902,7 @@ export default {
     "還沒有蓋這間房。蓋好之後可以自己佈置。": "This room isn’t built yet. Once built you can decorate it.",
     "蓋一間（{}）": "Build a room ({})",
     "更換": "Change",
+    "轉向": "Rotate",
     "佈置中 · 點家具": "Arranging · tap furniture",
     "牆色": "Wall color",
     "舒適 {}": "Comfort {}",
