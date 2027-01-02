@@ -52,7 +52,15 @@ dialog::backdrop { background:rgba(30,25,18,.62); }
 .ways { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
 .way { background:#fff; border:3px solid var(--ink); border-radius:18px; padding:22px; display:flex; flex-direction:column; }
 .way ol { padding-left:1.2em; margin:12px 0 20px; flex:1; }
+.head { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; }
+select { font:inherit; min-height:44px; border-radius:999px; border:0; padding:0 12px; background:#f6f1e4; color:var(--ink); }
+:lang(zh-Hans) body { font-family:'Noto Serif SC','Noto Serif CJK SC','Songti SC',SimSun,serif; }
+:lang(ja) body { font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif; }
+:lang(ko) body { font-family:'Noto Serif KR',Batang,'Apple SD Gothic Neo',serif; word-break:keep-all; }
+:lang(en) .tabs button, :lang(vi) .tabs button { letter-spacing:0; }
 @media (max-width:900px) {
+  .top { padding:14px 12px 10px; flex-wrap:wrap; }
+  .head .btn { padding:8px 16px; }
   .book { padding:0 10px; }
   .tabs { position:sticky; top:0; right:auto; flex-direction:row; overflow-x:auto; gap:4px; padding:6px 0 0; background:var(--desk); }
   .tabs button, .tabs button[aria-selected="true"] { writing-mode:horizontal-tb; width:auto; min-height:44px; padding:0 16px; border-radius:12px 12px 0 0; flex:1 0 auto; letter-spacing:0; }
@@ -69,7 +77,14 @@ dialog::backdrop { background:rgba(30,25,18,.62); }
 <body>
 <header class="top">
   <div class="brand">喜依机<small>SIIOS・限 18 歲以上</small></div>
-  <button class="btn" data-open>開始使用</button>
+  <div class="head">
+    <select id="lang" aria-label="語言">
+      <option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
+      <option value="ja">日本語</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option>
+    </select>
+    <a class="btn dark apk" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web.apk">下載 APK</a>
+    <button class="btn" data-open>開始使用</button>
+  </div>
 </header>
 
 <main class="book">
@@ -192,17 +207,18 @@ dialog::backdrop { background:rgba(30,25,18,.62); }
     <div class="way">
       <h3>安卓 APK</h3>
       <ol><li>下載後點開安裝</li><li>手機詢問時，允許安裝未知來源</li><li>新版直接覆蓋安裝，資料保留</li></ol>
-      <span class="btn grey" aria-disabled="true">APK 準備中</span>
+      <a class="btn" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web.apk">下載 APK</a>
     </div>
     <div class="way">
       <h3>蘋果 IPA</h3>
       <ol><li>需要一台電腦和 Sideloadly</li><li>用自己的 Apple ID 簽章安裝</li><li>免費帳號每 7 天要重裝一次</li></ol>
-      <span class="btn grey" aria-disabled="true">IPA 準備中</span>
+      <a class="btn grey" href="https://github.com/Siixii00/siios/releases/download/app-latest/SIIOS-web-unsigned.ipa">下載 IPA</a>
     </div>
   </div>
   <p class="fine" style="margin:18px 0 0">iPhone 不想用電腦的話，選「直接用」再加到主畫面最簡單。各版本的資料分開存放，換版本前請先在「設定」備份。</p>
 </dialog>
 
+<script src="assets/site/i18n.js"></script>
 <script>
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const ids = tabs.map(t => t.getAttribute('aria-controls'));
