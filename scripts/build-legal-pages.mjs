@@ -1,15 +1,19 @@
 // 產生網站頁面：
-//  · legal-site/public/（獨立網站，部署到 Cloudflare Pages，不在 App 裡）：index.html（繁體中文）、legal-sc.html（简体中文），
+//  · legal-site/public/（獨立網站，部署到 Cloudflare Pages，不在 App 裡）：index.html（繁體中文）、legal-<語言>.html（sc、en、ja、ko、vi、th），
 //    以及舊網址 privacy.html、terms.html、disclaimer.html（轉到 index.html 的對應段落）
 //  · 根目錄（GitHub Pages，App 的網站）：credits.html（致謝與開源授權），以及 privacy.html、terms.html、disclaimer.html
 //    （只剩一個轉到上面那個獨立網站的小頁，商店表單、書庫頁尾與別人貼過的舊連結才不會失效）
-// 文字：使用條款／隱私權政策／免責聲明在 legal-site/text-tc.mjs 與 text-sc.mjs；致謝在 js/core/legal-text.js（App 裡的致謝頁也用它）。
+// 文字：使用條款／隱私權政策／免責聲明在 legal-site/text-*.mjs（每種語言一個檔案）；致謝在 js/core/legal-text.js（App 裡的致謝頁也用它）。
 // 改了文字後執行：node scripts/build-legal-pages.mjs（tests/unit/legal-pages.test.mjs 會檢查這些檔案是最新的）
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { CREDITS, DISCLAIMER, LEGAL_UPDATED, URL_RE, SITE_URL, LEGAL_SITE_URL } from '../js/core/legal-text.js';
 import { LEGAL } from '../legal-site/text-tc.mjs';
 import { LEGAL_SC, DISCLAIMER_SC } from '../legal-site/text-sc.mjs';
 import { LEGAL_JA, DISCLAIMER_JA } from '../legal-site/text-ja.mjs';
+import { LEGAL_EN, DISCLAIMER_EN } from '../legal-site/text-en.mjs';
+import { LEGAL_KO, DISCLAIMER_KO } from '../legal-site/text-ko.mjs';
+import { LEGAL_VI, DISCLAIMER_VI } from '../legal-site/text-vi.mjs';
+import { LEGAL_TH, DISCLAIMER_TH } from '../legal-site/text-th.mjs';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = s => esc(s).replace(URL_RE, u => `<a href="${u}">${u}</a>`);
@@ -28,7 +32,11 @@ function sectionsHtml(sections, tag, lawLabel) {
 const UI = {
     'zh-Hant': { updated: '最後更新：', home: '回到 SIIOS', law: '法律依據', fonts: '"Noto Sans TC","PingFang TC","Microsoft JhengHei"' },
     'zh-Hans': { updated: '最后更新：', home: '回到 SIIOS', law: '法律依据', fonts: '"Noto Sans SC","PingFang SC","Microsoft YaHei"' },
-    ja: { updated: '最終更新日：', home: 'SIIOS に戻る', law: '法的根拠', fonts: '"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo' }
+    ja: { updated: '最終更新日：', home: 'SIIOS に戻る', law: '法的根拠', fonts: '"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo' },
+    en: { updated: 'Last updated: ', home: 'Back to SIIOS', law: 'Legal basis', fonts: 'Roboto' },
+    ko: { updated: '최종 수정일: ', home: 'SIIOS로 돌아가기', law: '법적 근거', fonts: '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic"' },
+    vi: { updated: 'Cập nhật lần cuối: ', home: 'Về SIIOS', law: 'Căn cứ pháp lý', fonts: 'Roboto,"Noto Sans"' },
+    th: { updated: 'อัปเดตล่าสุด: ', home: 'กลับไปที่ SIIOS', law: 'ฐานทางกฎหมาย', fonts: '"Noto Sans Thai",Thonburi,"Leelawadee UI"' }
 };
 const STYLE = fonts => `<style>
 body{margin:0;background:#faf9f6;color:#111827;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",${fonts},sans-serif}
@@ -42,13 +50,14 @@ li,p{overflow-wrap:anywhere}
 .law{margin:10px 0;padding:4px 14px;background:#f3f4f6;border-radius:8px;color:#4b5563}.law p,.law li{font-size:13.5px;margin:2px 0}.law ul{margin:2px 0}
 </style>`;
 
-// page：{ lang, disclaimer（簡短免責聲明，沒有就 null）, home（回 App 的連結）, other（{lang, href, label}，另一種語言的版本，沒有就 null） }
+// page：{ lang, disclaimer（簡短免責聲明，沒有就 null）, home（回 App 的連結）, others（[{lang, href, label}]，其他語言的版本，可省略） }
 export function renderLegalPage(doc, page) {
     const ui = UI[page.lang];
     const parts = doc.sections.filter(s => s.part);
     const notice = page.disclaimer ? `<aside class="notice" id="disclaimer">\n<h2>${esc(page.disclaimer.title)}</h2>\n${sectionsHtml(page.disclaimer.sections, 'h3', ui.law)}\n</aside>\n` : '';
     const toc = parts.length ? `<nav class="toc">${parts.map(s => `<a href="#${s.partId}">${esc(s.part)}</a>`).join('')}</nav>\n` : '';
-    const alt = page.other ? `<link rel="alternate" hreflang="${page.other.lang}" href="${page.other.href}">\n` : '';
+    const others = page.others || [];
+    const alt = others.map(o => `<link rel="alternate" hreflang="${o.lang}" href="${o.href}">\n`).join('');
     return `<!doctype html>
 <html lang="${page.lang}">
 <head>
@@ -60,7 +69,7 @@ ${alt}${STYLE(ui.fonts)}
 </head>
 <body>
 <main>
-<nav><a href="${page.home}">${ui.home}</a>${page.other ? `<a href="${page.other.href}" lang="${page.other.lang}">${esc(page.other.label)}</a>` : ''}${page.more ? `<a href="${page.more.href}" lang="${page.more.lang}">${esc(page.more.label)}</a>` : ''}</nav>
+<nav><a href="${page.home}">${ui.home}</a>${others.map(o => `<a href="${o.href}" lang="${o.lang}">${esc(o.label)}</a>`).join('')}</nav>
 <h1>${esc(doc.title)}</h1>
 <p class="meta">${ui.updated}${LEGAL_UPDATED}</p>
 ${toc}${notice}${sectionsHtml(doc.sections, 'h2', ui.law)}
@@ -96,12 +105,19 @@ ${STYLE(UI['zh-Hant'].fonts)}
 
 const ANCHORS = [['privacy.html', 'privacy'], ['terms.html', 'terms'], ['disclaimer.html', 'disclaimer']];
 
-// 獨立網站（Cloudflare Pages）：首頁就是繁體版文件，簡體版是 legal-sc.html
+// 獨立網站（Cloudflare Pages）：首頁就是繁體版文件，其他語言是 legal-<語言>.html；每一頁都能切到其他語言
+const LANGUAGES = [
+    ['index.html', 'zh-Hant', '繁體中文', LEGAL, DISCLAIMER],
+    ['legal-sc.html', 'zh-Hans', '简体中文', LEGAL_SC, DISCLAIMER_SC],
+    ['legal-en.html', 'en', 'English', LEGAL_EN, DISCLAIMER_EN],
+    ['legal-ja.html', 'ja', '日本語', LEGAL_JA, DISCLAIMER_JA],
+    ['legal-ko.html', 'ko', '한국어', LEGAL_KO, DISCLAIMER_KO],
+    ['legal-vi.html', 'vi', 'Tiếng Việt', LEGAL_VI, DISCLAIMER_VI],
+    ['legal-th.html', 'th', 'ไทย', LEGAL_TH, DISCLAIMER_TH]
+];
 export function legalSitePages() {
     return {
-        'index.html': renderLegalPage(LEGAL, { lang: 'zh-Hant', disclaimer: DISCLAIMER, home: SITE_URL, other: { lang: 'zh-Hans', href: './legal-sc.html', label: '简体中文' }, more: { lang: 'ja', href: './legal-ja.html', label: '日本語' } }),
-        'legal-ja.html': renderLegalPage(LEGAL_JA, { lang: 'ja', disclaimer: DISCLAIMER_JA, home: SITE_URL, other: { lang: 'zh-Hant', href: './index.html', label: '繁體中文' } }),
-        'legal-sc.html': renderLegalPage(LEGAL_SC, { lang: 'zh-Hans', disclaimer: DISCLAIMER_SC, home: SITE_URL, other: { lang: 'zh-Hant', href: './index.html', label: '繁體中文' } }),
+        ...Object.fromEntries(LANGUAGES.map(([file, lang, , doc, disclaimer]) => [file, renderLegalPage(doc, { lang, disclaimer, home: SITE_URL, others: LANGUAGES.filter(l => l[0] !== file).map(([f, code, label]) => ({ lang: code, href: './' + f, label })) })])),
         ...Object.fromEntries(ANCHORS.map(([file, anchor]) => [file, renderRedirectPage(anchor, 'index.html', 'legal-sc.html')]))
     };
 }
@@ -109,7 +125,7 @@ export function legalSitePages() {
 // App 的網站（GitHub Pages）：致謝頁，加上轉到獨立網站的舊網址小頁
 export function appSitePages() {
     return {
-        'credits.html': renderLegalPage(CREDITS, { lang: 'zh-Hant', disclaimer: null, home: './', other: null }),
+        'credits.html': renderLegalPage(CREDITS, { lang: 'zh-Hant', disclaimer: null, home: './' }),
         ...Object.fromEntries(ANCHORS.map(([file, anchor]) => [file, renderRedirectPage(anchor, LEGAL_SITE_URL, LEGAL_SITE_URL + 'legal-sc.html')]))
     };
 }

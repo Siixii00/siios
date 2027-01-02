@@ -5,6 +5,10 @@ import { CREDITS, DISCLAIMER, FIRST_RUN_NOTICE, LEGAL_UPDATED, ISSUES_URL, SITE_
 import { LEGAL } from '../../legal-site/text-tc.mjs';
 import { LEGAL_SC, DISCLAIMER_SC } from '../../legal-site/text-sc.mjs';
 import { LEGAL_JA, DISCLAIMER_JA } from '../../legal-site/text-ja.mjs';
+import { LEGAL_EN, DISCLAIMER_EN } from '../../legal-site/text-en.mjs';
+import { LEGAL_KO, DISCLAIMER_KO } from '../../legal-site/text-ko.mjs';
+import { LEGAL_VI, DISCLAIMER_VI } from '../../legal-site/text-vi.mjs';
+import { LEGAL_TH, DISCLAIMER_TH } from '../../legal-site/text-th.mjs';
 import { legalSitePages, appSitePages } from '../../scripts/build-legal-pages.mjs';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -249,11 +253,17 @@ test('文件裡寫的清除路徑，App 裡真的有（設定 → 資料備份�
     assert.ok(read('js/app.js').includes('runPendingWipe'));
 });
 
-test('日文版的節、段落、清單數量和繁體版一樣，並產生 legal-ja.html', () => {
+test('每個翻譯版的節、段落、清單數量和繁體版一樣，各有自己的頁面並互相連結', () => {
     const shape = d => d.sections.map(s => [!!s.part, s.partId, s.id, s.blocks.map(b => Array.isArray(b) ? b.length : 0), !!s.law]);
-    assert.deepEqual(shape(LEGAL_JA), shape(LEGAL));
-    assert.deepEqual(shape(DISCLAIMER_JA), shape(DISCLAIMER));
-    assert.ok(site('legal-ja.html').includes('<html lang="ja">'));
-    assert.ok(site('index.html').includes('href="./legal-ja.html" lang="ja">日本語</a>'));
-    assert.ok(!/台湾|台灣|\b165\b/.test(site('legal-ja.html')), '日文版用日本的法規和專線');
+    const pages = [['index.html', 'zh-Hant', '繁體中文'], ['legal-sc.html', 'zh-Hans', '简体中文'], ['legal-en.html', 'en', 'English'], ['legal-ja.html', 'ja', '日本語'], ['legal-ko.html', 'ko', '한국어'], ['legal-vi.html', 'vi', 'Tiếng Việt'], ['legal-th.html', 'th', 'ไทย']];
+    for (const [doc, box] of [[LEGAL_EN, DISCLAIMER_EN], [LEGAL_JA, DISCLAIMER_JA], [LEGAL_KO, DISCLAIMER_KO], [LEGAL_VI, DISCLAIMER_VI], [LEGAL_TH, DISCLAIMER_TH]]) {
+        assert.deepEqual(shape(doc), shape(LEGAL));
+        assert.deepEqual(shape(box), shape(DISCLAIMER));
+    }
+    for (const [file, lang] of pages) {
+        const html = site(file);
+        assert.ok(html.includes('<html lang="' + lang + '">'), file);
+        for (const [other, code, label] of pages) if (other !== file) assert.ok(html.includes('<a href="./' + other + '" lang="' + code + '">' + label + '</a>'), file + ' 缺 ' + other);
+        if (lang !== 'zh-Hant') assert.ok(!/台湾|台灣|\b165\b/.test(html), file + ' 不用台灣的法規和專線');
+    }
 });
