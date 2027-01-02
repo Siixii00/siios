@@ -20,15 +20,17 @@ test('官網有聲音時可以選靜音進入，也能隨時關掉', () => {
   assert.match(html, /id="snd"[^>]*aria-pressed="false"/);
 });
 
-test('官網每段中文都有五種翻譯', () => {
+test('官網每段中文都有六種翻譯（含泰文）', () => {
   const body = html.slice(html.indexOf('<body>'), html.indexOf('<script'));
   const found = [
     ...[...body.matchAll(/>([^<]+)</g)].map(m => m[1].trim()),
     ...[...body.matchAll(/(?:alt|aria-label)="([^"]+)"/g)].map(m => m[1]),
   ];
   const ownNames = ['繁體中文', '简体中文', '日本語'];
+  assert.match(html, /<option value="th">/);
+  for (const [key, row] of Object.entries(T)) assert.ok(row.length === 6 && /[\u0e00-\u0e7f]|SIIOS|[A-Za-z]/.test(row[5]), `泰文缺漏：${key}`);
   for (const text of found.filter(s => /[\u4e00-\u9fff]/.test(s) && !ownNames.includes(s))) {
-    assert.equal(T[text]?.length, 5, `沒有翻譯：${text}`);
+    assert.equal(T[text]?.length, 6, `沒有翻譯：${text}`);
   }
 });
 
