@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { CREDITS, DISCLAIMER, FIRST_RUN_NOTICE, LEGAL_UPDATED, ISSUES_URL, SITE_URL, REPO_URL, LEGAL_SITE_URL, URL_RE, LICENSES_URL } from '../../js/core/legal-text.js';
 import { LEGAL } from '../../legal-site/text-tc.mjs';
 import { LEGAL_SC, DISCLAIMER_SC } from '../../legal-site/text-sc.mjs';
+import { LEGAL_JA, DISCLAIMER_JA } from '../../legal-site/text-ja.mjs';
 import { legalSitePages, appSitePages } from '../../scripts/build-legal-pages.mjs';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -246,4 +247,13 @@ test('文件裡寫的清除路徑，App 裡真的有（設定 → 資料備份�
     assert.ok(backup.includes("textContent: '清除所有資料'"));
     assert.ok(read('js/apps/registry.js').includes("import('./legal/index.js')"));
     assert.ok(read('js/app.js').includes('runPendingWipe'));
+});
+
+test('日文版的節、段落、清單數量和繁體版一樣，並產生 legal-ja.html', () => {
+    const shape = d => d.sections.map(s => [!!s.part, s.partId, s.id, s.blocks.map(b => Array.isArray(b) ? b.length : 0), !!s.law]);
+    assert.deepEqual(shape(LEGAL_JA), shape(LEGAL));
+    assert.deepEqual(shape(DISCLAIMER_JA), shape(DISCLAIMER));
+    assert.ok(site('legal-ja.html').includes('<html lang="ja">'));
+    assert.ok(site('index.html').includes('href="./legal-ja.html" lang="ja">日本語</a>'));
+    assert.ok(!/台湾|台灣|\b165\b/.test(site('legal-ja.html')), '日文版用日本的法規和專線');
 });

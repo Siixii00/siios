@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { CREDITS, DISCLAIMER, LEGAL_UPDATED, URL_RE, SITE_URL, LEGAL_SITE_URL } from '../js/core/legal-text.js';
 import { LEGAL } from '../legal-site/text-tc.mjs';
 import { LEGAL_SC, DISCLAIMER_SC } from '../legal-site/text-sc.mjs';
+import { LEGAL_JA, DISCLAIMER_JA } from '../legal-site/text-ja.mjs';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const linkify = s => esc(s).replace(URL_RE, u => `<a href="${u}">${u}</a>`);
@@ -26,7 +27,8 @@ function sectionsHtml(sections, tag, lawLabel) {
 
 const UI = {
     'zh-Hant': { updated: '最後更新：', home: '回到 SIIOS', law: '法律依據', fonts: '"Noto Sans TC","PingFang TC","Microsoft JhengHei"' },
-    'zh-Hans': { updated: '最后更新：', home: '回到 SIIOS', law: '法律依据', fonts: '"Noto Sans SC","PingFang SC","Microsoft YaHei"' }
+    'zh-Hans': { updated: '最后更新：', home: '回到 SIIOS', law: '法律依据', fonts: '"Noto Sans SC","PingFang SC","Microsoft YaHei"' },
+    ja: { updated: '最終更新日：', home: 'SIIOS に戻る', law: '法的根拠', fonts: '"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo' }
 };
 const STYLE = fonts => `<style>
 body{margin:0;background:#faf9f6;color:#111827;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",${fonts},sans-serif}
@@ -58,7 +60,7 @@ ${alt}${STYLE(ui.fonts)}
 </head>
 <body>
 <main>
-<nav><a href="${page.home}">${ui.home}</a>${page.other ? `<a href="${page.other.href}" lang="${page.other.lang}">${esc(page.other.label)}</a>` : ''}</nav>
+<nav><a href="${page.home}">${ui.home}</a>${page.other ? `<a href="${page.other.href}" lang="${page.other.lang}">${esc(page.other.label)}</a>` : ''}${page.more ? `<a href="${page.more.href}" lang="${page.more.lang}">${esc(page.more.label)}</a>` : ''}</nav>
 <h1>${esc(doc.title)}</h1>
 <p class="meta">${ui.updated}${LEGAL_UPDATED}</p>
 ${toc}${notice}${sectionsHtml(doc.sections, 'h2', ui.law)}
@@ -97,7 +99,8 @@ const ANCHORS = [['privacy.html', 'privacy'], ['terms.html', 'terms'], ['disclai
 // 獨立網站（Cloudflare Pages）：首頁就是繁體版文件，簡體版是 legal-sc.html
 export function legalSitePages() {
     return {
-        'index.html': renderLegalPage(LEGAL, { lang: 'zh-Hant', disclaimer: DISCLAIMER, home: SITE_URL, other: { lang: 'zh-Hans', href: './legal-sc.html', label: '简体中文' } }),
+        'index.html': renderLegalPage(LEGAL, { lang: 'zh-Hant', disclaimer: DISCLAIMER, home: SITE_URL, other: { lang: 'zh-Hans', href: './legal-sc.html', label: '简体中文' }, more: { lang: 'ja', href: './legal-ja.html', label: '日本語' } }),
+        'legal-ja.html': renderLegalPage(LEGAL_JA, { lang: 'ja', disclaimer: DISCLAIMER_JA, home: SITE_URL, other: { lang: 'zh-Hant', href: './index.html', label: '繁體中文' } }),
         'legal-sc.html': renderLegalPage(LEGAL_SC, { lang: 'zh-Hans', disclaimer: DISCLAIMER_SC, home: SITE_URL, other: { lang: 'zh-Hant', href: './index.html', label: '繁體中文' } }),
         ...Object.fromEntries(ANCHORS.map(([file, anchor]) => [file, renderRedirectPage(anchor, 'index.html', 'legal-sc.html')]))
     };
