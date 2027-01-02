@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v454';
+const CACHE_NAME = 'sxios-v455';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -163,6 +163,7 @@ const APP_ASSETS = [
   '/siios/js/apps/help/help-data-en.js',
   '/siios/js/apps/help/help-data-ja.js',
   '/siios/js/apps/help/help-data-ko.js',
+  '/siios/js/apps/help/help-data-th.js',
   '/siios/js/apps/help/help-data-vi.js',
   '/siios/js/apps/help/help-data.js',
   '/siios/js/apps/help/help-lang.js',
@@ -530,6 +531,16 @@ const APP_ASSETS = [
   '/siios/js/i18n/ko/onboarding.js',
   '/siios/js/i18n/ko/settings.js',
   '/siios/js/i18n/ko/skin.js',
+  '/siios/js/i18n/th/chat-messages.js',
+  '/siios/js/i18n/th/chat.js',
+  '/siios/js/i18n/th/common.js',
+  '/siios/js/i18n/th/index.js',
+  '/siios/js/i18n/th/messages.js',
+  '/siios/js/i18n/th/mini-apps.js',
+  '/siios/js/i18n/th/onboarding-extra.js',
+  '/siios/js/i18n/th/onboarding.js',
+  '/siios/js/i18n/th/settings.js',
+  '/siios/js/i18n/th/skin.js',
   '/siios/js/i18n/vi/chat-messages.js',
   '/siios/js/i18n/vi/chat.js',
   '/siios/js/i18n/vi/common.js',

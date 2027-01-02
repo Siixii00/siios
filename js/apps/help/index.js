@@ -17,7 +17,7 @@ async function renderHelp() {
   // 上架版沒有的 App 不列；只在講 AO3／LOFTER 的常見問題也一起拿掉
   const FAQ = removedHere('ao3') ? all.FAQ.filter(f => !/AO3|LOFTER/.test(f.q + f.a)) : all.FAQ;
   const data = { ...all, ENTRIES: all.ENTRIES.filter(e => !removedHere(e.id)), FAQ };
-  const openLabel = { en: n => `Open ${n}`, ja: n => `${n}を開く`, ko: n => `${n} 열기`, vi: n => `Mở ${n}` }[lang] || (n => `開啟 ${n}`);
+  const openLabel = { en: n => `Open ${n}`, ja: n => `${n}を開く`, ko: n => `${n} 열기`, vi: n => `Mở ${n}`, th: n => `เปิด ${n}` }[lang] || (n => `開啟 ${n}`);
   const { CATEGORIES, DEPLOY_QUIZ } = data;
   const container = createElement('div', 'app-container help-app');
   container.innerHTML = `

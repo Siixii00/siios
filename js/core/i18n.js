@@ -1,11 +1,11 @@
 // 介面語言。程式裡的字是繁體中文，畫面上的字出現時換掉，各個 App 不用改：
-// 英日韓越用對照表（js/i18n/語言/），沒收錄的字照原樣顯示；簡體用 OpenCC 自動轉換（js/vendor/opencc-t2cn.js）。
+// 英日韓越泰用對照表（js/i18n/語言/），沒收錄的字照原樣顯示；簡體用 OpenCC 自動轉換（js/vendor/opencc-t2cn.js）。
 // 使用者和角色寫的內容不動（見 SKIP），存進資料庫的東西完全不受影響。所以程式不可以「從畫面上讀字再存起來」。
 export const LANG_KEY = 'sx_ui_lang';
 const CJK = /[\u3400-\u9fff]/;
 
 // zh＝繁體（原文）。名稱各用自己的文字寫，選語言的地方不轉換
-export const LANGS = [['zh', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['vi', 'Tiếng Việt']];
+export const LANGS = [['zh', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어'], ['vi', 'Tiếng Việt'], ['th', 'ไทย']];
 const known = lang => (LANGS.some(([id]) => id === lang) ? lang : 'zh');
 export function getLang() {
     try { return known(globalThis.localStorage?.getItem(LANG_KEY)); } catch { return 'zh'; }
@@ -13,10 +13,10 @@ export function getLang() {
 export function setLang(lang) {
     try { localStorage.setItem(LANG_KEY, known(lang)); } catch { /* 私密模式存不了就算了 */ }
 }
-// 還沒選過的新使用者：日韓越用自己的語言，其他非中文用英文；中國、新加坡、馬來西亞或標明簡體的用簡體
+// 還沒選過的新使用者：日韓越泰用自己的語言，其他非中文用英文；中國、新加坡、馬來西亞或標明簡體的用簡體
 export function langForNewUser(navLang) {
     if (!navLang) return 'zh';
-    const own = /^(ja|ko|vi)\b/i.exec(navLang);
+    const own = /^(ja|ko|vi|th)\b/i.exec(navLang);
     if (own) return own[1].toLowerCase();
     if (!/^zh\b/i.test(navLang)) return 'en';
     return /hans/i.test(navLang) || (/-(cn|sg|my)\b/i.test(navLang) && !/hant/i.test(navLang)) ? 'zh-Hans' : 'zh';
@@ -130,8 +130,8 @@ export const localText = text => translator?.(String(text)) ?? String(text);
 const ZH_APP_NAMES = new Map([['Chats', '聊天'], ['World Info', '世界書'], ['Settings', '設定'], ['Memory', '記憶'], ['Bubble', '氣泡']]);
 export const appName = (label, lang = getLang()) => (lang === 'zh' || lang === 'zh-Hans') && ZH_APP_NAMES.get(label) || label;
 
-// 行事曆星期表頭。英文的其他六天由對照表翻；「日」在對照表裡是日期的「日」（Day），要分開給。日韓越整週在這裡給
-const WEEK_HEADS = { ja: ['日', '月', '火', '水', '木', '金', '土'], ko: ['일', '월', '화', '수', '목', '금', '토'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] };
+// 行事曆星期表頭。英文的其他六天由對照表翻；「日」在對照表裡是日期的「日」（Day），要分開給。日韓越泰整週在這裡給
+const WEEK_HEADS = { ja: ['日', '月', '火', '水', '木', '金', '土'], ko: ['일', '월', '화', '수', '목', '금', '토'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], th: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'] };
 export const weekdayHead = (w, lang = getLang()) => (lang === 'en' && w === '日' ? 'Sun' : WEEK_HEADS[lang]?.['日一二三四五六'.indexOf(w)] ?? w);
 
 // 開啟 App 時呼叫一次。繁體介面什麼都不做（對照表與轉換檔都不載入）
@@ -160,6 +160,7 @@ const REPLY = {
     ja: replyIn('Japanese'),
     ko: replyIn('Korean'),
     vi: replyIn('Vietnamese'),
+    th: replyIn('Thai'),
     'zh-Hans':'\n\n[回复语言：简体中文。即使上面的指示是繁体中文或要求用繁体中文，自然语言内容也请用简体中文书写；用户明确要求其他语言时照用户的。JSON 键名、标签、指定清单里的固定选项值和输出格式照原样保留，不要转换字形。]'
 };
 

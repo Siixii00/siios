@@ -228,7 +228,7 @@ export async function toWav(blob, rate) {
     return new Blob([encodeWav(audio.getChannelData(0), rate)], { type: 'audio/wav' });
 }
 
-export const SPEECH_LANG = { zh: 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', vi: 'vi-VN' };
+export const SPEECH_LANG = { zh: 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', vi: 'vi-VN', th: 'th-TH' };
 
 /** 瀏覽器專用：用內建聲音唸一句，唸完才 resolve */
 export function speakBuiltIn(text, { voice = '', lang = 'zh-TW' } = {}) {
