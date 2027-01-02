@@ -290,7 +290,7 @@ async function renderInvest() {
         if (!characters.length) return createToast('還沒有角色可以點評', 'error');
         const s = await APIClient.getSettings();
         if (!s.api_url || !s.api_key) return createToast('請先到設定填寫 API', 'error');
-        const form = await askForm({ title: '請誰來點評？', fields: [{ key: 'id', label: '朋友', type: 'select', options: characters.map(c => ({ value: c.id, label: c.name })) }], submitLabel: '請 TA 點評' });
+        const form = await askForm({ title: '請誰來點評？', fields: [{ key: 'id', label: '朋友', type: 'select', options: characters.map(c => ({ value: c.id, label: c.name })) }], submitLabel: '請他點評' });
         if (!form) return;
         busy = true; draw();
         try {

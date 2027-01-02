@@ -4,14 +4,15 @@ name: Build app (Android APK / iOS IPA)
 # APK 和未簽名的 IPA 在這次執行的 Artifacts（要登入 GitHub 才能下載）；模擬器截圖放到 app-build-results 分支。
 on:
   push:
-    branches: [app-build]
+    # app-build 只打包測試；app-release 打包後另外公開到 Releases（官網的下載按鈕指向那裡）
+    branches: [app-build, app-release]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-app
+  group: build-app-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -149,7 +150,7 @@ jobs:
   collect:
     name: collect screenshots
     needs: [android, ios]
-    if: always()
+    if: always() && github.ref != 'refs/heads/app-release'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,3 +169,34 @@ jobs:
           git config user.email "app-build@users.noreply.github.com"
           git add -A && git commit -qm "screenshots for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" app-build-results
+
+  release:
+    name: publish downloads
+    needs: [android, ios]
+    # 安卓打包和模擬器測試沒過就不公開；iOS 沒過（常是分不到 macOS 機器）只公開 APK
+    if: always() && github.ref == 'refs/heads/app-release' && needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # 沒設簽章金鑰時產物名稱會帶 -test，這裡就找不到而失敗，不會把一次性簽章的版本公開出去
+      - uses: actions/download-artifact@v4
+        with:
+          name: SIIOS-android-web
+          path: files
+      - uses: actions/download-artifact@v4
+        if: needs.ios.result == 'success'
+        with:
+          name: SIIOS-ios-web
+          path: files
+      - name: Publish to the app-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          printf '%s\n' "SIIOS 喜依机安裝檔（版本 ${{ github.run_number }}）。限 18 歲以上。" \
+            "本軟體免費、禁止營利（CC BY-NC 4.0）；付費取得的都不是正當管道。" \
+            "安裝方式見 https://siixii00.github.io/siios/download.html" > notes.md
+          gh release view app-latest > /dev/null 2>&1 || gh release create app-latest --target "${{ github.sha }}" --title "SIIOS 安裝檔" --notes-file notes.md
+          gh release upload app-latest files/* --clobber
+          gh release edit app-latest --notes-file notes.md --latest

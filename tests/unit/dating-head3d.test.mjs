@@ -23,6 +23,51 @@ const isHair = hit => hit.object.material.color.getHexString() === hairHex;
 const SKIN = SKINS[1];
 const EVERY_LOOK = HAIR_STYLES.flatMap((_, hair) => BANGS.map((_, bangs) => look(hair, bangs)));
 
+// THREE 的射線偵測會把人台十一萬多個三角形幾乎試過一遍，一條射線好幾毫秒，整支測試要跑十幾分鐘。
+// 這裡把每 64 個相鄰三角形包一個盒子，射線沒穿過盒子就整包跳過；穿過的照 THREE.Mesh.raycast 的算法算，打到的東西和位置一模一樣
+const CHUNK = 64 * 3, models = new WeakMap(), ray = new THREE.Ray(), point = new THREE.Vector3();
+function prepare(root) {
+    root.updateMatrixWorld(true);
+    const meshes = [];
+    root.traverse(mesh => {
+        if (mesh.raycast === THREE.Object3D.prototype.raycast || Object.hasOwn(mesh, 'raycast')) return; // 群組本來就打不到；描邊線自己把 raycast 關掉了
+        assert.equal(mesh.raycast, THREE.Mesh.prototype.raycast, `多了一種打得到的東西（${mesh.type}），firstHit 要跟著處理`);
+        mesh.geometry.computeBoundingBox();
+        meshes.push({ mesh, box: mesh.geometry.boundingBox.clone().expandByScalar(1e-6), toLocal: mesh.matrixWorld.clone().invert() });
+    });
+    return meshes;
+}
+function chunk({ attributes: { position }, index }) {
+    const points = Array.from({ length: position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(position, i));
+    const corners = index ? Array.from(index.array, i => points[i]) : points;
+    return Array.from({ length: Math.ceil(corners.length / CHUNK) }, (_, i) => {
+        const tris = corners.slice(i * CHUNK, (i + 1) * CHUNK);
+        return { tris, box: new THREE.Box3().setFromPoints(tris).expandByScalar(1e-6) };
+    });
+}
+// 從 from 朝 to 看過去第一個打到的東西。模型被看過第一次之後就不能再改
+function firstHit(root, from, to) {
+    if (!models.has(root)) models.set(root, prepare(root));
+    const direction = to.clone().sub(from).normalize();
+    let first, near = Infinity;
+    for (const part of models.get(root)) {
+        ray.set(from, direction).applyMatrix4(part.toLocal);
+        if (!ray.intersectsBox(part.box)) continue;
+        const { mesh } = part, side = mesh.material.side;
+        for (const { box, tris } of (part.chunks ||= chunk(mesh.geometry))) {
+            if (!ray.intersectsBox(box)) continue;
+            for (let i = 0; i < tris.length; i += 3) {
+                const a = tris[i], b = tris[i + 1], c = tris[i + 2];
+                if (!(side === THREE.BackSide ? ray.intersectTriangle(c, b, a, true, point) : ray.intersectTriangle(a, b, c, side === THREE.FrontSide, point))) continue;
+                point.applyMatrix4(mesh.matrixWorld);
+                const distance = from.distanceTo(point);
+                if (distance < near) { near = distance; first = { object: mesh, point: point.clone() }; }
+            }
+        }
+    }
+    return first;
+}
+
 // 臉的貼圖座標（1024×512）→ 這顆頭表面上對到的那一點（世界座標）
 function facePoint(group, px, py) {
     const face = group.getObjectByName('face'), uv = face.geometry.attributes.uv, pos = face.geometry.attributes.position;
@@ -37,8 +82,7 @@ function facePoint(group, px, py) {
 // 從預覽的相機看向那一點，回傳第一個打到的東西
 function seen(group, camera, [px, py]) {
     group.updateMatrixWorld(true);
-    const from = new THREE.Vector3(...camera), to = facePoint(group, px, py);
-    const hit = new THREE.Raycaster(from, to.sub(from).normalize()).intersectObject(group, true)[0];
+    const hit = firstHit(group, new THREE.Vector3(...camera), facePoint(group, px, py));
     assert.ok(hit, '量測點沒打到模型');
     return hit;
 }
@@ -97,8 +141,7 @@ test('3D 人台：長褲蓋到鞋面，腳踝不會露出膚色', () => {
         const body = g.children[0], from = new THREE.Vector3(...BODY_CAM);
         const from0 = [2, 4, 5].includes(shoes) ? -2.0 : -2.12; // 涼鞋、木屐、瑪麗珍本來就露腳背，只看腳踝
         for (const x of [-0.3, -0.24, -0.18, 0.18, 0.24, 0.3]) for (let y = from0; y <= -1.9; y += 0.01) {
-            const to = body.localToWorld(new THREE.Vector3(x, y, 0.2));
-            const hit = new THREE.Raycaster(from, to.sub(from).normalize()).intersectObject(g, true)[0];
+            const hit = firstHit(g, from, body.localToWorld(new THREE.Vector3(x, y, 0.2)));
             assert.ok(!hit || hit.object.material.color.getHexString() !== skinHex, `下身 ${bottom} 鞋子 ${shoes}：(${x}, ${y.toFixed(2)}) 露出膚色`);
         }
     }
@@ -108,10 +151,9 @@ test('3D 人台：長褲蓋到鞋面，腳踝不會露出膚色', () => {
 const span = (a, b, step) => Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => a + i * step);
 function signature(g, xs, ys, part = g.children[0]) {
     g.updateMatrixWorld(true);
-    const from = new THREE.Vector3(...BODY_CAM), ray = new THREE.Raycaster();
+    const from = new THREE.Vector3(...BODY_CAM);
     return ys.flatMap(y => xs.map(x => {
-        ray.set(from, part.localToWorld(new THREE.Vector3(x, y, 0.2)).sub(from).normalize());
-        const hit = ray.intersectObject(g, true)[0];
+        const hit = firstHit(g, from, part.localToWorld(new THREE.Vector3(x, y, 0.2)));
         return hit ? hit.object.material.color.getHexString() + (hit.object.material.map ? 'm' : '') + hit.point.z.toFixed(2) : '-';
     })).join();
 }
@@ -171,8 +213,7 @@ test('3D 人台：下半身的衣服穿好，腰臀和大腿根不會露出膚�
         g.updateMatrixWorld(true);
         const body = g.children[0], from = new THREE.Vector3(...BODY_CAM);
         for (const x of [-0.42, -0.34, -0.24, -0.1, 0, 0.1, 0.24, 0.34, 0.42]) for (const y of [-0.15, -0.05, 0.05, 0.15, 0.25]) {
-            const to = body.localToWorld(new THREE.Vector3(x, y, 0.2));
-            const hit = new THREE.Raycaster(from, to.sub(from).normalize()).intersectObject(g, true)[0];
+            const hit = firstHit(g, from, body.localToWorld(new THREE.Vector3(x, y, 0.2)));
             assert.ok(!hit || hit.object.material.color.getHexString() !== skinHex, `上衣 ${top} 下身 ${bottom} 版型 ${fit}：(${x}, ${y}) 露出膚色`);
         }
     }
@@ -182,8 +223,7 @@ test('3D 人台：下半身的衣服穿好，腰臀和大腿根不會露出膚�
         g.updateMatrixWorld(true);
         const body = g.children[0], from = new THREE.Vector3(...BODY_CAM);
         for (let x = -0.1; x <= 0.1; x += 0.02) for (let y = -0.24; y <= 0.1; y += 0.02) {
-            const to = body.localToWorld(new THREE.Vector3(x, y, 0.2));
-            const hit = new THREE.Raycaster(from, to.sub(from).normalize()).intersectObject(g, true)[0];
+            const hit = firstHit(g, from, body.localToWorld(new THREE.Vector3(x, y, 0.2)));
             assert.ok(!hit || hit.object.material.color.getHexString() !== skinHex, `下身 ${bottom} 版型 ${fit}：(${x.toFixed(2)}, ${y.toFixed(2)}) 露出膚色`);
         }
     }
@@ -232,11 +272,9 @@ test('3D 人台：每一種下身、上衣都長得不一樣（含新款）', ()
 // 從背後看身體下半部：記下每一點打到什麼
 function behind(g, y0, y1) {
     g.updateMatrixWorld(true);
-    const body = g.children[0], ray = new THREE.Raycaster(), V = (x, y, z) => body.localToWorld(new THREE.Vector3(x, y, z));
+    const body = g.children[0], V = (x, y, z) => body.localToWorld(new THREE.Vector3(x, y, z));
     return span(y0, y1, 0.015).flatMap(y => span(-0.36, 0.36, 0.06).map(x => {
-        const from = V(x, y, -8);
-        ray.set(from, V(x, y, 0).sub(from).normalize());
-        const hit = ray.intersectObject(g, true)[0];
+        const hit = firstHit(g, V(x, y, -8), V(x, y, 0));
         return hit ? hit.object.material.color.getHexString() + (hit.object.material.map ? 'm' : '') + hit.point.z.toFixed(2) : '-';
     })).join();
 }
@@ -265,12 +303,9 @@ test('3D 人台：浴衣、洋裝穿在外搭裡面，背後和兩側不會穿�
             const g = buildMannequin(THREE, outfit({ outer, top, topColor }), look(0)), low = { 3: 0.26, 5: 0.5 }[outer] ?? 0.2;
             g.getObjectByName('head').removeFromParent();
             g.updateMatrixWorld(true);
-            const body = g.children[0], ray = new THREE.Raycaster(), V = (x, y, z) => body.localToWorld(new THREE.Vector3(x, y, z));
-            const sides = span(low, outer === 5 ? low - 1 : 0.5, 0.02).flatMap(y => [-0.3, -0.18].flatMap(z => [-8, 8].map(x => {
-                const from = V(x, y, z);
-                ray.set(from, V(0, y, z).sub(from).normalize());
-                return ray.intersectObject(g, true)[0]?.object.material.color.getHexString() || '-';
-            }))).join();
+            const body = g.children[0], V = (x, y, z) => body.localToWorld(new THREE.Vector3(x, y, z));
+            const sides = span(low, outer === 5 ? low - 1 : 0.5, 0.02).flatMap(y => [-0.3, -0.18].flatMap(z => [-8, 8].map(x =>
+                firstHit(g, V(x, y, z), V(0, y, z))?.object.material.color.getHexString() || '-'))).join();
             return behind(g, low, 0.75) + sides;
         };
         assert.equal(shot(OUTFIT_COLORS[3]), shot('#5b7a52'), `外搭 ${outer}、上衣 ${top}`);

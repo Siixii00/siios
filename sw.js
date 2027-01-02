@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sxios-v448';
+const CACHE_NAME = 'sxios-v450';
 
 // 啟動所需的東西（Tailwind 建置好的 CSS、idb、圖示與字型、three.js、JSZip）都已自架，安裝時就一起快取，第一次安裝完就能離線；不再連任何外部程式庫網站。
 
@@ -114,6 +114,7 @@ const APP_ASSETS = [
   '/siios/js/apps/facebook/style.css',
   '/siios/js/apps/farm/game.js',
   '/siios/js/apps/farm/index.js',
+  '/siios/js/apps/farm/scene.js',
   '/siios/js/apps/farm/sfx.js',
   '/siios/js/apps/farm/style.css',
   '/siios/js/apps/gift-shop/index.js',
@@ -190,6 +191,7 @@ const APP_ASSETS = [
   '/siios/js/apps/lofter/style.css',
   '/siios/js/apps/match-3/engine.js',
   '/siios/js/apps/match-3/index.js',
+  '/siios/js/apps/match-3/shelf.js',
   '/siios/js/apps/match-3/style.css',
   '/siios/js/apps/mcp-market/code-templates.js',
   '/siios/js/apps/mcp-market/deploy-helpers.js',
@@ -291,6 +293,7 @@ const APP_ASSETS = [
   '/siios/js/apps/weverse/style.css',
   '/siios/js/apps/widget/index.js',
   '/siios/js/apps/widget/style.css',
+  '/siios/js/apps/work/board.js',
   '/siios/js/apps/work/index.js',
   '/siios/js/apps/work/style.css',
   '/siios/js/apps/world-info/ai-worldbook.js',
@@ -438,6 +441,7 @@ const APP_ASSETS = [
   '/siios/js/core/penalty.js',
   '/siios/js/core/period-calculator.js',
   '/siios/js/core/phone-check.js',
+  '/siios/js/core/pixel-sprites.js',
   '/siios/js/core/props3d.js',
   '/siios/js/core/push-client.js',
   '/siios/js/core/push-plan.js',
@@ -547,6 +551,7 @@ const APP_ASSETS = [
   '/siios/css/android.css',
   '/siios/css/claude-tokens.css',
   '/siios/css/fonts.css',
+  '/siios/css/game-ui.css',
   '/siios/css/ios.css',
   '/siios/css/kakao.css',
   '/siios/css/motion.css',

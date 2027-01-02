@@ -137,7 +137,7 @@ export default {
     "找不到這個角色": "Không tìm thấy nhân vật này",
     "查手機失敗": "Xem máy không thành công",
     "把手機交出去？": "Đưa điện thoại cho họ xem?",
-    "交給 TA": "Đưa cho họ",
+    "交給他": "Đưa cho họ",
     "手機裡還沒有可以看的東西": "Trong điện thoại chưa có gì để xem",
     "{}會翻你手機裡的：{}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。": "{} sẽ lục trong điện thoại của bạn: {}. Nội dung này được gửi đến dịch vụ AI bạn đã cài. Trong lúc họ xem thì không dùng được điện thoại, nhưng lấy lại lúc nào cũng được.",
     "{}拿起了你的手機…": "{} cầm điện thoại của bạn lên…",

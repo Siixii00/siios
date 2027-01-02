@@ -186,7 +186,7 @@ export default {
     "真實手機": "Real phone",
     "讓角色查手機時看得到這支手機的內容（預設關閉）": "Let characters see this phone’s content when checking it (off by default)",
     "這個功能只有安卓版 App（完整版 APK）可以用。": "This only works in the Android app (full-version APK).",
-    "打開後，「查手機 → TA 看我的手機」可以翻到這支手機上的內容。只在你按下「交給 TA」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。": "When on, “Check phones → they look at yours” can go through content on this phone. It is read once, only when you tap “Hand it over”, and sent to the AI service you set up. The character’s comments stay in the chat history. Everything is off by default.",
+    "打開後，「查手機 → 角色看我的手機」可以翻到這支手機上的內容。只在你按下「交給他」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。": "When on, “Check phones → they look at yours” can go through content on this phone. It is read once, only when you tap “Hand it over”, and sent to the AI service you set up. The character’s comments stay in the chat history. Everything is off by default.",
     "使用時間": "Screen time",
     "今天和昨天用最久的 App、用了多久、最後幾點用。看不到 App 裡面的內容。": "Most-used apps today and yesterday, for how long and when last used. Nothing inside the apps.",
     "接下來 7 天的行程名稱和時間，只讀不改。": "Titles and times of events in the next 7 days. Read only.",

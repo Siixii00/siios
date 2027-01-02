@@ -283,7 +283,7 @@ export default {
     "真實手機": "Điện thoại thật",
     "讓角色查手機時看得到這支手機的內容（預設關閉）": "Cho nhân vật xem nội dung của máy này khi kiểm tra điện thoại (mặc định tắt)",
     "這個功能只有安卓版 App（完整版 APK）可以用。": "Tính năng này chỉ dùng được trên ứng dụng Android (APK bản đầy đủ).",
-    "打開後，「查手機 → TA 看我的手機」可以翻到這支手機上的內容。只在你按下「交給 TA」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。": "Khi bật, “Kiểm tra điện thoại → họ xem máy bạn” có thể xem nội dung trên máy này. Chỉ đọc một lần khi bạn bấm “Đưa máy” và gửi đến dịch vụ AI bạn đã cài đặt. Lời nhận xét của nhân vật được lưu trong lịch sử chat. Mặc định tắt hết.",
+    "打開後，「查手機 → 角色看我的手機」可以翻到這支手機上的內容。只在你按下「交給他」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。": "Khi bật, “Kiểm tra điện thoại → họ xem máy bạn” có thể xem nội dung trên máy này. Chỉ đọc một lần khi bạn bấm “Đưa máy” và gửi đến dịch vụ AI bạn đã cài đặt. Lời nhận xét của nhân vật được lưu trong lịch sử chat. Mặc định tắt hết.",
     "使用時間": "Thời gian sử dụng",
     "今天和昨天用最久的 App、用了多久、最後幾點用。看不到 App 裡面的內容。": "Ứng dụng dùng lâu nhất hôm nay và hôm qua, bao lâu, lần cuối lúc nào. Không thấy nội dung bên trong.",
     "接下來 7 天的行程名稱和時間，只讀不改。": "Tên và giờ các lịch hẹn trong 7 ngày tới. Chỉ đọc.",

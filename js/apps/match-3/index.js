@@ -1,7 +1,10 @@
 import Router from '../../router.js';
 import { createElement, createToast } from '../../components.js';
 import { SIZE, FRUITS, LEVEL_COUNT, levelConfig, makeBoard, findMatches, adjacent, validMoves, clearMatches, applyGravity, reshuffle, starsFor } from './engine.js';
-import { loadProgress, completeLevel, levelGridHtml, starText, totalStars } from '../arcade/games/levels.js';
+import { loadProgress, completeLevel, starText } from '../arcade/games/levels.js';
+import { shelfHtml, hudHtml } from './shelf.js';
+import { pixelImg, FRUIT_SPRITES } from '../../core/pixel-sprites.js';
+import { bindRipple } from '../../core/game-fx.js';
 
 const GAME = 'match3';
 const STEP_MS = 260;
@@ -37,14 +40,11 @@ async function renderMatch3() {
 
   const progressValue = () => (cfg.collect ? collected : score);
 
-  function frame(inner, title) {
-    container.innerHTML = `
-      <header class="ios-header">
-        <button class="ios-back-btn"><i class="fas fa-chevron-left"></i> 返回</button>
-        <h1 class="menu-title">${title}</h1>
-      </header>
+  const wireBack = () => { container.querySelector('[data-act=back]').onclick = () => (cfg ? showLevels() : Router.back()); };
+  function frame(inner, title, chip) {
+    container.innerHTML = `${hudHtml(title, chip)}
       <div class="page">${inner}</div>`;
-    container.querySelector('.ios-back-btn').onclick = () => (cfg ? showLevels() : Router.back());
+    wireBack();
   }
 
   // 每次換關／回選單就加一；進行中的連鎖動畫醒來後發現局號變了就直接放棄，不去碰新的棋盤
@@ -53,10 +53,10 @@ async function renderMatch3() {
   function showLevels() {
     gen++;
     cfg = null; result = null;
-    frame(`
-      <p class="lv-summary">累計 ★ ${totalStars(progress)} / ${LEVEL_COUNT * 3}　·　已解鎖 ${progress.unlocked} / ${LEVEL_COUNT} 關</p>
-      ${levelGridHtml(progress, LEVEL_COUNT, n => { const c = levelConfig(n); return c.collect ? '蒐集' + FRUITS[c.fruit] : '得分'; })}`, '消消樂');
-    container.querySelectorAll('.lv-btn').forEach(b => { b.onclick = () => startLevel(+b.dataset.lv); });
+    container.innerHTML = shelfHtml(progress, LEVEL_COUNT, n => { const c = levelConfig(n); return c.collect ? FRUIT_SPRITES[c.fruit] : ''; });
+    wireBack();
+    container.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => startLevel(+b.dataset.lv); });
+    container.querySelector('.m3-jar.now')?.scrollIntoView?.({ block: 'nearest' });
   }
 
   function startLevel(n) {
@@ -71,15 +71,15 @@ async function renderMatch3() {
 
   function goalHtml() {
     const done = Math.min(progressValue(), cfg.goal);
-    const label = cfg.collect ? `蒐集 ${FRUITS[cfg.fruit]} × ${cfg.goal}` : `得分 ${cfg.goal}`;
-    return `<div class="goal"><span>${label}</span><div class="goal-bar"><i style="width:${done / cfg.goal * 100}%"></i></div><span>${done}/${cfg.goal}</span></div>`;
+    const label = cfg.collect ? `${pixelImg(FRUIT_SPRITES[cfg.fruit])}<span>× ${cfg.goal}</span>` : `<span>得分 ${cfg.goal}</span>`;
+    return `<div class="goal">${label}<div class="goal-bar"><i style="width:${done / cfg.goal * 100}%"></i></div><span>${done}/${cfg.goal}</span></div>`;
   }
 
   // 一個方塊：data-f 是水果編號（CSS 依它上糖果色），文字仍是水果表情；drop／slide 帶位移，播一次下落／滑動動畫
   function tileHtml(f, i) {
     const cls = ['tile', selected === i && 'selected', hintPair && hintPair.includes(i) && 'hint', clearing.has(i) && 'clearing', fx.fall && fx.fall[i] && 'drop', fx.swap && fx.swap[i] && 'slide'].filter(Boolean).join(' ');
     const style = fx.fall && fx.fall[i] ? ` style="--fall:${fx.fall[i]}"` : fx.swap && fx.swap[i] ? ` style="--sx:${fx.swap[i][0]};--sy:${fx.swap[i][1]}"` : '';
-    return `<button class="${cls}" data-idx="${i}" data-f="${f}"${style}>${f >= 0 ? FRUITS[f] : ''}</button>`;
+    return `<button class="${cls}" data-idx="${i}" data-f="${f}"${style}${f >= 0 ? ` aria-label="${FRUITS[f]}"` : ''}>${f >= 0 ? pixelImg(FRUIT_SPRITES[f]) : ''}</button>`;
   }
 
   function draw() {
@@ -94,8 +94,8 @@ async function renderMatch3() {
         <div class="match-board" style="grid-template-columns: repeat(${SIZE}, 1fr);">${board.map(tileHtml).join('')}</div>
         ${praise && Date.now() - praiseAt < 900 ? `<div class="m3-praise" style="animation-delay:-${Date.now() - praiseAt}ms">${praise}</div>` : ''}
       </div>
-      <div class="m3-actions"><button class="restart-btn" data-act="hint">💡 提示</button><button class="restart-btn" data-act="restart">重新開始</button></div>
-      ${result ? overlayHtml() : ''}`, '第 ' + cfg.level + ' 關');
+      <div class="m3-actions"><button class="gx-key" data-act="hint">💡 提示</button><button class="gx-key" data-act="restart">重新開始</button></div>
+      ${result ? overlayHtml() : ''}`, '第 ' + cfg.level + ' 關', starText(progress.stars[cfg.level] || 0));
     fx = {}; // 下落／滑動的動畫只在這次畫面播一次，之後的重畫不要重播
     container.querySelectorAll('.tile').forEach(t => { t.onclick = () => onTile(+t.dataset.idx); });
     container.querySelector('[data-act=hint]').onclick = showHint;
@@ -184,6 +184,7 @@ async function renderMatch3() {
     if (alive) draw();
   }
 
+  bindRipple(container, '.gx-key, .gx-round');
   showLevels();
   return { element: container, cleanup: () => { alive = false; } };
 }

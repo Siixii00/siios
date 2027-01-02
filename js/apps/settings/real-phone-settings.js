@@ -22,7 +22,7 @@ async function renderRealPhoneSettings() {
         text('這個功能只有安卓版 App（完整版 APK）可以用。');
         return { element: container, cleanup: null };
     }
-    text('打開後，「查手機 → TA 看我的手機」可以翻到這支手機上的內容。只在你按下「交給 TA」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。');
+    text('打開後，「查手機 → 角色看我的手機」可以翻到這支手機上的內容。只在你按下「交給他」的當下讀一次，讀到的內容會傳給你設定的 AI 服務。角色的評語會留在聊天紀錄裡。全部預設關閉。');
 
     const group = createElement('div', 'ios-grouped-list mx-4');
     main.appendChild(group);

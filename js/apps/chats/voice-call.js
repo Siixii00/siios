@@ -37,7 +37,7 @@ export async function openVoiceCall({ chat, character }) {
         Router.navigate('/settings/voice-call');
         return;
     }
-    const name = character.name || chat.character_name || 'TA';
+    const name = character.name || chat.character_name || '對方';
     const voice = cfg.voices?.[tts]?.chars?.[character.id] || cfg.voices?.[tts]?.default || '';
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 

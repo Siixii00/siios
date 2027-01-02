@@ -46,7 +46,7 @@ export default {
     '傳一則測試': 'Send a test', '已送出，稍等幾秒看通知': 'Sent. Watch for the notification in a few seconds', '關閉推播': 'Turn off push', '推播已關閉': 'Push is off', '處理中…': 'Working…', 'https://siios-push.你的帳號.workers.dev': 'https://siios-push.your-account.workers.dev',
     '沒有允許通知': 'Notifications were not allowed', '連不到推播伺服器，請檢查網址': 'Cannot reach the push server. Check the URL', '推播伺服器的密鑰不對': 'Wrong push server key',
     '查手機': 'Check phones', '我看{}的手機': "Look at {}'s phone", '{}看我的手機': '{} checks my phone', '{}的手機': "{}'s phone", '找不到這個角色': 'Character not found',
-    '查手機失敗': 'Phone check failed', '把手機交出去？': 'Hand over your phone?', '交給 TA': 'Hand it over', '手機裡還沒有可以看的東西': 'There is nothing to look at on your phone yet',
+    '查手機失敗': 'Phone check failed', '把手機交出去？': 'Hand over your phone?', '交給他': 'Hand it over', '手機裡還沒有可以看的東西': 'There is nothing to look at on your phone yet',
     '{}會翻你手機裡的：{}。這些內容會傳給你設定的 AI 服務。看的時候手機不能用，隨時可以拿回來。': '{} will look through: {}. This content is sent to the AI service you set up. You cannot use the phone while they look, but you can take it back at any time.',
     '{}拿起了你的手機…': '{} picked up your phone…', '把手機拿回來': 'Take my phone back', '{}正在看你的{}': '{} is looking at your {}', '{}沒有回應，再試一次': '{} did not respond, try again',
     '翻了你的手機': 'Looked through your phone', '我看了你的手機': 'I looked at your phone', '首頁': 'Home',
